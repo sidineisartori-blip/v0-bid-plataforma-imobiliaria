@@ -1,0 +1,27 @@
+# Crons diarios do BID. Rodam pelo GitHub Actions em vez do Vercel Cron,
+# que derrubou o deploy da Fase 02 por limite de plano.
+# Requer os secrets do repositorio: CRON_SECRET (mesmo valor do Vercel).
+name: crons
+on:
+  schedule:
+    - cron: '0 10 * * *'   # indices economicos (07h BRT)
+    - cron: '0 12 * * *'   # follow-ups (09h BRT)
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Chamar rota
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          BASE: https://v0-bid-plataforma-imobiliaria.vercel.app
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "CRON_SECRET nao configurado"; exit 1; fi
+          if [ "${{ github.event.schedule }}" = "0 10 * * *" ]; then ROTAS="indices"
+          elif [ "${{ github.event.schedule }}" = "0 12 * * *" ]; then ROTAS="follow-ups"
+          else ROTAS="indices follow-ups"; fi
+          for r in $ROTAS; do
+            echo "== $r"
+            curl -fsS --max-time 90 -H "Authorization: Bearer $CRON_SECRET" "$BASE/api/cron/$r"
+            echo
+          done
