@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useOptimistic } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import ModalCard from './ModalCard'
@@ -77,19 +77,20 @@ export default function CRMClient({ negociacoes, corretorId }: CRMClientProps) {
   const [cardSelecionado, setCardSelecionado] = useState<Negociacao | null>(null)
   const [showAddCard, setShowAddCard] = useState(false)
   const [dragSobre, setDragSobre] = useState<string | null>(null)
-  const [optimisticNeg, updateOptimistic] = useOptimistic(
-    negociacoes,
-    (state: Negociacao[], { id, coluna }: { id: string; coluna: string }) =>
-      state.map((n: Negociacao) => (n.id === id ? { ...n, coluna } : n))
-  )
+  // Estado local: o card muda de coluna na hora, sem depender do refresh
+  // do servidor (que as vezes devolvia a pagina em cache)
+  const [lista, setLista] = useState<Negociacao[]>(negociacoes)
+  useEffect(() => { setLista(negociacoes) }, [negociacoes])
+  const moverLocal = (id: string, coluna: string) =>
+    setLista((l) => l.map((n) => (n.id === id ? { ...n, coluna, updated_at: new Date().toISOString() } : n)))
 
-  const cardosParados = negociacoes.filter(isParado)
+  const cardosParados = lista.filter(isParado)
 
   async function handleDragDrop(cardId: string, novaColuna: Etapa) {
     const card = negociacoes.find((n) => n.id === cardId)
     if (!card || normalizarEtapa(card.coluna) === novaColuna) return
 
-    updateOptimistic({ id: cardId, coluna: novaColuna })
+    moverLocal(cardId, novaColuna)
     setDragSobre(null)
 
     // Servidor move a negociacao dos dois corretores e, em Fechamento,
@@ -102,6 +103,7 @@ export default function CRMClient({ negociacoes, corretorId }: CRMClientProps) {
     const j = await res.json().catch(() => ({}))
 
     if (!res.ok) {
+      moverLocal(cardId, card.coluna)
       addToast('erro', 'Erro ao mover card', j.error || 'Tente novamente')
     } else {
       const titulo = getCardTitulo(card)
@@ -134,7 +136,7 @@ export default function CRMClient({ negociacoes, corretorId }: CRMClientProps) {
           </h1>
           <p className="text-sm mt-0.5" style={{ color: 'var(--color-muted)' }}>
             {negociacoes.length} negociação(ões) ·{' '}
-            {negociacoes.filter(c => normalizarEtapa(c.coluna) === ETAPA_FINAL).length} concluídas
+            {lista.filter(c => normalizarEtapa(c.coluna) === ETAPA_FINAL).length} concluídas
           </p>
         </div>
         <button
@@ -178,7 +180,7 @@ export default function CRMClient({ negociacoes, corretorId }: CRMClientProps) {
           minWidth: '1100px',
         }}>
           {COLUNAS.map((coluna) => {
-            const cards = optimisticNeg.filter((n: Negociacao) => normalizarEtapa(n.coluna) === coluna)
+            const cards = lista.filter((n: Negociacao) => normalizarEtapa(n.coluna) === coluna)
             const isDragTarget = dragSobre === coluna
             return (
               <div
@@ -310,6 +312,7 @@ export default function CRMClient({ negociacoes, corretorId }: CRMClientProps) {
           card={cardSelecionado}
           corretorId={corretorId}
           onClose={() => setCardSelecionado(null)}
+          onMovido={moverLocal}
         />
       )}
       {showAddCard && <ModalAddCard corretorId={corretorId} onClose={() => setShowAddCard(false)} />}

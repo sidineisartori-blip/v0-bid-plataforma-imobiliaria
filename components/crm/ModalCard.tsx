@@ -42,9 +42,10 @@ interface ModalCardProps {
   card: Negociacao
   corretorId: string
   onClose: () => void
+  onMovido?: (id: string, etapa: string) => void
 }
 
-export default function ModalCard({ card, corretorId, onClose }: ModalCardProps) {
+export default function ModalCard({ card, corretorId, onClose, onMovido }: ModalCardProps) {
   const router = useRouter()
   const supabase = createClient()
 
@@ -88,6 +89,7 @@ export default function ModalCard({ card, corretorId, onClose }: ModalCardProps)
         alert(j.error || 'Não foi possível mover a negociação.')
         return
       }
+      onMovido?.(card.id, novaColuna)
       router.refresh()
       onClose()
     } finally {
@@ -105,6 +107,7 @@ export default function ModalCard({ card, corretorId, onClose }: ModalCardProps)
         alert(j.error || 'Não foi possível concluir a negociação.')
         return
       }
+      onMovido?.(card.id, 'Fechamento')
       router.refresh()
       onClose()
     } finally {
