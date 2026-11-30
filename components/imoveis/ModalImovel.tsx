@@ -607,8 +607,8 @@ Plataforma BID | bid.app.br`
                 <div key={id} style={{ backgroundColor: '#232324', border: '1px solid #2E2E30', borderRadius: '2px', padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                      <span style={{ fontSize: '13px', fontWeight: 600, color: '#F0EDE6' }}>{sol.cliente_nome as string}</span>
-                      <span style={{ fontSize: '11px', backgroundColor: 'rgba(201,168,76,0.15)', color: '#C9A84C', padding: '2px 6px', borderRadius: '2px' }}>Score {sol.score as number}%</span>
+                      <span style={{ fontSize: '13px', fontWeight: 600, color: '#F0EDE6' }}>{(sol.cliente_nome as string) || 'Cliente sigiloso'}</span>
+                      <span style={{ fontSize: '11px', backgroundColor: 'rgba(201,168,76,0.15)', color: '#C9A84C', padding: '2px 6px', borderRadius: '2px' }}>Score {sol.score as number}%{sol.banda ? ` · ${sol.banda === 'medio' ? 'médio' : sol.banda}` : ''}</span>
                       {!!(sol.corretor as Record<string, unknown>)?.nome && (
                         <span style={{ fontSize: '11px', color: '#6b6860' }}>via {(sol.corretor as Record<string, unknown>).nome as string}</span>
                       )}

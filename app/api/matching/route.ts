@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { createServerClient } from '@supabase/ssr'
-import { calcularScore } from '@/lib/utils'
+import { calcularMatch } from '@/lib/matching'
 
 export const dynamic = 'force-dynamic'
 
@@ -36,6 +36,11 @@ export async function POST(request: NextRequest) {
     if (!imovel) return NextResponse.json({ error: 'Imóvel não encontrado' }, { status: 404 })
     if (!sol) return NextResponse.json({ error: 'Solicitação não encontrada' }, { status: 404 })
 
+    // So quem e dono de um dos lados pode propor a parceria
+    if (imovel.corretor_id !== user.id && sol.corretor_id !== user.id) {
+      return NextResponse.json({ error: 'Sem permissão' }, { status: 403 })
+    }
+
     // Verifica se match já existe
     const { data: existente } = await supabase
       .from('matches')
@@ -48,12 +53,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true, jaExistia: true, matchId: existente.id })
     }
 
-    const score = calcularScore(imovel, sol)
+    const { score, detalhe } = calcularMatch(imovel, sol)
+    if (score === 0) {
+      return NextResponse.json({ error: 'Imóvel e solicitação incompatíveis (cidade ou tipo de negócio)' }, { status: 422 })
+    }
     const tipo = imovel.corretor_id === sol.corretor_id ? 'interno' : 'externo'
 
     const { data: novoMatch, error: matchErr } = await supabase
       .from('matches')
-      .insert({ imovel_id: imovelId, solicitacao_id: solicitacaoId, score, tipo, status: 'pendente', score_detalhado: {} })
+      .insert({ imovel_id: imovelId, solicitacao_id: solicitacaoId, score, tipo, status: 'pendente', score_detalhado: detalhe })
       .select('id')
       .single()
 
@@ -64,7 +72,7 @@ export async function POST(request: NextRequest) {
     // Notifica o outro corretor se parceria externa
     if (tipo === 'externo') {
       await supabase.from('notificacoes').insert({
-        corretor_id: sol.corretor_id,
+        corretor_id: imovel.corretor_id === user.id ? sol.corretor_id : imovel.corretor_id,
         tipo: 'match_externo',
         titulo: 'Proposta de parceria recebida!',
         mensagem: `Um corretor tem um imóvel compatível com sua solicitação. Score: ${score}%`,

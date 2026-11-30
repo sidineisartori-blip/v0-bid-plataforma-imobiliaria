@@ -1,3 +1,4 @@
+import { calcularMatch, type ImovelMatch, type SolicitacaoMatch } from "./matching"
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
 
@@ -53,62 +54,7 @@ export function getImovelIcon(tipo: string): string {
   return map[tipo] || 'Apt'
 }
 
-export function calcularScore(
-  imovel: {
-    cidade: string
-    quartos: number
-    banheiros: number
-    vagas: number
-    valor: number
-    bairro: string | null
-    aceita_animal: boolean
-  },
-  solicitacao: {
-    cidade: string
-    quartos: number | null
-    banheiros: number | null
-    vagas: number
-    valor_min: number | null
-    valor_max: number | null
-    bairro_desejado: string | null
-    tem_animal: boolean
-  }
-): number {
-  if (imovel.cidade !== solicitacao.cidade) return -1
-
-  let pts = 0
-  let max = 80
-
-  const dq = imovel.quartos - (solicitacao.quartos || 0)
-  if (dq === 0)      pts += 20
-  else if (dq === 1) pts += 10
-
-  const db = imovel.banheiros - (solicitacao.banheiros || 0)
-  if (db === 0)      pts += 20
-  else if (db === 1) pts += 10
-
-  const dv = imovel.vagas - (solicitacao.vagas || 0)
-  if (dv === 0)      pts += 20
-  else if (dv === 1) pts += 10
-
-  const vMin = solicitacao.valor_min || 0
-  const vMax = solicitacao.valor_max || 0
-  if (vMax > 0) {
-    const vMid = (vMin + vMax) / 2
-    const diff = Math.abs(imovel.valor - vMid) / vMid
-    if (diff <= 0.15)      pts += 20
-    else if (diff <= 0.25) pts += 15
-  }
-
-  if (solicitacao.bairro_desejado && imovel.bairro === solicitacao.bairro_desejado) {
-    pts += 10
-    max += 10
-  }
-
-  if (solicitacao.tem_animal && imovel.aceita_animal) {
-    pts += 10
-    max += 10
-  }
-
-  return Math.round((pts / max) * 100)
+/** Score de match do PRD 4.1.1 (0-100). Ver lib/matching.ts. */
+export function calcularScore(imovel: ImovelMatch, solicitacao: SolicitacaoMatch): number {
+  return calcularMatch(imovel, solicitacao).score
 }

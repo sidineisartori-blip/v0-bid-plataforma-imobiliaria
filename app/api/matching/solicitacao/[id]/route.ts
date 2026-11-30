@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { createServerClient } from '@supabase/ssr'
-import { calcularScore } from '@/lib/utils'
+import { calcularMatch } from '@/lib/matching'
 
 export const dynamic = 'force-dynamic'
 
@@ -42,8 +42,7 @@ export async function POST(
     const { data: imoveis } = await supabase
       .from('imoveis')
       .select('*')
-      .eq('cidade', solicitacao.cidade)
-      .eq('status', 'ativo')
+      .in('status', ['disponivel', 'ativo'])
       .eq('matching_ativo', true)
 
     // Busca matches já existentes para esta solicitação em uma única query
@@ -60,7 +59,7 @@ export async function POST(
     for (const imovel of imoveis || []) {
       if (imoveisComMatch.has(imovel.id)) continue
 
-      const score = calcularScore(imovel, solicitacao)
+      const { score, detalhe } = calcularMatch(imovel, solicitacao)
       if (score < 70) continue
 
       const tipo = imovel.corretor_id === solicitacao.corretor_id ? 'interno' : 'externo'
@@ -71,7 +70,7 @@ export async function POST(
         score,
         tipo,
         status: 'pendente',
-        score_detalhado: {},
+        score_detalhado: detalhe,
       })
 
       if (tipo === 'externo') {

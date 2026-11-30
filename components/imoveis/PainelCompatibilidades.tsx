@@ -26,8 +26,9 @@ interface PainelCompatibilidadesProps {
 }
 
 function scoreColor(score: number): string {
-  if (score >= 90) return '#5CB88A'
-  if (score >= 80) return '#C9A84C'
+  // Faixas do PRD 5.3: forte 80-100, medio 51-79, fraco ate 50
+  if (score >= 80) return '#5CB88A'
+  if (score >= 51) return '#C9A84C'
   return '#9B9690'
 }
 
@@ -194,7 +195,7 @@ export default function PainelCompatibilidades({ imovel, corretorId, onClose, on
 
           {!carregando && !erro && compativeis.length === 0 && (
             <div style={{ textAlign: 'center', padding: '48px 0' }}>
-              <p style={{ fontSize: 15, color: '#9B9690' }}>Nenhuma compatibilidade ≥ 70%.</p>
+              <p style={{ fontSize: 15, color: '#9B9690' }}>Nenhuma compatibilidade encontrada.</p>
               <p style={{ fontSize: 13, color: '#2E2E30', marginTop: 8 }}>
                 Quando houver solicitações compatíveis na mesma cidade, elas aparecerão aqui.
               </p>
@@ -226,7 +227,7 @@ export default function PainelCompatibilidades({ imovel, corretorId, onClose, on
                   {/* Info da solicitação */}
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p style={{ fontSize: 14, fontWeight: 500, color: '#F0EDE6' }}>
-                      {sol.cliente_nome || 'Cliente sem nome'}
+                      {sol.cliente_nome || 'Cliente sigiloso'}
                     </p>
                     <p style={{ fontSize: 12, color: '#9B9690', marginTop: 2 }}>
                       {[sol.tipo_negocio, sol.tipo_imovel].filter(Boolean).join(' · ') || '—'}
