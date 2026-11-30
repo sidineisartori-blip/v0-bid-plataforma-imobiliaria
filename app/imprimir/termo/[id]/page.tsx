@@ -1,6 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect, notFound } from 'next/navigation'
 import { PrintButton } from '../../vistoria/[id]/PrintClient'
+import { clienteAdmin } from '@/lib/supabase/rota'
+import { salvarTermoParceria } from '@/lib/termo-db'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,6 +21,15 @@ export default async function TermoParceriaPage({ params }: { params: Promise<{ 
     .maybeSingle()
 
   if (!parceria) notFound()
+
+  // Parcerias anteriores ao termo automatico: gera agora (o RLS acima ja
+  // garantiu que o usuario e um dos dois corretores)
+  if (!parceria.termo_texto) {
+    const admin = clienteAdmin()
+    await salvarTermoParceria(admin, parceria.id)
+    const { data: atual } = await admin.from('parcerias').select('termo_texto, term_hash').eq('id', parceria.id).single()
+    if (atual) Object.assign(parceria, atual)
+  }
 
   return (
     <main style={{ background: '#fff', color: '#111', minHeight: '100vh', padding: '48px 16px' }}>

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { usuarioDaRequisicao, clienteAdmin, matchComLados } from '@/lib/supabase/rota'
 import { ETAPA_INICIAL, chaveEtapa } from '@/lib/kanban'
-import { gerarTermoParceria, hashTermo } from '@/lib/termo'
+import { salvarTermoParceria } from '@/lib/termo-db'
 
 export const dynamic = 'force-dynamic'
 
@@ -109,33 +109,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   // Termo de parceria automatico (PRD 7.1), congelado com hash
   try {
-    const [{ data: cors }, { data: imDet }] = await Promise.all([
-      admin.from('corretores').select('id, full_name, creci').in('id', donos),
-      admin.from('imoveis').select('titulo, tipo_imovel, bairro, cidade, tipo_negocio').eq('id', im.id).maybeSingle(),
-    ])
-    const cor = (cid: string) => (cors || []).find((c) => c.id === cid)
-    const aceiteDe = (cid: string) => (cid === im.corretor_id ? aceiteImovel : aceiteSol) as string
-    const geradoEm = new Date().toISOString()
-    const texto = gerarTermoParceria({
-      parceriaId: parceria.id,
-      matchId: id,
-      score: match.score,
-      proponente: { nome: cor(proponente)?.full_name || 'Corretor', creci: cor(proponente)?.creci || null, aceiteEm: aceiteDe(proponente) },
-      receptor: { nome: cor(receptor)?.full_name || 'Corretor', creci: cor(receptor)?.creci || null, aceiteEm: aceiteDe(receptor) },
-      imovel: { titulo: imDet?.titulo || null, tipo: imDet?.tipo_imovel || null, bairro: imDet?.bairro || null, cidade: imDet?.cidade || null, negocio: imDet?.tipo_negocio || null },
-      comissaoSplit: match.comissao_split || (upd.comissao_split as string) || '50/50',
-      responsavel: match.responsavel_atend || (upd.responsavel_atend as string) || 'Proponente',
-      prazoDias: match.prazo_parceria_dias || (upd.prazo_parceria_dias as number) || 30,
-      observacoes: match.obs_parceria || (upd.obs_parceria as string) || null,
-      geradoEm,
-    })
-    await admin.from('parcerias').update({
-      termo_texto: texto,
-      term_hash: hashTermo(texto),
-      term_generated_at: geradoEm,
-      proponente_assinou_em: aceiteDe(proponente),
-      receptor_assinou_em: aceiteDe(receptor),
-    }).eq('id', parceria.id)
+    await salvarTermoParceria(admin, parceria.id)
   } catch (e) {
     console.error('[aceitar] termo:', e)
   }
