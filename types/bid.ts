@@ -1,7 +1,9 @@
 export type ImovelStatus = 'aguardando_assinatura' | 'disponivel' | 'ativo' | 'pausado' | 'negociacao' | 'concluido'
 export type MatchStatus = 'pendente' | 'aceito' | 'recusado'
 export type MatchTipo = 'externo' | 'interno'
-export type KanbanColuna = 'Parceria Ativa' | 'Visita Agendada' | 'Proposta Enviada' | 'Negociação' | 'Doc & Jurídico' | 'Concluído'
+// Etapas do PRD 7.1 — fonte unica em lib/kanban.ts
+import type { Etapa } from '@/lib/kanban'
+export type KanbanColuna = Etapa
 
 export interface Corretor {
   id: string

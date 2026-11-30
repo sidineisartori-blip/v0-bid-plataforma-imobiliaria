@@ -4,28 +4,12 @@ import { useState, useOptimistic } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import ModalCard from './ModalCard'
+import { ETAPAS, ETAPA_DICA, ETAPA_FINAL, normalizarEtapa, type Etapa } from '@/lib/kanban'
 import ModalAddCard from './ModalAddCard'
 import { ToastContainer, useToastSimples } from '@/components/ui/ToastSimples'
 
-const COLUNAS = [
-  'Parceria Ativa',
-  'Visita Agendada',
-  'Proposta Enviada',
-  'Negociacao',
-  'Doc & Juridico',
-  'Concluido',
-] as const
-
-type Coluna = typeof COLUNAS[number]
-
-const COLUNA_DICA: Record<string, string> = {
-  'Parceria Ativa':   'Arraste para avançar a negociação',
-  'Visita Agendada':  'Visita confirmada com o cliente',
-  'Proposta Enviada': 'Aguardando retorno do cliente',
-  'Negociacao':       'Em processo de negociação de valores',
-  'Doc & Juridico':   'Documentação em andamento',
-  'Concluido':        'Negócio fechado!',
-}
+const COLUNAS = ETAPAS
+const COLUNA_DICA = ETAPA_DICA
 
 interface Negociacao {
   id: string
@@ -82,7 +66,7 @@ function diasSemAtualizar(card: Negociacao) {
 }
 
 function isParado(card: Negociacao) {
-  return diasSemAtualizar(card) >= 15 && card.coluna !== 'Concluido'
+  return diasSemAtualizar(card) >= 15 && normalizarEtapa(card.coluna) !== ETAPA_FINAL
 }
 
 export default function CRMClient({ negociacoes, corretorId }: CRMClientProps) {
@@ -101,29 +85,28 @@ export default function CRMClient({ negociacoes, corretorId }: CRMClientProps) {
 
   const cardosParados = negociacoes.filter(isParado)
 
-  async function handleDragDrop(cardId: string, novaColuna: string) {
+  async function handleDragDrop(cardId: string, novaColuna: Etapa) {
     const card = negociacoes.find((n) => n.id === cardId)
-    if (!card || card.coluna === novaColuna) return
+    if (!card || normalizarEtapa(card.coluna) === novaColuna) return
 
     updateOptimistic({ id: cardId, coluna: novaColuna })
     setDragSobre(null)
 
-    await supabase.from('negociacao_historico').insert({
-      negociacao_id: cardId,
-      coluna_anterior: card.coluna,
-      coluna_nova: novaColuna,
-      movido_por: corretorId,
+    // Servidor move a negociacao dos dois corretores e, em Fechamento,
+    // inativa o imovel (PRD 7.1 / 9.2)
+    const res = await fetch(`/api/negociacoes/${cardId}/mover`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ etapa: novaColuna }),
     })
-    const { error } = await supabase
-      .from('negociacoes')
-      .update({ coluna: novaColuna, updated_at: new Date().toISOString() })
-      .eq('id', cardId)
+    const j = await res.json().catch(() => ({}))
 
-    if (error) {
-      addToast('erro', 'Erro ao mover card', error.message)
+    if (!res.ok) {
+      addToast('erro', 'Erro ao mover card', j.error || 'Tente novamente')
     } else {
       const titulo = getCardTitulo(card)
-      addToast('sucesso', `Movido para ${novaColuna}`, titulo.length > 40 ? titulo.slice(0, 40) + '…' : titulo)
+      const extra = j.imovelInativado ? ' · imóvel inativado' : ''
+      addToast('sucesso', `Movido para ${novaColuna}${extra}`, titulo.length > 40 ? titulo.slice(0, 40) + '…' : titulo)
     }
     router.refresh()
   }
@@ -151,7 +134,7 @@ export default function CRMClient({ negociacoes, corretorId }: CRMClientProps) {
           </h1>
           <p className="text-sm mt-0.5" style={{ color: 'var(--color-muted)' }}>
             {negociacoes.length} negociação(ões) ·{' '}
-            {negociacoes.filter(c => c.coluna === 'Concluido').length} concluídas
+            {negociacoes.filter(c => normalizarEtapa(c.coluna) === ETAPA_FINAL).length} concluídas
           </p>
         </div>
         <button
@@ -195,7 +178,7 @@ export default function CRMClient({ negociacoes, corretorId }: CRMClientProps) {
           minWidth: '1100px',
         }}>
           {COLUNAS.map((coluna) => {
-            const cards = optimisticNeg.filter((n: Negociacao) => n.coluna === coluna)
+            const cards = optimisticNeg.filter((n: Negociacao) => normalizarEtapa(n.coluna) === coluna)
             const isDragTarget = dragSobre === coluna
             return (
               <div

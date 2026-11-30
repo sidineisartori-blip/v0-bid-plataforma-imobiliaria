@@ -46,14 +46,8 @@ export const TIPO_IMOVEL_OPTIONS = [
   'Studio',
 ]
 
-export const KANBAN_COLUNAS = [
-  'Parceria Ativa',
-  'Visita Agendada',
-  'Proposta Enviada',
-  'Negociação',
-  'Doc & Jurídico',
-  'Concluído',
-] as const
+// Etapas do kanban (PRD 7.1) — fonte unica em lib/kanban.ts
+export { ETAPAS as KANBAN_COLUNAS } from './kanban'
 
 export function getImovelEmoji(tipo: string): string {
   if (tipo.toLowerCase().includes('apart') || tipo.toLowerCase().includes('flat') || tipo.toLowerCase().includes('studio')) return '🏢'

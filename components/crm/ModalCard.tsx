@@ -3,15 +3,9 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { ETAPAS, normalizarEtapa } from '@/lib/kanban'
 
-const COLUNAS = [
-  'Parceria Ativa',
-  'Visita Agendada',
-  'Proposta Enviada',
-  'Negociacao',
-  'Doc & Juridico',
-  'Concluido',
-] as const
+const COLUNAS = ETAPAS
 
 const CHECKLIST_ITEMS = [
   'Matricula atualizada do imovel',
@@ -54,11 +48,13 @@ export default function ModalCard({ card, corretorId, onClose }: ModalCardProps)
   const router = useRouter()
   const supabase = createClient()
 
-  const [novaColuna, setNovaColuna] = useState(card.coluna)
+  const [novaColuna, setNovaColuna] = useState<string>(normalizarEtapa(card.coluna))
   const [checklist, setChecklist] = useState<boolean[]>(new Array(CHECKLIST_ITEMS.length).fill(false))
   const [loading, setLoading] = useState(false)
 
-  const isDocJuridico = novaColuna === 'Doc & Juridico'
+  const etapaAtual = normalizarEtapa(card.coluna)
+  // Checklist de documentacao fica na etapa Proposta (PRD 7.1)
+  const isDocJuridico = novaColuna === 'Proposta'
   const todosMarcados = checklist.every(Boolean)
 
   const imovelTitulo =
@@ -78,19 +74,20 @@ export default function ModalCard({ card, corretorId, onClose }: ModalCardProps)
       : card.parceria?.corretor_proponente_id
 
   async function handleMover() {
-    if (novaColuna === card.coluna) return
+    if (novaColuna === etapaAtual) return
     setLoading(true)
     try {
-      await supabase.from('negociacao_historico').insert({
-        negociacao_id: card.id,
-        coluna_anterior: card.coluna,
-        coluna_nova: novaColuna,
-        movido_por: corretorId,
+      // Servidor move a negociacao dos dois corretores (kanban espelhado)
+      const res = await fetch(`/api/negociacoes/${card.id}/mover`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ etapa: novaColuna }),
       })
-      await supabase
-        .from('negociacoes')
-        .update({ coluna: novaColuna, updated_at: new Date().toISOString() })
-        .eq('id', card.id)
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}))
+        alert(j.error || 'Não foi possível mover a negociação.')
+        return
+      }
       router.refresh()
       onClose()
     } finally {
@@ -199,7 +196,7 @@ export default function ModalCard({ card, corretorId, onClose }: ModalCardProps)
         {/* Mover para Coluna */}
         <div>
           <label className="block text-[11px] font-medium mb-2" style={{ color: 'var(--color-muted)' }}>
-            Mover para Coluna
+            Etapa (vale para os dois corretores)
           </label>
           <div className="flex items-center gap-2">
             <select
@@ -218,11 +215,11 @@ export default function ModalCard({ card, corretorId, onClose }: ModalCardProps)
             </select>
             <button
               onClick={handleMover}
-              disabled={loading || novaColuna === card.coluna}
+              disabled={loading || novaColuna === etapaAtual}
               className="px-4 py-2 text-sm rounded-sm font-medium transition-colors"
               style={{
-                backgroundColor: novaColuna === card.coluna ? 'rgba(201,168,76,0.2)' : 'var(--color-gold)',
-                color: novaColuna === card.coluna ? 'var(--color-muted)' : 'var(--color-dark)',
+                backgroundColor: novaColuna === etapaAtual ? 'rgba(201,168,76,0.2)' : 'var(--color-gold)',
+                color: novaColuna === etapaAtual ? 'var(--color-muted)' : 'var(--color-dark)',
               }}
             >
               Mover
@@ -230,11 +227,23 @@ export default function ModalCard({ card, corretorId, onClose }: ModalCardProps)
           </div>
         </div>
 
-        {/* Checklist Doc & Juridico */}
+        {card.parceria?.id && (
+          <a
+            href={`/imprimir/termo/${card.parceria.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[12px] underline"
+            style={{ color: 'var(--color-gold)' }}
+          >
+            Ver termo de parceria
+          </a>
+        )}
+
+        {/* Checklist de documentacao */}
         {isDocJuridico && (
           <div>
             <p className="text-[11px] font-medium mb-3" style={{ color: 'var(--color-muted)' }}>
-              Checklist — Doc & Juridico
+              Checklist de documentação
             </p>
             <div className="flex flex-col gap-2">
               {CHECKLIST_ITEMS.map((item, i) => (
@@ -269,17 +278,20 @@ export default function ModalCard({ card, corretorId, onClose }: ModalCardProps)
 
         {/* Footer */}
         <div className="flex items-center justify-between pt-2 border-t" style={{ borderColor: 'var(--color-dark-3)' }}>
-          <button
-            onClick={handleRemover}
-            disabled={loading}
-            className="text-[12px] px-3 py-1.5 rounded-sm border transition-colors"
-            style={{
-              borderColor: 'var(--color-red)',
-              color: 'var(--color-red)',
-            }}
-          >
-            Remover card
-          </button>
+          {/* Card de parceria e espelhado nos dois corretores: nao pode sumir de um lado so */}
+          {!card.parceria?.id ? (
+            <button
+              onClick={handleRemover}
+              disabled={loading}
+              className="text-[12px] px-3 py-1.5 rounded-sm border transition-colors"
+              style={{
+                borderColor: 'var(--color-red)',
+                color: 'var(--color-red)',
+              }}
+            >
+              Remover card
+            </button>
+            ) : <span />}
           <button
             onClick={onClose}
             className="text-[12px] px-3 py-1.5 rounded-sm border transition-colors"

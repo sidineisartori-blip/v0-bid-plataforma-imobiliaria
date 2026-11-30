@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { usuarioDaRequisicao, clienteAdmin, matchComLados } from '@/lib/supabase/rota'
+import { ETAPA_INICIAL, chaveEtapa } from '@/lib/kanban'
+import { gerarTermoParceria, hashTermo } from '@/lib/termo'
 
 export const dynamic = 'force-dynamic'
 
@@ -47,7 +49,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const aceiteImovel = (upd.aceite_imovel_em as string) || match.aceite_imovel_em
   const aceiteSol = (upd.aceite_solicitacao_em as string) || match.aceite_solicitacao_em
   const ambos = !!aceiteImovel && !!aceiteSol
-  if (ambos) upd.status = 'aceito'
+  if (ambos) {
+    upd.status = 'aceito'
+    upd.partnership_status = 'aceito'
+    upd.kanban_stage = chaveEtapa(ETAPA_INICIAL)
+  }
 
   // .eq('status','pendente') evita criar parceria duas vezes em cliques simultaneos
   const { data: atualizado, error: updErr } = await admin
@@ -99,14 +105,47 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   }
 
   const donos = [...new Set([proponente, receptor])]
-  await admin.from('negociacoes').insert(donos.map((c) => ({ parceria_id: parceria.id, coluna: 'Parceria Ativa', corretor_id: c })))
+  await admin.from('negociacoes').insert(donos.map((c) => ({ parceria_id: parceria.id, coluna: ETAPA_INICIAL, corretor_id: c })))
+
+  // Termo de parceria automatico (PRD 7.1), congelado com hash
+  try {
+    const [{ data: cors }, { data: imDet }] = await Promise.all([
+      admin.from('corretores').select('id, full_name, creci').in('id', donos),
+      admin.from('imoveis').select('titulo, tipo_imovel, bairro, cidade, tipo_negocio').eq('id', im.id).maybeSingle(),
+    ])
+    const cor = (cid: string) => (cors || []).find((c) => c.id === cid)
+    const aceiteDe = (cid: string) => (cid === im.corretor_id ? aceiteImovel : aceiteSol) as string
+    const geradoEm = new Date().toISOString()
+    const texto = gerarTermoParceria({
+      parceriaId: parceria.id,
+      matchId: id,
+      score: match.score,
+      proponente: { nome: cor(proponente)?.full_name || 'Corretor', creci: cor(proponente)?.creci || null, aceiteEm: aceiteDe(proponente) },
+      receptor: { nome: cor(receptor)?.full_name || 'Corretor', creci: cor(receptor)?.creci || null, aceiteEm: aceiteDe(receptor) },
+      imovel: { titulo: imDet?.titulo || null, tipo: imDet?.tipo_imovel || null, bairro: imDet?.bairro || null, cidade: imDet?.cidade || null, negocio: imDet?.tipo_negocio || null },
+      comissaoSplit: match.comissao_split || (upd.comissao_split as string) || '50/50',
+      responsavel: match.responsavel_atend || (upd.responsavel_atend as string) || 'Proponente',
+      prazoDias: match.prazo_parceria_dias || (upd.prazo_parceria_dias as number) || 30,
+      observacoes: match.obs_parceria || (upd.obs_parceria as string) || null,
+      geradoEm,
+    })
+    await admin.from('parcerias').update({
+      termo_texto: texto,
+      term_hash: hashTermo(texto),
+      term_generated_at: geradoEm,
+      proponente_assinou_em: aceiteDe(proponente),
+      receptor_assinou_em: aceiteDe(receptor),
+    }).eq('id', parceria.id)
+  } catch (e) {
+    console.error('[aceitar] termo:', e)
+  }
 
   if (outroId) {
     await admin.from('notificacoes').insert({
       corretor_id: outroId,
       tipo: 'parceria',
       titulo: 'Parceria confirmada!',
-      mensagem: `Os dois lados aceitaram o match "${titulo}". Os dados foram liberados e a negociação está no CRM.`,
+      mensagem: `Os dois lados aceitaram o match "${titulo}". Os dados foram liberados, o termo de parceria foi gerado e a negociação está no CRM.`,
       rota: '/crm',
       lida: false,
     })

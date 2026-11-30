@@ -2,16 +2,10 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { ETAPAS, ETAPA_INICIAL } from '@/lib/kanban'
 import { createClient } from '@/lib/supabase/client'
 
-const COLUNAS = [
-  'Parceria Ativa',
-  'Visita Agendada',
-  'Proposta Enviada',
-  'Negociacao',
-  'Doc & Juridico',
-  'Concluido',
-] as const
+const COLUNAS = ETAPAS
 
 interface ModalAddCardProps {
   corretorId: string
@@ -22,7 +16,7 @@ export default function ModalAddCard({ corretorId, onClose }: ModalAddCardProps)
   const router = useRouter()
   const supabase = createClient()
 
-  const [coluna, setColuna] = useState<string>('Parceria Ativa')
+  const [coluna, setColuna] = useState<string>(ETAPA_INICIAL)
   const [titulo, setTitulo] = useState('')
   const [detalhe, setDetalhe] = useState('')
   const [loading, setLoading] = useState(false)

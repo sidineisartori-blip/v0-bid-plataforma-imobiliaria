@@ -1,3 +1,4 @@
+import { ETAPAS } from './kanban'
 // Labels centralizados com acentuação correta para todo o sistema
 export const LABELS = {
   // Navegação
@@ -24,14 +25,7 @@ export const LABELS = {
   erp: 'ERP Imobiliária',
 
   // Status Kanban
-  colunas: [
-    'Parceria Ativa',
-    'Visita Agendada',
-    'Proposta Enviada',
-    'Negociação',
-    'Doc & Jurídico',
-    'Concluído',
-  ] as const,
+  colunas: ETAPAS,
 
   // Status imóvel
   ativo: 'Ativo',

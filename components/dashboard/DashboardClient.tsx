@@ -4,6 +4,7 @@ import React, { useMemo } from 'react'
 import Link from 'next/link'
 import type { Corretor, Imovel, Solicitacao, Match, Negociacao } from '@/types/bid'
 import { formatCurrency, STATUS_LABELS, STATUS_COLORS, STATUS_COLOR_FALLBACK, KANBAN_COLUNAS, getImovelEmoji } from '@/lib/format'
+import { normalizarEtapa, ETAPA_FINAL } from '@/lib/kanban'
 import { calcReajuste, calcVencimento } from '@/lib/vencimento'
 
 interface ContratoResumido {
@@ -61,7 +62,7 @@ export default function DashboardClient({
   const matchesInternos  = matches.filter((m) => m.tipo === 'interno')
 
   const negociacoesPorColuna = KANBAN_COLUNAS.reduce<Record<string, Negociacao[]>>(
-    (acc, col) => { acc[col] = negociacoes.filter((n) => n.coluna === col); return acc }, {}
+    (acc, col) => { acc[col] = negociacoes.filter((n) => normalizarEtapa(n.coluna) === col); return acc }, {}
   )
 
   // Alertas de ERP
@@ -192,7 +193,7 @@ export default function DashboardClient({
 
         {/* Negociações paradas */}
         {negociacoes
-          .filter((n) => Math.floor((Date.now() - new Date(n.updated_at).getTime()) / 86400000) >= 15 && n.coluna !== 'Concluído')
+          .filter((n) => Math.floor((Date.now() - new Date(n.updated_at).getTime()) / 86400000) >= 15 && normalizarEtapa(n.coluna) !== ETAPA_FINAL)
           .map((neg) => {
             const dias = Math.floor((Date.now() - new Date(neg.updated_at).getTime()) / 86400000)
             const titulo = (neg as any).parceria?.match?.imovel?.titulo || `Negociação #${neg.parceria_id.slice(0, 6)}`
@@ -200,7 +201,7 @@ export default function DashboardClient({
               <AlertaBanner key={neg.id}
                 cor="#E05C5C" bg="rgba(224,92,92,0.06)" border="rgba(224,92,92,0.2)"
                 href="/crm" cta="Ver Card"
-                texto={<><strong>{titulo} — {neg.coluna}</strong> sem atualização há {dias} dias.</>}
+                texto={<><strong>{titulo} — {normalizarEtapa(neg.coluna)}</strong> sem atualização há {dias} dias.</>}
               />
             )
           })}
