@@ -31,16 +31,23 @@ export default async function ChatPage() {
     .eq('corretor_id', user.id)
     .order('updated_at', { ascending: false })
 
-  const negIds = negociacoes?.map((n: { id: string }) => n.id) || []
+  // Mensagens sao da parceria (os dois corretores conversam nela); mapeia
+  // de volta para a negociacao deste corretor para o contador de nao lidas.
+  const negPorParceria = new Map<string, string>()
+  for (const n of (negociacoes || []) as unknown as { id: string; parceria: { id: string } | null }[]) {
+    if (n.parceria?.id) negPorParceria.set(n.parceria.id, n.id)
+  }
+  const parceriaIds = [...negPorParceria.keys()]
 
-  const { data: naoLidas } = negIds.length
+  const { data: brutas } = parceriaIds.length
     ? await supabase
         .from('mensagens')
-        .select('negociacao_id')
-        .in('negociacao_id', negIds)
+        .select('parceria_id')
+        .in('parceria_id', parceriaIds)
         .eq('lida', false)
         .neq('remetente_id', user.id)
     : { data: [] }
+  const naoLidas = (brutas || []).map((m: { parceria_id: string }) => ({ negociacao_id: negPorParceria.get(m.parceria_id) || '' }))
 
   return (
     <ChatClient

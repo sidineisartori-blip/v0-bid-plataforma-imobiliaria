@@ -19,7 +19,13 @@ export interface Mensagem {
   }
 }
 
-export function useChat(negociacaoId: string | null, corretorId: string) {
+// Cada corretor tem sua propria linha em negociacoes, entao a conversa e
+// identificada pela parceria (compartilhada pelos dois lados). Sem parceria,
+// cai para a negociacao.
+export function useChat(negociacaoId: string | null, corretorId: string, parceriaId?: string | null) {
+  const chave: [string, string] | null = parceriaId
+    ? ['parceria_id', parceriaId]
+    : negociacaoId ? ['negociacao_id', negociacaoId] : null
   const [mensagens, setMensagens] = useState<Mensagem[]>([])
   const [loading, setLoading] = useState(true)
   const supabase = createClient()
@@ -30,7 +36,8 @@ export function useChat(negociacaoId: string | null, corretorId: string) {
   }, [mensagens])
 
   useEffect(() => {
-    if (!negociacaoId) return
+    if (!negociacaoId || !chave) return
+    const [campo, valor] = chave
     setLoading(true)
     setMensagens([])
 
@@ -38,7 +45,7 @@ export function useChat(negociacaoId: string | null, corretorId: string) {
       const { data } = await supabase
         .from('mensagens')
         .select('*, remetente:corretores(id, full_name, avatar_url)')
-        .eq('negociacao_id', negociacaoId)
+        .eq(campo, valor)
         .order('created_at', { ascending: true })
 
       setMensagens((data as Mensagem[]) || [])
@@ -47,7 +54,7 @@ export function useChat(negociacaoId: string | null, corretorId: string) {
       await supabase
         .from('mensagens')
         .update({ lida: true, lida_em: new Date().toISOString() })
-        .eq('negociacao_id', negociacaoId)
+        .eq(campo, valor)
         .neq('remetente_id', corretorId)
         .eq('lida', false)
     }
@@ -55,14 +62,14 @@ export function useChat(negociacaoId: string | null, corretorId: string) {
     load()
 
     const channel = supabase
-      .channel('chat:' + negociacaoId)
+      .channel('chat:' + valor)
       .on(
         'postgres_changes',
         {
           event: 'INSERT',
           schema: 'public',
           table: 'mensagens',
-          filter: `negociacao_id=eq.${negociacaoId}`,
+          filter: `${campo}=eq.${valor}`,
         },
         (payload) => {
           setMensagens((prev) => {
@@ -93,7 +100,8 @@ export function useChat(negociacaoId: string | null, corretorId: string) {
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [negociacaoId, corretorId])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [negociacaoId, corretorId, parceriaId])
 
   const enviar = useCallback(
     async (conteudo: string, parceriaId: string) => {

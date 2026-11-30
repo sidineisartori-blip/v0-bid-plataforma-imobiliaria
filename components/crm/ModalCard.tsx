@@ -101,10 +101,13 @@ export default function ModalCard({ card, corretorId, onClose }: ModalCardProps)
   async function handleConcluir() {
     setLoading(true)
     try {
-      await supabase
-        .from('negociacoes')
-        .update({ coluna: 'Concluido', updated_at: new Date().toISOString() })
-        .eq('id', card.id)
+      // Servidor conclui os dois lados e inativa o imovel (PRD 9.2)
+      const res = await fetch(`/api/negociacoes/${card.id}/concluir`, { method: 'POST' })
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}))
+        alert(j.error || 'Não foi possível concluir a negociação.')
+        return
+      }
       router.refresh()
       onClose()
     } finally {

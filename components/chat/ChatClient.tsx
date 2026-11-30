@@ -86,7 +86,8 @@ export default function ChatClient({ negociacoes, naoLidas, corretorId }: ChatCl
 
   const { mensagens, loading, enviar, fixar, endRef } = useChat(
     negociacaoAtiva?.id || null,
-    corretorId
+    corretorId,
+    parceriaId || null
   )
 
   const naoLidasMap: Record<string, number> = {}
