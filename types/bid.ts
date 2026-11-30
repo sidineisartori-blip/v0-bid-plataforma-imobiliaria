@@ -44,6 +44,9 @@ export interface Imovel {
   image_urls: string[]
   status: ImovelStatus
   aceita_animal: boolean
+  piscina?: boolean
+  mobiliado?: boolean
+  tem_quintal?: boolean
   lancamento: boolean
   publico_no_site: boolean
   matching_ativo: boolean
@@ -84,6 +87,10 @@ export interface Solicitacao {
   tipo_imovel: string
   cidade: string
   bairro_desejado: string | null
+  bairros_desejados?: string[] | null
+  quer_piscina?: boolean
+  quer_mobiliado?: boolean
+  quer_quintal?: boolean
   quartos: number | null
   banheiros: number | null
   vagas: number

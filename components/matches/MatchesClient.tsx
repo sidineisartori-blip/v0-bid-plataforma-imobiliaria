@@ -23,6 +23,8 @@ interface MatchItem {
   score: number
   tipo: 'externo' | 'interno'
   status: 'pendente' | 'aceito' | 'recusado'
+  aceite_imovel_em?: string | null
+  aceite_solicitacao_em?: string | null
   imovel?: {
     id?: string
     titulo?: string
@@ -94,66 +96,36 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
     return id ? corretorMap[id] || null : null
   }
 
+  // Aceite mutuo (PRD 4.2): cada lado aceita; dados so liberam quando os dois aceitam
+  function meuAceite(m: MatchItem) {
+    return (m.imovel?.corretor_id === corretorId && !!m.aceite_imovel_em) ||
+      (m.solicitacao?.corretor_id === corretorId && !!m.aceite_solicitacao_em)
+  }
+  function outroAceitou(m: MatchItem) {
+    return !meuAceite(m) && (!!m.aceite_imovel_em || !!m.aceite_solicitacao_em)
+  }
+
   async function handleRecusar(matchId: string) {
     setLoading(matchId)
-    const { error } = await supabase.from('matches').update({ status: 'recusado' }).eq('id', matchId)
+    const res = await fetch(`/api/matches/${matchId}/recusar`, { method: 'POST' })
     setLoading(null)
     setConfirmarRecusar(null)
-    if (error) { addToast('erro', 'Erro ao recusar match') }
+    if (!res.ok) { addToast('erro', 'Erro ao recusar match') }
     else { addToast('info', 'Match recusado') }
     router.refresh()
   }
 
   async function handleIniciarAtendimento(match: MatchItem) {
     setLoading(match.id)
-
     try {
-      // 1. Marca match como aceito
-      const { error: matchErr } = await supabase
-        .from('matches')
-        .update({ status: 'aceito' })
-        .eq('id', match.id)
-      if (matchErr) throw matchErr
-
-      // 2. Identifica os dois corretores envolvidos
-      const proponenteId = corretorId
-      const receptorId =
-        match.imovel?.corretor_id === corretorId
-          ? match.solicitacao?.corretor_id
-          : match.imovel?.corretor_id
-
-      if (!receptorId) throw new Error('Corretor receptor não identificado')
-
-      // 3. Cria parceria (match interno = mesmo corretor dos dois lados,
-      //    proponente = quem clicou, receptor = o outro lado da carteira)
-      const { data: parceria, error: parceriaErr } = await supabase
-        .from('parcerias')
-        .insert({
-          match_id: match.id,
-          corretor_proponente_id: proponenteId,
-          corretor_receptor_id: receptorId,
-          comissao_split: '50/50',
-          responsavel_atendimento: 'Proponente',
-          prazo_dias: 30,
-          status: 'ativa',
-          dados_liberados: true,
-          is_partnership: true,
-        })
-        .select()
-        .single()
-      if (parceriaErr) throw parceriaErr
-
-      // 4. Cria negociação para AMBOS os corretores (com parceria_id e corretor_id)
-      const { error: negErr } = await supabase.from('negociacoes').insert([
-        { parceria_id: parceria.id, coluna: 'Parceria Ativa', corretor_id: proponenteId },
-        { parceria_id: parceria.id, coluna: 'Parceria Ativa', corretor_id: receptorId },
-      ])
-      if (negErr) throw negErr
-
-      addToast('sucesso', 'Parceria criada!', 'A negociação foi iniciada no CRM Kanban.')
+      const res = await fetch(`/api/matches/${match.id}/aceitar`, { method: 'POST' })
+      const j = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(j.error || 'Erro ao aceitar')
+      if (j.status === 'aceito') addToast('sucesso', 'Parceria criada!', 'A negociação foi iniciada no CRM Kanban.')
+      else addToast('info', 'Aceite registrado', 'Os dados serão liberados quando o outro corretor aceitar.')
     } catch (err) {
-      console.error('Erro ao iniciar atendimento:', err)
-      addToast('erro', 'Erro ao iniciar atendimento', String(err))
+      console.error('Erro ao aceitar match:', err)
+      addToast('erro', 'Erro ao aceitar match', String(err instanceof Error ? err.message : err))
     } finally {
       setLoading(null)
       router.refresh()
@@ -342,7 +314,20 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
 
                   {match.status === 'pendente' && (
                     <div className="flex items-center gap-2">
-                      {match.tipo === 'externo' ? (
+                      {match.tipo === 'externo' && meuAceite(match) ? (
+                        <span className="text-[12px] px-3 py-1.5" style={{ color: 'var(--color-muted)' }}>
+                          Aguardando o parceiro aceitar
+                        </span>
+                      ) : match.tipo === 'externo' && outroAceitou(match) ? (
+                        <button
+                          onClick={() => handleIniciarAtendimento(match)}
+                          disabled={loading === match.id}
+                          className="text-[12px] px-3 py-1.5 rounded-sm font-medium transition-colors"
+                          style={{ backgroundColor: 'var(--color-green)', color: '#fff' }}
+                        >
+                          {loading === match.id ? 'Aguarde...' : 'Aceitar parceria'}
+                        </button>
+                      ) : match.tipo === 'externo' ? (
                         <button
                           onClick={() => setModalMatch(match)}
                           disabled={loading === match.id}

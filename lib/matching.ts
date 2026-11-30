@@ -29,6 +29,7 @@ export interface ImovelMatch {
   piscina?: boolean | null
   mobiliado?: boolean | null
   quintal?: boolean | null
+  tem_quintal?: boolean | null
 }
 
 export interface SolicitacaoMatch {
@@ -109,7 +110,7 @@ export function calcularMatch(imovel: ImovelMatch, sol: SolicitacaoMatch): { sco
 
   if (!sol.quer_piscina || imovel.piscina) d.extras += 5
   if (!sol.quer_mobiliado || imovel.mobiliado) d.extras += 5
-  if (!sol.quer_quintal || imovel.quintal) d.extras += 5
+  if (!sol.quer_quintal || imovel.quintal || imovel.tem_quintal) d.extras += 5
 
   const score = d.preco + d.quartos + d.banheiros + d.bairro + d.extras
   return { score, detalhe: d }
@@ -136,7 +137,7 @@ const CAMPOS_SOLICITACAO_PUBLICOS = [
 const CAMPOS_IMOVEL_PUBLICOS = [
   'id', 'corretor_id', 'titulo', 'tipo_negocio', 'tipo_imovel', 'cidade', 'bairro', 'estado',
   'quartos', 'banheiros', 'vagas', 'area_total', 'valor', 'valor_aluguel', 'image_urls',
-  'aceita_animal', 'piscina', 'mobiliado', 'quintal', 'status', 'created_at',
+  'aceita_animal', 'piscina', 'mobiliado', 'quintal', 'tem_quintal', 'status', 'created_at',
 ] as const
 
 function pick<T extends Record<string, unknown>>(obj: T, campos: readonly string[]) {

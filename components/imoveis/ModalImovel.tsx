@@ -70,6 +70,9 @@ type FormData = {
   area_total: string
   valor: string
   aceita_animal: boolean
+  piscina: boolean
+  mobiliado: boolean
+  tem_quintal: boolean
   lancamento: boolean
   publico_no_site: boolean
   // Proprietário
@@ -164,6 +167,9 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
     area_total: imovel?.area_total?.toString() || '',
     valor: imovel?.valor?.toString() || '',
     aceita_animal: imovel?.aceita_animal || false,
+    piscina: imovel?.piscina || false,
+    mobiliado: imovel?.mobiliado || false,
+    tem_quintal: imovel?.tem_quintal || false,
     lancamento: imovel?.lancamento || false,
     publico_no_site: imovel?.publico_no_site || false,
     prop_nome: imovel?.prop_nome || '',
@@ -316,6 +322,9 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
       area_total: form.area_total ? parseFloat(form.area_total) : null,
       valor: parseFloat(form.valor || '0'),
       aceita_animal: form.aceita_animal,
+      piscina: form.piscina,
+      mobiliado: form.mobiliado,
+      tem_quintal: form.tem_quintal,
       lancamento: form.lancamento,
       publico_no_site: form.publico_no_site,
       matching_ativo: imovel?.matching_ativo ?? false,
@@ -1085,6 +1094,31 @@ Plataforma BID | bid.app.br`
             <div>
               <label style={labelStyle}>Visível no Site?</label>
               <select style={inputStyle} value={form.publico_no_site ? 'true' : 'false'} onChange={(e) => set('publico_no_site', e.target.value === 'true')}>
+                <option value="false">Não</option>
+                <option value="true">Sim</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Extras usados no match (PRD 4.1) */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+            <div>
+              <label style={labelStyle}>Piscina?</label>
+              <select style={inputStyle} value={form.piscina ? 'true' : 'false'} onChange={(e) => set('piscina', e.target.value === 'true')}>
+                <option value="false">Não</option>
+                <option value="true">Sim</option>
+              </select>
+            </div>
+            <div>
+              <label style={labelStyle}>Mobiliado?</label>
+              <select style={inputStyle} value={form.mobiliado ? 'true' : 'false'} onChange={(e) => set('mobiliado', e.target.value === 'true')}>
+                <option value="false">Não</option>
+                <option value="true">Sim</option>
+              </select>
+            </div>
+            <div>
+              <label style={labelStyle}>Quintal?</label>
+              <select style={inputStyle} value={form.tem_quintal ? 'true' : 'false'} onChange={(e) => set('tem_quintal', e.target.value === 'true')}>
                 <option value="false">Não</option>
                 <option value="true">Sim</option>
               </select>

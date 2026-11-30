@@ -62,64 +62,20 @@ export default function ModalParceria({ match, parceiro, corretorId, onClose }: 
     setLoading(true)
     setError(null)
     try {
-      await supabase
-        .from('matches')
-        .update({
-          status: 'aceito',
-          comissao_split: comissao,
-          responsavel_atend: responsavel,
-          prazo_parceria_dias: Number(prazo),
-          obs_parceria: obs,
-        })
-        .eq('id', match.id)
-
-      const { data: parceria, error: parceiroErr } = await supabase
-        .from('parcerias')
-        .insert({
-          match_id: match.id,
-          corretor_proponente_id: corretorId,
-          corretor_receptor_id: parceiroId,
+      // Aceite do meu lado com os termos propostos; os dados do cliente so
+      // sao liberados quando o parceiro tambem aceitar (PRD 4.2)
+      const res = await fetch(`/api/matches/${match.id}/aceitar`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           comissao_split: comissao,
           responsavel_atendimento: responsavel,
           prazo_dias: Number(prazo),
           observacoes: obs,
-          status: 'ativa',
-          dados_liberados: true,
-          is_partnership: true,
-        })
-        .select()
-        .single()
-
-      if (parceiroErr) throw parceiroErr
-
-      // Cria negociacao para AMBOS os corretores (proponente e receptor)
-      await supabase.from('negociacoes').insert([
-        {
-          parceria_id: parceria.id,
-          coluna: 'Parceria Ativa',
-          corretor_id: corretorId,
-        },
-        {
-          parceria_id: parceria.id,
-          coluna: 'Parceria Ativa',
-          corretor_id: parceiroId,
-        },
-      ])
-
-      // Notifica o receptor da proposta de parceria
-      const tituloImovel =
-        match.imovel?.titulo ||
-        `Solicitação de ${match.solicitacao?.cliente_nome || '—'}`
-      if (parceiroId) {
-        await supabase.from('notificacoes').insert({
-          corretor_id: parceiroId,
-          tipo: 'parceria',
-          titulo: 'Nova proposta de parceria',
-          mensagem: `Você recebeu uma proposta de parceria para "${tituloImovel}". Acesse Matches para aceitar ou recusar.`,
-          rota: '/matches',
-          lida: false,
-        })
-      }
+        }),
+      })
+      const j = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(j.error || 'Erro ao enviar proposta.')
 
       router.refresh()
       onClose()

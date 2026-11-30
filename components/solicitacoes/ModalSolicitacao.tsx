@@ -47,6 +47,10 @@ type FormData = {
   banheiros: string
   vagas: string
   tem_animal: boolean
+  bairros: string[]
+  quer_piscina: boolean
+  quer_mobiliado: boolean
+  quer_quintal: boolean
   prazo_fechar: string
   observacoes: string
 }
@@ -91,6 +95,12 @@ export default function ModalSolicitacao({
     banheiros: solicitacao?.banheiros?.toString() || '',
     vagas: solicitacao?.vagas?.toString() || '0',
     tem_animal: solicitacao?.tem_animal || false,
+    bairros: solicitacao?.bairros_desejados?.length
+      ? solicitacao.bairros_desejados
+      : (solicitacao?.bairro_desejado || '').split(/[,;]/).map((b) => b.trim()).filter(Boolean),
+    quer_piscina: solicitacao?.quer_piscina || false,
+    quer_mobiliado: solicitacao?.quer_mobiliado || false,
+    quer_quintal: solicitacao?.quer_quintal || false,
     prazo_fechar: solicitacao?.prazo_fechar || 'Sem prazo',
     observacoes: solicitacao?.observacoes || '',
   })
@@ -112,7 +122,7 @@ export default function ModalSolicitacao({
     } catch {
       // mantém a lista atual; ainda assim seleciona a cidade retornada
     }
-    setForm((prev) => ({ ...prev, cidade: cidade.name, bairro_desejado: '' }))
+    setForm((prev) => ({ ...prev, cidade: cidade.name, bairro_desejado: '', bairros: [] }))
     setShowNovaCidade(false)
   }
 
@@ -169,7 +179,12 @@ export default function ModalSolicitacao({
       tipo_negocio: form.tipo_negocio,
       tipo_imovel: form.tipo_imovel,
       cidade: form.cidade,
-      bairro_desejado: form.bairro_desejado || null,
+      // Varios bairros (PRD 4.1); o texto antigo guarda a lista para exibicao
+      bairros_desejados: form.bairros.length ? form.bairros : null,
+      bairro_desejado: form.bairros.length ? form.bairros.join(', ') : null,
+      quer_piscina: form.quer_piscina,
+      quer_mobiliado: form.quer_mobiliado,
+      quer_quintal: form.quer_quintal,
       valor_min: form.valor_min ? parseFloat(form.valor_min) : null,
       valor_max: form.valor_max ? parseFloat(form.valor_max) : null,
       quartos: form.quartos ? parseInt(form.quartos) : null,
@@ -407,7 +422,7 @@ export default function ModalSolicitacao({
                 required
                 style={inputStyle}
                 value={form.cidade}
-                onChange={(e) => setForm((prev) => ({ ...prev, cidade: e.target.value, bairro_desejado: '' }))}
+                onChange={(e) => setForm((prev) => ({ ...prev, cidade: e.target.value, bairro_desejado: '', bairros: [] }))}
               >
                 <option value="">Selecione...</option>
                 {cidadesList.map((c) => (
@@ -425,18 +440,61 @@ export default function ModalSolicitacao({
             </div>
             <div>
               <label style={labelStyle}>
-                Bairro desejado{' '}
-                <span style={{ color: '#5CB88A', fontSize: '10px' }}>+10pts no matching</span>
+                Bairros desejados{' '}
+                <span style={{ color: '#5CB88A', fontSize: '10px' }}>vazio = todos</span>
               </label>
+              {form.bairros.length > 0 && (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '6px' }}>
+                  {form.bairros.map((b) => (
+                    <button
+                      key={b}
+                      type="button"
+                      onClick={() => set('bairros', form.bairros.filter((x) => x !== b))}
+                      style={{ fontSize: '11px', padding: '3px 8px', borderRadius: '2px', border: '1px solid #2E2E30', background: 'rgba(201,168,76,0.12)', color: '#C9A84C', cursor: 'pointer' }}
+                      aria-label={`Remover bairro ${b}`}
+                    >
+                      {b} ×
+                    </button>
+                  ))}
+                </div>
+              )}
               <BairroCombobox
                 cityId={cityId}
                 value={form.bairro_desejado}
-                onChange={(name) => set('bairro_desejado', name)}
+                onChange={(name) => {
+                  if (name && !form.bairros.includes(name)) set('bairros', [...form.bairros, name])
+                  set('bairro_desejado', '')
+                }}
                 onError={setError}
                 disabledWhenNoCity
-                placeholder="Opcional"
+                placeholder={form.bairros.length ? 'Adicionar outro bairro' : 'Todos os bairros'}
                 inputStyle={inputStyle}
               />
+            </div>
+          </div>
+
+          {/* Extras usados no match (PRD 4.1): +5 cada quando atendido */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+            <div>
+              <label style={labelStyle}>Piscina</label>
+              <select style={inputStyle} value={form.quer_piscina ? 'true' : 'false'} onChange={(e) => set('quer_piscina', e.target.value === 'true')}>
+                <option value="false">Indiferente</option>
+                <option value="true">Exige</option>
+              </select>
+            </div>
+            <div>
+              <label style={labelStyle}>Mobiliado</label>
+              <select style={inputStyle} value={form.quer_mobiliado ? 'true' : 'false'} onChange={(e) => set('quer_mobiliado', e.target.value === 'true')}>
+                <option value="false">Indiferente</option>
+                <option value="true">Exige</option>
+              </select>
+            </div>
+            <div>
+              <label style={labelStyle}>Quintal</label>
+              <select style={inputStyle} value={form.quer_quintal ? 'true' : 'false'} onChange={(e) => set('quer_quintal', e.target.value === 'true')}>
+                <option value="false">Indiferente</option>
+                <option value="true">Exige</option>
+              </select>
             </div>
           </div>
 
@@ -500,8 +558,7 @@ export default function ModalSolicitacao({
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
               <label style={labelStyle}>
-                Tem Animal?{' '}
-                <span style={{ color: '#5CB88A', fontSize: '10px' }}>+10pts no matching</span>
+                Tem Animal?
               </label>
               <select style={inputStyle} value={form.tem_animal ? 'true' : 'false'} onChange={(e) => set('tem_animal', e.target.value === 'true')}>
                 <option value="false">Nao</option>
