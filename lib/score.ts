@@ -1,5 +1,6 @@
 import type { clienteAdmin } from '@/lib/supabase/rota'
 import { normalizar } from '@/lib/matching'
+import { areasDoCorretor, cidadePrincipal } from '@/lib/areas'
 
 type Admin = ReturnType<typeof clienteAdmin>
 
@@ -64,7 +65,7 @@ export async function recalcularScores(admin: Admin) {
   const desdeSlug = new Date(agora.getTime() - JANELA_LEADS_SLUG_DIAS * 86400000).toISOString()
 
   const [{ data: corretores }, { data: imoveis }, { data: sols }, { data: matches }, { data: notas }] = await Promise.all([
-    admin.from('corretores').select('id, city, strikes, leads_bloqueados_ate').eq('is_active', true),
+    admin.from('corretores').select('id, city, bairros_atuacao, areas_atuacao, strikes, leads_bloqueados_ate').eq('is_active', true),
     admin.from('imoveis').select('corretor_id, status, source, created_at'),
     admin.from('solicitacoes').select('corretor_id, status, source, created_at'),
     admin.from('matches').select('status, partnership_status, request_corretor_id, property_corretor_id'),
@@ -103,7 +104,7 @@ export async function recalcularScores(admin: Admin) {
   for (const c of corretores || []) {
     const v = porCorretor.get(c.id)
     const vol = (v?.ativos || 0) + (v?.slug || 0)
-    const k = normalizar(c.city)
+    const k = normalizar(cidadePrincipal(areasDoCorretor(c)))
     maxCidade.set(k, Math.max(maxCidade.get(k) || 0, vol))
   }
 
@@ -117,7 +118,7 @@ export async function recalcularScores(admin: Admin) {
 
     const r = calcularScoreCorretor({
       matchesParticipados: v.part, matchesAceitos: v.aceitos, fechamentos: v.fech,
-      ativos: v.ativos, leadsSlug: v.slug, maxVolumeCidade: maxCidade.get(normalizar(c.city)) || 0,
+      ativos: v.ativos, leadsSlug: v.slug, maxVolumeCidade: maxCidade.get(normalizar(cidadePrincipal(areasDoCorretor(c)))) || 0,
       notasClientes: v.notas, strikes, bloqueadoAte,
     }, agora)
 

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { areasDoCorretor, type AreaAtuacao } from '@/lib/areas'
 import { useRouter } from 'next/navigation'
 
 interface CorretorConfig {
@@ -24,6 +25,7 @@ interface CorretorConfig {
   linkedin: string | null
   facebook: string | null
   bairros_atuacao?: string[] | null
+  areas_atuacao?: AreaAtuacao[] | null
 }
 
 interface ImovelPrevia {
@@ -66,8 +68,13 @@ export default function SiteConfigClient({
   // Perfil
   const [bio, setBio] = useState(corretorInicial.bio || '')
   const [city, setCity] = useState(corretorInicial.city || '')
-  // Bairros de atuacao: usados na sugestao de gestor por proximidade (PRD 6.0.1)
-  const [bairrosAtuacao, setBairrosAtuacao] = useState((corretorInicial.bairros_atuacao || []).join(', '))
+  // Areas de atuacao (PRD 6.0.1): varias cidades, cada uma "cidade toda" ou bairros
+  const [areas, setAreas] = useState<{ cidade: string; toda: boolean; bairros: string }[]>(() => {
+    const a = areasDoCorretor(corretorInicial)
+    return a.length ? a.map((x) => ({ cidade: x.cidade, toda: x.toda, bairros: x.bairros.join(', ') })) : [{ cidade: '', toda: true, bairros: '' }]
+  })
+  const mudarArea = (i: number, campo: 'cidade' | 'toda' | 'bairros', valor: string | boolean) =>
+    setAreas((l) => l.map((a, k) => (k === i ? { ...a, [campo]: valor } : a)))
   const [phone, setPhone] = useState(corretorInicial.phone || '')
   const [avatarUrl, setAvatarUrl] = useState(corretorInicial.avatar_url || '')
   const [instagram, setInstagram] = useState(corretorInicial.instagram || '')
@@ -128,8 +135,14 @@ export default function SiteConfigClient({
       .from('corretores')
       .update({
         bio: bio || null,
-        city: city || null,
-        bairros_atuacao: bairrosAtuacao.split(/[,;]/).map((b) => b.trim()).filter(Boolean),
+        ...(() => {
+          const limpas = areas
+            .map((a) => ({ cidade: a.cidade.trim(), bairros: a.toda ? [] : a.bairros.split(/[,;]/).map((b) => b.trim()).filter(Boolean) }))
+            .filter((a) => a.cidade)
+            .map((a) => ({ ...a, toda: a.bairros.length === 0 }))
+          // city e bairros_atuacao continuam com a cidade principal (compatibilidade)
+          return { areas_atuacao: limpas, city: limpas[0]?.cidade || city || null, bairros_atuacao: limpas[0]?.bairros || [] }
+        })(),
         phone: phone || null,
         avatar_url: avatarUrl || null,
         instagram: instagram || null,
@@ -618,14 +631,32 @@ export default function SiteConfigClient({
 
           {/* Cidade e WhatsApp */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            <div>
-              <label style={labelStyle}>Cidade de atuação</label>
-              <input value={city} onChange={e => setCity(e.target.value)} style={inputStyle} placeholder="Ex: Jacareí" />
-            </div>
             <div style={{ gridColumn: '1 / -1' }}>
-              <label style={labelStyle}>Bairros de atuação (separe por vírgula)</label>
-              <input value={bairrosAtuacao} onChange={e => setBairrosAtuacao(e.target.value)} style={inputStyle} placeholder="Ex: Centro, Jardim Paraíso, Vila Branca" />
-              <p style={{ fontSize: 11, color: '#9B9690', marginTop: 4 }}>Imóveis cadastrados por proprietários nesses bairros são sugeridos primeiro a você.</p>
+              <label style={labelStyle}>Cidades de atuação</label>
+              <div style={{ display: 'grid', gap: 10 }}>
+                {areas.map((a, i) => (
+                  <div key={i} style={{ border: '1px solid #2E2E30', borderRadius: 2, padding: 10, display: 'grid', gap: 8 }}>
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                      <input aria-label={`Cidade ${i + 1}`} value={a.cidade} onChange={e => mudarArea(i, 'cidade', e.target.value)} style={{ ...inputStyle, flex: '1 1 180px' }} placeholder="Ex: Jacarezinho" />
+                      <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 12, color: '#F0EDE6', cursor: 'pointer' }}>
+                        <input type="checkbox" checked={a.toda} onChange={e => mudarArea(i, 'toda', e.target.checked)} /> Atuo em toda a cidade
+                      </label>
+                      {areas.length > 1 && (
+                        <button type="button" onClick={() => setAreas((l) => l.filter((_, k) => k !== i))} aria-label={`Remover cidade ${i + 1}`}
+                          style={{ background: 'transparent', border: '1px solid #2E2E30', color: '#9B9690', borderRadius: 2, padding: '6px 10px', cursor: 'pointer', fontSize: 12 }}>Remover</button>
+                      )}
+                    </div>
+                    {!a.toda && (
+                      <input aria-label={`Bairros em ${a.cidade || 'cidade ' + (i + 1)}`} value={a.bairros} onChange={e => mudarArea(i, 'bairros', e.target.value)} style={inputStyle} placeholder="Bairros, separados por vírgula. Ex: Centro, Vila São Pedro" />
+                    )}
+                  </div>
+                ))}
+              </div>
+              <button type="button" onClick={() => setAreas((l) => [...l, { cidade: '', toda: true, bairros: '' }])}
+                style={{ marginTop: 8, background: 'transparent', border: '1px dashed #C9A84C', color: '#C9A84C', borderRadius: 2, padding: '8px 12px', cursor: 'pointer', fontSize: 12 }}>+ Adicionar cidade</button>
+              <p style={{ fontSize: 11, color: '#9B9690', marginTop: 6, lineHeight: 1.5 }}>
+                A primeira cidade é a principal. Leads e imóveis de proprietários dessas cidades chegam a você; quem declarou o bairro exato tem prioridade sobre quem atua na cidade toda, e o empate é decidido pelo Score BID.
+              </p>
             </div>
             <div>
               <label style={labelStyle}>WhatsApp (com DDD)</label>

@@ -1,5 +1,5 @@
 import type { clienteAdmin } from '@/lib/supabase/rota'
-import { normalizar } from '@/lib/matching'
+import { areasDoCorretor, proximidade as proximidadeAreas } from '@/lib/areas'
 
 type Admin = ReturnType<typeof clienteAdmin>
 
@@ -14,7 +14,8 @@ type Admin = ReturnType<typeof clienteAdmin>
  * Trava: lead de proprietario so para quem tem imovel ativo; lead de
  * solicitacao so para quem tem solicitacao ativa.
  *
- * Ordem: proximidade (bairro de atuacao > mesma cidade) e depois score.
+ * Ordem: proximidade (bairro declarado > cidade toda, em qualquer das cidades
+ * de atuacao do corretor — lib/areas.ts) e depois score.
  * Sem ninguem elegivel, o lead fica sem corretor e gera alerta no admin.
  */
 export type TipoLead = 'imovel' | 'busca'
@@ -39,12 +40,6 @@ export interface Candidato {
   recebidos: number
 }
 
-function listaBairros(v: unknown): string[] {
-  if (Array.isArray(v)) return v.map((b) => normalizar(String(b))).filter(Boolean)
-  if (typeof v === 'string') return v.split(/[,;]/).map(normalizar).filter(Boolean)
-  return []
-}
-
 /** Corretores elegiveis para o lead, do melhor para o pior. */
 export async function candidatosParaLead(
   admin: Admin,
@@ -56,7 +51,7 @@ export async function candidatosParaLead(
 
   const [{ data: corretores }, { data: imoveis }, { data: sols }] = await Promise.all([
     admin.from('corretores')
-      .select('id, full_name, creci, avatar_url, nota_media, city, bairros_atuacao, score, leads_bloqueados_ate, role, is_active')
+      .select('id, full_name, creci, avatar_url, nota_media, city, bairros_atuacao, areas_atuacao, score, leads_bloqueados_ate, role, is_active')
       .eq('is_active', true),
     admin.from('imoveis').select('corretor_id, status, updated_at, created_at, source, atribuido_em'),
     admin.from('solicitacoes').select('corretor_id, status, updated_at, created_at, source, atribuido_em'),
@@ -86,9 +81,6 @@ export async function candidatosParaLead(
     if (r.source === 'organico' && r.atribuido_em && r.atribuido_em >= desde) x.recebidos++
   }
 
-  const cidade = normalizar(lead.cidade)
-  const bairro = normalizar(lead.bairro)
-
   return (corretores || [])
     .filter((c) => c.role !== 'admin' && !excluir.includes(c.id))
     .filter((c) => !c.leads_bloqueados_ate || new Date(c.leads_bloqueados_ate).getTime() <= agora)
@@ -97,9 +89,8 @@ export async function candidatosParaLead(
       const ativos = x.imAtivos + x.solAtivas
       const dias = x.ultima ? (agora - x.ultima) / 86400000 : Infinity
       const limite = Math.floor(fatorCota(dias) * ativos)
-      const bairros = listaBairros(c.bairros_atuacao)
-      const mesmaCidade = normalizar(c.city) === cidade
-      const proximidade = mesmaCidade && bairro && bairros.includes(bairro) ? 2 : mesmaCidade ? 1 : 0
+      // Bairro declarado > cidade toda (ou outros bairros da cidade) > fora
+      const proximidade = proximidadeAreas(areasDoCorretor(c), lead.cidade, lead.bairro)
       const trava = lead.tipo === 'imovel' ? x.imAtivos > 0 : x.solAtivas > 0
       return {
         ok: trava && proximidade > 0 && x.recebidos < limite,
