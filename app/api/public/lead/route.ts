@@ -3,28 +3,11 @@ import { createClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { randomUUID } from 'crypto'
 import { candidatosParaLead, alertarRedirecionamento } from '@/lib/distribuicao'
+import { notificarWhatsApp } from '@/lib/whatsapp-envio'
 import { sendEmail, emailNovoLead, emailConfirmacaoLead, emailNovaCapitacao, emailConfirmacaoProprietario } from '@/lib/email'
 
 // Rate limit em memoria (5 envios por IP por hora)
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>()
-
-// Notifica o corretor via WhatsApp (Evolution API) — falha silenciosa para não bloquear o fluxo
-async function notificarCorretor(phone: string, mensagem: string) {
-  const evolutionUrl = process.env.EVOLUTION_API_URL
-  const evolutionKey = process.env.EVOLUTION_API_KEY
-  const evolutionInstance = process.env.EVOLUTION_INSTANCE || 'bid'
-  if (!evolutionUrl || !evolutionKey) return
-  try {
-    await fetch(`${evolutionUrl}/message/sendText/${evolutionInstance}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'apikey': evolutionKey },
-      body: JSON.stringify({ number: phone.replace(/\D/g, ''), text: mensagem }),
-      signal: AbortSignal.timeout(5000),
-    })
-  } catch {
-    // Silencioso — WhatsApp é best-effort
-  }
-}
 
 function checkRateLimit(ip: string): boolean {
   const now = Date.now()
@@ -49,6 +32,8 @@ const baseSchema = z.object({
   whatsapp: z.string().regex(/^\d{10,11}$/, 'WhatsApp deve ter 10 ou 11 digitos'),
   email: z.string().email('Email invalido').optional().or(z.literal('')),
   cidade: z.string().min(2, 'Cidade obrigatoria'),
+  // Consentimento explicito para avisos automaticos por WhatsApp (Meta / LGPD)
+  whatsapp_optin: z.boolean().optional(),
 })
 
 const imovelSchema = baseSchema.extend({
@@ -199,6 +184,7 @@ export async function POST(request: NextRequest) {
         publico_no_site: false,
         source: origem,
         atribuido_em: atribuidoEm,
+        whatsapp_optin: d.whatsapp_optin ?? false,
         // PRD 3.2: proprietario direto ve o corretor sugerido e pode trocar
         ...(origem === 'organico' && corretorId ? { gestor_status: 'sugerido', gestor_token: gestorToken } : {}),
       }).select('id').single()
@@ -244,17 +230,10 @@ export async function POST(request: NextRequest) {
         })
       }
 
-      // WhatsApp para o corretor
+      // WhatsApp para o corretor (modelo aprovado pela Meta)
       if (corretor.whatsapp) {
-        notificarCorretor(corretor.whatsapp,
-          `🏠 *Novo imóvel captado via BID!*\n\n` +
-          `*Proprietário:* ${d.nome}\n` +
-          `*WhatsApp:* ${d.whatsapp}\n` +
-          `*Tipo:* ${d.tipo_imovel} para ${d.tipo_negocio}\n` +
-          `*Cidade:* ${d.cidade}${d.bairro ? ` · ${d.bairro}` : ''}\n` +
-          `*Valor:* R$ ${d.valor.toLocaleString('pt-BR')}\n\n` +
-          `Acesse o BID para ver os detalhes.`
-        )
+        await notificarWhatsApp(supabase, corretor.whatsapp, 'novo_lead_corretor',
+          [d.nome, `quer anunciar ${d.tipo_imovel} para ${d.tipo_negocio.toLowerCase()}`, d.cidade], { imovel_id: imovelCriado.id })
       }
 
       return NextResponse.json({
@@ -301,6 +280,7 @@ export async function POST(request: NextRequest) {
         observacoes: d.observacoes || null,
         source: origem,
         atribuido_em: atribuidoEm,
+        whatsapp_optin: d.whatsapp_optin ?? false,
       }).select('id').single()
 
       if (error) {
@@ -359,16 +339,8 @@ export async function POST(request: NextRequest) {
           })
         }
         if (corretor.whatsapp) {
-          notificarCorretor(corretor.whatsapp,
-            `🔔 *Novo lead no BID!*\n\n` +
-            `*Cliente:* ${d.nome}\n` +
-            `*WhatsApp:* ${d.whatsapp}\n` +
-            `*Busca:* ${d.tipo_imovel} para ${d.tipo_negocio}\n` +
-            `*Cidade:* ${d.cidade}\n` +
-            (d.valor_max ? `*Até:* R$ ${d.valor_max.toLocaleString('pt-BR')}\n` : '') +
-            (d.quartos ? `*Quartos:* ${d.quartos}+\n` : '') +
-            `\nAcesse o BID para contatar e agendar follow-up.`
-          )
+          await notificarWhatsApp(supabase, corretor.whatsapp, 'novo_lead_corretor',
+            [d.nome, `procura ${d.tipo_imovel} para ${d.tipo_negocio.toLowerCase()}`, d.cidade], { solicitacao_id: solCriada.id })
         }
       }
 

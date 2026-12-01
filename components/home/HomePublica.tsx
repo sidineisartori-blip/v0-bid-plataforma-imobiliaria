@@ -37,7 +37,7 @@ export default function HomePublica() {
 
   const [f, setF] = useState<Record<string, string | boolean>>({
     negocio: 'Venda', tipo: 'Residencial', prazo: PRAZOS[1],
-    piscina: false, mobiliado: false, quintal: false,
+    piscina: false, mobiliado: false, quintal: false, optin: false,
   })
   const set = (k: string, v: string | boolean) => setF((p) => ({ ...p, [k]: v }))
   const t = (k: string) => (f[k] as string) || ''
@@ -47,7 +47,7 @@ export default function HomePublica() {
     setErro('')
     setEnviando(true)
     const whatsapp = t('whatsapp').replace(/\D/g, '')
-    const base = { nome: t('nome'), whatsapp, email: t('email'), cidade: t('cidade'), observacoes: t('obs') || undefined }
+    const base = { nome: t('nome'), whatsapp, email: t('email'), cidade: t('cidade'), observacoes: t('obs') || undefined, whatsapp_optin: !!f.optin }
 
     const dados = aba === 'imovel'
       ? {
@@ -230,6 +230,11 @@ export default function HomePublica() {
                 <input id="email" type="email" style={input} value={t('email')} onChange={(e) => set('email', e.target.value)} />
               </div>
             </div>
+
+            <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, color: cor.texto, cursor: 'pointer', lineHeight: 1.5 }}>
+              <input type="checkbox" checked={!!f.optin} onChange={(e) => set('optin', e.target.checked)} style={{ marginTop: 3 }} />
+              Quero receber pelo WhatsApp avisos do BID sobre imóveis ou clientes compatíveis. Posso cancelar quando quiser respondendo SAIR.
+            </label>
 
             {erro && <p role="alert" style={{ color: cor.erro, fontSize: 13, margin: 0 }}>{erro}</p>}
 

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { sendEmail, emailFollowUpAlerta } from '@/lib/email'
-import { enviarWhatsApp } from '@/lib/whatsapp'
+import { notificarWhatsApp } from '@/lib/whatsapp-envio'
 
 // Vercel Cron chama com Authorization: Bearer CRON_SECRET
 export async function GET(req: NextRequest) {
@@ -93,14 +93,13 @@ export async function GET(req: NextRequest) {
       const acao = negocio === 'alugar' || negocio === 'locação' ? 'alugar' : 'comprar'
       const cidadeTxt = fu.cidade ? ` em ${fu.cidade}` : ''
 
-      const mensagem =
-        `Olá ${primeiroNome}! Aqui é ${nomeCorretor}. ` +
-        `Notei que você procura um imóvel para ${acao}${cidadeTxt} e queria saber se ainda está na busca. ` +
-        `Posso te ajudar a encontrar boas opções. Quando puder, me responda por aqui! 🏡`
-
-      const envio = await enviarWhatsApp(fu.cliente_phone, mensagem)
+      // Mensagem iniciada pelo BID: modelo aprovado pela Meta, respeita quem respondeu SAIR
+      const envio = await notificarWhatsApp(admin, fu.cliente_phone, 'followup_cliente',
+        [primeiroNome, nomeCorretor || 'seu corretor', `imóvel para ${acao}`, fu.cidade || 'sua região'],
+        { solicitacao_id: fu.solicitacao_id })
       whatsappOk = envio.ok
-      if (!envio.ok) console.error('[cron] Falha WhatsApp follow-up:', envio.error)
+      if (!envio.ok) console.error('[cron] WhatsApp follow-up nao enviado:', envio.motivo)
+      void cidadeTxt
     }
 
     if (fu.cliente_phone) {
