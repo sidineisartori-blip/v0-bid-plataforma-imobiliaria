@@ -35,9 +35,15 @@ export async function buscarSerie(indice: string, ultimosMeses = 24): Promise<Po
   const codigo = SERIES_BCB[indice]
   if (!codigo) throw new Error(`Indice desconhecido: ${indice}`)
 
+  // O endpoint ".../ultimos/N" do BCB aceita no maximo N = 20 (acima disso
+  // responde 400). Por intervalo de datas nao ha esse limite para series mensais.
+  const fim = new Date()
+  const inicio = new Date(fim.getFullYear(), fim.getMonth() - ultimosMeses, 1)
+  const br = (d: Date) =>
+    `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
   const url =
-    `https://api.bcb.gov.br/dados/serie/bcdata.sgs.${codigo}/dados/ultimos/${ultimosMeses}` +
-    `?formato=json`
+    `https://api.bcb.gov.br/dados/serie/bcdata.sgs.${codigo}/dados` +
+    `?formato=json&dataInicial=${br(inicio)}&dataFinal=${br(fim)}`
 
   const res = await fetch(url, {
     headers: { Accept: 'application/json' },
