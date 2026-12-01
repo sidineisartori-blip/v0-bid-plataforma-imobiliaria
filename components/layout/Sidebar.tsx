@@ -46,6 +46,7 @@ const navigationGroups = [
     items: [
       { id: 'erp',        label: 'ERP Imobiliário',  icon: '⊞', badge: 'erpAlertas' },
       { id: 'relatorios', label: 'Relatórios',        icon: '◉', badge: 'plano' },
+      { id: 'demanda',    label: 'Mapa de Demanda',   icon: '▦', badge: 'plano' },
     ],
   },
   {

@@ -747,6 +747,9 @@ export default function AdminPainelPage() {
           <button style={{ ...btnAba('relatorios'), marginLeft: 'auto', border: '1px solid #C9A84C40', borderRadius: '2px', padding: '8px 16px', display: 'flex', alignItems: 'center', gap: '6px' }} onClick={() => router.push('/admin/relatorios')}>
             📊 Relatórios
           </button>
+          <button style={{ ...btnAba('relatorios'), marginLeft: '8px', border: '1px solid #C9A84C40', borderRadius: '2px', padding: '8px 16px' }} onClick={() => router.push('/admin/distribuicao')}>
+            Distribuição e Score
+          </button>
         </div>
 
         {/* ── DASHBOARD ── */}

@@ -34,6 +34,7 @@ const pathToNav: Record<string, string> = {
   '/admin':          'admin',
   '/erp':            'erp',
   '/relatorios':     'relatorios',
+  '/demanda': 'demanda',
 }
 
 export default function SidebarWrapper({

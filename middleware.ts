@@ -1,10 +1,27 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
+// Prazo de atribuicao da slug (PRD 3.1: conforme a autorizacao de venda)
+const DIAS_ATRIBUICAO_SLUG = 90
+
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
 
   const pathname = request.nextUrl.pathname
+
+  // PRD 3.1: visitar a pagina do corretor grava a slug dele; pedidos e imoveis
+  // cadastrados na home do BID dentro do prazo sao atribuidos a esse corretor
+  const ref = pathname.match(/^\/corretor\/([a-z0-9-]+)\/?$/i)
+  if (ref) {
+    supabaseResponse.cookies.set('bid_ref', ref[1].toLowerCase(), {
+      maxAge: 60 * 60 * 24 * DIAS_ATRIBUICAO_SLUG,
+      path: '/',
+      sameSite: 'lax',
+      httpOnly: true,
+      secure: true,
+    })
+    return supabaseResponse
+  }
 
   // Rotas do admin usam JWT proprio — nao requerem sessao Supabase
   if (pathname.startsWith('/admin')) {
@@ -53,6 +70,7 @@ export async function middleware(request: NextRequest) {
     '/leads',
     '/perfil',
     '/relatorios',
+    '/demanda',
   ]
 
   const isProtected = protectedRoutes.some((route) => pathname.startsWith(route))

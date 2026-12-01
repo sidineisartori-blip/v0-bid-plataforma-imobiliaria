@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { z } from 'zod'
+import { randomUUID } from 'crypto'
+import { candidatosParaLead, alertarRedirecionamento } from '@/lib/distribuicao'
 import { sendEmail, emailNovoLead, emailConfirmacaoLead, emailNovaCapitacao, emailConfirmacaoProprietario } from '@/lib/email'
 
 // Rate limit em memoria (5 envios por IP por hora)
@@ -27,16 +29,16 @@ async function notificarCorretor(phone: string, mensagem: string) {
 function checkRateLimit(ip: string): boolean {
   const now = Date.now()
   const entry = rateLimitMap.get(ip)
-  
+
   if (!entry || entry.resetAt < now) {
     rateLimitMap.set(ip, { count: 1, resetAt: now + 60 * 60 * 1000 }) // 1 hora
     return true
   }
-  
+
   if (entry.count >= 5) {
     return false
   }
-  
+
   entry.count++
   return true
 }
@@ -55,6 +57,14 @@ const imovelSchema = baseSchema.extend({
   bairro: z.string().optional(),
   valor: z.number().positive('Valor deve ser positivo'),
   observacoes: z.string().optional(),
+  // Roteiro do PRD 3.3
+  endereco: z.string().optional(),
+  quartos: z.number().int().nonnegative().optional(),
+  banheiros: z.number().int().nonnegative().optional(),
+  vagas: z.number().int().nonnegative().optional(),
+  piscina: z.boolean().optional(),
+  mobiliado: z.boolean().optional(),
+  quintal: z.boolean().optional(),
 })
 
 const buscaSchema = baseSchema.extend({
@@ -65,11 +75,22 @@ const buscaSchema = baseSchema.extend({
   valor_max: z.number().positive('Valor maximo deve ser positivo').optional(),
   quartos: z.number().int().nonnegative().optional(),
   tem_animal: z.boolean().optional(),
+  // Roteiro do PRD 3.3
+  bairros_desejados: z.array(z.string()).optional(),
+  banheiros: z.number().int().nonnegative().optional(),
+  vagas: z.number().int().nonnegative().optional(),
+  prazo: z.string().optional(),
+  quer_piscina: z.boolean().optional(),
+  quer_mobiliado: z.boolean().optional(),
+  quer_quintal: z.boolean().optional(),
+  observacoes: z.string().optional(),
 })
 
 const requestSchema = z.object({
   tipo: z.enum(['imovel', 'busca']),
-  corretorId: z.string().uuid('ID de corretor invalido'),
+  // Sem corretorId = cadastro na home do BID: atribui pelo cookie da slug
+  // (PRD 3.1) ou distribui organicamente (PRD 5.1 / 6.0.1)
+  corretorId: z.string().uuid('ID de corretor invalido').optional(),
   dados: z.record(z.unknown()),
 })
 
@@ -77,7 +98,7 @@ export async function POST(request: NextRequest) {
   // Extrai IP do request
   const forwarded = request.headers.get('x-forwarded-for')
   const ip = forwarded ? forwarded.split(',')[0].trim() : request.headers.get('x-real-ip') || 'unknown'
-  
+
   // Verifica rate limit
   if (!checkRateLimit(ip)) {
     return NextResponse.json(
@@ -85,16 +106,16 @@ export async function POST(request: NextRequest) {
       { status: 429 }
     )
   }
-  
+
   // Cliente Supabase com service role para ignorar RLS
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   )
-  
+
   try {
     const body = await request.json()
-    
+
     // Valida estrutura base do request
     const parsed = requestSchema.safeParse(body)
     if (!parsed.success) {
@@ -103,20 +124,43 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       )
     }
-    
-    const { tipo, corretorId, dados } = parsed.data
-    
+
+    const { tipo, dados } = parsed.data
+    let corretorId: string | null = parsed.data.corretorId || null
+    let origem: 'slug' | 'organico' = 'slug'
+
+    // PRD 3.1: visitou a slug de um corretor dentro do prazo -> o lead e dele
+    if (!corretorId) {
+      const ref = request.cookies.get('bid_ref')?.value
+      if (ref) {
+        const { data: refCor } = await supabase.from('corretores').select('id').eq('slug', ref).eq('is_active', true).maybeSingle()
+        if (refCor) corretorId = refCor.id
+      }
+    }
+
+    // Organico: melhor corretor elegivel (proximidade, score, regra 2x, trava)
+    if (!corretorId) {
+      origem = 'organico'
+      const d0 = dados as { cidade?: string; bairro?: string; bairro_desejado?: string; bairros_desejados?: string[] }
+      if (!d0.cidade) return NextResponse.json({ error: 'Cidade obrigatoria' }, { status: 400 })
+      const cands = await candidatosParaLead(supabase, {
+        tipo, cidade: d0.cidade, bairro: d0.bairro || d0.bairro_desejado || d0.bairros_desejados?.[0] || null,
+      })
+      corretorId = cands[0]?.id || null
+    }
+
     // Verifica se o corretor existe e esta ativo
-    const { data: corretor } = await supabase
-      .from('corretores')
-      .select('id, site_ativo, whatsapp, nome, email')
-      .eq('id', corretorId)
-      .single()
-    
-    if (!corretor) {
+    const { data: corretorEncontrado } = corretorId
+      ? await supabase.from('corretores').select('id, site_ativo, whatsapp, nome, email').eq('id', corretorId).single()
+      : { data: null }
+
+    if (corretorId && !corretorEncontrado) {
       return NextResponse.json({ error: 'Corretor nao encontrado' }, { status: 404 })
     }
-    
+    // Sem corretor elegivel o lead e salvo sem dono e vira alerta no admin
+    const corretor = corretorEncontrado || { id: null, site_ativo: false, whatsapp: null, nome: null, email: null }
+    const atribuidoEm = corretorId ? new Date().toISOString() : null
+
     if (tipo === 'imovel') {
       // Valida dados do imovel
       const validado = imovelSchema.safeParse(dados)
@@ -126,11 +170,12 @@ export async function POST(request: NextRequest) {
           { status: 400 }
         )
       }
-      
+
       const d = validado.data
-      
+
       // Insere captacao de imovel
-      const { error } = await supabase.from('imoveis').insert({
+      const gestorToken = randomUUID()
+      const { data: imovelCriado, error } = await supabase.from('imoveis').insert({
         corretor_id: corretorId,
         titulo: `Captação - ${d.tipo_imovel} em ${d.cidade}`,
         status: 'aguardando_assinatura',
@@ -143,18 +188,42 @@ export async function POST(request: NextRequest) {
         prop_nome: d.nome,
         prop_whatsapp: d.whatsapp,
         prop_email: d.email || null,
-        quartos: 0,
-        banheiros: 0,
-        vagas: 0,
+        quartos: d.quartos ?? 0,
+        banheiros: d.banheiros ?? 0,
+        vagas: d.vagas ?? 0,
+        endereco: d.endereco || null,
+        piscina: d.piscina ?? false,
+        mobiliado: d.mobiliado ?? false,
+        tem_quintal: d.quintal ?? false,
+        descricao: d.observacoes || null,
         publico_no_site: false,
-      })
-      
-      if (error) {
+        source: origem,
+        atribuido_em: atribuidoEm,
+        // PRD 3.2: proprietario direto ve o corretor sugerido e pode trocar
+        ...(origem === 'organico' && corretorId ? { gestor_status: 'sugerido', gestor_token: gestorToken } : {}),
+      }).select('id').single()
+
+      if (error || !imovelCriado) {
         console.error('[v0] Erro ao inserir imovel:', error)
         return NextResponse.json({ error: 'Erro ao salvar dados' }, { status: 500 })
       }
 
       const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://v0-bid-plataforma-imobiliaria.vercel.app'
+
+      if (!corretorId) {
+        await alertarRedirecionamento(supabase, { tipo: 'imovel', id: imovelCriado.id, cidade: d.cidade, bairro: d.bairro })
+        return NextResponse.json({ ok: true, semCorretor: true, message: 'Recebemos seu imóvel. Nossa equipe vai indicar um corretor em breve.' })
+      }
+
+      await supabase.from('notificacoes').insert({
+        corretor_id: corretorId,
+        tipo: origem === 'organico' ? 'lead_organico' : 'landing',
+        titulo: origem === 'organico' ? 'Você foi sugerido como gestor de um imóvel' : 'Novo imóvel captado!',
+        mensagem: `${d.tipo_imovel} em ${d.cidade}${d.bairro ? ` · ${d.bairro}` : ''}${origem === 'organico' ? ' — aguardando o proprietário confirmar você.' : ''}`,
+        imovel_id: imovelCriado.id,
+        rota: '/imoveis',
+        lida: false,
+      })
 
       // Email para o corretor
       if (corretor.email) {
@@ -188,9 +257,13 @@ export async function POST(request: NextRequest) {
         )
       }
 
-      return NextResponse.json({ ok: true, message: 'Imovel cadastrado com sucesso' })
+      return NextResponse.json({
+        ok: true,
+        message: 'Imovel cadastrado com sucesso',
+        ...(origem === 'organico' ? { gestorUrl: `/escolha-corretor/${gestorToken}` } : {}),
+      })
     }
-    
+
     if (tipo === 'busca') {
       // Valida dados da busca
       const validado = buscaSchema.safeParse(dados)
@@ -200,9 +273,9 @@ export async function POST(request: NextRequest) {
           { status: 400 }
         )
       }
-      
+
       const d = validado.data
-      
+
       // Insere solicitacao de busca e retorna o id criado
       const { data: solCriada, error } = await supabase.from('solicitacoes').insert({
         corretor_id: corretorId,
@@ -218,13 +291,26 @@ export async function POST(request: NextRequest) {
         valor_max: d.valor_max || null,
         quartos: d.quartos || null,
         tem_animal: d.tem_animal ?? false,
-        prazo_fechar: '3 meses',
-        vagas: 0,
+        prazo_fechar: d.prazo || '3 meses',
+        vagas: d.vagas ?? 0,
+        banheiros: d.banheiros ?? null,
+        bairros_desejados: d.bairros_desejados?.length ? d.bairros_desejados : null,
+        quer_piscina: d.quer_piscina ?? false,
+        quer_mobiliado: d.quer_mobiliado ?? false,
+        quer_quintal: d.quer_quintal ?? false,
+        observacoes: d.observacoes || null,
+        source: origem,
+        atribuido_em: atribuidoEm,
       }).select('id').single()
 
       if (error) {
         console.error('[v0] Erro ao inserir solicitacao:', error)
         return NextResponse.json({ error: 'Erro ao salvar dados' }, { status: 500 })
+      }
+
+      if (solCriada && !corretorId) {
+        await alertarRedirecionamento(supabase, { tipo: 'busca', id: solCriada.id, cidade: d.cidade, bairro: d.bairro_desejado })
+        return NextResponse.json({ ok: true, semCorretor: true, message: 'Recebemos seu pedido. Nossa equipe vai indicar um corretor em breve.' })
       }
 
       if (solCriada) {
@@ -248,8 +334,9 @@ export async function POST(request: NextRequest) {
         await supabase.from('notificacoes').insert({
           corretor_id: corretorId,
           tipo: 'landing',
-          titulo: 'Novo lead recebido!',
-          mensagem: `${d.nome} entrou em contato pela sua página pública.`,
+          titulo: origem === 'organico' ? 'Novo lead orgânico do BID!' : 'Novo lead recebido!',
+          mensagem: origem === 'organico' ? `${d.nome} fez um pedido na home do BID e foi distribuído para você.` : `${d.nome} entrou em contato pela sua página pública.`,
+          rota: '/solicitacoes',
           solicitacao_id: solCriada.id,
           lida: false,
         })
@@ -287,9 +374,9 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json({ ok: true, message: 'Solicitacao cadastrada com sucesso' })
     }
-    
+
     return NextResponse.json({ error: 'Tipo de lead invalido' }, { status: 400 })
-    
+
   } catch (err) {
     console.error('[v0] Erro na API de lead:', err)
     return NextResponse.json({ error: 'Erro interno do servidor' }, { status: 500 })

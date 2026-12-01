@@ -1,5 +1,6 @@
 import type { clienteAdmin } from '@/lib/supabase/rota'
 import { ETAPA_FINAL, chaveEtapa, normalizarEtapa, type Etapa } from '@/lib/kanban'
+import { recalcularScores } from '@/lib/score'
 
 type Admin = ReturnType<typeof clienteAdmin>
 
@@ -79,5 +80,41 @@ async function concluirNegocio(admin: Admin, ctx: NegCtx) {
   // Outros matches pendentes do mesmo imovel deixam de valer
   await admin.from('matches').update({ status: 'recusado' }).eq('imovel_id', ctx.match.imovel_id).eq('status', 'pendente')
   await admin.from('solicitacoes').update({ status: 'concluida' }).eq('id', ctx.match.solicitacao_id)
+
+  await pedirAvaliacoesClientes(admin, ctx).catch((e) => console.error('[concluir] avaliacoes:', e))
+  await recalcularScores(admin).catch((e) => console.error('[concluir] score:', e))
   return !error
+}
+
+/**
+ * PRD 6 (Q): no fechamento, cada corretor recebe um link unico para o seu
+ * cliente avaliar o atendimento (proprietario avalia o corretor do imovel,
+ * solicitante avalia o corretor da solicitacao). Envio fica com o corretor.
+ */
+async function pedirAvaliacoesClientes(admin: Admin, ctx: NegCtx) {
+  if (!ctx.match) return
+  const { data: m } = await admin
+    .from('matches').select('property_corretor_id, request_corretor_id').eq('id', ctx.match.id).maybeSingle()
+  if (!m) return
+  const base = process.env.NEXT_PUBLIC_APP_URL ?? 'https://v0-bid-plataforma-imobiliaria.vercel.app'
+  const pedidos = [
+    { corretor_id: m.property_corretor_id, origem: 'proprietario', quem: 'o proprietário' },
+    { corretor_id: m.request_corretor_id, origem: 'solicitante', quem: 'o cliente comprador/locatário' },
+  ].filter((p) => p.corretor_id)
+
+  for (const p of pedidos) {
+    const { data: av } = await admin.from('avaliacoes_cliente').insert({
+      corretor_id: p.corretor_id, origem: p.origem, imovel_id: ctx.match.imovel_id,
+      solicitacao_id: ctx.match.solicitacao_id, parceria_id: ctx.parceria_id,
+    }).select('token').single()
+    if (!av) continue
+    await admin.from('notificacoes').insert({
+      corretor_id: p.corretor_id,
+      tipo: 'avaliacao_cliente',
+      titulo: 'Negócio fechado! Peça a avaliação do seu cliente',
+      mensagem: `Envie este link para ${p.quem} avaliar seu atendimento (conta no seu Score BID): ${base}/avaliar/${av.token}`,
+      rota: '/crm',
+      lida: false,
+    })
+  }
 }
