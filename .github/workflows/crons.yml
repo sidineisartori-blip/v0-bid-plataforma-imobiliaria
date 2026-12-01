@@ -26,8 +26,10 @@ jobs:
           elif [ "${{ github.event.schedule }}" = "20 * * * *" ]; then ROTAS="matching"
           elif [ "${{ github.event.schedule }}" = "0 14 * * *" ]; then ROTAS="engajamento"
           else ROTAS="indices score matching"; fi
+          FALHOU=0
           for r in $ROTAS; do
             echo "== $r"
-            curl -fsS --max-time 90 -H "Authorization: Bearer $CRON_SECRET" "$BASE/api/cron/$r"
+            curl -fsS --max-time 90 -H "Authorization: Bearer $CRON_SECRET" "$BASE/api/cron/$r" || FALHOU=1
             echo
           done
+          exit $FALHOU

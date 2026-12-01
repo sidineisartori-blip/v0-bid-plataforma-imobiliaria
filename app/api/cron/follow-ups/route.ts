@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { cronAutorizado } from '@/lib/cron-auth'
 import { createClient } from '@supabase/supabase-js'
 import { sendEmail, emailFollowUpAlerta } from '@/lib/email'
 import { notificarWhatsApp } from '@/lib/whatsapp-envio'
 
 // Vercel Cron chama com Authorization: Bearer CRON_SECRET
 export async function GET(req: NextRequest) {
-  const auth = req.headers.get('authorization')
-  const secret = process.env.CRON_SECRET
-  if (!secret || auth !== `Bearer ${secret}`) {
+  if (!cronAutorizado(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { cronAutorizado } from '@/lib/cron-auth'
 import { clienteAdmin } from '@/lib/supabase/rota'
 import { notificarWhatsApp } from '@/lib/whatsapp-envio'
 import { whatsappConfigurado } from '@/lib/whatsapp'
@@ -18,8 +19,7 @@ const MAXIMO = 4
 const LOTE = 50
 
 export async function GET(req: NextRequest) {
-  const secret = process.env.CRON_SECRET
-  if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
+  if (!cronAutorizado(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
   if (!whatsappConfigurado()) return NextResponse.json({ enviados: 0, motivo: 'whatsapp nao configurado' })
