@@ -1,5 +1,6 @@
 -- ─────────────────────────────────────────────────────────────────────────────
--- MELHORIAS BID — execute no SQL Editor do Supabase
+-- MELHORIAS BID — APLICADO no Supabase em 2026-12-01 (antes nunca tinha sido: o dashboard nao carregava o
+-- corretor e o webhook do MercadoPago falhava ao gravar status_financeiro). Policies com DROP IF EXISTS no banco.
 -- ─────────────────────────────────────────────────────────────────────────────
 
 -- 1. Campo status_financeiro em corretores
