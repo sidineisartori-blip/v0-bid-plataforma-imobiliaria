@@ -73,6 +73,9 @@ export interface Imovel {
   aceita_negociacao: string | null
   // Prazo
   validade_autorizacao: string | null
+  // Autorizacao de Venda (PRD 3.2): nao_solicitado | pendente | autorizada | recusada
+  authorization_status?: string | null
+  autorizada_em?: string | null
   exclusividade: string | null
   match_count: number
   view_count: number

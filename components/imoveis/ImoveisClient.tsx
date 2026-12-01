@@ -40,7 +40,6 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
   const [deletandoId, setDeletandoId] = useState<string | null>(null)
   const [imovelCompat, setImovelCompat] = useState<Imovel | null>(null)
   const [confirmarExcluir, setConfirmarExcluir] = useState<string | null>(null)
-  const [confirmarAutorizar, setConfirmarAutorizar] = useState<Imovel | null>(null)
   const [matchingId, setMatchingId] = useState<string | null>(null)
   const [autorizandoId, setAutorizandoId] = useState<string | null>(null)
   const [filtroStatus, setFiltroStatus] = useState<ImovelStatus | ''>('')
@@ -118,17 +117,25 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
     setMatchingId(null)
   }
 
-  async function executarAutorizar(imovel: Imovel) {
+  // PRD 3.2: o proprietario aprova pelo link; o corretor so envia
+  async function enviarAutorizacao(imovel: Imovel) {
     setAutorizandoId(imovel.id)
-    const { error } = await supabase
-      .from('imoveis')
-      .update({ status: 'ativo', matching_ativo: true })
-      .eq('id', imovel.id)
-    setAutorizandoId(null)
-    setConfirmarAutorizar(null)
-    if (error) { addToast('erro', 'Erro ao autorizar', error.message) }
-    else { addToast('sucesso', 'Imóvel ativado e matching habilitado') }
-    router.refresh()
+    // Abre a aba ja no clique: navegadores bloqueiam pop-up aberto depois de await
+    const aba = imovel.prop_whatsapp ? window.open('', '_blank') : null
+    try {
+      const res = await fetch(`/api/imoveis/${imovel.id}/autorizacao`, { method: 'POST' })
+      const j = await res.json().catch(() => ({}))
+      if (!res.ok) { aba?.close(); addToast('erro', 'Não foi possível gerar a autorização', j.error || ''); return }
+      try { await navigator.clipboard.writeText(j.link) } catch { /* sem permissao de clipboard */ }
+      if (j.whatsappUrl && aba) aba.location.href = j.whatsappUrl
+      else aba?.close()
+      addToast('sucesso', 'Link de autorização gerado', j.whatsappUrl
+        ? 'WhatsApp aberto com a mensagem pronta. O link também foi copiado.'
+        : 'Link copiado. Envie ao proprietário.')
+    } finally {
+      setAutorizandoId(null)
+      router.refresh()
+    }
   }
 
   function abrirNovo() {
@@ -163,17 +170,6 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
           onConfirmar={() => confirmarEExcluir(confirmarExcluir)}
           onCancelar={() => setConfirmarExcluir(null)}
           carregando={deletandoId === confirmarExcluir}
-        />
-      )}
-      {confirmarAutorizar && (
-        <ModalConfirm
-          titulo="Confirmar autorização do proprietário?"
-          descricao={`O proprietário ${confirmarAutorizar.prop_nome || ''} autorizou a divulgação do imóvel "${confirmarAutorizar.titulo}". Isso ativará o matching automático.`}
-          tipo="aviso"
-          labelConfirmar="Confirmar e ativar"
-          onConfirmar={() => executarAutorizar(confirmarAutorizar)}
-          onCancelar={() => setConfirmarAutorizar(null)}
-          carregando={autorizandoId === confirmarAutorizar.id}
         />
       )}
       <div style={{ padding: '40px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -511,9 +507,9 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                     {/* Botão de autorização — visível apenas em aguardando_assinatura */}
                     {imovel.status === 'aguardando_assinatura' && (
                       <button
-                        title="Proprietário Autorizou"
+                        title="Enviar ao proprietário o link para aprovar a Autorização de Venda"
                         disabled={autorizandoId === imovel.id}
-                        onClick={() => setConfirmarAutorizar(imovel)}
+                        onClick={() => enviarAutorizacao(imovel)}
                         style={{
                           backgroundColor: 'rgba(92,184,138,0.1)',
                           border: '1px solid rgba(92,184,138,0.35)',
@@ -527,7 +523,10 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                           whiteSpace: 'nowrap',
                         }}
                       >
-                        {autorizandoId === imovel.id ? '...' : 'Proprietário Autorizou'}
+                        {autorizandoId === imovel.id ? '...'
+                          : imovel.authorization_status === 'pendente' ? 'Aguardando proprietário · reenviar'
+                          : imovel.authorization_status === 'recusada' ? 'Recusada · reenviar'
+                          : 'Enviar autorização'}
                       </button>
                     )}
                     <button
