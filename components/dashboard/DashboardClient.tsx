@@ -5,6 +5,7 @@ import Link from 'next/link'
 import type { Corretor, Imovel, Solicitacao, Match, Negociacao } from '@/types/bid'
 import { formatCurrency, STATUS_LABELS, STATUS_COLORS, STATUS_COLOR_FALLBACK, KANBAN_COLUNAS, getImovelEmoji } from '@/lib/format'
 import { normalizarEtapa, ETAPA_FINAL } from '@/lib/kanban'
+import ScoreBID from './ScoreBID'
 import { calcReajuste, calcVencimento } from '@/lib/vencimento'
 
 interface ContratoResumido {
@@ -216,6 +217,9 @@ export default function DashboardClient({
         <MetricCard label="Contratos Ativos"     value={contratosAtivos.length} accent="#5CB88A" />
         <MetricCard label="Receita Mês"          value={formatCurrency(receitaMes)} accent="#5CB88A" sub="locações ativas" />
       </div>
+
+      {/* ── Score BID (PRD 6) ── */}
+      {corretor && <ScoreBID dados={corretor as unknown as Record<string, never>} />}
 
       {/* ── CRM Kanban Mini ── */}
       <div style={{ backgroundColor: '#181819', border: '1px solid rgba(201,168,76,0.1)', borderRadius: '2px', padding: '24px 28px' }}>

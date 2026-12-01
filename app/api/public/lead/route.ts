@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { randomUUID } from 'crypto'
 import { candidatosParaLead, alertarRedirecionamento } from '@/lib/distribuicao'
 import { notificarWhatsApp } from '@/lib/whatsapp-envio'
+import { gerarMatchesAutomaticos } from '@/lib/match-auto'
 import { sendEmail, emailNovoLead, emailConfirmacaoLead, emailNovaCapitacao, emailConfirmacaoProprietario } from '@/lib/email'
 
 // Rate limit em memoria (5 envios por IP por hora)
@@ -342,6 +343,11 @@ export async function POST(request: NextRequest) {
           await notificarWhatsApp(supabase, corretor.whatsapp, 'novo_lead_corretor',
             [d.nome, `procura ${d.tipo_imovel} para ${d.tipo_negocio.toLowerCase()}`, d.cidade], { solicitacao_id: solCriada.id })
         }
+      }
+
+      if (solCriada) {
+        await gerarMatchesAutomaticos(supabase, { solicitacaoIds: [solCriada.id] })
+          .catch((e) => console.error('[lead] matching:', e))
       }
 
       return NextResponse.json({ ok: true, message: 'Solicitacao cadastrada com sucesso' })

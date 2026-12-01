@@ -7,6 +7,8 @@ on:
     - cron: '0 10 * * *'   # indices economicos (07h BRT)
     - cron: '0 12 * * *'   # follow-ups (09h BRT)
     - cron: '0 6 * * *'    # score dos corretores (03h BRT)
+    - cron: '20 * * * *'   # instant match (de hora em hora)
+    - cron: '0 14 * * *'   # engajamento "varrendo o mercado" (11h BRT)
   workflow_dispatch:
 jobs:
   run:
@@ -21,7 +23,9 @@ jobs:
           if [ "${{ github.event.schedule }}" = "0 10 * * *" ]; then ROTAS="indices"
           elif [ "${{ github.event.schedule }}" = "0 12 * * *" ]; then ROTAS="follow-ups"
           elif [ "${{ github.event.schedule }}" = "0 6 * * *" ]; then ROTAS="score"
-          else ROTAS="indices follow-ups score"; fi
+          elif [ "${{ github.event.schedule }}" = "20 * * * *" ]; then ROTAS="matching"
+          elif [ "${{ github.event.schedule }}" = "0 14 * * *" ]; then ROTAS="engajamento"
+          else ROTAS="indices score matching"; fi
           for r in $ROTAS; do
             echo "== $r"
             curl -fsS --max-time 90 -H "Authorization: Bearer $CRON_SECRET" "$BASE/api/cron/$r"

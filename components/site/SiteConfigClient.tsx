@@ -23,6 +23,7 @@ interface CorretorConfig {
   instagram: string | null
   linkedin: string | null
   facebook: string | null
+  bairros_atuacao?: string[] | null
 }
 
 interface ImovelPrevia {
@@ -65,6 +66,8 @@ export default function SiteConfigClient({
   // Perfil
   const [bio, setBio] = useState(corretorInicial.bio || '')
   const [city, setCity] = useState(corretorInicial.city || '')
+  // Bairros de atuacao: usados na sugestao de gestor por proximidade (PRD 6.0.1)
+  const [bairrosAtuacao, setBairrosAtuacao] = useState((corretorInicial.bairros_atuacao || []).join(', '))
   const [phone, setPhone] = useState(corretorInicial.phone || '')
   const [avatarUrl, setAvatarUrl] = useState(corretorInicial.avatar_url || '')
   const [instagram, setInstagram] = useState(corretorInicial.instagram || '')
@@ -126,6 +129,7 @@ export default function SiteConfigClient({
       .update({
         bio: bio || null,
         city: city || null,
+        bairros_atuacao: bairrosAtuacao.split(/[,;]/).map((b) => b.trim()).filter(Boolean),
         phone: phone || null,
         avatar_url: avatarUrl || null,
         instagram: instagram || null,
@@ -180,20 +184,20 @@ export default function SiteConfigClient({
   })
 
   return (
-    <div style={{ 
-      padding: '16px', 
+    <div style={{
+      padding: '16px',
       minHeight: '100%',
       maxWidth: '600px',
       margin: '0 auto',
     }}>
       {/* Header */}
       <div style={{ marginBottom: '20px' }}>
-        <h1 style={{ 
-          fontFamily: 'var(--font-serif, serif)', 
-          fontSize: '22px', 
-          fontWeight: 700, 
-          color: '#F0EDE6', 
-          margin: '0 0 6px' 
+        <h1 style={{
+          fontFamily: 'var(--font-serif, serif)',
+          fontSize: '22px',
+          fontWeight: 700,
+          color: '#F0EDE6',
+          margin: '0 0 6px'
         }}>
           Meu Site
         </h1>
@@ -240,8 +244,8 @@ export default function SiteConfigClient({
       </div>
 
       {/* Tabs */}
-      <div style={{ 
-        display: 'flex', 
+      <div style={{
+        display: 'flex',
         borderBottom: '1px solid #232324',
         marginBottom: '20px',
       }}>
@@ -265,18 +269,18 @@ export default function SiteConfigClient({
           {/* Slug */}
           <div>
             <label style={labelStyle}>Link publico</label>
-            <div style={{ 
-              display: 'flex', 
+            <div style={{
+              display: 'flex',
               alignItems: 'center',
               backgroundColor: '#181819',
               border: '1px solid #2E2E30',
               borderRadius: '2px',
               overflow: 'hidden',
             }}>
-              <span style={{ 
-                padding: '12px', 
-                fontSize: '13px', 
-                color: '#9B9690', 
+              <span style={{
+                padding: '12px',
+                fontSize: '13px',
+                color: '#9B9690',
                 backgroundColor: '#141415',
                 borderRight: '1px solid #2E2E30',
                 whiteSpace: 'nowrap',
@@ -286,8 +290,8 @@ export default function SiteConfigClient({
               <input
                 value={slug}
                 onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
-                style={{ 
-                  ...inputStyle, 
+                style={{
+                  ...inputStyle,
                   border: 'none',
                   borderRadius: 0,
                 }}
@@ -336,13 +340,13 @@ export default function SiteConfigClient({
           </div>
 
           {erro && (
-            <p style={{ 
-              fontSize: '13px', 
-              color: '#E05C5C', 
-              backgroundColor: 'rgba(224,92,92,0.08)', 
-              padding: '12px 14px', 
-              borderRadius: '2px', 
-              margin: 0 
+            <p style={{
+              fontSize: '13px',
+              color: '#E05C5C',
+              backgroundColor: 'rgba(224,92,92,0.08)',
+              padding: '12px 14px',
+              borderRadius: '2px',
+              margin: 0
             }}>
               {erro}
             </p>
@@ -352,15 +356,15 @@ export default function SiteConfigClient({
           <button
             onClick={handleSalvar}
             disabled={salvando}
-            style={{ 
-              backgroundColor: salvando ? '#a08840' : '#C9A84C', 
-              color: '#0E0E0F', 
-              border: 'none', 
-              borderRadius: '2px', 
-              padding: '14px', 
-              fontSize: '14px', 
-              fontWeight: 600, 
-              cursor: salvando ? 'not-allowed' : 'pointer', 
+            style={{
+              backgroundColor: salvando ? '#a08840' : '#C9A84C',
+              color: '#0E0E0F',
+              border: 'none',
+              borderRadius: '2px',
+              padding: '14px',
+              fontSize: '14px',
+              fontWeight: 600,
+              cursor: salvando ? 'not-allowed' : 'pointer',
               width: '100%',
               marginTop: '8px',
             }}
@@ -376,8 +380,8 @@ export default function SiteConfigClient({
           {/* Link */}
           <div>
             <label style={labelStyle}>Link do seu site</label>
-            <div style={{ 
-              display: 'flex', 
+            <div style={{
+              display: 'flex',
               gap: '8px',
               flexDirection: 'column',
             }}>
@@ -388,15 +392,15 @@ export default function SiteConfigClient({
               />
               <button
                 onClick={() => handleCopiar(linkPublico, 'link')}
-                style={{ 
-                  backgroundColor: copiado === 'link' ? 'rgba(92,184,138,0.15)' : 'rgba(201,168,76,0.1)', 
-                  color: copiado === 'link' ? '#5CB88A' : '#C9A84C', 
-                  border: `1px solid ${copiado === 'link' ? 'rgba(92,184,138,0.3)' : 'rgba(201,168,76,0.3)'}`, 
-                  borderRadius: '2px', 
-                  padding: '12px', 
-                  fontSize: '13px', 
-                  fontWeight: 600, 
-                  cursor: 'pointer', 
+                style={{
+                  backgroundColor: copiado === 'link' ? 'rgba(92,184,138,0.15)' : 'rgba(201,168,76,0.1)',
+                  color: copiado === 'link' ? '#5CB88A' : '#C9A84C',
+                  border: `1px solid ${copiado === 'link' ? 'rgba(92,184,138,0.3)' : 'rgba(201,168,76,0.3)'}`,
+                  borderRadius: '2px',
+                  padding: '12px',
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
                   width: '100%',
                 }}
               >
@@ -493,9 +497,9 @@ export default function SiteConfigClient({
               value={embedCode}
               readOnly
               rows={4}
-              style={{ 
-                ...inputStyle, 
-                backgroundColor: '#141415', 
+              style={{
+                ...inputStyle,
+                backgroundColor: '#141415',
                 color: '#9B9690',
                 fontFamily: 'monospace',
                 fontSize: '12px',
@@ -504,15 +508,15 @@ export default function SiteConfigClient({
             />
             <button
               onClick={() => handleCopiar(embedCode, 'iframe')}
-              style={{ 
-                backgroundColor: copiado === 'iframe' ? 'rgba(92,184,138,0.15)' : 'rgba(201,168,76,0.1)', 
-                color: copiado === 'iframe' ? '#5CB88A' : '#C9A84C', 
-                border: `1px solid ${copiado === 'iframe' ? 'rgba(92,184,138,0.3)' : 'rgba(201,168,76,0.3)'}`, 
-                borderRadius: '2px', 
-                padding: '12px', 
-                fontSize: '13px', 
-                fontWeight: 600, 
-                cursor: 'pointer', 
+              style={{
+                backgroundColor: copiado === 'iframe' ? 'rgba(92,184,138,0.15)' : 'rgba(201,168,76,0.1)',
+                color: copiado === 'iframe' ? '#5CB88A' : '#C9A84C',
+                border: `1px solid ${copiado === 'iframe' ? 'rgba(92,184,138,0.3)' : 'rgba(201,168,76,0.3)'}`,
+                borderRadius: '2px',
+                padding: '12px',
+                fontSize: '13px',
+                fontWeight: 600,
+                cursor: 'pointer',
                 width: '100%',
                 marginTop: '10px',
               }}
@@ -531,15 +535,15 @@ export default function SiteConfigClient({
             />
             <button
               onClick={() => handleCopiar(`${linkPublico}?embed=true`, 'embedlink')}
-              style={{ 
-                backgroundColor: copiado === 'embedlink' ? 'rgba(92,184,138,0.15)' : 'transparent', 
-                color: copiado === 'embedlink' ? '#5CB88A' : '#9B9690', 
-                border: '1px solid rgba(155,150,144,0.2)', 
-                borderRadius: '2px', 
-                padding: '12px', 
-                fontSize: '13px', 
-                fontWeight: 500, 
-                cursor: 'pointer', 
+              style={{
+                backgroundColor: copiado === 'embedlink' ? 'rgba(92,184,138,0.15)' : 'transparent',
+                color: copiado === 'embedlink' ? '#5CB88A' : '#9B9690',
+                border: '1px solid rgba(155,150,144,0.2)',
+                borderRadius: '2px',
+                padding: '12px',
+                fontSize: '13px',
+                fontWeight: 500,
+                cursor: 'pointer',
                 width: '100%',
                 marginTop: '10px',
               }}
@@ -558,12 +562,12 @@ export default function SiteConfigClient({
             <p style={{ fontSize: '12px', fontWeight: 600, color: '#C9A84C', margin: '0 0 10px' }}>
               Como usar
             </p>
-            <ol style={{ 
-              fontSize: '12px', 
-              color: '#9B9690', 
-              margin: 0, 
-              paddingLeft: '18px', 
-              lineHeight: 1.7 
+            <ol style={{
+              fontSize: '12px',
+              color: '#9B9690',
+              margin: 0,
+              paddingLeft: '18px',
+              lineHeight: 1.7
             }}>
               <li>Copie o codigo HTML acima</li>
               <li>Cole no editor HTML do seu site ou landing page</li>
@@ -617,6 +621,11 @@ export default function SiteConfigClient({
             <div>
               <label style={labelStyle}>Cidade de atuação</label>
               <input value={city} onChange={e => setCity(e.target.value)} style={inputStyle} placeholder="Ex: Jacareí" />
+            </div>
+            <div style={{ gridColumn: '1 / -1' }}>
+              <label style={labelStyle}>Bairros de atuação (separe por vírgula)</label>
+              <input value={bairrosAtuacao} onChange={e => setBairrosAtuacao(e.target.value)} style={inputStyle} placeholder="Ex: Centro, Jardim Paraíso, Vila Branca" />
+              <p style={{ fontSize: 11, color: '#9B9690', marginTop: 4 }}>Imóveis cadastrados por proprietários nesses bairros são sugeridos primeiro a você.</p>
             </div>
             <div>
               <label style={labelStyle}>WhatsApp (com DDD)</label>
