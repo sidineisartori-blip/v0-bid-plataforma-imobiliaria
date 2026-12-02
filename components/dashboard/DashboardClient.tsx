@@ -101,7 +101,7 @@ export default function DashboardClient({
       {/* Saudacao + acoes rapidas */}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[13px] font-medium capitalize text-[var(--bid-muted)]">
+          <p className="text-[13px] font-medium text-[var(--bid-muted)] first-letter:uppercase">
             {new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
           <h1 className="mt-0.5 text-[26px] font-bold tracking-tight text-[var(--bid-text)] sm:text-[28px]">
