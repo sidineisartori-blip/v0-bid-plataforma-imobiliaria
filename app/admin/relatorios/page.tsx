@@ -9,15 +9,15 @@ import {
 import { formatCurrency } from '@/lib/utils'
 
 const CORES = {
-  ouro:    '#C9A84C',
-  verde:   '#5CB88A',
-  azul:    '#5C9BE0',
-  roxo:    '#9B7FE0',
-  coral:   '#E07C5C',
-  cinza:   '#9B9690',
-  fundo:   '#0E0E0F',
-  card:    '#181819',
-  borda:   '#232324',
+  ouro:    '#1D4ED8',
+  verde:   '#15803D',
+  azul:    '#0369A1',
+  roxo:    '#7C3AED',
+  coral:   '#DC2626',
+  cinza:   '#64748B',
+  fundo:   '#F4F6FA',
+  card:    '#FFFFFF',
+  borda:   '#F8FAFC',
 }
 
 const CORES_PLANO: Record<string, string> = {
@@ -58,13 +58,13 @@ function KpiCard({ label, valor, cor, sub }: { label: string; valor: string | nu
     <div style={{
       backgroundColor: CORES.card,
       border: `1px solid ${cor ? cor + '30' : CORES.borda}`,
-      borderRadius: 4,
+      borderRadius: 8,
       padding: '24px 28px',
     }}>
       <p style={{ fontSize: 11, color: CORES.cinza, letterSpacing: '0.1em', textTransform: 'uppercase', margin: '0 0 10px' }}>
         {label}
       </p>
-      <p style={{ fontFamily: 'Playfair Display, serif', fontSize: 36, fontWeight: 700, color: cor || '#F0EDE6', margin: 0 }}>
+      <p style={{ fontFamily: 'var(--font-display)', fontSize: 36, fontWeight: 700, color: cor || '#0F172A', margin: 0 }}>
         {valor}
       </p>
       {sub && <p style={{ fontSize: 12, color: CORES.cinza, margin: '6px 0 0' }}>{sub}</p>}
@@ -75,10 +75,10 @@ function KpiCard({ label, valor, cor, sub }: { label: string; valor: string | nu
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
     <h2 style={{
-      fontFamily: 'Playfair Display, serif',
+      fontFamily: 'var(--font-display)',
       fontSize: 18,
       fontWeight: 600,
-      color: '#F0EDE6',
+      color: '#0F172A',
       margin: '0 0 20px',
       paddingBottom: 12,
       borderBottom: `1px solid ${CORES.borda}`,
@@ -93,7 +93,7 @@ function ChartCard({ title, children, height = 260 }: { title: string; children:
     <div style={{
       backgroundColor: CORES.card,
       border: `1px solid ${CORES.borda}`,
-      borderRadius: 4,
+      borderRadius: 8,
       padding: '24px 20px',
     }}>
       <p style={{ fontSize: 13, color: CORES.cinza, margin: '0 0 20px', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>
@@ -105,8 +105,8 @@ function ChartCard({ title, children, height = 260 }: { title: string; children:
 }
 
 const tooltipStyle = {
-  contentStyle: { backgroundColor: '#1E1E20', border: `1px solid ${CORES.borda}`, borderRadius: 4 },
-  labelStyle: { color: '#F0EDE6', fontSize: 13 },
+  contentStyle: { backgroundColor: '#F8FAFC', border: `1px solid ${CORES.borda}`, borderRadius: 8 },
+  labelStyle: { color: '#0F172A', fontSize: 13 },
   itemStyle: { color: CORES.cinza, fontSize: 13 },
 }
 
@@ -161,7 +161,7 @@ export default function AdminRelatoriosPage() {
           <button onClick={() => router.push('/admin/painel')} style={{ background: 'none', border: 'none', color: CORES.cinza, fontSize: 20, cursor: 'pointer', padding: 0, lineHeight: 1 }}>
             ←
           </button>
-          <h1 style={{ fontFamily: 'Playfair Display, serif', fontSize: 24, fontWeight: 700, color: CORES.ouro, margin: 0 }}>BID</h1>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 700, color: CORES.ouro, margin: 0 }}>BID</h1>
           <span style={{ fontSize: 14, color: CORES.cinza }}>Relatórios · Painel Master</span>
         </div>
         <span style={{ fontSize: 12, color: CORES.cinza }}>
@@ -338,7 +338,7 @@ export default function AdminRelatoriosPage() {
 
             <div>
               <SectionTitle>Funil de Conversão da Plataforma</SectionTitle>
-              <div style={{ backgroundColor: CORES.card, border: `1px solid ${CORES.borda}`, borderRadius: 4, padding: 28 }}>
+              <div style={{ backgroundColor: CORES.card, border: `1px solid ${CORES.borda}`, borderRadius: 8, padding: 28 }}>
                 {dados.funil.map((etapa, i) => {
                   const max = dados.funil[0]?.valor || 1
                   const pct = Math.round((etapa.valor / max) * 100)
@@ -346,7 +346,7 @@ export default function AdminRelatoriosPage() {
                   return (
                     <div key={etapa.etapa} style={{ marginBottom: i < dados.funil.length - 1 ? 20 : 0 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                        <span style={{ fontSize: 14, color: '#F0EDE6' }}>{etapa.etapa}</span>
+                        <span style={{ fontSize: 14, color: '#0F172A' }}>{etapa.etapa}</span>
                         <span style={{ fontSize: 14, color: cores[i], fontWeight: 600 }}>
                           {etapa.valor} <span style={{ color: CORES.cinza, fontWeight: 400 }}>({pct}%)</span>
                         </span>
@@ -389,7 +389,7 @@ export default function AdminRelatoriosPage() {
 
             <div>
               <SectionTitle>Receita por Plano</SectionTitle>
-              <div style={{ backgroundColor: CORES.card, border: `1px solid ${CORES.borda}`, borderRadius: 4, padding: 28, display: 'flex', flexDirection: 'column', gap: 20 }}>
+              <div style={{ backgroundColor: CORES.card, border: `1px solid ${CORES.borda}`, borderRadius: 8, padding: 28, display: 'flex', flexDirection: 'column', gap: 20 }}>
                 {[
                   { id: 'pro', nome: 'Pro', valor: 97 },
                   { id: 'premium', nome: 'Premium', valor: 240 },
@@ -403,7 +403,7 @@ export default function AdminRelatoriosPage() {
                     <div key={plano.id}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                         <div>
-                          <span style={{ fontSize: 15, color: '#F0EDE6' }}>{plano.nome}</span>
+                          <span style={{ fontSize: 15, color: '#0F172A' }}>{plano.nome}</span>
                           <span style={{ fontSize: 13, color: CORES.cinza, marginLeft: 12 }}>{assinantes} assinante{assinantes !== 1 ? 's' : ''} × {formatCurrency(plano.valor)}</span>
                         </div>
                         <span style={{ fontSize: 15, color: cor, fontWeight: 600 }}>

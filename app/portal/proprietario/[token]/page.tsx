@@ -21,7 +21,7 @@ interface ChamadoProprietario {
 }
 
 const URGENCIA_COR: Record<string, string> = {
-  baixa: '#5CB88A', media: '#C9A84C', alta: '#e07a2f', urgente: '#E05C5C',
+  baixa: '#15803D', media: '#1D4ED8', alta: '#B45309', urgente: '#DC2626',
 }
 
 const CAT_LABEL: Record<string, string> = {
@@ -30,12 +30,12 @@ const CAT_LABEL: Record<string, string> = {
 }
 
 const C = {
-  bg: '#0E0E0F',
-  card: '#181819',
-  border: '#2E2E30',
-  gold: '#C9A84C',
-  text: '#F0EDE6',
-  muted: '#9B9690',
+  bg: '#F4F6FA',
+  card: '#FFFFFF',
+  border: '#E2E8F0',
+  gold: '#1D4ED8',
+  text: '#0F172A',
+  muted: '#64748B',
 }
 
 export default function PortalProprietario() {
@@ -83,7 +83,7 @@ export default function PortalProprietario() {
   }
 
   const INP: React.CSSProperties = {
-    background: '#141415', border: `1px solid ${C.border}`, borderRadius: 4,
+    background: '#FFFFFF', border: `1px solid ${C.border}`, borderRadius: 8,
     padding: '10px 12px', fontSize: 13, color: C.text, width: '100%', outline: 'none', boxSizing: 'border-box',
   }
 
@@ -141,7 +141,7 @@ export default function PortalProprietario() {
   const urgCor = URGENCIA_COR[chamado?.urgencia || 'media'] || C.muted
 
   return (
-    <div style={{ minHeight: '100vh', background: C.bg, color: C.text, fontFamily: 'system-ui, sans-serif' }}>
+    <div style={{ minHeight: '100vh', background: C.bg, color: C.text, fontFamily: 'var(--font-body)' }}>
       {/* Header */}
       <div style={{ background: C.card, borderBottom: `1px solid ${C.border}`, padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
         <div style={{ fontWeight: 700, fontSize: 18, color: C.gold, letterSpacing: 2 }}>BID</div>
@@ -167,12 +167,12 @@ export default function PortalProprietario() {
         </div>
 
         {/* Detalhes do chamado */}
-        <div style={{ background: C.card, border: `1px solid rgba(201,168,76,0.2)`, borderRadius: 8, padding: '20px' }}>
+        <div style={{ background: C.card, border: `1px solid rgba(29,78,216,0.2)`, borderRadius: 8, padding: '20px' }}>
           <p style={{ fontSize: 11, color: C.gold, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 14 }}>Chamado de Serviço</p>
 
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12, flexWrap: 'wrap' }}>
             <span style={{ fontSize: 15, fontWeight: 700, color: C.text }}>{chamado?.titulo}</span>
-            <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 4, background: `${urgCor}22`, color: urgCor, fontWeight: 600 }}>
+            <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 8, background: `${urgCor}22`, color: urgCor, fontWeight: 600 }}>
               {chamado?.urgencia?.toUpperCase()}
             </span>
           </div>
@@ -220,21 +220,21 @@ export default function PortalProprietario() {
           </div>
 
           {resultado?.tipo === 'erro' && (
-            <p style={{ fontSize: 12, color: '#E05C5C' }}>{resultado.msg}</p>
+            <p style={{ fontSize: 12, color: '#DC2626' }}>{resultado.msg}</p>
           )}
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <button
               onClick={() => executar('recusar')}
               disabled={!!agindo}
-              style={{ background: 'rgba(224,92,92,0.1)', border: '1px solid rgba(224,92,92,0.3)', borderRadius: 6, padding: '13px', fontSize: 14, fontWeight: 600, color: '#E05C5C', cursor: agindo ? 'default' : 'pointer', opacity: agindo === 'aprovar' ? 0.4 : 1 }}
+              style={{ background: 'rgba(220,38,38,0.1)', border: '1px solid rgba(220,38,38,0.3)', borderRadius: 6, padding: '13px', fontSize: 14, fontWeight: 600, color: '#DC2626', cursor: agindo ? 'default' : 'pointer', opacity: agindo === 'aprovar' ? 0.4 : 1 }}
             >
               {agindo === 'recusar' ? 'Recusando...' : '✕ Recusar'}
             </button>
             <button
               onClick={() => executar('aprovar')}
               disabled={!!agindo}
-              style={{ background: agindo ? 'rgba(92,184,138,0.5)' : '#5CB88A', border: 'none', borderRadius: 6, padding: '13px', fontSize: 14, fontWeight: 700, color: '#0E0E0F', cursor: agindo ? 'default' : 'pointer', opacity: agindo === 'recusar' ? 0.4 : 1 }}
+              style={{ background: agindo ? 'rgba(21,128,61,0.5)' : '#15803D', border: 'none', borderRadius: 6, padding: '13px', fontSize: 14, fontWeight: 700, color: '#FFFFFF', cursor: agindo ? 'default' : 'pointer', opacity: agindo === 'recusar' ? 0.4 : 1 }}
             >
               {agindo === 'aprovar' ? 'Autorizando...' : '✓ Autorizar'}
             </button>

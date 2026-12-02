@@ -47,7 +47,7 @@ export default function CRMTabs({ negociacoes, leads, corretorId }: Props) {
     <div>
       {/* Tab bar */}
       <div style={{
-        display: 'flex', gap: 0, borderBottom: '1px solid #232324',
+        display: 'flex', gap: 0, borderBottom: '1px solid #E2E8F0',
         padding: '0 32px', background: 'var(--color-dark-2)',
       }}>
         {TABS.map((tab) => {
@@ -60,11 +60,11 @@ export default function CRMTabs({ negociacoes, leads, corretorId }: Props) {
               style={{
                 background: 'none',
                 border: 'none',
-                borderBottom: ativo ? '2px solid #C9A84C' : '2px solid transparent',
+                borderBottom: ativo ? '2px solid #1D4ED8' : '2px solid transparent',
                 padding: '14px 20px',
                 fontSize: 13,
                 fontWeight: ativo ? 600 : 400,
-                color: ativo ? '#C9A84C' : '#9B9690',
+                color: ativo ? '#1D4ED8' : '#64748B',
                 cursor: 'pointer',
                 display: 'flex',
                 gap: 7,
@@ -75,8 +75,8 @@ export default function CRMTabs({ negociacoes, leads, corretorId }: Props) {
               {tab.label}
               {count > 0 && (
                 <span style={{
-                  fontSize: 10, background: ativo ? 'rgba(201,168,76,0.15)' : '#232324',
-                  color: ativo ? '#C9A84C' : '#9B9690',
+                  fontSize: 11, background: ativo ? 'rgba(29,78,216,0.15)' : '#F8FAFC',
+                  color: ativo ? '#1D4ED8' : '#64748B',
                   borderRadius: 9999, padding: '1px 6px', fontWeight: 600,
                 }}>
                   {count}

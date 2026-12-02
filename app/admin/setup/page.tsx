@@ -46,7 +46,7 @@ export default function AdminSetupPage() {
     <div
       style={{
         minHeight: '100vh',
-        backgroundColor: '#0E0E0F',
+        backgroundColor: '#F4F6FA',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -59,8 +59,8 @@ export default function AdminSetupPage() {
           position: 'fixed',
           inset: 0,
           backgroundImage: `
-            linear-gradient(rgba(201,168,76,0.03) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(201,168,76,0.03) 1px, transparent 1px)
+            linear-gradient(rgba(29,78,216,0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(29,78,216,0.03) 1px, transparent 1px)
           `,
           backgroundSize: '60px 60px',
           pointerEvents: 'none',
@@ -72,10 +72,10 @@ export default function AdminSetupPage() {
         <div style={{ textAlign: 'center', marginBottom: '40px' }}>
           <h1
             style={{
-              fontFamily: 'Playfair Display, serif',
+              fontFamily: 'var(--font-display)',
               fontSize: '56px',
               fontWeight: 700,
-              color: '#C9A84C',
+              color: '#1D4ED8',
               margin: 0,
               lineHeight: 1,
             }}
@@ -87,7 +87,7 @@ export default function AdminSetupPage() {
               fontSize: '13px',
               letterSpacing: '0.25em',
               textTransform: 'uppercase',
-              color: '#9B9690',
+              color: '#64748B',
               marginTop: '12px',
             }}
           >
@@ -98,18 +98,18 @@ export default function AdminSetupPage() {
         {/* Card */}
         <div
           style={{
-            backgroundColor: '#181819',
-            border: '1px solid rgba(201,168,76,0.2)',
-            borderRadius: '2px',
+            backgroundColor: '#FFFFFF',
+            border: '1px solid rgba(29,78,216,0.2)',
+            borderRadius: '8px',
             padding: '48px',
           }}
         >
           <h2
             style={{
-              fontFamily: 'Playfair Display, serif',
+              fontFamily: 'var(--font-display)',
               fontSize: '24px',
               fontWeight: 600,
-              color: '#F0EDE6',
+              color: '#0F172A',
               margin: '0 0 8px',
               textAlign: 'center',
             }}
@@ -119,7 +119,7 @@ export default function AdminSetupPage() {
           <p
             style={{
               fontSize: '15px',
-              color: '#9B9690',
+              color: '#64748B',
               margin: '0 0 24px',
               textAlign: 'center',
             }}
@@ -130,13 +130,13 @@ export default function AdminSetupPage() {
           {/* Aviso de seguranca */}
           <div
             style={{
-              backgroundColor: 'rgba(232,201,106,0.08)',
-              border: '1px solid rgba(201,168,76,0.3)',
-              borderRadius: '2px',
+              backgroundColor: 'rgba(29,78,216,0.08)',
+              border: '1px solid rgba(29,78,216,0.3)',
+              borderRadius: '8px',
               padding: '14px 16px',
               marginBottom: '24px',
               fontSize: '13px',
-              color: '#E8C96A',
+              color: '#1E40AF',
               lineHeight: 1.5,
             }}
           >
@@ -147,13 +147,13 @@ export default function AdminSetupPage() {
           {resultado?.error && (
             <div
               style={{
-                backgroundColor: 'rgba(224,92,92,0.1)',
-                border: '1px solid rgba(224,92,92,0.3)',
-                borderRadius: '2px',
+                backgroundColor: 'rgba(220,38,38,0.1)',
+                border: '1px solid rgba(220,38,38,0.3)',
+                borderRadius: '8px',
                 padding: '14px 16px',
                 marginBottom: '24px',
                 fontSize: '15px',
-                color: '#E05C5C',
+                color: '#DC2626',
               }}
             >
               {resultado.error}
@@ -163,13 +163,13 @@ export default function AdminSetupPage() {
           {resultado?.success && (
             <div
               style={{
-                backgroundColor: 'rgba(92,184,138,0.1)',
-                border: '1px solid rgba(92,184,138,0.3)',
-                borderRadius: '2px',
+                backgroundColor: 'rgba(21,128,61,0.1)',
+                border: '1px solid rgba(21,128,61,0.3)',
+                borderRadius: '8px',
                 padding: '14px 16px',
                 marginBottom: '24px',
                 fontSize: '15px',
-                color: '#5CB88A',
+                color: '#15803D',
               }}
             >
               {resultado.message} Redirecionando...
@@ -184,7 +184,7 @@ export default function AdminSetupPage() {
                   fontSize: '13px',
                   letterSpacing: '0.08em',
                   textTransform: 'uppercase',
-                  color: '#9B9690',
+                  color: '#64748B',
                   marginBottom: '10px',
                   fontWeight: 500,
                 }}
@@ -200,10 +200,10 @@ export default function AdminSetupPage() {
                 style={{
                   width: '100%',
                   padding: '14px 16px',
-                  backgroundColor: '#232324',
-                  border: '1px solid #2E2E30',
-                  borderRadius: '2px',
-                  color: '#F0EDE6',
+                  backgroundColor: '#F8FAFC',
+                  border: '1px solid #E2E8F0',
+                  borderRadius: '8px',
+                  color: '#0F172A',
                   fontSize: '16px',
                   outline: 'none',
                 }}
@@ -217,7 +217,7 @@ export default function AdminSetupPage() {
                   fontSize: '13px',
                   letterSpacing: '0.08em',
                   textTransform: 'uppercase',
-                  color: '#9B9690',
+                  color: '#64748B',
                   marginBottom: '10px',
                   fontWeight: 500,
                 }}
@@ -233,10 +233,10 @@ export default function AdminSetupPage() {
                 style={{
                   width: '100%',
                   padding: '14px 16px',
-                  backgroundColor: '#232324',
-                  border: '1px solid #2E2E30',
-                  borderRadius: '2px',
-                  color: '#F0EDE6',
+                  backgroundColor: '#F8FAFC',
+                  border: '1px solid #E2E8F0',
+                  borderRadius: '8px',
+                  color: '#0F172A',
                   fontSize: '16px',
                   outline: 'none',
                 }}
@@ -250,7 +250,7 @@ export default function AdminSetupPage() {
                   fontSize: '13px',
                   letterSpacing: '0.08em',
                   textTransform: 'uppercase',
-                  color: '#9B9690',
+                  color: '#64748B',
                   marginBottom: '10px',
                   fontWeight: 500,
                 }}
@@ -267,10 +267,10 @@ export default function AdminSetupPage() {
                 style={{
                   width: '100%',
                   padding: '14px 16px',
-                  backgroundColor: '#232324',
-                  border: '1px solid #2E2E30',
-                  borderRadius: '2px',
-                  color: '#F0EDE6',
+                  backgroundColor: '#F8FAFC',
+                  border: '1px solid #E2E8F0',
+                  borderRadius: '8px',
+                  color: '#0F172A',
                   fontSize: '16px',
                   outline: 'none',
                 }}
@@ -284,7 +284,7 @@ export default function AdminSetupPage() {
                   fontSize: '13px',
                   letterSpacing: '0.08em',
                   textTransform: 'uppercase',
-                  color: '#9B9690',
+                  color: '#64748B',
                   marginBottom: '10px',
                   fontWeight: 500,
                 }}
@@ -300,15 +300,15 @@ export default function AdminSetupPage() {
                 style={{
                   width: '100%',
                   padding: '14px 16px',
-                  backgroundColor: '#232324',
-                  border: '1px solid #2E2E30',
-                  borderRadius: '2px',
-                  color: '#F0EDE6',
+                  backgroundColor: '#F8FAFC',
+                  border: '1px solid #E2E8F0',
+                  borderRadius: '8px',
+                  color: '#0F172A',
                   fontSize: '16px',
                   outline: 'none',
                 }}
               />
-              <p style={{ fontSize: '12px', color: '#9B9690', marginTop: '8px' }}>
+              <p style={{ fontSize: '12px', color: '#64748B', marginTop: '8px' }}>
                 Defina a variavel de ambiente ADMIN_SETUP_KEY no servidor.
               </p>
             </div>
@@ -319,10 +319,10 @@ export default function AdminSetupPage() {
               style={{
                 marginTop: '8px',
                 padding: '16px',
-                backgroundColor: '#C9A84C',
-                color: '#0E0E0F',
+                backgroundColor: '#1D4ED8',
+                color: '#FFFFFF',
                 border: 'none',
-                borderRadius: '2px',
+                borderRadius: '8px',
                 fontSize: '15px',
                 fontWeight: 600,
                 cursor: loading ? 'not-allowed' : 'pointer',
@@ -338,12 +338,12 @@ export default function AdminSetupPage() {
             style={{
               marginTop: '32px',
               paddingTop: '24px',
-              borderTop: '1px solid #232324',
+              borderTop: '1px solid #E2E8F0',
             }}
           >
-            <p style={{ fontSize: '13px', color: '#9B9690', textAlign: 'center', margin: 0 }}>
+            <p style={{ fontSize: '13px', color: '#64748B', textAlign: 'center', margin: 0 }}>
               Ja tem uma conta?{' '}
-              <a href="/admin/login" style={{ color: '#C9A84C', textDecoration: 'none' }}>
+              <a href="/admin/login" style={{ color: '#1D4ED8', textDecoration: 'none' }}>
                 Fazer Login
               </a>
             </p>
@@ -353,12 +353,12 @@ export default function AdminSetupPage() {
         <p
           style={{
             fontSize: '12px',
-            color: '#E05C5C',
+            color: '#DC2626',
             textAlign: 'center',
             marginTop: '24px',
-            backgroundColor: 'rgba(224,92,92,0.08)',
+            backgroundColor: 'rgba(220,38,38,0.08)',
             padding: '12px 16px',
-            borderRadius: '2px',
+            borderRadius: '8px',
           }}
         >
           Remova ADMIN_SETUP_KEY das variaveis de ambiente apos criar o admin.

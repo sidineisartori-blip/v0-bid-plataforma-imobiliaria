@@ -3,13 +3,13 @@ export default function Loading() {
     <div
       style={{
         minHeight: '100vh',
-        backgroundColor: '#0E0E0F',
+        backgroundColor: '#F4F6FA',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
         gap: '16px',
-        fontFamily: 'var(--font-sans, DM Sans, sans-serif)',
+        fontFamily: 'var(--font-body)',
       }}
     >
       <style>{`
@@ -25,10 +25,10 @@ export default function Loading() {
       {/* Logo pulsando */}
       <p
         style={{
-          fontFamily: 'var(--font-serif, Playfair Display, serif)',
+          fontFamily: 'var(--font-display)',
           fontSize: '32px',
           fontWeight: 700,
-          color: '#C9A84C',
+          color: '#1D4ED8',
           letterSpacing: '0.15em',
           margin: 0,
           animation: 'bid-pulse 1.8s ease-in-out infinite',
@@ -42,8 +42,8 @@ export default function Loading() {
         style={{
           width: '24px',
           height: '24px',
-          border: '2px solid rgba(201,168,76,0.2)',
-          borderTopColor: '#C9A84C',
+          border: '2px solid rgba(29,78,216,0.2)',
+          borderTopColor: '#1D4ED8',
           borderRadius: '50%',
           animation: 'bid-spin 0.8s linear infinite',
         }}
@@ -53,7 +53,7 @@ export default function Loading() {
       <p
         style={{
           fontSize: '12px',
-          color: '#9B9690',
+          color: '#64748B',
           margin: 0,
           letterSpacing: '0.08em',
         }}

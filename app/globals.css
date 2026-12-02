@@ -3,123 +3,103 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* ── BID Design System tokens ─────────────────────────────────────── */
-:root {
-  /* shadcn tokens mapeados para o dark theme do BID */
-  --background:             0 0% 5%;
-  --foreground:             40 20% 94%;
-  --card:                   0 0% 9%;
-  --card-foreground:        40 20% 94%;
-  --popover:                0 0% 9%;
-  --popover-foreground:     40 20% 94%;
-  --primary:                43 57% 55%;
-  --primary-foreground:     0 0% 5%;
-  --secondary:              0 0% 14%;
-  --secondary-foreground:   40 20% 94%;
-  --muted:                  0 0% 14%;
-  --muted-foreground:       0 0% 60%;
-  --accent:                 43 57% 55%;
-  --accent-foreground:      0 0% 5%;
-  --destructive:            0 72% 51%;
-  --destructive-foreground: 40 20% 94%;
-  --border:                 0 0% 18%;
-  --input:                  0 0% 14%;
-  --ring:                   43 57% 55%;
-  --radius:                 0.125rem;
-  --chart-1:                43 57% 55%;
-  --chart-2:                152 40% 54%;
-  --chart-3:                210 62% 61%;
-  --chart-4:                0 65% 60%;
-  --chart-5:                270 50% 60%;
-  --sidebar:                0 0% 9%;
-  --sidebar-foreground:     40 20% 94%;
-  --sidebar-primary:        43 57% 55%;
-  --sidebar-primary-foreground: 0 0% 5%;
-  --sidebar-accent:         0 0% 14%;
-  --sidebar-accent-foreground: 40 20% 94%;
-  --sidebar-border:         0 0% 18%;
-  --sidebar-ring:           43 57% 55%;
-
-  /* Paleta BID — usada via var() e classes bg-[--color-*] */
-  --color-gold:      #C9A84C;
-  --color-gold-light:#E8C96A;
-  --color-gold-pale: #F5E9C8;
-  --color-dark:      #0E0E0F;
-  --color-dark-2:    #181819;
-  --color-dark-3:    #232324;
-  --color-dark-4:    #2E2E30;
-  --color-text:      #F0EDE6;
-  --color-muted:     #9B9690;
-  --color-green:     #5CB88A;
-  --color-red:       #E05C5C;
-  --color-blue:      #5C9BE0;
-}
-
 /* ═══════════════════════════════════════════════════════════════════
-   COCKPIT — superfície de trabalho (dashboard, ERP, CRM)
-   ───────────────────────────────────────────────────────────────────
-   O :root acima é a VITRINE: escuro e dourado, para o site público do
-   corretor, onde o imóvel é vendido. Este escopo é o COCKPIT: claro e
-   neutro, para onde o corretor passa horas lançando contrato e
-   conciliando repasse. Mesmos tokens, aplicação diferente.
-
-   O ouro vira #8A6B1C no claro — mesma matiz da marca, escurecido para
-   passar contraste AA (5.9:1 sobre branco; o #C9A84C dá 2.1:1 e
-   reprovaria).
-
-   A sidebar NÃO é sobrescrita aqui: herda o escuro do :root de
-   propósito, funcionando como âncora da marca ao lado da área clara.
+   BID DESIGN SYSTEM — tema único, claro, azul institucional
+   Referências: Linear (organização), Stripe (hierarquia), Notion (clareza).
+   Todas as telas (painel, admin, páginas públicas) usam os mesmos tokens.
+   Os componentes antigos com cor fixa foram migrados para esta paleta
+   (hex equivalentes listados em lib/design/tokens.ts).
    ═══════════════════════════════════════════════════════════════════ */
-[data-surface='cockpit'] {
-  --background:             60 6% 98%;
-  --foreground:             36 11% 9%;
+:root {
+  /* Tipografia */
+  --font-display: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-body:    var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+
+  /* Superfícies */
+  --bid-bg:            #F4F6FA;
+  --bid-surface:       #FFFFFF;
+  --bid-surface-2:     #F8FAFC;
+  --bid-surface-3:     #EEF2F6;
+  --bid-border:        #E2E8F0;
+  --bid-border-strong: #CBD5E1;
+  /* Texto */
+  --bid-text:          #0F172A;
+  --bid-text-2:        #334155;
+  --bid-muted:         #64748B;
+  /* Marca */
+  --bid-primary:       #1D4ED8;
+  --bid-primary-hover: #1E40AF;
+  --bid-primary-soft:  #EFF4FF;
+  --bid-on-primary:    #FFFFFF;
+  /* Semânticas */
+  --bid-success:       #15803D;
+  --bid-success-soft:  #ECFDF3;
+  --bid-danger:        #DC2626;
+  --bid-danger-soft:   #FEF2F2;
+  --bid-warning:       #B45309;
+  --bid-warning-soft:  #FFFBEB;
+  --bid-info:          #0369A1;
+  --bid-info-soft:     #F0F9FF;
+  --bid-purple:        #7C3AED;
+  /* Elevação e foco */
+  --bid-shadow-sm: 0 1px 2px rgba(15,23,42,.05);
+  --bid-shadow-md: 0 4px 12px rgba(15,23,42,.08);
+  --bid-shadow-lg: 0 12px 32px rgba(15,23,42,.14);
+  --bid-focus:     0 0 0 3px rgba(29,78,216,.25);
+
+  /* shadcn (componentes em components/ui e components/cockpit) */
+  --background:             220 33% 97%;
+  --foreground:             222 47% 11%;
   --card:                   0 0% 100%;
-  --card-foreground:        36 11% 9%;
+  --card-foreground:        222 47% 11%;
   --popover:                0 0% 100%;
-  --popover-foreground:     36 11% 9%;
-  --primary:                43 66% 33%;
+  --popover-foreground:     222 47% 11%;
+  --primary:                224 76% 48%;
   --primary-foreground:     0 0% 100%;
-  --secondary:              45 13% 94%;
-  --secondary-foreground:   36 11% 9%;
-  --muted:                  45 13% 94%;
-  --muted-foreground:       36 8% 39%;
-  --accent:                 45 13% 94%;
-  --accent-foreground:      36 11% 9%;
-  --destructive:            4 53% 42%;
+  --secondary:              210 40% 96%;
+  --secondary-foreground:   222 47% 11%;
+  --muted:                  210 40% 96%;
+  --muted-foreground:       215 16% 47%;
+  --accent:                 214 100% 97%;
+  --accent-foreground:      224 76% 40%;
+  --destructive:            0 72% 51%;
   --destructive-foreground: 0 0% 100%;
-  --border:                 42 16% 87%;
-  --input:                  42 16% 87%;
-  --ring:                   43 66% 33%;
+  --border:                 214 32% 91%;
+  --input:                  214 32% 91%;
+  --ring:                   224 76% 48%;
   --radius:                 0.5rem;
+  --chart-1:                224 76% 48%;
+  --chart-2:                142 72% 29%;
+  --chart-3:                201 96% 32%;
+  --chart-4:                0 72% 51%;
+  --chart-5:                262 83% 58%;
+  --sidebar:                0 0% 100%;
+  --sidebar-foreground:     222 47% 11%;
+  --sidebar-primary:        224 76% 48%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent:         214 100% 97%;
+  --sidebar-accent-foreground: 224 76% 40%;
+  --sidebar-border:         214 32% 91%;
+  --sidebar-ring:           224 76% 48%;
 
-  --chart-1:                43 66% 33%;
-  --chart-2:                165 72% 28%;
-  --chart-3:                212 53% 38%;
-  --chart-4:                4 53% 42%;
-  --chart-5:                255 36% 46%;
-
-  /* Paleta BID reinterpretada para o claro — os 14 arquivos que já usam
-     var(--color-*) migram sozinhos ao entrar neste escopo. */
-  --color-gold:      #8A6B1C;
-  --color-gold-light:#A9861F;
-  --color-gold-pale: #F5EDD8;
-  --color-dark:      #FAFAF9;
-  --color-dark-2:    #FFFFFF;
-  --color-dark-3:    #F1F0ED;
-  --color-dark-4:    #E4E1DA;
-  --color-text:      #1A1815;
-  --color-muted:     #6B655C;
-  --color-green:     #14795F;
-  --color-red:       #A33A32;
-  --color-blue:      #2E5F96;
-
-  color: hsl(var(--foreground));
-  background-color: hsl(var(--background));
+  /* Aliases legados (var(--color-*) em ~20 componentes) */
+  --color-gold:      var(--bid-primary);
+  --color-gold-light:var(--bid-primary-hover);
+  --color-gold-pale: var(--bid-primary-soft);
+  --color-dark:      var(--bid-bg);
+  --color-dark-2:    var(--bid-surface);
+  --color-dark-3:    var(--bid-surface-2);
+  --color-dark-4:    var(--bid-border);
+  --color-text:      var(--bid-text);
+  --color-muted:     var(--bid-muted);
+  --color-green:     var(--bid-success);
+  --color-red:       var(--bid-danger);
+  --color-blue:      var(--bid-info);
 }
 
 @theme inline {
-  --font-sans:  'DM Sans', 'DM Sans Fallback';
-  --font-serif: 'Playfair Display', 'Playfair Display Fallback';
+  --font-sans:  var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-serif: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
   --font-mono:  'Geist Mono', 'Geist Mono Fallback';
 
   --color-background:             hsl(var(--background));
@@ -164,38 +144,38 @@
     @apply border-border outline-ring/50;
     box-sizing: border-box;
   }
-  html {
-    background-color: #0E0E0F;
-    font-size: 16px;
-  }
+  html { background-color: var(--bid-bg); font-size: 16px; }
   body {
-    background-color: #0E0E0F;
-    color: #F0EDE6;
-    font-family: 'DM Sans', sans-serif;
+    background-color: var(--bid-bg);
+    color: var(--bid-text);
+    font-family: var(--font-body);
     font-weight: 400;
-    line-height: 1.6;
-    font-size: 16px;
+    line-height: 1.55;
+    font-size: 15px;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
-  input, select, textarea, button {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 16px;
+  input, select, textarea, button { font-family: inherit; font-size: 16px; }
+  h1, h2, h3 { letter-spacing: -0.015em; color: var(--bid-text); }
+  /* Foco visível e consistente em tudo que é clicável */
+  :where(a, button, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+    outline: none;
+    box-shadow: var(--bid-focus);
+    border-radius: 8px;
   }
-  /* Tamanhos mínimos de legibilidade */
-  p, span, div, li, td, th, label {
-    min-height: 0;
-  }
+  ::placeholder { color: #94A3B8; opacity: 1; }
+  ::selection { background: rgba(29,78,216,.18); }
 }
 
-::-webkit-scrollbar       { width: 3px; height: 3px; }
+::-webkit-scrollbar       { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(201,168,76,.2); border-radius: 2px; }
+::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 6px; border: 3px solid var(--bid-bg); }
+::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
 
-/* No cockpit a barra acompanha o fundo claro */
-[data-surface='cockpit'] ::-webkit-scrollbar       { width: 10px; height: 10px; }
-[data-surface='cockpit'] ::-webkit-scrollbar-thumb {
-  background: hsl(42 16% 82%);
-  border-radius: 6px;
-  border: 3px solid hsl(var(--background));
-}
-[data-surface='cockpit'] ::-webkit-scrollbar-thumb:hover { background: hsl(36 10% 68%); }
+/* Skeleton de carregamento */
+@keyframes bid-pulse { 0%,100% { opacity: 1 } 50% { opacity: .45 } }
+.bid-skeleton { background: var(--bid-surface-3); border-radius: 8px; animation: bid-pulse 1.4s ease-in-out infinite; }
+
+/* Telas pequenas: tabelas e linhas de cards rolam na horizontal, nunca a página */
+.bid-scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

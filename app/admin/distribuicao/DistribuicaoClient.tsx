@@ -10,9 +10,9 @@ interface Corretor {
   strikes: number; leads_bloqueados_ate: string | null; score_calculado_em: string | null
 }
 
-const cor = { fundo: '#0E0E0F', card: '#181819', borda: '#232324', texto: '#F0EDE6', mudo: '#9B9690', ouro: '#C9A84C', verm: '#E05C5C', verde: '#5CB88A' }
-const input: React.CSSProperties = { background: '#232324', border: `1px solid ${cor.borda}`, color: cor.texto, borderRadius: 2, padding: '8px 10px', fontSize: 13 }
-const btn: React.CSSProperties = { background: cor.ouro, color: cor.fundo, border: 'none', borderRadius: 2, padding: '8px 14px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }
+const cor = { fundo: '#F4F6FA', card: '#FFFFFF', borda: '#F8FAFC', texto: '#0F172A', mudo: '#64748B', ouro: '#1D4ED8', verm: '#DC2626', verde: '#15803D' }
+const input: React.CSSProperties = { background: '#F8FAFC', border: `1px solid ${cor.borda}`, color: cor.texto, borderRadius: 8, padding: '8px 10px', fontSize: 13 }
+const btn: React.CSSProperties = { background: cor.ouro, color: cor.fundo, border: 'none', borderRadius: 8, padding: '8px 14px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }
 const fmt = (n: number | null | undefined) => (n == null ? '—' : Number(n).toFixed(0))
 const brl = (n: number | null | undefined) => (n ? `R$ ${Number(n).toLocaleString('pt-BR')}` : '')
 
@@ -50,7 +50,7 @@ export default function DistribuicaoClient() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
           <div>
             <Link href="/admin/painel" style={{ color: cor.mudo, fontSize: 13 }}>← Painel</Link>
-            <h1 style={{ fontFamily: 'var(--font-serif, serif)', fontSize: 24, margin: '6px 0 0' }}>Distribuição de leads e Score</h1>
+            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 24, margin: '6px 0 0' }}>Distribuição de leads e Score</h1>
           </div>
           <button style={btn} onClick={() => acao({ acao: 'recalcular' }, 'Scores recalculados.')}>Recalcular scores</button>
         </div>
@@ -66,7 +66,7 @@ export default function DistribuicaoClient() {
               {alertas.map((a) => {
                 const l = a.imovel || a.solicitacao
                 return (
-                  <div key={a.id} style={{ background: cor.card, border: `1px solid ${cor.borda}`, borderRadius: 2, padding: 14, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <div key={a.id} style={{ background: cor.card, border: `1px solid ${cor.borda}`, borderRadius: 8, padding: 14, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
                     <div style={{ flex: '1 1 320px', minWidth: 0 }}>
                       <p style={{ margin: 0, fontWeight: 600, fontSize: 14 }}>{a.titulo}</p>
                       <p style={{ margin: '2px 0 0', fontSize: 12, color: cor.mudo }}>
@@ -117,7 +117,7 @@ export default function DistribuicaoClient() {
           </div>
         </section>
 
-        <section style={{ background: cor.card, border: `1px solid ${cor.borda}`, borderRadius: 2, padding: 16 }}>
+        <section style={{ background: cor.card, border: `1px solid ${cor.borda}`, borderRadius: 8, padding: 16 }}>
           <h2 style={{ fontSize: 15, margin: '0 0 4px' }}>Registrar falha (strike)</h2>
           <p style={{ fontSize: 12, color: cor.mudo, margin: '0 0 12px' }}>PRD 6.1 — Segunda Chance. O imóvel informado é pausado.</p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

@@ -5,12 +5,12 @@ import { useRouter } from 'next/navigation'
 import { ToastContainer, useToastSimples } from '@/components/ui/ToastSimples'
 
 const COLUNAS = [
-  { key: 'novo',            label: 'Novo Lead',      cor: '#60a5fa', dica: 'Lead acabou de chegar' },
-  { key: 'em_contato',      label: 'Em Contato',     cor: '#C9A84C', dica: 'Contato iniciado' },
-  { key: 'imovel_enviado',  label: 'Imóvel Enviado', cor: '#a78bfa', dica: 'Opções enviadas ao cliente' },
-  { key: 'visita_agendada', label: 'Visita',          cor: '#5CB88A', dica: 'Visita marcada' },
-  { key: 'proposta',        label: 'Proposta',        cor: '#e07a2f', dica: 'Negociação em andamento' },
-  { key: 'fechado',         label: 'Fechado',         cor: '#5CB88A', dica: 'Negócio concluído!' },
+  { key: 'novo',            label: 'Novo Lead',      cor: '#0369A1', dica: 'Lead acabou de chegar' },
+  { key: 'em_contato',      label: 'Em Contato',     cor: '#1D4ED8', dica: 'Contato iniciado' },
+  { key: 'imovel_enviado',  label: 'Imóvel Enviado', cor: '#7C3AED', dica: 'Opções enviadas ao cliente' },
+  { key: 'visita_agendada', label: 'Visita',          cor: '#15803D', dica: 'Visita marcada' },
+  { key: 'proposta',        label: 'Proposta',        cor: '#B45309', dica: 'Negociação em andamento' },
+  { key: 'fechado',         label: 'Fechado',         cor: '#15803D', dica: 'Negócio concluído!' },
 ] as const
 
 type ColunaKey = typeof COLUNAS[number]['key']
@@ -96,10 +96,10 @@ export default function LeadKanbanClient({ leads, corretorId }: Props) {
       {parados.length > 0 && (
         <div
           className="rounded-sm border px-4 py-3 text-sm flex items-center justify-between"
-          style={{ backgroundColor: 'rgba(201,168,76,0.07)', borderColor: 'rgba(201,168,76,0.25)', color: 'var(--color-gold)' }}
+          style={{ backgroundColor: 'rgba(29,78,216,0.07)', borderColor: 'rgba(29,78,216,0.25)', color: 'var(--color-gold)' }}
         >
           <span>⚠ {parados.length} lead(s) sem atualização há mais de 10 dias.</span>
-          <span style={{ fontSize: 11, color: '#9B9690' }}>Clique no card para ver detalhes</span>
+          <span style={{ fontSize: 11, color: '#64748B' }}>Clique no card para ver detalhes</span>
         </div>
       )}
 
@@ -118,10 +118,10 @@ export default function LeadKanbanClient({ leads, corretorId }: Props) {
       {/* Empty state */}
       {leads.length === 0 && (
         <div style={{
-          background: '#181819', border: '1px solid rgba(96,165,250,0.1)',
-          borderRadius: 2, padding: '60px 20px', textAlign: 'center',
+          background: '#FFFFFF', border: '1px solid rgba(3,105,161,0.1)',
+          borderRadius: 8, padding: '60px 20px', textAlign: 'center',
         }}>
-          <p style={{ color: '#9B9690', fontSize: 14 }}>
+          <p style={{ color: '#64748B', fontSize: 14 }}>
             Nenhum lead recebido ainda. Configure seu site público para começar a receber contatos.
           </p>
         </div>
@@ -170,7 +170,7 @@ export default function LeadKanbanClient({ leads, corretorId }: Props) {
                     ({cards.length})
                   </span>
                 </div>
-                <p style={{ fontSize: 9, color: '#2E2E30', marginBottom: 8, paddingLeft: 4, lineHeight: 1.3 }}>
+                <p style={{ fontSize: 11, color: '#64748B', marginBottom: 8, paddingLeft: 4, lineHeight: 1.3 }}>
                   {col.dica}
                 </p>
 
@@ -179,8 +179,8 @@ export default function LeadKanbanClient({ leads, corretorId }: Props) {
                   {cards.length === 0 && (
                     <div style={{
                       border: `1px dashed ${col.cor}20`,
-                      borderRadius: 2, padding: '16px 8px',
-                      textAlign: 'center', fontSize: 10, color: '#2E2E30',
+                      borderRadius: 8, padding: '16px 8px',
+                      textAlign: 'center', fontSize: 11, color: '#64748B',
                     }}>
                       Arraste um lead aqui
                     </div>
@@ -204,7 +204,7 @@ export default function LeadKanbanClient({ leads, corretorId }: Props) {
                         className="rounded-sm cursor-pointer transition-all"
                         style={{
                           backgroundColor: 'var(--color-dark-4)',
-                          borderLeft: `2px solid ${parado ? '#E05C5C' : col.cor}`,
+                          borderLeft: `2px solid ${parado ? '#DC2626' : col.cor}`,
                           padding: '8px 10px',
                         }}
                       >
@@ -219,24 +219,24 @@ export default function LeadKanbanClient({ leads, corretorId }: Props) {
                         <div style={{ display: 'flex', gap: 4, marginTop: 4, flexWrap: 'wrap', alignItems: 'center' }}>
                           {lead.tipo_negocio && (
                             <span style={{
-                              fontSize: 9, padding: '1px 5px', borderRadius: 2,
-                              color: lead.tipo_negocio === 'Comprar' ? '#60a5fa' : '#5CB88A',
-                              backgroundColor: lead.tipo_negocio === 'Comprar' ? 'rgba(96,165,250,0.12)' : 'rgba(92,184,138,0.12)',
+                              fontSize: 11, padding: '1px 5px', borderRadius: 8,
+                              color: lead.tipo_negocio === 'Comprar' ? '#0369A1' : '#15803D',
+                              backgroundColor: lead.tipo_negocio === 'Comprar' ? 'rgba(3,105,161,0.12)' : 'rgba(21,128,61,0.12)',
                             }}>
                               {lead.tipo_negocio}
                             </span>
                           )}
                           {faixaValor && (
-                            <span style={{ fontSize: 9, color: '#9B9690', maxWidth: 110, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            <span style={{ fontSize: 11, color: '#64748B', maxWidth: 110, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                               {faixaValor}
                             </span>
                           )}
                           {parado ? (
-                            <span style={{ fontSize: 9, color: '#E05C5C', backgroundColor: 'rgba(224,92,92,0.1)', padding: '1px 5px', borderRadius: 2 }}>
+                            <span style={{ fontSize: 11, color: '#DC2626', backgroundColor: 'rgba(220,38,38,0.1)', padding: '1px 5px', borderRadius: 8 }}>
                               {dias}d parado
                             </span>
                           ) : dias > 0 ? (
-                            <span style={{ fontSize: 9, color: '#9B9690' }}>{dias}d</span>
+                            <span style={{ fontSize: 11, color: '#64748B' }}>{dias}d</span>
                           ) : null}
                         </div>
                       </div>
@@ -290,17 +290,17 @@ function ModalLead({
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div style={{
-        background: '#181819', border: '1px solid rgba(96,165,250,0.2)',
-        borderRadius: 2, padding: '24px', width: '100%', maxWidth: 440,
+        background: '#FFFFFF', border: '1px solid rgba(3,105,161,0.2)',
+        borderRadius: 8, padding: '24px', width: '100%', maxWidth: 440,
         display: 'flex', flexDirection: 'column', gap: 16,
       }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div>
-            <p style={{ fontSize: 11, color: colInfo?.cor || '#60a5fa', marginBottom: 4 }}>{colInfo?.label}</p>
-            <h2 style={{ fontSize: 18, fontWeight: 700, color: '#F0EDE6', margin: 0 }}>{lead.cliente_nome}</h2>
+            <p style={{ fontSize: 11, color: colInfo?.cor || '#0369A1', marginBottom: 4 }}>{colInfo?.label}</p>
+            <h2 style={{ fontSize: 18, fontWeight: 700, color: '#0F172A', margin: 0 }}>{lead.cliente_nome}</h2>
           </div>
-          <button onClick={onClose} style={{ color: '#9B9690', fontSize: 22, background: 'none', border: 'none', cursor: 'pointer' }}>×</button>
+          <button onClick={onClose} style={{ color: '#64748B', fontSize: 22, background: 'none', border: 'none', cursor: 'pointer' }}>×</button>
         </div>
 
         {/* Info */}
@@ -314,15 +314,15 @@ function ModalLead({
             ['Email', lead.cliente_email || '—'],
           ].map(([label, value]) => (
             <div key={label}>
-              <p style={{ fontSize: 10, color: '#9B9690', marginBottom: 2 }}>{label}</p>
-              <p style={{ fontSize: 13, color: '#F0EDE6', wordBreak: 'break-all' }}>{value}</p>
+              <p style={{ fontSize: 11, color: '#64748B', marginBottom: 2 }}>{label}</p>
+              <p style={{ fontSize: 13, color: '#0F172A', wordBreak: 'break-all' }}>{value}</p>
             </div>
           ))}
         </div>
 
         {/* Mover para coluna */}
         <div>
-          <p style={{ fontSize: 10, color: '#9B9690', marginBottom: 8 }}>MOVER PARA</p>
+          <p style={{ fontSize: 11, color: '#64748B', marginBottom: 8 }}>MOVER PARA</p>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {COLUNAS.filter((c) => c.key !== colunaAtual).map((c) => (
               <button
@@ -330,7 +330,7 @@ function ModalLead({
                 onClick={() => onMover(c.key)}
                 style={{
                   background: 'none', border: `1px solid ${c.cor}40`,
-                  borderRadius: 2, padding: '5px 10px', fontSize: 11,
+                  borderRadius: 8, padding: '5px 10px', fontSize: 11,
                   color: c.cor, cursor: 'pointer',
                 }}
               >
@@ -348,8 +348,8 @@ function ModalLead({
             rel="noreferrer"
             style={{
               display: 'block', textAlign: 'center', padding: '10px',
-              background: 'rgba(92,184,138,0.1)', border: '1px solid rgba(92,184,138,0.25)',
-              borderRadius: 2, color: '#5CB88A', fontSize: 13, fontWeight: 600,
+              background: 'rgba(21,128,61,0.1)', border: '1px solid rgba(21,128,61,0.25)',
+              borderRadius: 8, color: '#15803D', fontSize: 13, fontWeight: 600,
               textDecoration: 'none',
             }}
           >

@@ -18,21 +18,21 @@ interface SolicitacoesClientProps {
 
 const btnIconStyle: React.CSSProperties = {
   background: 'none',
-  border: '1px solid #232324',
-  borderRadius: '2px',
-  color: '#9B9690',
+  border: '1px solid #E2E8F0',
+  borderRadius: '8px',
+  color: '#64748B',
   cursor: 'pointer',
   fontSize: '13px',
   padding: '4px 8px',
 }
 
 const selectStyle: React.CSSProperties = {
-  backgroundColor: '#181819',
-  border: '1px solid #232324',
-  borderRadius: '2px',
+  backgroundColor: '#FFFFFF',
+  border: '1px solid #E2E8F0',
+  borderRadius: '8px',
   padding: '7px 12px',
   fontSize: '12px',
-  color: '#F0EDE6',
+  color: '#0F172A',
   outline: 'none',
   cursor: 'pointer',
 }
@@ -40,9 +40,9 @@ const selectStyle: React.CSSProperties = {
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 function statusColor(status: string) {
-  if (status === 'ativa') return { bg: 'rgba(92,184,138,0.15)', text: '#5CB88A' }
-  if (status === 'concluida') return { bg: 'rgba(92,155,224,0.15)', text: '#5C9BE0' }
-  return { bg: 'rgba(155,150,144,0.15)', text: '#9B9690' }
+  if (status === 'ativa') return { bg: 'rgba(21,128,61,0.15)', text: '#15803D' }
+  if (status === 'concluida') return { bg: 'rgba(3,105,161,0.15)', text: '#0369A1' }
+  return { bg: 'rgba(100,116,139,0.15)', text: '#64748B' }
 }
 
 function atendimentoLabel(sol: Solicitacao): 'novo' | 'atendido' | 'sem_retorno' {
@@ -66,13 +66,13 @@ function formatarData(iso: string) {
 function BadgeAtendimento({ sol }: { sol: Solicitacao }) {
   const label = atendimentoLabel(sol)
   const map = {
-    novo:        { text: 'Novo',        bg: 'rgba(201,168,76,0.15)',  color: '#C9A84C' },
-    atendido:    { text: 'Atendido',    bg: 'rgba(92,184,138,0.15)',  color: '#5CB88A' },
-    sem_retorno: { text: 'Sem retorno', bg: 'rgba(224,92,92,0.15)',   color: '#E05C5C' },
+    novo:        { text: 'Novo',        bg: 'rgba(29,78,216,0.15)',  color: '#1D4ED8' },
+    atendido:    { text: 'Atendido',    bg: 'rgba(21,128,61,0.15)',  color: '#15803D' },
+    sem_retorno: { text: 'Sem retorno', bg: 'rgba(220,38,38,0.15)',   color: '#DC2626' },
   }
   const s = map[label]
   return (
-    <span style={{ fontSize: '10px', padding: '2px 7px', borderRadius: '2px', backgroundColor: s.bg, color: s.color, whiteSpace: 'nowrap' }}>
+    <span style={{ fontSize: '11px', padding: '2px 7px', borderRadius: '8px', backgroundColor: s.bg, color: s.color, whiteSpace: 'nowrap' }}>
       {s.text}
     </span>
   )
@@ -81,7 +81,7 @@ function BadgeAtendimento({ sol }: { sol: Solicitacao }) {
 function BadgeImoveis({ qtd }: { qtd: number | undefined }) {
   const n = qtd ?? 0
   return (
-    <span title={`${n} imóvel(is) enviado(s)`} style={{ fontSize: '10px', padding: '2px 7px', borderRadius: '2px', backgroundColor: n > 0 ? 'rgba(92,155,224,0.15)' : 'rgba(46,46,48,0.5)', color: n > 0 ? '#5C9BE0' : '#555', whiteSpace: 'nowrap' }}>
+    <span title={`${n} imóvel(is) enviado(s)`} style={{ fontSize: '11px', padding: '2px 7px', borderRadius: '8px', backgroundColor: n > 0 ? 'rgba(3,105,161,0.15)' : 'rgba(15,23,42,0.5)', color: n > 0 ? '#0369A1' : '#64748B', whiteSpace: 'nowrap' }}>
       🏠 {n}
     </span>
   )
@@ -90,13 +90,13 @@ function BadgeImoveis({ qtd }: { qtd: number | undefined }) {
 function BadgeFollowup({ status }: { status: string | null | undefined }) {
   const label = followupLabel(status)
   const map = {
-    enviado:     { text: '✓ Follow-up', bg: 'rgba(92,184,138,0.15)', color: '#5CB88A' },
-    falhou:      { text: '✗ Falhou',    bg: 'rgba(224,92,92,0.15)',  color: '#E05C5C' },
-    sem_followup:{ text: '— Nenhum',    bg: 'rgba(46,46,48,0.5)',    color: '#555'    },
+    enviado:     { text: '✓ Follow-up', bg: 'rgba(21,128,61,0.15)', color: '#15803D' },
+    falhou:      { text: '✗ Falhou',    bg: 'rgba(220,38,38,0.15)',  color: '#DC2626' },
+    sem_followup:{ text: '— Nenhum',    bg: 'rgba(15,23,42,0.5)',    color: '#64748B'    },
   }
   const s = map[label]
   return (
-    <span style={{ fontSize: '10px', padding: '2px 7px', borderRadius: '2px', backgroundColor: s.bg, color: s.color, whiteSpace: 'nowrap' }}>
+    <span style={{ fontSize: '11px', padding: '2px 7px', borderRadius: '8px', backgroundColor: s.bg, color: s.color, whiteSpace: 'nowrap' }}>
       {s.text}
     </span>
   )
@@ -156,10 +156,10 @@ function TimelineRow({ solicitacaoId }: { solicitacaoId: string }) {
   }
 
   return (
-    <div style={{ padding: '12px 20px 16px 56px', borderBottom: '1px solid #1a1a1b', backgroundColor: '#111112' }}>
+    <div style={{ padding: '12px 20px 16px 56px', borderBottom: '1px solid #E2E8F0', backgroundColor: '#111112' }}>
       {/* Ações rápidas */}
       <div style={{ display: 'flex', gap: '6px', marginBottom: '12px', flexWrap: 'wrap' }}>
-        <span style={{ fontSize: '11px', color: '#555', alignSelf: 'center', marginRight: '4px' }}>Registrar:</span>
+        <span style={{ fontSize: '11px', color: '#64748B', alignSelf: 'center', marginRight: '4px' }}>Registrar:</span>
         {(['whatsapp', 'email', 'app'] as const).map((canal) => (
           <button
             key={canal}
@@ -174,9 +174,9 @@ function TimelineRow({ solicitacaoId }: { solicitacaoId: string }) {
 
       {/* Timeline */}
       {loading ? (
-        <p style={{ fontSize: '12px', color: '#555' }}>Carregando...</p>
+        <p style={{ fontSize: '12px', color: '#64748B' }}>Carregando...</p>
       ) : !eventos || eventos.length === 0 ? (
-        <p style={{ fontSize: '12px', color: '#555' }}>Nenhum evento registrado ainda.</p>
+        <p style={{ fontSize: '12px', color: '#64748B' }}>Nenhum evento registrado ainda.</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           {eventos.map((ev) => (
@@ -184,16 +184,16 @@ function TimelineRow({ solicitacaoId }: { solicitacaoId: string }) {
               <span style={{ fontSize: '14px', flexShrink: 0 }}>{tipoIcon[ev.tipo] ?? '•'}</span>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '12px', color: '#F0EDE6', textTransform: 'capitalize' }}>
+                  <span style={{ fontSize: '12px', color: '#0F172A', textTransform: 'capitalize' }}>
                     {ev.tipo.replace('_', ' ')}
                     {ev.canal && ` · ${canalLabel[ev.canal] ?? ev.canal}`}
                   </span>
-                  {ev.sucesso === true  && <span style={{ fontSize: '10px', color: '#5CB88A' }}>✓ enviado</span>}
-                  {ev.sucesso === false && <span style={{ fontSize: '10px', color: '#E05C5C' }}>✗ falhou</span>}
-                  {ev.corretor_id === null && <span style={{ fontSize: '10px', color: '#555' }}>automático</span>}
-                  <span style={{ fontSize: '10px', color: '#555', marginLeft: 'auto' }}>{formatarData(ev.created_at)}</span>
+                  {ev.sucesso === true  && <span style={{ fontSize: '11px', color: '#15803D' }}>✓ enviado</span>}
+                  {ev.sucesso === false && <span style={{ fontSize: '11px', color: '#DC2626' }}>✗ falhou</span>}
+                  {ev.corretor_id === null && <span style={{ fontSize: '11px', color: '#64748B' }}>automático</span>}
+                  <span style={{ fontSize: '11px', color: '#64748B', marginLeft: 'auto' }}>{formatarData(ev.created_at)}</span>
                 </div>
-                {ev.detalhe && <p style={{ fontSize: '11px', color: '#9B9690', marginTop: '2px' }}>{ev.detalhe}</p>}
+                {ev.detalhe && <p style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>{ev.detalhe}</p>}
               </div>
             </div>
           ))}
@@ -331,7 +331,7 @@ export default function SolicitacoesClient({ solicitacoes, cidades, corretorId }
               <option value="sem_followup">Nenhum</option>
             </select>
             {algumFiltroAtivo && (
-              <button onClick={resetarFiltros} style={{ ...selectStyle, color: '#C9A84C', border: '1px solid rgba(201,168,76,0.3)' }}>
+              <button onClick={resetarFiltros} style={{ ...selectStyle, color: '#1D4ED8', border: '1px solid rgba(29,78,216,0.3)' }}>
                 ✕ Limpar
               </button>
             )}
@@ -339,7 +339,7 @@ export default function SolicitacoesClient({ solicitacoes, cidades, corretorId }
 
           <button
             onClick={() => { setEditando(null); setModalAberto(true) }}
-            style={{ backgroundColor: '#C9A84C', color: '#0E0E0F', border: 'none', borderRadius: '2px', padding: '8px 18px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', flexShrink: 0 }}
+            style={{ backgroundColor: '#1D4ED8', color: '#FFFFFF', border: 'none', borderRadius: '8px', padding: '8px 18px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', flexShrink: 0 }}
           >
             + Nova Solicitação
           </button>
@@ -347,29 +347,29 @@ export default function SolicitacoesClient({ solicitacoes, cidades, corretorId }
 
         {/* Contagem + Export */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-          <p style={{ fontSize: '12px', color: '#9B9690' }}>
+          <p style={{ fontSize: '12px', color: '#64748B' }}>
             {filtradas.length} {filtradas.length === 1 ? 'solicitação' : 'solicitações'}
-            {algumFiltroAtivo && <span style={{ color: '#555' }}> · filtradas</span>}
+            {algumFiltroAtivo && <span style={{ color: '#64748B' }}> · filtradas</span>}
           </p>
           <div style={{ display: 'flex', gap: 6 }}>
             <button onClick={() => exportarCSV(solicitacoesParaExport(filtradas), 'solicitacoes')}
-              style={{ background: 'none', border: '1px solid #2E2E30', borderRadius: 2, padding: '4px 10px', fontSize: 11, color: '#9B9690', cursor: 'pointer' }}>
+              style={{ background: 'none', border: '1px solid #E2E8F0', borderRadius: 8, padding: '4px 10px', fontSize: 11, color: '#64748B', cursor: 'pointer' }}>
               CSV
             </button>
             <button onClick={() => exportarXLS(solicitacoesParaExport(filtradas), 'solicitacoes')}
-              style={{ background: 'none', border: '1px solid #2E2E30', borderRadius: 2, padding: '4px 10px', fontSize: 11, color: '#9B9690', cursor: 'pointer' }}>
+              style={{ background: 'none', border: '1px solid #E2E8F0', borderRadius: 8, padding: '4px 10px', fontSize: 11, color: '#64748B', cursor: 'pointer' }}>
               XLS
             </button>
           </div>
         </div>
 
         {/* Lista */}
-        <div style={{ backgroundColor: '#181819', border: '1px solid rgba(201,168,76,0.1)', borderRadius: '2px', overflow: 'hidden' }}>
+        <div style={{ backgroundColor: '#FFFFFF', border: '1px solid rgba(29,78,216,0.1)', borderRadius: '8px', overflow: 'hidden' }}>
           {filtradas.length === 0 ? (
             <div style={{ padding: '48px', textAlign: 'center' }}>
-              <p style={{ fontSize: '14px', color: '#9B9690' }}>Nenhuma solicitação encontrada.</p>
+              <p style={{ fontSize: '14px', color: '#64748B' }}>Nenhuma solicitação encontrada.</p>
               {algumFiltroAtivo && (
-                <button onClick={resetarFiltros} style={{ marginTop: '12px', background: 'none', border: '1px solid #2E2E30', borderRadius: 2, padding: '6px 14px', fontSize: 12, color: '#C9A84C', cursor: 'pointer' }}>
+                <button onClick={resetarFiltros} style={{ marginTop: '12px', background: 'none', border: '1px solid #E2E8F0', borderRadius: 8, padding: '6px 14px', fontSize: 12, color: '#1D4ED8', cursor: 'pointer' }}>
                   Limpar filtros
                 </button>
               )}
@@ -386,30 +386,30 @@ export default function SolicitacoesClient({ solicitacoes, cidades, corretorId }
                       alignItems: 'center',
                       gap: '16px',
                       padding: '14px 20px',
-                      borderBottom: (!aberto && i < visiveis.length - 1) ? '1px solid #232324' : 'none',
+                      borderBottom: (!aberto && i < visiveis.length - 1) ? '1px solid #E2E8F0' : 'none',
                       transition: 'background-color 0.15s',
                       cursor: 'pointer',
                     }}
                     onClick={() => setExpandido(aberto ? null : sol.id)}
-                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'rgba(201,168,76,0.03)')}
+                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'rgba(29,78,216,0.03)')}
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                   >
                     {/* Ícone expand */}
-                    <span style={{ fontSize: '12px', color: '#555', flexShrink: 0, width: '12px' }}>
+                    <span style={{ fontSize: '12px', color: '#64748B', flexShrink: 0, width: '12px' }}>
                       {aberto ? '▾' : '▸'}
                     </span>
 
                     {/* Info principal */}
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px', flexWrap: 'wrap' }}>
-                        <p style={{ fontSize: '14px', fontWeight: 500, color: '#F0EDE6' }}>{sol.cliente_nome}</p>
-                        <span style={{ fontSize: '11px', color: '#9B9690' }}>{sol.tipo_negocio} · {sol.tipo_imovel}</span>
+                        <p style={{ fontSize: '14px', fontWeight: 500, color: '#0F172A' }}>{sol.cliente_nome}</p>
+                        <span style={{ fontSize: '11px', color: '#64748B' }}>{sol.tipo_negocio} · {sol.tipo_imovel}</span>
                         {/* Badges */}
                         <BadgeAtendimento sol={sol} />
                         <BadgeImoveis qtd={sol.qtd_imoveis_enviados} />
                         <BadgeFollowup status={sol.ultimo_followup_status} />
                       </div>
-                      <p style={{ fontSize: '12px', color: '#9B9690', marginBottom: '2px' }}>
+                      <p style={{ fontSize: '12px', color: '#64748B', marginBottom: '2px' }}>
                         {[sol.bairro_desejado, sol.cidade].filter(Boolean).join(' · ')}
                         {(sol.quartos || sol.banheiros) && (
                           <span>
@@ -419,22 +419,22 @@ export default function SolicitacoesClient({ solicitacoes, cidades, corretorId }
                           </span>
                         )}
                       </p>
-                      <p style={{ fontSize: '12px', color: '#9B9690' }}>
+                      <p style={{ fontSize: '12px', color: '#64748B' }}>
                         {sol.valor_min && sol.valor_max
                           ? `${formatCurrency(sol.valor_min)} — ${formatCurrency(sol.valor_max)}`
                           : sol.valor_max
                           ? `até ${formatCurrency(sol.valor_max)}`
                           : 'Valor a definir'}
                         {' · '}
-                        <span style={{ color: sol.prazo_fechar === 'Imediato' ? '#E05C5C' : '#9B9690' }}>
+                        <span style={{ color: sol.prazo_fechar === 'Imediato' ? '#DC2626' : '#64748B' }}>
                           {sol.prazo_fechar}
                         </span>
-                        {sol.tem_animal && <span style={{ marginLeft: '8px', color: '#5CB88A', fontSize: '11px' }}>+ Animal</span>}
+                        {sol.tem_animal && <span style={{ marginLeft: '8px', color: '#15803D', fontSize: '11px' }}>+ Animal</span>}
                       </p>
                     </div>
 
                     {/* Badge status */}
-                    <span style={{ fontSize: '11px', padding: '3px 10px', borderRadius: '2px', backgroundColor: sc.bg, color: sc.text, flexShrink: 0, textTransform: 'capitalize' }}>
+                    <span style={{ fontSize: '11px', padding: '3px 10px', borderRadius: '8px', backgroundColor: sc.bg, color: sc.text, flexShrink: 0, textTransform: 'capitalize' }}>
                       {sol.status}
                     </span>
 
@@ -444,7 +444,7 @@ export default function SolicitacoesClient({ solicitacoes, cidades, corretorId }
                         {matchingId === sol.id ? '...' : '⚙'}
                       </button>
                       <button title="Editar" style={btnIconStyle} onClick={() => { setEditando(sol); setModalAberto(true) }}>✏</button>
-                      <button title="Excluir" style={{ ...btnIconStyle, color: deletandoId === sol.id ? '#E05C5C' : '#9B9690' }} disabled={deletandoId === sol.id} onClick={() => setConfirmarExcluir(sol.id)}>
+                      <button title="Excluir" style={{ ...btnIconStyle, color: deletandoId === sol.id ? '#DC2626' : '#64748B' }} disabled={deletandoId === sol.id} onClick={() => setConfirmarExcluir(sol.id)}>
                         {deletandoId === sol.id ? '...' : '✕'}
                       </button>
                     </div>
@@ -462,14 +462,14 @@ export default function SolicitacoesClient({ solicitacoes, cidades, corretorId }
         {totalPaginas > 1 && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, paddingTop: 4 }}>
             <button onClick={() => setPagina((p) => Math.max(1, p - 1))} disabled={paginaAtual === 1}
-              style={{ background: '#181819', border: '1px solid #232324', borderRadius: 2, padding: '6px 14px', fontSize: 13, cursor: paginaAtual === 1 ? 'default' : 'pointer', color: paginaAtual === 1 ? '#2E2E30' : '#9B9690' }}>←</button>
+              style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: '6px 14px', fontSize: 13, cursor: paginaAtual === 1 ? 'default' : 'pointer', color: paginaAtual === 1 ? '#EEF2F6' : '#64748B' }}>←</button>
             {Array.from({ length: totalPaginas }, (_, i) => i + 1).map((n) => (
               <button key={n} onClick={() => setPagina(n)}
-                style={{ background: n === paginaAtual ? '#C9A84C' : '#181819', border: '1px solid ' + (n === paginaAtual ? '#C9A84C' : '#232324'), borderRadius: 2, padding: '6px 12px', fontSize: 13, color: n === paginaAtual ? '#0F0F10' : '#9B9690', cursor: 'pointer', fontWeight: n === paginaAtual ? 700 : 400 }}
+                style={{ background: n === paginaAtual ? '#1D4ED8' : '#FFFFFF', border: '1px solid ' + (n === paginaAtual ? '#1D4ED8' : '#F8FAFC'), borderRadius: 8, padding: '6px 12px', fontSize: 13, color: n === paginaAtual ? '#F4F6FA' : '#64748B', cursor: 'pointer', fontWeight: n === paginaAtual ? 700 : 400 }}
               >{n}</button>
             ))}
             <button onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))} disabled={paginaAtual === totalPaginas}
-              style={{ background: '#181819', border: '1px solid #232324', borderRadius: 2, padding: '6px 14px', fontSize: 13, cursor: paginaAtual === totalPaginas ? 'default' : 'pointer', color: paginaAtual === totalPaginas ? '#2E2E30' : '#9B9690' }}>→</button>
+              style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: '6px 14px', fontSize: 13, cursor: paginaAtual === totalPaginas ? 'default' : 'pointer', color: paginaAtual === totalPaginas ? '#EEF2F6' : '#64748B' }}>→</button>
           </div>
         )}
       </div>

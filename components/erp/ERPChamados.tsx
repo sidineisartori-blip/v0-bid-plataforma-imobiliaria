@@ -33,19 +33,19 @@ export interface Chamado {
 }
 
 const STATUS_MAP: Record<string, { label: string; cor: string; bg: string }> = {
-  aberto:                 { label: 'Aberto',             cor: '#C9A84C', bg: 'rgba(201,168,76,0.12)' },
-  aprovado_corretor:      { label: 'Ag. Proprietário',   cor: '#60a5fa', bg: 'rgba(96,165,250,0.12)' },
-  aprovado_proprietario:  { label: 'Autorizado',         cor: '#5CB88A', bg: 'rgba(92,184,138,0.12)' },
-  em_execucao:            { label: 'Em Execução',        cor: '#a78bfa', bg: 'rgba(167,139,250,0.12)' },
-  concluido:              { label: 'Concluído',          cor: '#9B9690', bg: 'rgba(155,150,144,0.12)' },
-  recusado:               { label: 'Recusado',           cor: '#E05C5C', bg: 'rgba(224,92,92,0.12)' },
+  aberto:                 { label: 'Aberto',             cor: '#1D4ED8', bg: 'rgba(29,78,216,0.12)' },
+  aprovado_corretor:      { label: 'Ag. Proprietário',   cor: '#0369A1', bg: 'rgba(3,105,161,0.12)' },
+  aprovado_proprietario:  { label: 'Autorizado',         cor: '#15803D', bg: 'rgba(21,128,61,0.12)' },
+  em_execucao:            { label: 'Em Execução',        cor: '#7C3AED', bg: 'rgba(124,58,237,0.12)' },
+  concluido:              { label: 'Concluído',          cor: '#64748B', bg: 'rgba(100,116,139,0.12)' },
+  recusado:               { label: 'Recusado',           cor: '#DC2626', bg: 'rgba(220,38,38,0.12)' },
 }
 
 const URGENCIA_MAP: Record<string, { label: string; cor: string }> = {
-  baixa:   { label: 'Baixa',   cor: '#5CB88A' },
-  media:   { label: 'Média',   cor: '#C9A84C' },
-  alta:    { label: 'Alta',    cor: '#e07a2f' },
-  urgente: { label: 'Urgente', cor: '#E05C5C' },
+  baixa:   { label: 'Baixa',   cor: '#15803D' },
+  media:   { label: 'Média',   cor: '#1D4ED8' },
+  alta:    { label: 'Alta',    cor: '#B45309' },
+  urgente: { label: 'Urgente', cor: '#DC2626' },
 }
 
 const CAT_LABEL: Record<string, string> = {
@@ -63,12 +63,12 @@ interface Props {
 }
 
 const INP: React.CSSProperties = {
-  background: '#181819',
-  border: '1px solid #2E2E30',
-  borderRadius: 2,
+  background: '#FFFFFF',
+  border: '1px solid #E2E8F0',
+  borderRadius: 8,
   padding: '8px 12px',
   fontSize: 13,
-  color: '#F0EDE6',
+  color: '#0F172A',
   outline: 'none',
 }
 
@@ -156,14 +156,14 @@ export default function ERPChamados({ contratos }: Props) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 10 }}>
         <div>
-          <p style={{ fontSize: 13, color: '#9B9690' }}>
+          <p style={{ fontSize: 13, color: '#64748B' }}>
             Chamados de serviço durante o contrato de locação.
-            {pendentes > 0 && <span style={{ marginLeft: 8, color: '#C9A84C', fontWeight: 600 }}>{pendentes} pendentes</span>}
+            {pendentes > 0 && <span style={{ marginLeft: 8, color: '#1D4ED8', fontWeight: 600 }}>{pendentes} pendentes</span>}
           </p>
         </div>
         <button
           onClick={() => { setEditando(null); setModalAberto(true) }}
-          style={{ background: '#C9A84C', color: '#0E0E0F', border: 'none', borderRadius: 2, padding: '9px 18px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+          style={{ background: '#1D4ED8', color: '#FFFFFF', border: 'none', borderRadius: 8, padding: '9px 18px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
         >
           + Novo Chamado
         </button>
@@ -187,13 +187,13 @@ export default function ERPChamados({ contratos }: Props) {
 
       {/* Links portal por contrato ativo */}
       {contratoLocacao.length > 0 && (
-        <div style={{ background: 'rgba(96,165,250,0.06)', border: '1px solid rgba(96,165,250,0.15)', borderRadius: 2, padding: '10px 14px', marginBottom: 16, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-          <span style={{ fontSize: 12, color: '#9B9690' }}>Link portal do inquilino:</span>
+        <div style={{ background: 'rgba(3,105,161,0.06)', border: '1px solid rgba(3,105,161,0.15)', borderRadius: 8, padding: '10px 14px', marginBottom: 16, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+          <span style={{ fontSize: 12, color: '#64748B' }}>Link portal do inquilino:</span>
           {contratoLocacao.slice(0, 3).map((c) => (
             <button
               key={c.id}
               onClick={() => gerarLinkPortal(c.id)}
-              style={{ background: 'none', border: '1px solid rgba(96,165,250,0.3)', borderRadius: 2, padding: '4px 10px', fontSize: 11, color: '#60a5fa', cursor: 'pointer' }}
+              style={{ background: 'none', border: '1px solid rgba(3,105,161,0.3)', borderRadius: 8, padding: '4px 10px', fontSize: 11, color: '#0369A1', cursor: 'pointer' }}
             >
               {copiando === c.id ? '✓ Copiado!' : `📋 ${c.cliente_nome}`}
             </button>
@@ -203,27 +203,27 @@ export default function ERPChamados({ contratos }: Props) {
 
       {/* Lista */}
       {carregando ? (
-        <p style={{ color: '#9B9690', fontSize: 13 }}>Carregando...</p>
+        <p style={{ color: '#64748B', fontSize: 13 }}>Carregando...</p>
       ) : filtrados.length === 0 ? (
-        <div style={{ background: '#181819', border: '1px solid rgba(201,168,76,0.1)', borderRadius: 2, padding: '50px 20px', textAlign: 'center' }}>
-          <p style={{ color: '#9B9690', fontSize: 14, marginBottom: 14 }}>
+        <div style={{ background: '#FFFFFF', border: '1px solid rgba(29,78,216,0.1)', borderRadius: 8, padding: '50px 20px', textAlign: 'center' }}>
+          <p style={{ color: '#64748B', fontSize: 14, marginBottom: 14 }}>
             {chamados.length === 0 ? 'Nenhum chamado registrado.' : 'Nenhum chamado para este filtro.'}
           </p>
           {chamados.length === 0 && (
             <button onClick={() => { setEditando(null); setModalAberto(true) }}
-              style={{ background: '#C9A84C', color: '#0E0E0F', border: 'none', borderRadius: 2, padding: '9px 18px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+              style={{ background: '#1D4ED8', color: '#FFFFFF', border: 'none', borderRadius: 8, padding: '9px 18px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
               Abrir primeiro chamado
             </button>
           )}
         </div>
       ) : (
-        <div style={{ background: '#181819', border: '1px solid rgba(201,168,76,0.1)', borderRadius: 2, overflow: 'hidden' }}>
+        <div style={{ background: '#FFFFFF', border: '1px solid rgba(29,78,216,0.1)', borderRadius: 8, overflow: 'hidden' }}>
           {filtrados.map((c, i) => {
             const sm = STATUS_MAP[c.status]
             const urg = URGENCIA_MAP[c.urgencia]
             const exp = expandido === c.id
             return (
-              <div key={c.id} style={{ borderBottom: i < filtrados.length - 1 ? '1px solid #232324' : 'none' }}>
+              <div key={c.id} style={{ borderBottom: i < filtrados.length - 1 ? '1px solid #E2E8F0' : 'none' }}>
                 {/* Linha principal */}
                 <div
                   onClick={() => setExpandido(exp ? null : c.id)}
@@ -231,41 +231,41 @@ export default function ERPChamados({ contratos }: Props) {
                 >
                   <div>
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 4 }}>
-                      <span style={{ fontSize: 14, fontWeight: 600, color: '#F0EDE6' }}>{c.titulo}</span>
-                      <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 2, fontWeight: 600, background: sm.bg, color: sm.cor }}>{sm.label}</span>
-                      <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 2, fontWeight: 600, color: urg.cor, background: 'rgba(0,0,0,0.2)', border: `1px solid ${urg.cor}33` }}>{urg.label}</span>
+                      <span style={{ fontSize: 14, fontWeight: 600, color: '#0F172A' }}>{c.titulo}</span>
+                      <span style={{ fontSize: 11, padding: '2px 7px', borderRadius: 8, fontWeight: 600, background: sm.bg, color: sm.cor }}>{sm.label}</span>
+                      <span style={{ fontSize: 11, padding: '2px 7px', borderRadius: 8, fontWeight: 600, color: urg.cor, background: 'rgba(0,0,0,0.2)', border: `1px solid ${urg.cor}33` }}>{urg.label}</span>
                       {c.aberto_por === 'inquilino' && (
-                        <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 2, background: 'rgba(167,139,250,0.12)', color: '#a78bfa' }}>Inquilino</span>
+                        <span style={{ fontSize: 11, padding: '2px 7px', borderRadius: 8, background: 'rgba(124,58,237,0.12)', color: '#7C3AED' }}>Inquilino</span>
                       )}
                     </div>
                     <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: 12, color: '#9B9690' }}>{c.contrato?.cliente_nome}</span>
-                      {c.contrato?.imovel && <span style={{ fontSize: 12, color: '#9B9690' }}>{c.contrato.imovel.titulo}</span>}
-                      <span style={{ fontSize: 12, color: '#9B9690' }}>{CAT_LABEL[c.categoria]}</span>
-                      <span style={{ fontSize: 12, color: '#9B9690' }}>{new Date(c.created_at).toLocaleDateString('pt-BR')}</span>
+                      <span style={{ fontSize: 12, color: '#64748B' }}>{c.contrato?.cliente_nome}</span>
+                      {c.contrato?.imovel && <span style={{ fontSize: 12, color: '#64748B' }}>{c.contrato.imovel.titulo}</span>}
+                      <span style={{ fontSize: 12, color: '#64748B' }}>{CAT_LABEL[c.categoria]}</span>
+                      <span style={{ fontSize: 12, color: '#64748B' }}>{new Date(c.created_at).toLocaleDateString('pt-BR')}</span>
                     </div>
                   </div>
-                  <span style={{ color: '#9B9690', fontSize: 16 }}>{exp ? '▲' : '▼'}</span>
+                  <span style={{ color: '#64748B', fontSize: 16 }}>{exp ? '▲' : '▼'}</span>
                 </div>
 
                 {/* Detalhes expandidos */}
                 {exp && (
-                  <div style={{ padding: '0 16px 16px', borderTop: '1px solid #232324' }}>
-                    <p style={{ fontSize: 13, color: '#9B9690', marginTop: 12, marginBottom: 12, lineHeight: 1.5 }}>{c.descricao}</p>
+                  <div style={{ padding: '0 16px 16px', borderTop: '1px solid #E2E8F0' }}>
+                    <p style={{ fontSize: 13, color: '#64748B', marginTop: 12, marginBottom: 12, lineHeight: 1.5 }}>{c.descricao}</p>
 
                     {/* Fotos */}
                     {c.midia_urls.length > 0 && (
                       <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
                         {c.midia_urls.map((url, idx) => (
                           <a key={idx} href={url} target="_blank" rel="noopener noreferrer">
-                            <img src={url} alt="" style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 2, border: '1px solid #2E2E30' }} />
+                            <img src={url} alt="" style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 8, border: '1px solid #E2E8F0' }} />
                           </a>
                         ))}
                       </div>
                     )}
 
                     {c.comentario_recusa && (
-                      <p style={{ fontSize: 12, color: '#E05C5C', marginBottom: 12 }}>Motivo da recusa: {c.comentario_recusa}</p>
+                      <p style={{ fontSize: 12, color: '#DC2626', marginBottom: 12 }}>Motivo da recusa: {c.comentario_recusa}</p>
                     )}
 
                     {/* Ações */}
@@ -275,7 +275,7 @@ export default function ERPChamados({ contratos }: Props) {
                           <button
                             onClick={(e) => { e.stopPropagation(); acao(c.id, 'aprovar') }}
                             disabled={agindo === c.id}
-                            style={{ background: 'rgba(92,184,138,0.1)', border: '1px solid rgba(92,184,138,0.3)', borderRadius: 2, padding: '6px 14px', fontSize: 12, color: '#5CB88A', cursor: 'pointer' }}
+                            style={{ background: 'rgba(21,128,61,0.1)', border: '1px solid rgba(21,128,61,0.3)', borderRadius: 8, padding: '6px 14px', fontSize: 12, color: '#15803D', cursor: 'pointer' }}
                           >
                             {agindo === c.id ? '...' : '✓ Aprovar → Proprietário'}
                           </button>
@@ -286,13 +286,13 @@ export default function ERPChamados({ contratos }: Props) {
                               if (motivo !== null) acao(c.id, 'recusar', motivo)
                             }}
                             disabled={agindo === c.id}
-                            style={{ background: 'rgba(224,92,92,0.1)', border: '1px solid rgba(224,92,92,0.3)', borderRadius: 2, padding: '6px 14px', fontSize: 12, color: '#E05C5C', cursor: 'pointer' }}
+                            style={{ background: 'rgba(220,38,38,0.1)', border: '1px solid rgba(220,38,38,0.3)', borderRadius: 8, padding: '6px 14px', fontSize: 12, color: '#DC2626', cursor: 'pointer' }}
                           >
                             ✕ Recusar
                           </button>
                           <button
                             onClick={(e) => { e.stopPropagation(); setEditando(c); setModalAberto(true) }}
-                            style={{ background: 'rgba(201,168,76,0.08)', border: '1px solid rgba(201,168,76,0.2)', borderRadius: 2, padding: '6px 12px', fontSize: 12, color: '#C9A84C', cursor: 'pointer' }}
+                            style={{ background: 'rgba(29,78,216,0.08)', border: '1px solid rgba(29,78,216,0.2)', borderRadius: 8, padding: '6px 12px', fontSize: 12, color: '#1D4ED8', cursor: 'pointer' }}
                           >
                             Editar
                           </button>
@@ -300,7 +300,7 @@ export default function ERPChamados({ contratos }: Props) {
                       )}
 
                       {c.status === 'aprovado_corretor' && (
-                        <div style={{ fontSize: 12, color: '#60a5fa', padding: '6px 0' }}>
+                        <div style={{ fontSize: 12, color: '#0369A1', padding: '6px 0' }}>
                           ⏳ Aguardando autorização do proprietário
                         </div>
                       )}
@@ -309,7 +309,7 @@ export default function ERPChamados({ contratos }: Props) {
                         <button
                           onClick={(e) => { e.stopPropagation(); acao(c.id, 'iniciar') }}
                           disabled={agindo === c.id}
-                          style={{ background: 'rgba(167,139,250,0.1)', border: '1px solid rgba(167,139,250,0.3)', borderRadius: 2, padding: '6px 14px', fontSize: 12, color: '#a78bfa', cursor: 'pointer' }}
+                          style={{ background: 'rgba(124,58,237,0.1)', border: '1px solid rgba(124,58,237,0.3)', borderRadius: 8, padding: '6px 14px', fontSize: 12, color: '#7C3AED', cursor: 'pointer' }}
                         >
                           {agindo === c.id ? '...' : '▶ Iniciar Execução'}
                         </button>
@@ -323,7 +323,7 @@ export default function ERPChamados({ contratos }: Props) {
                             if (obs !== null) acao(c.id, 'concluir', obs)
                           }}
                           disabled={agindo === c.id}
-                          style={{ background: 'rgba(92,184,138,0.1)', border: '1px solid rgba(92,184,138,0.3)', borderRadius: 2, padding: '6px 14px', fontSize: 12, color: '#5CB88A', cursor: 'pointer' }}
+                          style={{ background: 'rgba(21,128,61,0.1)', border: '1px solid rgba(21,128,61,0.3)', borderRadius: 8, padding: '6px 14px', fontSize: 12, color: '#15803D', cursor: 'pointer' }}
                         >
                           {agindo === c.id ? '...' : '✓ Marcar Concluído'}
                         </button>

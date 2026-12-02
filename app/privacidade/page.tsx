@@ -7,9 +7,9 @@ export default function PrivacidadePage() {
     <div
       style={{
         minHeight: '100vh',
-        backgroundColor: '#0E0E0F',
-        color: '#F0EDE6',
-        fontFamily: 'DM Sans, sans-serif',
+        backgroundColor: '#F4F6FA',
+        color: '#0F172A',
+        fontFamily: 'var(--font-body)',
         padding: '60px 24px',
       }}
     >
@@ -20,7 +20,7 @@ export default function PrivacidadePage() {
             href="/cadastro"
             style={{
               fontSize: '13px',
-              color: '#C9A84C',
+              color: '#1D4ED8',
               textDecoration: 'none',
               letterSpacing: '0.05em',
               display: 'inline-flex',
@@ -33,28 +33,28 @@ export default function PrivacidadePage() {
           </a>
           <h1
             style={{
-              fontFamily: 'Playfair Display, serif',
+              fontFamily: 'var(--font-display)',
               fontSize: '40px',
               fontWeight: 700,
-              color: '#F0EDE6',
+              color: '#0F172A',
               margin: '0 0 12px',
             }}
           >
             Política de Privacidade
           </h1>
-          <p style={{ fontSize: '15px', color: '#9B9690', margin: 0 }}>
+          <p style={{ fontSize: '15px', color: '#64748B', margin: 0 }}>
             Última atualização: Janeiro de 2025
           </p>
         </div>
 
         {/* Divider */}
-        <div style={{ height: '1px', backgroundColor: '#232324', marginBottom: '40px' }} />
+        <div style={{ height: '1px', backgroundColor: '#F8FAFC', marginBottom: '40px' }} />
 
         {/* Conteúdo */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '36px', lineHeight: 1.8, fontSize: '16px', color: '#C8C2B8' }}>
 
           <section>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '22px', color: '#F0EDE6', margin: '0 0 16px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: '#0F172A', margin: '0 0 16px' }}>
               1. Introdução
             </h2>
             <p style={{ margin: 0 }}>
@@ -63,21 +63,21 @@ export default function PrivacidadePage() {
           </section>
 
           <section>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '22px', color: '#F0EDE6', margin: '0 0 16px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: '#0F172A', margin: '0 0 16px' }}>
               2. Dados Coletados
             </h2>
             <p style={{ margin: '0 0 12px' }}>Coletamos os seguintes dados:</p>
             <ul style={{ margin: 0, paddingLeft: '24px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <li><strong style={{ color: '#F0EDE6' }}>Dados de cadastro:</strong> nome completo, e-mail, WhatsApp, número do CRECI, estado/cidade de atuação;</li>
-              <li><strong style={{ color: '#F0EDE6' }}>Dados profissionais:</strong> tipo de atuação, nome da imobiliária (quando aplicável);</li>
-              <li><strong style={{ color: '#F0EDE6' }}>Dados de imóveis:</strong> informações inseridas voluntariamente sobre imóveis cadastrados;</li>
-              <li><strong style={{ color: '#F0EDE6' }}>Dados de uso:</strong> logs de acesso, interações com a plataforma, histórico de matches e parcerias;</li>
-              <li><strong style={{ color: '#F0EDE6' }}>Comunicações:</strong> mensagens trocadas via chat da plataforma.</li>
+              <li><strong style={{ color: '#0F172A' }}>Dados de cadastro:</strong> nome completo, e-mail, WhatsApp, número do CRECI, estado/cidade de atuação;</li>
+              <li><strong style={{ color: '#0F172A' }}>Dados profissionais:</strong> tipo de atuação, nome da imobiliária (quando aplicável);</li>
+              <li><strong style={{ color: '#0F172A' }}>Dados de imóveis:</strong> informações inseridas voluntariamente sobre imóveis cadastrados;</li>
+              <li><strong style={{ color: '#0F172A' }}>Dados de uso:</strong> logs de acesso, interações com a plataforma, histórico de matches e parcerias;</li>
+              <li><strong style={{ color: '#0F172A' }}>Comunicações:</strong> mensagens trocadas via chat da plataforma.</li>
             </ul>
           </section>
 
           <section>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '22px', color: '#F0EDE6', margin: '0 0 16px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: '#0F172A', margin: '0 0 16px' }}>
               3. Finalidade do Tratamento
             </h2>
             <p style={{ margin: '0 0 12px' }}>Seus dados são utilizados para:</p>
@@ -93,7 +93,7 @@ export default function PrivacidadePage() {
           </section>
 
           <section>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '22px', color: '#F0EDE6', margin: '0 0 16px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: '#0F172A', margin: '0 0 16px' }}>
               4. Compartilhamento de Dados
             </h2>
             <p style={{ margin: 0 }}>
@@ -102,7 +102,7 @@ export default function PrivacidadePage() {
           </section>
 
           <section>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '22px', color: '#F0EDE6', margin: '0 0 16px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: '#0F172A', margin: '0 0 16px' }}>
               5. Segurança
             </h2>
             <p style={{ margin: 0 }}>
@@ -111,7 +111,7 @@ export default function PrivacidadePage() {
           </section>
 
           <section>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '22px', color: '#F0EDE6', margin: '0 0 16px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: '#0F172A', margin: '0 0 16px' }}>
               6. Retenção de Dados
             </h2>
             <p style={{ margin: 0 }}>
@@ -120,7 +120,7 @@ export default function PrivacidadePage() {
           </section>
 
           <section>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '22px', color: '#F0EDE6', margin: '0 0 16px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: '#0F172A', margin: '0 0 16px' }}>
               7. Seus Direitos (LGPD)
             </h2>
             <p style={{ margin: '0 0 12px' }}>Como titular de dados, você tem direito a:</p>
@@ -134,7 +134,7 @@ export default function PrivacidadePage() {
             </ul>
             <p style={{ margin: '12px 0 0' }}>
               Para exercer esses direitos, envie solicitação para{' '}
-              <a href="mailto:privacidade@bid.app.br" style={{ color: '#C9A84C', textDecoration: 'none' }}>
+              <a href="mailto:privacidade@bid.app.br" style={{ color: '#1D4ED8', textDecoration: 'none' }}>
                 privacidade@bid.app.br
               </a>
               .
@@ -142,7 +142,7 @@ export default function PrivacidadePage() {
           </section>
 
           <section>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '22px', color: '#F0EDE6', margin: '0 0 16px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: '#0F172A', margin: '0 0 16px' }}>
               8. Cookies
             </h2>
             <p style={{ margin: 0 }}>
@@ -151,7 +151,7 @@ export default function PrivacidadePage() {
           </section>
 
           <section>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '22px', color: '#F0EDE6', margin: '0 0 16px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: '#0F172A', margin: '0 0 16px' }}>
               9. Alterações desta Política
             </h2>
             <p style={{ margin: 0 }}>
@@ -160,12 +160,12 @@ export default function PrivacidadePage() {
           </section>
 
           <section>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '22px', color: '#F0EDE6', margin: '0 0 16px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: '#0F172A', margin: '0 0 16px' }}>
               10. Encarregado de Dados (DPO)
             </h2>
             <p style={{ margin: 0 }}>
               Dúvidas ou solicitações relacionadas à privacidade de dados devem ser direcionadas ao nosso Encarregado pelo e-mail{' '}
-              <a href="mailto:privacidade@bid.app.br" style={{ color: '#C9A84C', textDecoration: 'none' }}>
+              <a href="mailto:privacidade@bid.app.br" style={{ color: '#1D4ED8', textDecoration: 'none' }}>
                 privacidade@bid.app.br
               </a>
               .
@@ -178,7 +178,7 @@ export default function PrivacidadePage() {
           style={{
             marginTop: '60px',
             paddingTop: '32px',
-            borderTop: '1px solid #232324',
+            borderTop: '1px solid #E2E8F0',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -186,12 +186,12 @@ export default function PrivacidadePage() {
             gap: '12px',
           }}
         >
-          <p style={{ fontSize: '13px', color: '#9B9690', margin: 0 }}>
+          <p style={{ fontSize: '13px', color: '#64748B', margin: 0 }}>
             © 2025 BID Plataforma Imobiliária. Todos os direitos reservados.
           </p>
           <a
             href="/termos"
-            style={{ fontSize: '13px', color: '#C9A84C', textDecoration: 'none' }}
+            style={{ fontSize: '13px', color: '#1D4ED8', textDecoration: 'none' }}
           >
             ← Termos de Uso
           </a>

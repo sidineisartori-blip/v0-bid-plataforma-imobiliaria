@@ -56,10 +56,10 @@ export default function CadastroPage() {
   }, [step])
 
   const aplicarFocus = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
-    e.currentTarget.style.borderColor = '#C9A84C'
+    e.currentTarget.style.borderColor = '#1D4ED8'
   }
   const removerFocus = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
-    e.currentTarget.style.borderColor = '#2E2E30'
+    e.currentTarget.style.borderColor = '#E2E8F0'
   }
 
   // Forca de senha: 0=vazia, 1=fraca, 2=media, 3=forte
@@ -74,21 +74,21 @@ export default function CadastroPage() {
   }
   const forcaSenha = calcularForcaSenha(senha)
   const forcaConfig = [
-    { cor: '#E05C5C', label: 'Senha fraca', segmentos: 1 },
-    { cor: '#C9A84C', label: 'Senha media', segmentos: 2 },
-    { cor: '#5CB88A', label: 'Senha forte', segmentos: 3 },
+    { cor: '#DC2626', label: 'Senha fraca', segmentos: 1 },
+    { cor: '#1D4ED8', label: 'Senha media', segmentos: 2 },
+    { cor: '#15803D', label: 'Senha forte', segmentos: 3 },
   ]
 
   const inputStyle: React.CSSProperties = {
     width: '100%',
     padding: '14px 16px',
-    backgroundColor: '#232324',
-    border: '1px solid #2E2E30',
-    borderRadius: '2px',
-    color: '#F0EDE6',
+    backgroundColor: '#F8FAFC',
+    border: '1px solid #E2E8F0',
+    borderRadius: '8px',
+    color: '#0F172A',
     fontSize: '16px',
     outline: 'none',
-    fontFamily: 'DM Sans, sans-serif',
+    fontFamily: 'var(--font-body)',
     transition: 'border-color 0.15s',
   }
 
@@ -97,7 +97,7 @@ export default function CadastroPage() {
     fontSize: '13px',
     letterSpacing: '0.08em',
     textTransform: 'uppercase' as const,
-    color: '#9B9690',
+    color: '#64748B',
     marginBottom: '10px',
     fontWeight: 500,
   }
@@ -206,7 +206,7 @@ export default function CadastroPage() {
   return (
     <div style={{
       minHeight: '100vh',
-      backgroundColor: '#0E0E0F',
+      backgroundColor: '#F4F6FA',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -217,21 +217,21 @@ export default function CadastroPage() {
       {/* Grid lines */}
       <div style={{
         position: 'absolute', inset: 0, opacity: 0.03,
-        backgroundImage: `linear-gradient(rgba(201,168,76,1) 1px, transparent 1px), linear-gradient(90deg, rgba(201,168,76,1) 1px, transparent 1px)`,
+        backgroundImage: `linear-gradient(rgba(29,78,216,1) 1px, transparent 1px), linear-gradient(90deg, rgba(29,78,216,1) 1px, transparent 1px)`,
         backgroundSize: '50px 50px',
       }} />
       <div style={{
         position: 'absolute', inset: 0,
-        background: 'radial-gradient(ellipse 600px 500px at 50% 40%, rgba(201,168,76,0.08) 0%, transparent 70%)',
+        background: 'radial-gradient(ellipse 600px 500px at 50% 40%, rgba(29,78,216,0.08) 0%, transparent 70%)',
       }} />
 
       <div style={{ position: 'relative', width: '100%', maxWidth: '520px', padding: '0 24px' }}>
         {/* Logo */}
         <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-          <h1 style={{ fontFamily: 'Playfair Display, serif', fontSize: '56px', fontWeight: 700, color: '#C9A84C', margin: 0, lineHeight: 1 }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '56px', fontWeight: 700, color: '#1D4ED8', margin: 0, lineHeight: 1 }}>
             BID
           </h1>
-          <p style={{ fontSize: '13px', letterSpacing: '0.25em', textTransform: 'uppercase', color: '#9B9690', marginTop: '12px' }}>
+          <p style={{ fontSize: '13px', letterSpacing: '0.25em', textTransform: 'uppercase', color: '#64748B', marginTop: '12px' }}>
             Plataforma Imobiliaria
           </p>
         </div>
@@ -239,18 +239,18 @@ export default function CadastroPage() {
         {/* Barra de progresso visual (FIX 5) */}
         <div style={{ marginBottom: '28px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <span style={{ fontSize: '12px', letterSpacing: '0.15em', textTransform: 'uppercase', color: '#C9A84C' }}>
+            <span style={{ fontSize: '12px', letterSpacing: '0.15em', textTransform: 'uppercase', color: '#1D4ED8' }}>
               Etapa {step} de 2
             </span>
-            <span style={{ fontSize: '13px', color: '#9B9690' }}>
+            <span style={{ fontSize: '13px', color: '#64748B' }}>
               {step === 1 ? 'Dados Pessoais' : 'Dados Profissionais'}
             </span>
           </div>
-          <div style={{ backgroundColor: '#232324', borderRadius: '2px', height: '4px', overflow: 'hidden' }}>
+          <div style={{ backgroundColor: '#F8FAFC', borderRadius: '8px', height: '4px', overflow: 'hidden' }}>
             <div style={{
               height: '100%',
-              backgroundColor: '#C9A84C',
-              borderRadius: '2px',
+              backgroundColor: '#1D4ED8',
+              borderRadius: '8px',
               width: step === 1 ? '50%' : '100%',
               transition: 'width 0.3s ease',
             }} />
@@ -259,20 +259,20 @@ export default function CadastroPage() {
 
         {/* Card */}
         <div style={{
-          backgroundColor: '#181819',
-          border: '1px solid rgba(201,168,76,0.2)',
-          borderRadius: '2px',
+          backgroundColor: '#FFFFFF',
+          border: '1px solid rgba(29,78,216,0.2)',
+          borderRadius: '8px',
           padding: '44px',
         }}>
           {erro && (
             <div style={{
-              backgroundColor: 'rgba(224,92,92,0.1)',
-              border: '1px solid rgba(224,92,92,0.3)',
-              borderRadius: '2px',
+              backgroundColor: 'rgba(220,38,38,0.1)',
+              border: '1px solid rgba(220,38,38,0.3)',
+              borderRadius: '8px',
               padding: '14px 16px',
               marginBottom: '24px',
               fontSize: '15px',
-              color: '#E05C5C',
+              color: '#DC2626',
             }}>
               {erro}
             </div>
@@ -330,7 +330,7 @@ export default function CadastroPage() {
                       style={{ ...inputStyle, paddingRight: '48px' }}
                     />
                     <button type="button" onClick={() => setMostrarSenha(p => !p)} aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
-                      style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#9B9690', fontSize: '18px', lineHeight: 1, padding: 0 }}>
+                      style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#64748B', fontSize: '18px', lineHeight: 1, padding: 0 }}>
                       {mostrarSenha ? '○' : '●'}
                     </button>
                   </div>
@@ -344,8 +344,8 @@ export default function CadastroPage() {
                             style={{
                               flex: 1,
                               height: '3px',
-                              borderRadius: '2px',
-                              backgroundColor: i < forcaConfig[forcaSenha - 1].segmentos ? forcaConfig[forcaSenha - 1].cor : '#2E2E30',
+                              borderRadius: '8px',
+                              backgroundColor: i < forcaConfig[forcaSenha - 1].segmentos ? forcaConfig[forcaSenha - 1].cor : '#EEF2F6',
                               transition: 'background-color 0.2s',
                             }}
                           />
@@ -372,7 +372,7 @@ export default function CadastroPage() {
                       style={{ ...inputStyle, paddingRight: '48px' }}
                     />
                     <button type="button" onClick={() => setMostrarConf(p => !p)} aria-label={mostrarConf ? 'Ocultar senha' : 'Mostrar senha'}
-                      style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#9B9690', fontSize: '18px', lineHeight: 1, padding: 0 }}>
+                      style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#64748B', fontSize: '18px', lineHeight: 1, padding: 0 }}>
                       {mostrarConf ? '○' : '●'}
                     </button>
                   </div>
@@ -398,8 +398,8 @@ export default function CadastroPage() {
                   <label style={labelStyle}>Tipo</label>
                   <div style={{ display: 'flex', gap: '24px' }}>
                     {(['PF', 'PJ'] as const).map(t => (
-                      <label key={t} style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', fontSize: '15px', color: '#F0EDE6' }}>
-                        <input type="radio" value={t} checked={tipo === t} onChange={() => setTipo(t)} style={{ accentColor: '#C9A84C', width: '18px', height: '18px' }} />
+                      <label key={t} style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', fontSize: '15px', color: '#0F172A' }}>
+                        <input type="radio" value={t} checked={tipo === t} onChange={() => setTipo(t)} style={{ accentColor: '#1D4ED8', width: '18px', height: '18px' }} />
                         {t === 'PF' ? 'Pessoa Fisica' : 'Pessoa Juridica'}
                       </label>
                     ))}
@@ -425,13 +425,13 @@ export default function CadastroPage() {
                     id="termos"
                     checked={aceitouTermos}
                     onChange={e => setAceitou(e.target.checked)}
-                    style={{ marginTop: '3px', accentColor: '#C9A84C', cursor: 'pointer', flexShrink: 0, width: '18px', height: '18px' }}
+                    style={{ marginTop: '3px', accentColor: '#1D4ED8', cursor: 'pointer', flexShrink: 0, width: '18px', height: '18px' }}
                   />
-                  <label htmlFor="termos" style={{ fontSize: '14px', color: '#9B9690', cursor: 'pointer', lineHeight: 1.6 }}>
+                  <label htmlFor="termos" style={{ fontSize: '14px', color: '#64748B', cursor: 'pointer', lineHeight: 1.6 }}>
                     Li e concordo com os{' '}
-                    <a href="/termos" target="_blank" style={{ color: '#C9A84C', textDecoration: 'none' }}>Termos de Uso</a>
+                    <a href="/termos" target="_blank" style={{ color: '#1D4ED8', textDecoration: 'none' }}>Termos de Uso</a>
                     {' '}e a{' '}
-                    <a href="/privacidade" target="_blank" style={{ color: '#C9A84C', textDecoration: 'none' }}>Politica de Privacidade</a>
+                    <a href="/privacidade" target="_blank" style={{ color: '#1D4ED8', textDecoration: 'none' }}>Politica de Privacidade</a>
                   </label>
                 </div>
               </>
@@ -448,12 +448,12 @@ export default function CadastroPage() {
                     flex: 1,
                     padding: '14px',
                     backgroundColor: 'transparent',
-                    color: '#F0EDE6',
-                    border: '1px solid #2E2E30',
-                    borderRadius: '2px',
+                    color: '#0F172A',
+                    border: '1px solid #E2E8F0',
+                    borderRadius: '8px',
                     fontSize: '15px',
                     cursor: 'pointer',
-                    fontFamily: 'DM Sans, sans-serif',
+                    fontFamily: 'var(--font-body)',
                   }}
                 >
                   Voltar
@@ -467,15 +467,15 @@ export default function CadastroPage() {
                 style={{
                   flex: 1,
                   padding: '14px',
-                  backgroundColor: hoverBotao && !(loading || (step === 2 && !aceitouTermos)) ? '#B8942F' : '#C9A84C',
-                  color: '#0E0E0F',
+                  backgroundColor: hoverBotao && !(loading || (step === 2 && !aceitouTermos)) ? '#1E40AF' : '#1D4ED8',
+                  color: '#FFFFFF',
                   border: 'none',
-                  borderRadius: '2px',
+                  borderRadius: '8px',
                   fontSize: '15px',
                   fontWeight: 600,
                   cursor: loading || (step === 2 && !aceitouTermos) ? 'not-allowed' : 'pointer',
                   opacity: loading || (step === 2 && !aceitouTermos) ? 0.6 : 1,
-                  fontFamily: 'DM Sans, sans-serif',
+                  fontFamily: 'var(--font-body)',
                   letterSpacing: '0.05em',
                   transition: 'opacity 0.2s, background-color 0.15s',
                 }}
@@ -485,9 +485,9 @@ export default function CadastroPage() {
             </div>
           </form>
 
-          <p style={{ textAlign: 'center', fontSize: '15px', color: '#9B9690', marginTop: '28px', paddingTop: '28px', borderTop: '1px solid #232324' }}>
+          <p style={{ textAlign: 'center', fontSize: '15px', color: '#64748B', marginTop: '28px', paddingTop: '28px', borderTop: '1px solid #E2E8F0' }}>
             Ja tem conta?{' '}
-            <Link href="/login" style={{ color: '#C9A84C', textDecoration: 'none', fontWeight: 500 }}>
+            <Link href="/login" style={{ color: '#1D4ED8', textDecoration: 'none', fontWeight: 500 }}>
               Faca login
             </Link>
           </p>

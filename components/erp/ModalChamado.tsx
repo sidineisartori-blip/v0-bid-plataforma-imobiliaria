@@ -13,12 +13,12 @@ interface Props {
 }
 
 const INPUT: React.CSSProperties = {
-  background: 'var(--color-dark-3, #1e1e20)',
-  border: '1px solid var(--color-dark-4, #2E2E30)',
-  borderRadius: 2,
+  background: 'var(--color-dark-3, #F8FAFC)',
+  border: '1px solid var(--color-dark-4, #E2E8F0)',
+  borderRadius: 8,
   padding: '8px 12px',
   fontSize: 13,
-  color: '#F0EDE6',
+  color: '#0F172A',
   width: '100%',
   outline: 'none',
 }
@@ -26,7 +26,7 @@ const INPUT: React.CSSProperties = {
 const LABEL: React.CSSProperties = {
   display: 'block',
   fontSize: 11,
-  color: '#9B9690',
+  color: '#64748B',
   marginBottom: 5,
   letterSpacing: '0.03em',
   textTransform: 'uppercase',
@@ -114,9 +114,9 @@ export default function ModalChamado({ chamado, contratos, onClose, onSucesso }:
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div style={{
-        background: '#181819',
-        border: '1px solid rgba(201,168,76,0.2)',
-        borderRadius: 2,
+        background: '#FFFFFF',
+        border: '1px solid rgba(29,78,216,0.2)',
+        borderRadius: 8,
         width: '100%',
         maxWidth: 560,
         maxHeight: '90vh',
@@ -127,10 +127,10 @@ export default function ModalChamado({ chamado, contratos, onClose, onSucesso }:
         gap: 18,
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 20, fontWeight: 700, color: '#F0EDE6' }}>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700, color: '#0F172A' }}>
             {isEdicao ? 'Editar Chamado' : 'Novo Chamado'}
           </h2>
-          <button onClick={onClose} style={{ color: '#9B9690', fontSize: 22, background: 'none', border: 'none', cursor: 'pointer', lineHeight: 1 }}>×</button>
+          <button onClick={onClose} style={{ color: '#64748B', fontSize: 22, background: 'none', border: 'none', cursor: 'pointer', lineHeight: 1 }}>×</button>
         </div>
 
         {/* Contrato */}
@@ -197,7 +197,7 @@ export default function ModalChamado({ chamado, contratos, onClose, onSucesso }:
             <button
               onClick={() => fileRef.current?.click()}
               disabled={uploading}
-              style={{ background: 'rgba(201,168,76,0.08)', border: '1px solid rgba(201,168,76,0.2)', borderRadius: 2, padding: '8px 16px', fontSize: 12, color: '#C9A84C', cursor: 'pointer', marginBottom: 10 }}
+              style={{ background: 'rgba(29,78,216,0.08)', border: '1px solid rgba(29,78,216,0.2)', borderRadius: 8, padding: '8px 16px', fontSize: 12, color: '#1D4ED8', cursor: 'pointer', marginBottom: 10 }}
             >
               {uploading ? 'Enviando...' : '📷 Adicionar fotos/vídeos'}
             </button>
@@ -205,10 +205,10 @@ export default function ModalChamado({ chamado, contratos, onClose, onSucesso }:
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {midiaUrls.map((url, i) => (
                   <div key={i} style={{ position: 'relative' }}>
-                    <img src={url} alt="" style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 2, border: '1px solid #2E2E30' }} />
+                    <img src={url} alt="" style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 8, border: '1px solid #E2E8F0' }} />
                     <button
                       onClick={() => setMidiaUrls((prev) => prev.filter((_, idx) => idx !== i))}
-                      style={{ position: 'absolute', top: 2, right: 2, background: '#0E0E0F', color: '#E05C5C', border: 'none', borderRadius: 9999, width: 18, height: 18, fontSize: 10, cursor: 'pointer', lineHeight: 1 }}
+                      style={{ position: 'absolute', top: 2, right: 2, background: '#F4F6FA', color: '#DC2626', border: 'none', borderRadius: 9999, width: 18, height: 18, fontSize: 11, cursor: 'pointer', lineHeight: 1 }}
                     >×</button>
                   </div>
                 ))}
@@ -217,16 +217,16 @@ export default function ModalChamado({ chamado, contratos, onClose, onSucesso }:
           </div>
         </Field>
 
-        {erro && <p style={{ fontSize: 12, color: '#ef4444' }}>{erro}</p>}
+        {erro && <p style={{ fontSize: 12, color: '#DC2626' }}>{erro}</p>}
 
         <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
-          <button onClick={onClose} style={{ background: 'none', border: '1px solid #2E2E30', borderRadius: 2, padding: '9px 18px', fontSize: 13, color: '#9B9690', cursor: 'pointer' }}>
+          <button onClick={onClose} style={{ background: 'none', border: '1px solid #E2E8F0', borderRadius: 8, padding: '9px 18px', fontSize: 13, color: '#64748B', cursor: 'pointer' }}>
             Cancelar
           </button>
           <button
             onClick={handleSalvar}
             disabled={loading}
-            style={{ background: loading ? 'rgba(201,168,76,0.5)' : '#C9A84C', border: 'none', borderRadius: 2, padding: '9px 22px', fontSize: 13, fontWeight: 600, color: '#0E0E0F', cursor: loading ? 'default' : 'pointer' }}
+            style={{ background: loading ? 'rgba(29,78,216,0.5)' : '#1D4ED8', border: 'none', borderRadius: 8, padding: '9px 22px', fontSize: 13, fontWeight: 600, color: '#FFFFFF', cursor: loading ? 'default' : 'pointer' }}
           >
             {loading ? 'Salvando...' : isEdicao ? 'Salvar' : 'Criar Chamado'}
           </button>

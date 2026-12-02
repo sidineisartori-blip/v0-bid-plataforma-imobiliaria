@@ -52,10 +52,10 @@ interface MatchesClientProps {
 }
 
 const SELOS: Record<string, { label: string; color: string }> = {
-  platinum: { label: 'Platinum', color: '#C9A84C' },
-  premium:  { label: 'Gold',     color: '#C9A84C' },
-  pro:      { label: 'Silver',   color: '#9B9690' },
-  basico:   { label: 'Standard', color: '#9B9690' },
+  platinum: { label: 'Platinum', color: '#1D4ED8' },
+  premium:  { label: 'Gold',     color: '#1D4ED8' },
+  pro:      { label: 'Silver',   color: '#64748B' },
+  basico:   { label: 'Standard', color: '#64748B' },
 }
 
 const STATUS_BADGE: Record<string, { label: string; color: string }> = {
@@ -151,8 +151,8 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
           <div
             className="rounded-sm border px-4 py-3 text-sm"
             style={{
-              backgroundColor: 'rgba(201,168,76,0.07)',
-              borderColor: 'rgba(201,168,76,0.25)',
+              backgroundColor: 'rgba(29,78,216,0.07)',
+              borderColor: 'rgba(29,78,216,0.25)',
               color: 'var(--color-gold)',
             }}
           >
@@ -163,8 +163,8 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
           <div
             className="rounded-sm border px-4 py-3 text-sm"
             style={{
-              backgroundColor: 'rgba(92,155,224,0.07)',
-              borderColor: 'rgba(92,155,224,0.25)',
+              backgroundColor: 'rgba(3,105,161,0.07)',
+              borderColor: 'rgba(3,105,161,0.25)',
               color: 'var(--color-blue)',
             }}
           >
@@ -191,7 +191,7 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
         <select
           value={filtroStatus}
           onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setFiltroStatus(e.target.value)}
-          style={{ background: '#232324', border: '1px solid rgba(201,168,76,0.14)', borderRadius: '2px', padding: '8px 12px', color: '#F0EDE6', fontSize: '13px', cursor: 'pointer', outline: 'none' }}
+          style={{ background: '#F8FAFC', border: '1px solid rgba(29,78,216,0.14)', borderRadius: '8px', padding: '8px 12px', color: '#0F172A', fontSize: '13px', cursor: 'pointer', outline: 'none' }}
         >
           <option value="todos">Todos os status</option>
           <option value="pendente">Pendentes</option>
@@ -201,7 +201,7 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
         <select
           value={filtroTipo}
           onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setFiltroTipo(e.target.value)}
-          style={{ background: '#232324', border: '1px solid rgba(201,168,76,0.14)', borderRadius: '2px', padding: '8px 12px', color: '#F0EDE6', fontSize: '13px', cursor: 'pointer', outline: 'none' }}
+          style={{ background: '#F8FAFC', border: '1px solid rgba(29,78,216,0.14)', borderRadius: '8px', padding: '8px 12px', color: '#0F172A', fontSize: '13px', cursor: 'pointer', outline: 'none' }}
         >
           <option value="todos">Todos os tipos</option>
           <option value="externo">Externos</option>
@@ -210,7 +210,7 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
         <select
           value={filtroScore}
           onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setFiltroScore(Number(e.target.value))}
-          style={{ background: '#232324', border: '1px solid rgba(201,168,76,0.14)', borderRadius: '2px', padding: '8px 12px', color: '#F0EDE6', fontSize: '13px', cursor: 'pointer', outline: 'none' }}
+          style={{ background: '#F8FAFC', border: '1px solid rgba(29,78,216,0.14)', borderRadius: '8px', padding: '8px 12px', color: '#0F172A', fontSize: '13px', cursor: 'pointer', outline: 'none' }}
         >
           <option value={0}>Qualquer score</option>
           <option value={70}>Acima de 70%</option>
@@ -218,7 +218,7 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
           <option value={90}>Acima de 90%</option>
           <option value={100}>100% (perfeito)</option>
         </select>
-        <span style={{ fontSize: '12px', color: '#9B9690' }}>
+        <span style={{ fontSize: '12px', color: '#64748B' }}>
           {matchesFiltrados.length} resultado(s)
         </span>
       </div>
@@ -229,7 +229,7 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
           className="rounded-sm border flex items-center justify-center py-20 text-sm"
           style={{
             backgroundColor: 'var(--color-dark-2)',
-            borderColor: 'rgba(201,168,76,0.1)',
+            borderColor: 'rgba(29,78,216,0.1)',
             color: 'var(--color-muted)',
           }}
         >
@@ -256,7 +256,7 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
                 className="rounded-sm border p-5 flex items-start gap-5"
                 style={{
                   backgroundColor: 'var(--color-dark-2)',
-                  borderColor: 'rgba(201,168,76,0.12)',
+                  borderColor: 'rgba(29,78,216,0.12)',
                 }}
               >
                 {/* Score */}
@@ -282,7 +282,7 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
                     </span>
                     <span
                       className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-sm font-semibold"
-                      style={{ color: selo.color, backgroundColor: 'rgba(201,168,76,0.1)' }}
+                      style={{ color: selo.color, backgroundColor: 'rgba(29,78,216,0.1)' }}
                     >
                       {selo.label}
                     </span>

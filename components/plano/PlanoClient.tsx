@@ -202,18 +202,18 @@ export default function PlanoClient({ corretor, assinatura, imoveisUsados, solic
       {confirmarCancel && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
           onClick={() => setConfirmarCancel(false)}>
-          <div onClick={(e) => e.stopPropagation()} style={{ background: '#181819', border: '1px solid rgba(224,92,92,0.3)', borderRadius: 4, padding: '28px 32px', maxWidth: 380, width: '90%' }}>
-            <h2 style={{ color: '#E05C5C', fontSize: 18, marginBottom: 10 }}>Cancelar assinatura?</h2>
-            <p style={{ fontSize: 13, color: '#9B9690', lineHeight: 1.6, marginBottom: 20 }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: '#FFFFFF', border: '1px solid rgba(220,38,38,0.3)', borderRadius: 8, padding: '28px 32px', maxWidth: 380, width: '90%' }}>
+            <h2 style={{ color: '#DC2626', fontSize: 18, marginBottom: 10 }}>Cancelar assinatura?</h2>
+            <p style={{ fontSize: 13, color: '#64748B', lineHeight: 1.6, marginBottom: 20 }}>
               Você perderá acesso aos recursos do plano {planoAtualInfo.nome} ao final do período pago. Seu plano voltará para Free.
             </p>
             <div style={{ display: 'flex', gap: 10 }}>
               <button onClick={handleCancelar} disabled={cancelando}
-                style={{ flex: 1, padding: '9px', background: '#E05C5C', border: 'none', borderRadius: 2, color: '#fff', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
+                style={{ flex: 1, padding: '9px', background: '#DC2626', border: 'none', borderRadius: 8, color: '#fff', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
                 {cancelando ? 'Cancelando...' : 'Sim, cancelar'}
               </button>
               <button onClick={() => setConfirmarCancel(false)}
-                style={{ flex: 1, padding: '9px', background: 'none', border: '1px solid #2E2E30', borderRadius: 2, color: '#9B9690', fontSize: 13, cursor: 'pointer' }}>
+                style={{ flex: 1, padding: '9px', background: 'none', border: '1px solid #E2E8F0', borderRadius: 8, color: '#64748B', fontSize: 13, cursor: 'pointer' }}>
                 Manter plano
               </button>
             </div>
@@ -223,40 +223,40 @@ export default function PlanoClient({ corretor, assinatura, imoveisUsados, solic
 
       {/* Header */}
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 26, color: '#F0EDE6', fontWeight: 700, marginBottom: 6 }}>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 26, color: '#0F172A', fontWeight: 700, marginBottom: 6 }}>
           Meu Plano
         </h1>
-        <p style={{ fontSize: 13, color: '#9B9690' }}>
+        <p style={{ fontSize: 13, color: '#64748B' }}>
           Gerencie sua assinatura e compare os planos disponíveis.
         </p>
       </div>
 
       {/* Mensagens */}
       {msgSucesso && (
-        <div style={{ background: 'rgba(92,184,138,0.1)', border: '1px solid rgba(92,184,138,0.3)', borderRadius: 2, padding: '12px 16px', marginBottom: 20, color: '#5CB88A', fontSize: 13 }}>
+        <div style={{ background: 'rgba(21,128,61,0.1)', border: '1px solid rgba(21,128,61,0.3)', borderRadius: 8, padding: '12px 16px', marginBottom: 20, color: '#15803D', fontSize: 13 }}>
           ✓ {msgSucesso}
         </div>
       )}
       {msgErro && (
-        <div style={{ background: 'rgba(224,92,92,0.1)', border: '1px solid rgba(224,92,92,0.3)', borderRadius: 2, padding: '12px 16px', marginBottom: 20, color: '#E05C5C', fontSize: 13 }}>
+        <div style={{ background: 'rgba(220,38,38,0.1)', border: '1px solid rgba(220,38,38,0.3)', borderRadius: 8, padding: '12px 16px', marginBottom: 20, color: '#DC2626', fontSize: 13 }}>
           ✗ {msgErro}
         </div>
       )}
 
       {/* Card plano atual */}
       <div style={{
-        background: '#181819', border: '1px solid rgba(201,168,76,0.2)',
-        borderRadius: 2, padding: '24px 28px', marginBottom: 32,
+        background: '#FFFFFF', border: '1px solid rgba(29,78,216,0.2)',
+        borderRadius: 8, padding: '24px 28px', marginBottom: 32,
       }}>
-        <p style={{ fontSize: 10, letterSpacing: '0.1em', color: '#9B9690', textTransform: 'uppercase', marginBottom: 10 }}>
+        <p style={{ fontSize: 11, letterSpacing: '0.1em', color: '#64748B', textTransform: 'uppercase', marginBottom: 10 }}>
           Seu Plano Atual
         </p>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 24, flexWrap: 'wrap' }}>
           <div>
-            <div style={{ fontFamily: 'var(--font-serif)', fontSize: 28, color: '#C9A84C', fontWeight: 700, marginBottom: 6 }}>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: 28, color: '#1D4ED8', fontWeight: 700, marginBottom: 6 }}>
               {planoAtualInfo.nome}
             </div>
-            <div style={{ fontSize: 12, color: '#9B9690' }}>
+            <div style={{ fontSize: 12, color: '#64748B' }}>
               {ativoDesdeTxt}
               {limiteImoveis < 999 && (
                 <> · {Math.max(0, limiteImoveis - imoveisUsados)} imóveis restantes</>
@@ -267,19 +267,19 @@ export default function PlanoClient({ corretor, assinatura, imoveisUsados, solic
           <div style={{ textAlign: 'right' }}>
             {assinaturaAtiva ? (
               <>
-                <div style={{ fontSize: 11, color: '#5CB88A', fontWeight: 600 }}>● Ativa</div>
-                <div style={{ fontSize: 11, color: '#9B9690', marginTop: 2 }}>Cobrança mensal automática</div>
+                <div style={{ fontSize: 11, color: '#15803D', fontWeight: 600 }}>● Ativa</div>
+                <div style={{ fontSize: 11, color: '#64748B', marginTop: 2 }}>Cobrança mensal automática</div>
                 {planoAtual !== 'free' && (
                   <button
                     onClick={() => setConfirmarCancel(true)}
-                    style={{ marginTop: 8, fontSize: 11, color: '#E05C5C', background: 'none', border: '1px solid rgba(224,92,92,0.2)', borderRadius: 2, padding: '4px 10px', cursor: 'pointer' }}
+                    style={{ marginTop: 8, fontSize: 11, color: '#DC2626', background: 'none', border: '1px solid rgba(220,38,38,0.2)', borderRadius: 8, padding: '4px 10px', cursor: 'pointer' }}
                   >
                     Cancelar assinatura
                   </button>
                 )}
               </>
             ) : assinatura?.status === 'pendente' ? (
-              <div style={{ fontSize: 11, color: '#C9A84C' }}>⏳ Aguardando pagamento</div>
+              <div style={{ fontSize: 11, color: '#1D4ED8' }}>⏳ Aguardando pagamento</div>
             ) : null}
           </div>
         </div>
@@ -288,13 +288,13 @@ export default function PlanoClient({ corretor, assinatura, imoveisUsados, solic
         {limiteImoveis < 999 && (
           <div style={{ marginTop: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-              <span style={{ fontSize: 11, color: '#9B9690' }}>Uso de imóveis</span>
-              <span style={{ fontSize: 11, color: '#9B9690' }}>{imoveisUsados} / {limiteImoveis}</span>
+              <span style={{ fontSize: 11, color: '#64748B' }}>Uso de imóveis</span>
+              <span style={{ fontSize: 11, color: '#64748B' }}>{imoveisUsados} / {limiteImoveis}</span>
             </div>
-            <div style={{ height: 6, background: '#232324', borderRadius: 2 }}>
+            <div style={{ height: 6, background: '#F8FAFC', borderRadius: 8 }}>
               <div style={{
-                width: `${pctImoveis}%`, height: '100%', borderRadius: 2,
-                background: pctImoveis >= 90 ? '#E05C5C' : '#C9A84C',
+                width: `${pctImoveis}%`, height: '100%', borderRadius: 8,
+                background: pctImoveis >= 90 ? '#DC2626' : '#1D4ED8',
                 transition: 'width 0.3s',
               }} />
             </div>
@@ -311,13 +311,13 @@ export default function PlanoClient({ corretor, assinatura, imoveisUsados, solic
             <div
               key={p.id}
               style={{
-                background: '#181819',
+                background: '#FFFFFF',
                 border: isAtual
-                  ? '1px solid rgba(201,168,76,0.4)'
+                  ? '1px solid rgba(29,78,216,0.4)'
                   : p.destaque
-                  ? '1px solid #C9A84C'
-                  : '1px solid #232324',
-                borderRadius: 2, padding: '20px',
+                  ? '1px solid #1D4ED8'
+                  : '1px solid #E2E8F0',
+                borderRadius: 8, padding: '20px',
                 display: 'flex', flexDirection: 'column',
                 position: 'relative',
               }}
@@ -325,8 +325,8 @@ export default function PlanoClient({ corretor, assinatura, imoveisUsados, solic
               {p.destaque && (
                 <div style={{
                   position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)',
-                  background: '#C9A84C', color: '#0E0E0F',
-                  fontSize: 10, fontWeight: 700, padding: '3px 10px', borderRadius: 2,
+                  background: '#1D4ED8', color: '#FFFFFF',
+                  fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 8,
                   whiteSpace: 'nowrap', letterSpacing: '0.05em',
                 }}>
                   RECOMENDADO
@@ -334,19 +334,19 @@ export default function PlanoClient({ corretor, assinatura, imoveisUsados, solic
               )}
 
               <div style={{ marginBottom: 12, marginTop: p.destaque ? 8 : 0 }}>
-                <div style={{ fontSize: 11, letterSpacing: '0.08em', color: '#9B9690', textTransform: 'uppercase', marginBottom: 6 }}>
+                <div style={{ fontSize: 11, letterSpacing: '0.08em', color: '#64748B', textTransform: 'uppercase', marginBottom: 6 }}>
                   {p.nome}
                 </div>
-                <div style={{ fontFamily: 'var(--font-serif)', fontSize: 22, color: isAtual ? '#C9A84C' : '#F0EDE6', fontWeight: 700 }}>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: 22, color: isAtual ? '#1D4ED8' : '#0F172A', fontWeight: 700 }}>
                   {p.preco}
                 </div>
-                <div style={{ fontSize: 11, color: '#9B9690' }}>{p.periodo}</div>
+                <div style={{ fontSize: 11, color: '#64748B' }}>{p.periodo}</div>
               </div>
 
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 16 }}>
                 {p.features.map((f, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 6, fontSize: 12, color: '#9B9690' }}>
-                    <span style={{ color: '#5CB88A', flexShrink: 0, marginTop: 1 }}>✓</span>
+                  <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 6, fontSize: 12, color: '#64748B' }}>
+                    <span style={{ color: '#15803D', flexShrink: 0, marginTop: 1 }}>✓</span>
                     {f}
                   </div>
                 ))}
@@ -354,16 +354,16 @@ export default function PlanoClient({ corretor, assinatura, imoveisUsados, solic
 
               {isAtual ? (
                 <div style={{
-                  textAlign: 'center', fontSize: 12, color: '#C9A84C',
-                  border: '1px solid rgba(201,168,76,0.3)', borderRadius: 2,
+                  textAlign: 'center', fontSize: 12, color: '#1D4ED8',
+                  border: '1px solid rgba(29,78,216,0.3)', borderRadius: 8,
                   padding: '8px', fontWeight: 600,
                 }}>
                   Plano Atual
                 </div>
               ) : p.id === 'free' ? (
                 <div style={{
-                  textAlign: 'center', fontSize: 12, color: '#9B9690',
-                  border: '1px solid #2E2E30', borderRadius: 2, padding: '8px',
+                  textAlign: 'center', fontSize: 12, color: '#64748B',
+                  border: '1px solid #E2E8F0', borderRadius: 8, padding: '8px',
                 }}>
                   Gratuito
                 </div>
@@ -372,9 +372,9 @@ export default function PlanoClient({ corretor, assinatura, imoveisUsados, solic
                   onClick={() => handleAssinar(p.id)}
                   disabled={!!assinando}
                   style={{
-                    background: carregando ? 'rgba(201,168,76,0.5)' : 'none',
-                    border: p.destaque ? '1px solid #C9A84C' : '1px solid #2E2E30',
-                    borderRadius: 2, color: p.destaque ? '#C9A84C' : '#9B9690',
+                    background: carregando ? 'rgba(29,78,216,0.5)' : 'none',
+                    border: p.destaque ? '1px solid #1D4ED8' : '1px solid #E2E8F0',
+                    borderRadius: 8, color: p.destaque ? '#1D4ED8' : '#64748B',
                     fontSize: 12, padding: '8px', cursor: carregando ? 'default' : 'pointer',
                     fontWeight: p.destaque ? 600 : 400, width: '100%',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
@@ -396,11 +396,11 @@ export default function PlanoClient({ corretor, assinatura, imoveisUsados, solic
       {/* Info MercadoPago */}
       <div style={{
         background: 'rgba(0,158,227,0.04)', border: '1px solid rgba(0,158,227,0.15)',
-        borderRadius: 2, padding: '14px 20px', marginBottom: 32,
+        borderRadius: 8, padding: '14px 20px', marginBottom: 32,
         display: 'flex', gap: 12, alignItems: 'flex-start',
       }}>
         <span style={{ fontSize: 16, flexShrink: 0, marginTop: 1 }}>🔒</span>
-        <div style={{ fontSize: 12, color: '#9B9690', lineHeight: 1.7 }}>
+        <div style={{ fontSize: 12, color: '#64748B', lineHeight: 1.7 }}>
           <strong style={{ color: '#009ee3' }}>Pagamento seguro via MercadoPago.</strong>{' '}
           Cobrança recorrente mensal automática. Cancele a qualquer momento sem multa.
           Aceitamos cartão de crédito, Pix e boleto.
@@ -409,13 +409,13 @@ export default function PlanoClient({ corretor, assinatura, imoveisUsados, solic
 
       {/* Nota efeito de rede */}
       <div style={{
-        background: 'rgba(201,168,76,0.04)', border: '1px solid rgba(201,168,76,0.15)',
-        borderRadius: 2, padding: '14px 20px', marginBottom: 32,
+        background: 'rgba(29,78,216,0.04)', border: '1px solid rgba(29,78,216,0.15)',
+        borderRadius: 8, padding: '14px 20px', marginBottom: 32,
         display: 'flex', gap: 12, alignItems: 'flex-start',
       }}>
         <span style={{ fontSize: 16, flexShrink: 0, marginTop: 1 }}>💡</span>
-        <div style={{ fontSize: 12, color: '#9B9690', lineHeight: 1.7 }}>
-          <strong style={{ color: '#C9A84C' }}>Efeito de rede:</strong>{' '}
+        <div style={{ fontSize: 12, color: '#64748B', lineHeight: 1.7 }}>
+          <strong style={{ color: '#1D4ED8' }}>Efeito de rede:</strong>{' '}
           Corretores Free geram matches com corretores pagos. O parceiro precisa se cadastrar para acessar os dados —
           expandindo organicamente a rede BID pelo Brasil.
         </div>
@@ -424,10 +424,10 @@ export default function PlanoClient({ corretor, assinatura, imoveisUsados, solic
       {/* Histórico de faturamento */}
       {assinatura && (
         <div>
-          <p style={{ fontSize: 10, letterSpacing: '0.1em', color: '#9B9690', textTransform: 'uppercase', marginBottom: 16 }}>
+          <p style={{ fontSize: 11, letterSpacing: '0.1em', color: '#64748B', textTransform: 'uppercase', marginBottom: 16 }}>
             Assinatura Atual
           </p>
-          <div style={{ background: '#181819', border: '1px solid #232324', borderRadius: 2, padding: '16px 20px' }}>
+          <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: '16px 20px' }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 16 }}>
               {[
                 ['Plano', assinatura.plano?.toUpperCase()],
@@ -436,8 +436,8 @@ export default function PlanoClient({ corretor, assinatura, imoveisUsados, solic
                 ['ID Assinatura', assinatura.mp_subscription_id ? `${assinatura.mp_subscription_id.slice(0, 12)}…` : 'Manual'],
               ].map(([label, value]) => (
                 <div key={label}>
-                  <p style={{ fontSize: 10, color: '#9B9690', marginBottom: 4 }}>{label}</p>
-                  <p style={{ fontSize: 13, color: '#F0EDE6' }}>{value || '—'}</p>
+                  <p style={{ fontSize: 11, color: '#64748B', marginBottom: 4 }}>{label}</p>
+                  <p style={{ fontSize: 13, color: '#0F172A' }}>{value || '—'}</p>
                 </div>
               ))}
             </div>

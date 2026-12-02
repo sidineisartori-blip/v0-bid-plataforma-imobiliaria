@@ -47,20 +47,20 @@ function NovaSenhaForm() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#0E0E0F', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ width: '100%', maxWidth: 400, backgroundColor: '#181819', border: '1px solid #232324', borderRadius: 4, padding: '48px 40px' }}>
-        <h1 style={{ fontFamily: 'Playfair Display, serif', fontSize: 28, fontWeight: 700, color: '#C9A84C', textAlign: 'center', margin: '0 0 8px' }}>BID</h1>
-        <p style={{ fontSize: 14, color: '#9B9690', textAlign: 'center', margin: '0 0 36px' }}>Nova senha Master</p>
+    <div style={{ minHeight: '100vh', backgroundColor: '#F4F6FA', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ width: '100%', maxWidth: 400, backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: '48px 40px' }}>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 700, color: '#1D4ED8', textAlign: 'center', margin: '0 0 8px' }}>BID</h1>
+        <p style={{ fontSize: 14, color: '#64748B', textAlign: 'center', margin: '0 0 36px' }}>Nova senha Master</p>
 
         {status === 'ok' ? (
           <div style={{ textAlign: 'center' }}>
             <div style={{ fontSize: 40, marginBottom: 16 }}>✅</div>
-            <p style={{ fontSize: 15, color: '#5CB88A' }}>Senha redefinida! Redirecionando...</p>
+            <p style={{ fontSize: 15, color: '#15803D' }}>Senha redefinida! Redirecionando...</p>
           </div>
         ) : (
           <form onSubmit={salvar} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div>
-              <label style={{ fontSize: 12, color: '#9B9690', letterSpacing: '0.08em', textTransform: 'uppercase', display: 'block', marginBottom: 8 }}>Nova Senha</label>
+              <label style={{ fontSize: 12, color: '#64748B', letterSpacing: '0.08em', textTransform: 'uppercase', display: 'block', marginBottom: 8 }}>Nova Senha</label>
               <input
                 type="password"
                 value={senha}
@@ -68,29 +68,29 @@ function NovaSenhaForm() {
                 required
                 minLength={6}
                 placeholder="••••••••"
-                style={{ width: '100%', padding: '12px 14px', backgroundColor: '#0E0E0F', border: '1px solid #2E2E30', borderRadius: 2, color: '#F0EDE6', fontSize: 15, outline: 'none', boxSizing: 'border-box' }}
+                style={{ width: '100%', padding: '12px 14px', backgroundColor: '#F4F6FA', border: '1px solid #E2E8F0', borderRadius: 8, color: '#0F172A', fontSize: 15, outline: 'none', boxSizing: 'border-box' }}
               />
             </div>
             <div>
-              <label style={{ fontSize: 12, color: '#9B9690', letterSpacing: '0.08em', textTransform: 'uppercase', display: 'block', marginBottom: 8 }}>Confirmar Senha</label>
+              <label style={{ fontSize: 12, color: '#64748B', letterSpacing: '0.08em', textTransform: 'uppercase', display: 'block', marginBottom: 8 }}>Confirmar Senha</label>
               <input
                 type="password"
                 value={confirma}
                 onChange={e => setConfirma(e.target.value)}
                 required
                 placeholder="••••••••"
-                style={{ width: '100%', padding: '12px 14px', backgroundColor: '#0E0E0F', border: '1px solid #2E2E30', borderRadius: 2, color: '#F0EDE6', fontSize: 15, outline: 'none', boxSizing: 'border-box' }}
+                style={{ width: '100%', padding: '12px 14px', backgroundColor: '#F4F6FA', border: '1px solid #E2E8F0', borderRadius: 8, color: '#0F172A', fontSize: 15, outline: 'none', boxSizing: 'border-box' }}
               />
             </div>
 
             {status === 'erro' && (
-              <p style={{ fontSize: 13, color: '#E05C5C', margin: 0 }}>{msg}</p>
+              <p style={{ fontSize: 13, color: '#DC2626', margin: 0 }}>{msg}</p>
             )}
 
             <button
               type="submit"
               disabled={status === 'loading' || !token}
-              style={{ backgroundColor: '#C9A84C', border: 'none', borderRadius: 2, color: '#0E0E0F', fontSize: 15, fontWeight: 700, padding: '14px', cursor: status === 'loading' ? 'not-allowed' : 'pointer', opacity: status === 'loading' ? 0.7 : 1, marginTop: 4 }}
+              style={{ backgroundColor: '#1D4ED8', border: 'none', borderRadius: 8, color: '#FFFFFF', fontSize: 15, fontWeight: 700, padding: '14px', cursor: status === 'loading' ? 'not-allowed' : 'pointer', opacity: status === 'loading' ? 0.7 : 1, marginTop: 4 }}
             >
               {status === 'loading' ? 'Salvando...' : 'Salvar Nova Senha'}
             </button>

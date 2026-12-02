@@ -1,384 +1,232 @@
 'use client'
 
-import React, { useState, useEffect, useRef } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import {
+  LayoutDashboard, Sparkles, KanbanSquare, MessageSquare, Bell,
+  Building2, ClipboardList, Megaphone, Globe,
+  Landmark, BarChart3, Map,
+  Star, BadgeCheck, Cpu, CreditCard, ShieldCheck,
+  ChevronsLeft, ChevronsRight, LogOut, X, type LucideIcon,
+} from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
 
+export type BadgeChave = 'matchesPendentes' | 'chatNaoLidos' | 'notifsNaoLidas' | 'erpAlertas' | 'plano'
+
+interface ItemNav {
+  id: string
+  href: string
+  label: string
+  icon: LucideIcon
+  badge?: BadgeChave
+}
+
+/**
+ * Navegacao do painel. Agrupada pelo que o corretor quer fazer, nao pela
+ * tabela do banco: fechar negocio, cuidar da carteira, gerir o financeiro.
+ */
+export const GRUPOS_NAV: { titulo: string; itens: ItemNav[]; soAdmin?: boolean }[] = [
+  {
+    titulo: 'Início',
+    itens: [{ id: 'dashboard', href: '/dashboard', label: 'Visão geral', icon: LayoutDashboard }],
+  },
+  {
+    titulo: 'Negócios',
+    itens: [
+      { id: 'matches', href: '/matches', label: 'Matches', icon: Sparkles, badge: 'matchesPendentes' },
+      { id: 'crm', href: '/crm', label: 'CRM e funil', icon: KanbanSquare },
+      { id: 'chat', href: '/chat', label: 'Conversas', icon: MessageSquare, badge: 'chatNaoLidos' },
+      { id: 'notificacoes', href: '/notificacoes', label: 'Notificações', icon: Bell, badge: 'notifsNaoLidas' },
+    ],
+  },
+  {
+    titulo: 'Carteira',
+    itens: [
+      { id: 'imoveis', href: '/imoveis', label: 'Meus imóveis', icon: Building2 },
+      { id: 'solicitacoes', href: '/solicitacoes', label: 'Solicitações', icon: ClipboardList },
+      { id: 'hub', href: '/hub', label: 'Publicação', icon: Megaphone },
+      { id: 'site', href: '/site', label: 'Meu site', icon: Globe },
+    ],
+  },
+  {
+    titulo: 'Gestão',
+    itens: [
+      { id: 'erp', href: '/erp', label: 'ERP imobiliário', icon: Landmark, badge: 'erpAlertas' },
+      { id: 'relatorios', href: '/relatorios', label: 'Relatórios', icon: BarChart3, badge: 'plano' },
+      { id: 'demanda', href: '/demanda', label: 'Mapa de demanda', icon: Map, badge: 'plano' },
+    ],
+  },
+  {
+    titulo: 'Conta',
+    itens: [
+      { id: 'avaliacoes', href: '/avaliacoes', label: 'Avaliações', icon: Star },
+      { id: 'credenciamento', href: '/credenciamento', label: 'Credenciamento', icon: BadgeCheck },
+      { id: 'matching', href: '/matching', label: 'Motor de matching', icon: Cpu },
+      { id: 'plano', href: '/plano', label: 'Meu plano', icon: CreditCard, badge: 'plano' },
+    ],
+  },
+  {
+    titulo: 'Administração',
+    soAdmin: true,
+    itens: [{ id: 'admin', href: '/admin', label: 'Painel admin', icon: ShieldCheck }],
+  },
+]
+
 interface SidebarProps {
   activeNav: string
-  onNavChange: (nav: string) => void
   corretorNome: string
   corretorCreci: string
   corretorSelo: string
-  matchesPendentes: number
-  chatNaoLidos: number
-  notifsNaoLidas?: number
+  badges: Partial<Record<Exclude<BadgeChave, 'plano'>, number>>
   planoAtual?: string
-  erpAlertas?: number
+  isAdmin?: boolean
   collapsed?: boolean
   onCollapsedChange?: (v: boolean) => void
   mobileOpen?: boolean
   onMobileClose?: () => void
 }
 
-const navigationGroups = [
-  {
-    title: 'PRINCIPAL',
-    items: [
-      { id: 'dashboard',    label: 'Dashboard',         icon: '⊞' },
-      { id: 'matches',      label: 'Matches',            icon: '◎', badge: 'matchesPendentes' },
-      { id: 'crm',          label: 'CRM Kanban',         icon: '⊡' },
-      { id: 'chat',         label: 'Chat',               icon: '◉', badge: 'chatNaoLidos' },
-    ],
-  },
-  {
-    title: 'CAPTAÇÃO',
-    items: [
-      { id: 'imoveis',      label: 'Meus Imóveis',       icon: '⊟' },
-      { id: 'solicitacoes', label: 'Solicitações',        icon: '◧' },
-      { id: 'hub',          label: 'Hub de Publicação',   icon: '◈' },
-      { id: 'site',         label: 'Meu Site',            icon: '◻' },
-    ],
-  },
-  {
-    title: 'FINANCEIRO',
-    items: [
-      { id: 'erp',        label: 'ERP Imobiliário',  icon: '⊞', badge: 'erpAlertas' },
-      { id: 'relatorios', label: 'Relatórios',        icon: '◉', badge: 'plano' },
-      { id: 'demanda',    label: 'Mapa de Demanda',   icon: '▦', badge: 'plano' },
-    ],
-  },
-  {
-    title: 'PLATAFORMA',
-    items: [
-      { id: 'avaliacoes',     label: 'Avaliações',         icon: '◇' },
-      { id: 'notificacoes',   label: 'Notificações',       icon: '◎', badge: 'notifsNaoLidas' },
-      { id: 'credenciamento', label: 'Credenciamento',     icon: '◆' },
-      { id: 'matching',       label: 'Motor de Matching',  icon: '⊛' },
-      { id: 'plano',          label: 'Meu Plano',          icon: '◈', badge: 'plano' },
-    ],
-  },
-  {
-    title: 'ADMIN',
-    items: [{ id: 'admin', label: 'Painel Admin', icon: '◉' }],
-  },
-]
+const ROTULO_PLANO: Record<string, string> = { pro: 'PRO', premium: 'PREMIUM', imobiliaria: 'IMOB' }
 
 export function Sidebar({
   activeNav,
-  onNavChange,
   corretorNome,
   corretorCreci,
   corretorSelo,
-  matchesPendentes,
-  chatNaoLidos,
-  notifsNaoLidas = 0,
+  badges,
   planoAtual = 'free',
-  erpAlertas = 0,
+  isAdmin = false,
   collapsed = false,
   onCollapsedChange,
   mobileOpen = false,
   onMobileClose,
 }: SidebarProps) {
   const router = useRouter()
-  const [tooltipItem, setTooltipItem] = useState<string | null>(null)
-  const tooltipTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  async function handleLogout() {
-    const supabase = createClient()
-    await supabase.auth.signOut()
+  async function sair() {
+    await createClient().auth.signOut()
     router.push('/login')
   }
 
-  function getPlanoBadge(plano: string): string | null {
-    if (plano === 'free') return null
-    if (plano === 'pro') return 'PRO'
-    if (plano === 'premium') return 'PREMIUM'
-    if (plano === 'imobiliaria') return 'IMOB'
-    return null
+  function valorBadge(b?: BadgeChave): string | number | null {
+    if (!b) return null
+    if (b === 'plano') return ROTULO_PLANO[planoAtual] ?? null
+    return badges[b] || null
   }
 
-  const getBadgeValue = (badge?: string): string | number | null => {
-    if (!badge) return null
-    if (badge === 'matchesPendentes') return matchesPendentes || null
-    if (badge === 'chatNaoLidos')     return chatNaoLidos || null
-    if (badge === 'notifsNaoLidas')   return notifsNaoLidas || null
-    if (badge === 'erpAlertas')       return erpAlertas || null
-    if (badge === 'plano') {
-      const planoBadge = getPlanoBadge(planoAtual)
-      return planoBadge ?? null
-    }
-    return null
-  }
-
-  const getBadgeStyle = (badge?: string): React.CSSProperties => {
-    if (badge === 'plano')      return { background: 'rgba(201,168,76,0.2)', color: '#C9A84C' }
-    if (badge === 'erpAlertas') return { background: 'rgba(224,92,92,0.15)', color: '#E05C5C' }
-    return { background: '#E05C5C', color: '#fff' }
-  }
-
-  const iniciais = corretorNome
-    .split(' ')
-    .slice(0, 2)
-    .map((n) => n[0])
-    .join('')
-    .toUpperCase()
-
-  function handleItemMouseEnter(id: string) {
-    if (!collapsed) return
-    if (tooltipTimerRef.current) clearTimeout(tooltipTimerRef.current)
-    tooltipTimerRef.current = setTimeout(() => setTooltipItem(id), 80)
-  }
-
-  function handleItemMouseLeave() {
-    if (tooltipTimerRef.current) clearTimeout(tooltipTimerRef.current)
-    setTooltipItem(null)
-  }
-
-  useEffect(() => {
-    return () => {
-      if (tooltipTimerRef.current) clearTimeout(tooltipTimerRef.current)
-    }
-  }, [])
+  const iniciais = corretorNome.split(' ').slice(0, 2).map((n) => n[0]).join('').toUpperCase()
 
   return (
-    <aside style={{
-      width: collapsed ? '64px' : '240px',
-      minWidth: collapsed ? '64px' : '240px',
-      height: '100vh',
-      display: 'flex',
-      flexDirection: 'column',
-      backgroundColor: '#181819',
-      borderRight: '1px solid #232324',
-      transition: 'width 0.2s ease, min-width 0.2s ease',
-      overflow: 'hidden',
-      flexShrink: 0,
-      position: 'relative',
-    }}>
-      {/* Logo + Toggle */}
-      <div style={{
-        padding: collapsed ? '20px 0' : '20px 20px',
-        borderBottom: '1px solid #232324',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: collapsed ? 'center' : 'space-between',
-        flexShrink: 0,
-      }}>
-        {!collapsed && (
-          <div>
-            <h1 style={{ fontFamily: 'Playfair Display, serif', fontSize: 28, fontWeight: 700, color: '#C9A84C', margin: 0, lineHeight: 1 }}>
-              BID
-            </h1>
-            <p style={{ fontSize: 9, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#9B9690', marginTop: 4 }}>
-              Plataforma Imobiliária
-            </p>
-          </div>
-        )}
-        {collapsed && (
-          <span style={{ fontFamily: 'Playfair Display, serif', fontSize: 20, fontWeight: 700, color: '#C9A84C' }}>B</span>
-        )}
+    <aside
+      aria-label="Menu principal"
+      className={cn(
+        'flex h-dvh flex-col border-r border-[var(--bid-border)] bg-[var(--bid-surface)] transition-[width] duration-200',
+        collapsed ? 'w-[72px]' : 'w-[264px]',
+      )}
+    >
+      {/* Marca */}
+      <div className={cn('flex h-16 shrink-0 items-center border-b border-[var(--bid-border)]', collapsed ? 'justify-center px-2' : 'justify-between px-5')}>
+        <Link href="/dashboard" className="flex items-center gap-2.5" aria-label="BID — ir para a visão geral">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--bid-primary)] text-[15px] font-bold tracking-tight text-white">B</span>
+          {!collapsed && (
+            <span className="leading-tight">
+              <span className="block text-[17px] font-bold tracking-tight text-[var(--bid-text)]">BID</span>
+              <span className="block text-[11px] font-medium text-[var(--bid-muted)]">Balcão Imobiliário Digital</span>
+            </span>
+          )}
+        </Link>
         {mobileOpen && (
-          <button
-            onClick={onMobileClose}
-            title="Fechar menu"
-            style={{
-              background: 'none', border: 'none', cursor: 'pointer',
-              color: '#9B9690', fontSize: 20, padding: 4, lineHeight: 1,
-            }}
-          >
-            ×
+          <button onClick={onMobileClose} aria-label="Fechar menu"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--bid-muted)] hover:bg-[var(--bid-surface-3)]">
+            <X className="h-5 w-5" />
           </button>
         )}
-        {!mobileOpen && <button
-          onClick={() => onCollapsedChange?.(!collapsed)}
-          title={collapsed ? 'Expandir menu' : 'Recolher menu'}
-          style={{
-            background: 'none',
-            border: '1px solid #2E2E30',
-            borderRadius: 2,
-            color: '#9B9690',
-            fontSize: 11,
-            cursor: 'pointer',
-            padding: '4px 7px',
-            lineHeight: 1,
-            transition: 'color 0.15s, border-color 0.15s',
-            flexShrink: 0,
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.color = '#C9A84C'
-            e.currentTarget.style.borderColor = 'rgba(201,168,76,0.4)'
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.color = '#9B9690'
-            e.currentTarget.style.borderColor = '#2E2E30'
-          }}
-        >
-          {collapsed ? '▶' : '◀'}
-        </button>}
       </div>
 
-      {/* Navigation */}
-      <nav style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', padding: collapsed ? '12px 6px' : '12px 10px' }}>
-        {navigationGroups.map((group) => (
-          <div key={group.title} style={{ marginBottom: 20 }}>
+      {/* Itens */}
+      <nav className={cn('flex-1 overflow-y-auto overflow-x-hidden py-4', collapsed ? 'px-2' : 'px-3')}>
+        {GRUPOS_NAV.filter((g) => !g.soAdmin || isAdmin).map((g) => (
+          <div key={g.titulo} className="mb-5">
             {!collapsed && (
-              <p style={{ fontSize: 9, letterSpacing: '0.15em', textTransform: 'uppercase', color: '#9B9690', padding: '0 8px', marginBottom: 6, fontWeight: 600, opacity: 0.6 }}>
-                {group.title}
-              </p>
+              <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--bid-muted)]">{g.titulo}</p>
             )}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-              {group.items.map((item) => {
-                const isActive = activeNav === item.id
-                const badgeValue = getBadgeValue(item.badge)
-                const badgeStyle = getBadgeStyle(item.badge)
-                const showTooltip = collapsed && tooltipItem === item.id
-
+            <ul className="flex flex-col gap-0.5">
+              {g.itens.map((item) => {
+                const ativo = activeNav === item.id
+                const badge = valorBadge(item.badge)
+                const Icone = item.icon
+                const ehPlano = item.badge === 'plano'
                 return (
-                  <div key={item.id} style={{ position: 'relative' }}>
-                    <button
-                      onClick={() => onNavChange(item.id)}
-                      onMouseEnter={() => handleItemMouseEnter(item.id)}
-                      onMouseLeave={handleItemMouseLeave}
+                  <li key={item.id}>
+                    <Link
+                      href={item.href}
+                      onClick={onMobileClose}
+                      title={collapsed ? item.label : undefined}
+                      aria-current={ativo ? 'page' : undefined}
                       className={cn(
-                        'w-full flex items-center transition-all rounded-sm border-l-2',
-                        isActive
-                          ? 'border-l-[--color-gold] bg-[rgba(201,168,76,0.07)] text-[--color-gold]'
-                          : 'border-l-transparent text-[--color-text] hover:bg-[rgba(201,168,76,0.04)] hover:text-[--color-gold]'
+                        'group relative flex min-h-[42px] items-center rounded-lg text-[14px] font-medium transition-colors',
+                        collapsed ? 'justify-center px-0' : 'gap-3 px-3',
+                        ativo
+                          ? 'bg-[var(--bid-primary-soft)] text-[var(--bid-primary)]'
+                          : 'text-[var(--bid-text-2)] hover:bg-[var(--bid-surface-3)] hover:text-[var(--bid-text)]',
                       )}
-                      style={{
-                        padding: collapsed ? '10px 0' : '9px 10px',
-                        justifyContent: collapsed ? 'center' : 'flex-start',
-                        gap: collapsed ? 0 : 10,
-                      }}
                     >
-                      <span style={{ fontSize: 16, flexShrink: 0, position: 'relative' }}>
-                        {item.icon}
-                        {/* Badge no modo collapsed */}
-                        {collapsed && badgeValue !== null && (
-                          <span style={{
-                            position: 'absolute',
-                            top: -4, right: -6,
-                            fontSize: 9, fontWeight: 700,
-                            padding: '1px 4px', borderRadius: 9999,
-                            ...badgeStyle,
-                            minWidth: 14, textAlign: 'center',
-                          }}>
-                            {typeof badgeValue === 'number' && badgeValue > 9 ? '9+' : badgeValue}
-                          </span>
-                        )}
-                      </span>
-                      {!collapsed && (
-                        <>
-                          <span style={{ flex: 1, textAlign: 'left', fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap' }}>
-                            {item.label}
-                          </span>
-                          {badgeValue !== null && (
-                            <span style={{
-                              fontSize: 10, fontWeight: 700,
-                              padding: '1px 6px', borderRadius: 9999,
-                              ...badgeStyle,
-                            }}>
-                              {badgeValue}
-                            </span>
+                      {ativo && !collapsed && <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-[var(--bid-primary)]" aria-hidden />}
+                      <Icone className={cn('h-[19px] w-[19px] shrink-0', ativo ? 'text-[var(--bid-primary)]' : 'text-[var(--bid-muted)] group-hover:text-[var(--bid-text)]')} aria-hidden />
+                      {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
+                      {badge !== null && !(collapsed && ehPlano) && (
+                        <span
+                          className={cn(
+                            'rounded-full text-[11px] font-bold leading-none',
+                            collapsed ? 'absolute right-1 top-1 min-w-[18px] px-1 py-[3px] text-center' : 'px-2 py-1',
+                            ehPlano
+                              ? 'bg-[var(--bid-primary-soft)] text-[var(--bid-primary)] ring-1 ring-inset ring-[rgba(29,78,216,.2)]'
+                              : item.badge === 'erpAlertas'
+                                ? 'bg-[var(--bid-warning-soft)] text-[var(--bid-warning)] ring-1 ring-inset ring-[rgba(180,83,9,.25)]'
+                                : 'bg-[var(--bid-danger)] text-white',
                           )}
-                        </>
+                        >
+                          {typeof badge === 'number' && badge > 99 ? '99+' : badge}
+                        </span>
                       )}
-                    </button>
-
-                    {/* Tooltip no modo collapsed */}
-                    {showTooltip && (
-                      <div style={{
-                        position: 'absolute',
-                        left: '100%',
-                        top: '50%',
-                        transform: 'translateY(-50%)',
-                        marginLeft: 8,
-                        backgroundColor: '#232324',
-                        border: '1px solid #2E2E30',
-                        borderRadius: 2,
-                        padding: '6px 12px',
-                        fontSize: 12,
-                        color: '#F0EDE6',
-                        whiteSpace: 'nowrap',
-                        zIndex: 1000,
-                        pointerEvents: 'none',
-                        boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
-                      }}>
-                        {item.label}
-                        {badgeValue !== null && (
-                          <span style={{ marginLeft: 6, ...badgeStyle, padding: '1px 5px', borderRadius: 9999, fontSize: 10 }}>
-                            {badgeValue}
-                          </span>
-                        )}
-                        {/* Seta */}
-                        <span style={{
-                          position: 'absolute',
-                          left: -5, top: '50%', transform: 'translateY(-50%)',
-                          width: 0, height: 0,
-                          borderTop: '5px solid transparent',
-                          borderBottom: '5px solid transparent',
-                          borderRight: '5px solid #2E2E30',
-                        }} />
-                      </div>
-                    )}
-                  </div>
+                    </Link>
+                  </li>
                 )
               })}
-            </div>
+            </ul>
           </div>
         ))}
       </nav>
 
-      {/* Footer */}
-      <div style={{ borderTop: '1px solid #232324', padding: collapsed ? '10px 6px' : '10px', flexShrink: 0 }}>
-        {!collapsed && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 8px', marginBottom: 4 }}>
-            <div style={{
-              width: 32, height: 32, borderRadius: '50%',
-              background: 'rgba(201,168,76,0.15)',
-              border: '1px solid rgba(201,168,76,0.3)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: '#C9A84C', fontWeight: 700, fontSize: 12, flexShrink: 0,
-            }}>
-              {iniciais}
+      {/* Rodape: usuario, sair, recolher */}
+      <div className={cn('shrink-0 border-t border-[var(--bid-border)] p-3', collapsed && 'px-2')}>
+        <div className={cn('flex items-center gap-3 rounded-lg p-2', collapsed && 'justify-center p-1')}>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bid-primary-soft)] text-[13px] font-bold text-[var(--bid-primary)]" title={collapsed ? corretorNome : undefined}>
+            {iniciais}
+          </span>
+          {!collapsed && (
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[14px] font-semibold text-[var(--bid-text)]">{corretorNome}</p>
+              <p className="truncate text-[12px] text-[var(--bid-muted)]">CRECI {corretorCreci} · {corretorSelo}</p>
             </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ fontSize: 12, fontWeight: 600, color: '#F0EDE6', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {corretorNome}
-              </p>
-              <p style={{ fontSize: 10, color: '#9B9690' }}>CRECI {corretorCreci}</p>
-            </div>
-          </div>
-        )}
-        {collapsed && (
-          <div style={{ display: 'flex', justifyContent: 'center', padding: '4px 0 8px' }}>
-            <div style={{
-              width: 32, height: 32, borderRadius: '50%',
-              background: 'rgba(201,168,76,0.15)',
-              border: '1px solid rgba(201,168,76,0.3)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: '#C9A84C', fontWeight: 700, fontSize: 12,
-            }}>
-              {iniciais}
-            </div>
-          </div>
-        )}
-        <button
-          onClick={handleLogout}
-          style={{
-            width: '100%', background: 'none', border: 'none',
-            borderTop: '1px solid rgba(255,255,255,0.04)',
-            padding: '8px 10px', color: '#9B9690', fontSize: 12,
-            cursor: 'pointer', textAlign: collapsed ? 'center' : 'left',
-            marginTop: 2, borderRadius: 2, letterSpacing: '0.02em',
-            transition: 'color 0.15s',
-          }}
-          onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => (e.currentTarget.style.color = '#E05C5C')}
-          onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => (e.currentTarget.style.color = '#9B9690')}
-        >
-          {collapsed ? '⎋' : '⎋ Sair da conta'}
-        </button>
+          )}
+        </div>
+        <div className={cn('mt-1 flex gap-1', collapsed ? 'flex-col items-center' : 'items-center')}>
+          <button onClick={sair} title="Sair da conta"
+            className={cn('flex min-h-[40px] items-center gap-2 rounded-lg text-[13px] font-medium text-[var(--bid-muted)] transition-colors hover:bg-[var(--bid-danger-soft)] hover:text-[var(--bid-danger)]',
+              collapsed ? 'w-10 justify-center' : 'flex-1 px-3')}>
+            <LogOut className="h-4 w-4" aria-hidden />
+            {!collapsed && 'Sair'}
+          </button>
+          {!mobileOpen && onCollapsedChange && (
+            <button onClick={() => onCollapsedChange(!collapsed)}
+              aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} title={collapsed ? 'Expandir menu' : 'Recolher menu'}
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--bid-muted)] transition-colors hover:bg-[var(--bid-surface-3)] hover:text-[var(--bid-text)]">
+              {collapsed ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
+            </button>
+          )}
+        </div>
       </div>
     </aside>
   )

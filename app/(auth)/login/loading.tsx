@@ -6,15 +6,15 @@ export default function LoginLoading() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#0E0E0F',
+        backgroundColor: '#F4F6FA',
       }}
     >
       <div
         style={{
           width: '48px',
           height: '48px',
-          border: '2px solid #232324',
-          borderTopColor: '#C9A84C',
+          border: '2px solid #E2E8F0',
+          borderTopColor: '#1D4ED8',
           borderRadius: '50%',
           animation: 'spin 1s linear infinite',
         }}

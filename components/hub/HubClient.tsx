@@ -82,9 +82,9 @@ function Toggle({ ativo, onChange, loading }: { ativo: boolean; onChange: () => 
       aria-checked={ativo}
       style={{
         width: 34, height: 18, borderRadius: 9,
-        backgroundColor: ativo ? 'rgba(201,168,76,0.28)' : 'var(--color-dark-4)',
+        backgroundColor: ativo ? 'rgba(29,78,216,0.28)' : 'var(--color-dark-4)',
         position: 'relative', flexShrink: 0,
-        border: ativo ? '1px solid rgba(201,168,76,0.5)' : '1px solid rgba(255,255,255,0.08)',
+        border: ativo ? '1px solid rgba(29,78,216,0.5)' : '1px solid rgba(15,23,42,0.08)',
         transition: 'background-color 0.2s',
         cursor: loading ? 'default' : 'pointer',
         opacity: loading ? 0.5 : 1,
@@ -180,7 +180,7 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
           <div
             key={m.label}
             className="rounded-sm border p-4"
-            style={{ backgroundColor: 'var(--color-dark-2)', borderColor: 'rgba(201,168,76,0.12)' }}
+            style={{ backgroundColor: 'var(--color-dark-2)', borderColor: 'rgba(29,78,216,0.12)' }}
           >
             <p className="text-[11px] uppercase tracking-wider mb-1" style={{ color: 'var(--color-muted)' }}>
               {m.label}
@@ -196,13 +196,13 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
         {/* Canais de Distribuição */}
         <div
           className="rounded-sm border p-5"
-          style={{ backgroundColor: 'var(--color-dark-2)', borderColor: 'rgba(201,168,76,0.12)' }}
+          style={{ backgroundColor: 'var(--color-dark-2)', borderColor: 'rgba(29,78,216,0.12)' }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
             <h2 className="font-serif text-base font-semibold" style={{ color: 'var(--color-text)' }}>
               Canais de Distribuição
             </h2>
-            <span style={{ fontSize: 10, color: '#9B9690' }}>Preferências salvas automaticamente</span>
+            <span style={{ fontSize: 11, color: '#64748B' }}>Preferências salvas automaticamente</span>
           </div>
 
           <div className="flex flex-col gap-5">
@@ -216,7 +216,7 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
                     <div
                       key={canal.key}
                       className="flex items-center justify-between rounded-sm px-3 py-2.5"
-                      style={{ backgroundColor: 'var(--color-dark-3)', border: '1px solid rgba(201,168,76,0.07)' }}
+                      style={{ backgroundColor: 'var(--color-dark-3)', border: '1px solid rgba(29,78,216,0.07)' }}
                     >
                       <div className="flex flex-col min-w-0">
                         <span className="text-[13px] font-medium" style={{ color: 'var(--color-text)' }}>
@@ -225,7 +225,7 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
                         <div className="flex items-center gap-2 mt-0.5">
                           <span
                             className="text-[10px] px-1.5 py-0.5 rounded-sm"
-                            style={{ backgroundColor: 'rgba(201,168,76,0.08)', color: 'var(--color-muted)' }}
+                            style={{ backgroundColor: 'rgba(29,78,216,0.08)', color: 'var(--color-muted)' }}
                           >
                             {canal.plano}
                           </span>
@@ -240,7 +240,7 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
                             </span>
                           )}
                           {!canal.rastreavel && canal.ativo && (
-                            <span className="text-[10px]" style={{ color: '#2E2E30' }}>
+                            <span className="text-[10px]" style={{ color: '#64748B' }}>
                               rastreio manual
                             </span>
                           )}
@@ -260,10 +260,10 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
 
           {/* Nota informativa */}
           <div style={{
-            marginTop: 16, padding: '10px 12px', borderRadius: 2,
-            background: 'rgba(96,165,250,0.05)', border: '1px solid rgba(96,165,250,0.12)',
+            marginTop: 16, padding: '10px 12px', borderRadius: 8,
+            background: 'rgba(3,105,161,0.05)', border: '1px solid rgba(3,105,161,0.12)',
           }}>
-            <p style={{ fontSize: 10, color: '#60a5fa', lineHeight: 1.6 }}>
+            <p style={{ fontSize: 11, color: '#0369A1', lineHeight: 1.6 }}>
               Leads do <strong>Site do Corretor</strong> são contados automaticamente.
               Portais externos (ZAP, OLX, etc.) requerem cadastro manual nos respectivos sites.
             </p>
@@ -273,7 +273,7 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
         {/* Gerador de Copy com IA */}
         <div
           className="rounded-sm border p-5 flex flex-col"
-          style={{ backgroundColor: 'var(--color-dark-2)', borderColor: 'rgba(201,168,76,0.12)' }}
+          style={{ backgroundColor: 'var(--color-dark-2)', borderColor: 'rgba(29,78,216,0.12)' }}
         >
           <h2 className="font-serif text-base font-semibold" style={{ color: 'var(--color-text)' }}>
             Gerador de Copy com IA
@@ -292,7 +292,7 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
               className="w-full rounded-sm px-3 py-2 text-[13px] outline-none"
               style={{
                 backgroundColor: 'var(--color-dark-3)',
-                border: '1px solid rgba(201,168,76,0.2)',
+                border: '1px solid rgba(29,78,216,0.2)',
                 color: imovelSelecionado ? 'var(--color-text)' : 'var(--color-muted)',
               }}
             >
@@ -307,10 +307,10 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
 
           {imovel ? (
             <div className="flex flex-col gap-3 flex-1">
-              <div className="rounded-sm border overflow-hidden" style={{ borderColor: 'rgba(201,168,76,0.2)' }}>
+              <div className="rounded-sm border overflow-hidden" style={{ borderColor: 'rgba(29,78,216,0.2)' }}>
                 <div
                   className="flex items-center gap-2 px-4 py-2.5 border-b"
-                  style={{ backgroundColor: 'rgba(201,168,76,0.07)', borderColor: 'rgba(201,168,76,0.14)' }}
+                  style={{ backgroundColor: 'rgba(29,78,216,0.07)', borderColor: 'rgba(29,78,216,0.14)' }}
                 >
                   <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--color-gold)' }}>
                     Prompt Gerado para o Claude
@@ -329,7 +329,7 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
                     backgroundColor: 'var(--color-dark-4)',
                     color: 'var(--color-text)',
                     fontFamily: 'inherit',
-                    borderBottom: '1px solid rgba(201,168,76,0.12)',
+                    borderBottom: '1px solid rgba(29,78,216,0.12)',
                   }}
                 />
 
@@ -344,7 +344,7 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
                   <button
                     onClick={() => window.open('https://claude.ai', '_blank')}
                     className="flex items-center gap-1.5 px-4 py-2 rounded-sm text-[12px] font-medium border transition-colors"
-                    style={{ borderColor: 'rgba(201,168,76,0.3)', color: 'var(--color-gold)', backgroundColor: 'transparent' }}
+                    style={{ borderColor: 'rgba(29,78,216,0.3)', color: 'var(--color-gold)', backgroundColor: 'transparent' }}
                   >
                     Abrir Claude.ai
                   </button>
@@ -353,7 +353,7 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
 
               <div
                 className="rounded-sm border p-3"
-                style={{ backgroundColor: 'rgba(92,155,224,0.07)', borderColor: 'rgba(92,155,224,0.2)' }}
+                style={{ backgroundColor: 'rgba(3,105,161,0.07)', borderColor: 'rgba(3,105,161,0.2)' }}
               >
                 <p className="text-[11px] font-semibold mb-2" style={{ color: 'var(--color-blue)' }}>
                   Como usar:
@@ -375,7 +375,7 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
 
               <p
                 className="text-[11px] leading-relaxed px-3 py-2 rounded-sm border"
-                style={{ backgroundColor: 'rgba(201,168,76,0.04)', borderColor: 'rgba(201,168,76,0.12)', color: 'var(--color-muted)' }}
+                style={{ backgroundColor: 'rgba(29,78,216,0.04)', borderColor: 'rgba(29,78,216,0.12)', color: 'var(--color-muted)' }}
               >
                 <span style={{ color: 'var(--color-gold)' }}>Dica:</span> Quanto mais detalhes você adicionar na descrição do imóvel ao cadastrá-lo, melhor será a copy gerada.
               </p>
@@ -383,7 +383,7 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
           ) : (
             <div
               className="flex-1 flex items-center justify-center rounded-sm border"
-              style={{ minHeight: 200, borderColor: 'rgba(201,168,76,0.1)', backgroundColor: 'var(--color-dark-3)' }}
+              style={{ minHeight: 200, borderColor: 'rgba(29,78,216,0.1)', backgroundColor: 'var(--color-dark-3)' }}
             >
               <p className="text-[13px]" style={{ color: 'var(--color-muted)' }}>
                 Selecione um imóvel para gerar o prompt.

@@ -121,10 +121,10 @@ export default function CRMClient({ negociacoes, corretorId }: CRMClientProps) {
       {cardosParados.length > 0 && (
         <div
           className="rounded-sm border px-4 py-3 text-sm flex items-center justify-between"
-          style={{ backgroundColor: 'rgba(201,168,76,0.07)', borderColor: 'rgba(201,168,76,0.25)', color: 'var(--color-gold)' }}
+          style={{ backgroundColor: 'rgba(29,78,216,0.07)', borderColor: 'rgba(29,78,216,0.25)', color: 'var(--color-gold)' }}
         >
           <span>⚠ {cardosParados.length} negociação(ões) sem atualização há mais de 15 dias.</span>
-          <span style={{ fontSize: 11, color: '#9B9690' }}>Clique no card para atualizar</span>
+          <span style={{ fontSize: 11, color: '#64748B' }}>Clique no card para atualizar</span>
         </div>
       )}
 
@@ -151,18 +151,18 @@ export default function CRMClient({ negociacoes, corretorId }: CRMClientProps) {
       {/* Empty state global */}
       {negociacoes.length === 0 && (
         <div style={{
-          background: '#181819', border: '1px solid rgba(201,168,76,0.1)',
-          borderRadius: 2, padding: '60px 20px', textAlign: 'center',
+          background: '#FFFFFF', border: '1px solid rgba(29,78,216,0.1)',
+          borderRadius: 8, padding: '60px 20px', textAlign: 'center',
         }}>
-          <p style={{ fontSize: 16, color: '#9B9690', marginBottom: 12 }}>
+          <p style={{ fontSize: 16, color: '#64748B', marginBottom: 12 }}>
             Nenhuma negociação ativa ainda.
           </p>
-          <p style={{ fontSize: 13, color: '#2E2E30', marginBottom: 20 }}>
+          <p style={{ fontSize: 13, color: '#64748B', marginBottom: 20 }}>
             Aceite um match ou proponha uma parceria para criar seu primeiro card.
           </p>
           <button
             onClick={() => setShowAddCard(true)}
-            style={{ background: '#C9A84C', color: '#0E0E0F', border: 'none', borderRadius: 2, padding: '10px 20px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+            style={{ background: '#1D4ED8', color: '#FFFFFF', border: 'none', borderRadius: 8, padding: '10px 20px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
           >
             + Criar card manual
           </button>
@@ -187,8 +187,8 @@ export default function CRMClient({ negociacoes, corretorId }: CRMClientProps) {
                 key={coluna}
                 className="rounded-sm flex flex-col"
                 style={{
-                  backgroundColor: isDragTarget ? 'rgba(201,168,76,0.06)' : 'var(--color-dark-3)',
-                  border: isDragTarget ? '1px solid rgba(201,168,76,0.3)' : '1px solid transparent',
+                  backgroundColor: isDragTarget ? 'rgba(29,78,216,0.06)' : 'var(--color-dark-3)',
+                  border: isDragTarget ? '1px solid rgba(29,78,216,0.3)' : '1px solid transparent',
                   padding: '9px',
                   minHeight: '300px',
                   transition: 'background 0.15s, border 0.15s',
@@ -210,7 +210,7 @@ export default function CRMClient({ negociacoes, corretorId }: CRMClientProps) {
                   </span>
                 </div>
                 {/* Dica da coluna */}
-                <p style={{ fontSize: 9, color: '#2E2E30', marginBottom: 8, paddingLeft: 4, lineHeight: 1.3 }}>
+                <p style={{ fontSize: 11, color: '#64748B', marginBottom: 8, paddingLeft: 4, lineHeight: 1.3 }}>
                   {COLUNA_DICA[coluna]}
                 </p>
 
@@ -218,12 +218,12 @@ export default function CRMClient({ negociacoes, corretorId }: CRMClientProps) {
                 <div className="flex flex-col gap-2 flex-1">
                   {cards.length === 0 && (
                     <div style={{
-                      border: '1px dashed rgba(201,168,76,0.1)',
-                      borderRadius: 2,
+                      border: '1px dashed rgba(29,78,216,0.1)',
+                      borderRadius: 8,
                       padding: '16px 8px',
                       textAlign: 'center',
-                      fontSize: 10,
-                      color: '#2E2E30',
+                      fontSize: 11,
+                      color: '#64748B',
                     }}>
                       Arraste um card aqui
                     </div>
@@ -268,19 +268,19 @@ export default function CRMClient({ negociacoes, corretorId }: CRMClientProps) {
                               className="inline-block text-[9px] uppercase tracking-wide px-1 py-0.5 rounded-sm"
                               style={{
                                 color: interno ? 'var(--color-blue)' : 'var(--color-gold)',
-                                backgroundColor: interno ? 'rgba(92,155,224,0.12)' : 'rgba(201,168,76,0.12)',
+                                backgroundColor: interno ? 'rgba(3,105,161,0.12)' : 'rgba(29,78,216,0.12)',
                               }}
                             >
                               {card.parceria.match.tipo}
                             </span>
                           )}
                           {parado && (
-                            <span style={{ fontSize: 9, color: '#E05C5C', backgroundColor: 'rgba(224,92,92,0.1)', padding: '1px 5px', borderRadius: 2 }}>
+                            <span style={{ fontSize: 11, color: '#DC2626', backgroundColor: 'rgba(220,38,38,0.1)', padding: '1px 5px', borderRadius: 8 }}>
                               {dias}d parado
                             </span>
                           )}
                           {!parado && dias > 0 && (
-                            <span style={{ fontSize: 9, color: '#9B9690' }}>
+                            <span style={{ fontSize: 11, color: '#64748B' }}>
                               {dias}d
                             </span>
                           )}
@@ -293,9 +293,9 @@ export default function CRMClient({ negociacoes, corretorId }: CRMClientProps) {
                   <button
                     onClick={() => setShowAddCard(true)}
                     className="mt-auto w-full rounded-sm border border-dashed text-[11px] py-2 transition-colors"
-                    style={{ borderColor: 'rgba(201,168,76,0.14)', color: 'var(--color-muted)' }}
-                    onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(201,168,76,0.30)' }}
-                    onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(201,168,76,0.14)' }}
+                    style={{ borderColor: 'rgba(29,78,216,0.14)', color: 'var(--color-muted)' }}
+                    onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(29,78,216,0.30)' }}
+                    onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(29,78,216,0.14)' }}
                   >
                     + Card
                   </button>

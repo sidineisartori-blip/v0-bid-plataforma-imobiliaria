@@ -9,10 +9,10 @@ const TIPOS = ['Residencial', 'Comercial', 'Terreno', 'Rural', 'Temporada']
 const PRAZOS = ['Urgente (até 1 mês)', 'Até 3 meses', 'Até 6 meses', 'Sem prazo definido']
 
 const cor = {
-  fundo: '#0E0E0F', card: '#18181A', borda: '#2E2E30', texto: '#F0EDE6', mudo: '#9B9690', ouro: '#C9A84C', erro: '#E07A6B',
+  fundo: '#F4F6FA', card: '#FFFFFF', borda: '#EEF2F6', texto: '#0F172A', mudo: '#64748B', ouro: '#1D4ED8', erro: '#DC2626',
 }
 const input: React.CSSProperties = {
-  width: '100%', background: '#232324', border: `1px solid ${cor.borda}`, borderRadius: 2,
+  width: '100%', background: '#F8FAFC', border: `1px solid ${cor.borda}`, borderRadius: 8,
   color: cor.texto, padding: '10px 12px', fontSize: 14, outline: 'none', boxSizing: 'border-box',
 }
 const label: React.CSSProperties = { display: 'block', fontSize: 12, color: cor.mudo, marginBottom: 6 }
@@ -105,12 +105,12 @@ export default function HomePublica() {
   return (
     <main style={{ minHeight: '100vh', background: cor.fundo, color: cor.texto, padding: '0 16px 64px' }}>
       <header style={{ maxWidth: 960, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 0' }}>
-        <span style={{ fontFamily: 'var(--font-serif, serif)', fontSize: 24, fontWeight: 700, color: cor.ouro, letterSpacing: '0.12em' }}>BID</span>
+        <span style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 700, color: cor.ouro, letterSpacing: '0.12em' }}>BID</span>
         <Link href="/login" style={{ fontSize: 13, color: cor.mudo, textDecoration: 'none' }}>Sou corretor · Entrar</Link>
       </header>
 
       <section style={{ maxWidth: 720, margin: '32px auto 28px', textAlign: 'center' }}>
-        <h1 style={{ fontFamily: 'var(--font-serif, serif)', fontSize: 'clamp(28px, 5vw, 44px)', lineHeight: 1.15, margin: 0 }}>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(28px, 5vw, 44px)', lineHeight: 1.15, margin: 0 }}>
           Balcão Imobiliário Digital
         </h1>
         <p style={{ color: cor.mudo, fontSize: 16, lineHeight: 1.6, marginTop: 14 }}>
@@ -119,7 +119,7 @@ export default function HomePublica() {
         </p>
       </section>
 
-      <section style={{ maxWidth: 640, margin: '0 auto', background: cor.card, border: `1px solid ${cor.borda}`, borderRadius: 4 }}>
+      <section style={{ maxWidth: 640, margin: '0 auto', background: cor.card, border: `1px solid ${cor.borda}`, borderRadius: 8 }}>
         <div role="tablist" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', borderBottom: `1px solid ${cor.borda}` }}>
           {([['busca', 'Quero um imóvel'], ['imovel', 'Quero anunciar meu imóvel']] as [Aba, string][]).map(([k, txt]) => (
             <button
@@ -127,7 +127,7 @@ export default function HomePublica() {
               onClick={() => { setAba(k); setSucesso(''); setErro('') }}
               style={{
                 padding: '14px 8px', fontSize: 14, fontWeight: 600, cursor: 'pointer', border: 'none',
-                background: aba === k ? 'rgba(201,168,76,0.12)' : 'transparent',
+                background: aba === k ? 'rgba(29,78,216,0.12)' : 'transparent',
                 color: aba === k ? cor.ouro : cor.mudo,
                 borderBottom: aba === k ? `2px solid ${cor.ouro}` : '2px solid transparent',
               }}
@@ -138,7 +138,7 @@ export default function HomePublica() {
         {sucesso ? (
           <div style={{ padding: 32, textAlign: 'center' }}>
             <p style={{ fontSize: 18, margin: 0 }}>{sucesso}</p>
-            <button type="button" onClick={() => setSucesso('')} style={{ marginTop: 20, background: 'transparent', color: cor.ouro, border: `1px solid ${cor.ouro}`, padding: '8px 18px', borderRadius: 2, cursor: 'pointer' }}>
+            <button type="button" onClick={() => setSucesso('')} style={{ marginTop: 20, background: 'transparent', color: cor.ouro, border: `1px solid ${cor.ouro}`, padding: '8px 18px', borderRadius: 8, cursor: 'pointer' }}>
               Enviar outro
             </button>
           </div>
@@ -238,7 +238,7 @@ export default function HomePublica() {
 
             {erro && <p role="alert" style={{ color: cor.erro, fontSize: 13, margin: 0 }}>{erro}</p>}
 
-            <button type="submit" disabled={enviando} style={{ background: cor.ouro, color: cor.fundo, border: 'none', borderRadius: 2, padding: '12px 16px', fontSize: 15, fontWeight: 700, cursor: 'pointer', opacity: enviando ? 0.6 : 1 }}>
+            <button type="submit" disabled={enviando} style={{ background: cor.ouro, color: cor.fundo, border: 'none', borderRadius: 8, padding: '12px 16px', fontSize: 15, fontWeight: 700, cursor: 'pointer', opacity: enviando ? 0.6 : 1 }}>
               {enviando ? 'Enviando...' : aba === 'busca' ? 'Enviar meu pedido' : 'Cadastrar meu imóvel'}
             </button>
             <p style={{ fontSize: 11, color: cor.mudo, margin: 0, lineHeight: 1.5 }}>

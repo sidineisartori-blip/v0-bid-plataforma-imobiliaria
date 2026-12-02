@@ -44,7 +44,7 @@ export default function AdminLoginPage() {
     <div
       style={{
         minHeight: '100vh',
-        backgroundColor: '#0E0E0F',
+        backgroundColor: '#F4F6FA',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -57,8 +57,8 @@ export default function AdminLoginPage() {
           position: 'fixed',
           inset: 0,
           backgroundImage: `
-            linear-gradient(rgba(201,168,76,0.03) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(201,168,76,0.03) 1px, transparent 1px)
+            linear-gradient(rgba(29,78,216,0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(29,78,216,0.03) 1px, transparent 1px)
           `,
           backgroundSize: '60px 60px',
           pointerEvents: 'none',
@@ -70,10 +70,10 @@ export default function AdminLoginPage() {
         <div style={{ textAlign: 'center', marginBottom: '40px' }}>
           <h1
             style={{
-              fontFamily: 'Playfair Display, serif',
+              fontFamily: 'var(--font-display)',
               fontSize: '56px',
               fontWeight: 700,
-              color: '#C9A84C',
+              color: '#1D4ED8',
               margin: 0,
               lineHeight: 1,
             }}
@@ -85,7 +85,7 @@ export default function AdminLoginPage() {
               fontSize: '13px',
               letterSpacing: '0.25em',
               textTransform: 'uppercase',
-              color: '#9B9690',
+              color: '#64748B',
               marginTop: '12px',
             }}
           >
@@ -96,18 +96,18 @@ export default function AdminLoginPage() {
         {/* Card */}
         <div
           style={{
-            backgroundColor: '#181819',
-            border: '1px solid rgba(201,168,76,0.2)',
-            borderRadius: '2px',
+            backgroundColor: '#FFFFFF',
+            border: '1px solid rgba(29,78,216,0.2)',
+            borderRadius: '8px',
             padding: '48px',
           }}
         >
           <h2
             style={{
-              fontFamily: 'Playfair Display, serif',
+              fontFamily: 'var(--font-display)',
               fontSize: '24px',
               fontWeight: 600,
-              color: '#F0EDE6',
+              color: '#0F172A',
               margin: '0 0 8px',
               textAlign: 'center',
             }}
@@ -117,7 +117,7 @@ export default function AdminLoginPage() {
           <p
             style={{
               fontSize: '15px',
-              color: '#9B9690',
+              color: '#64748B',
               margin: '0 0 32px',
               textAlign: 'center',
             }}
@@ -128,13 +128,13 @@ export default function AdminLoginPage() {
           {erro && (
             <div
               style={{
-                backgroundColor: 'rgba(224,92,92,0.1)',
-                border: '1px solid rgba(224,92,92,0.3)',
-                borderRadius: '2px',
+                backgroundColor: 'rgba(220,38,38,0.1)',
+                border: '1px solid rgba(220,38,38,0.3)',
+                borderRadius: '8px',
                 padding: '14px 16px',
                 marginBottom: '24px',
                 fontSize: '15px',
-                color: '#E05C5C',
+                color: '#DC2626',
               }}
             >
               {erro}
@@ -149,7 +149,7 @@ export default function AdminLoginPage() {
                   fontSize: '13px',
                   letterSpacing: '0.08em',
                   textTransform: 'uppercase',
-                  color: '#9B9690',
+                  color: '#64748B',
                   marginBottom: '10px',
                   fontWeight: 500,
                 }}
@@ -165,10 +165,10 @@ export default function AdminLoginPage() {
                 style={{
                   width: '100%',
                   padding: '14px 16px',
-                  backgroundColor: '#232324',
-                  border: '1px solid #2E2E30',
-                  borderRadius: '2px',
-                  color: '#F0EDE6',
+                  backgroundColor: '#F8FAFC',
+                  border: '1px solid #E2E8F0',
+                  borderRadius: '8px',
+                  color: '#0F172A',
                   fontSize: '16px',
                   outline: 'none',
                 }}
@@ -182,7 +182,7 @@ export default function AdminLoginPage() {
                   fontSize: '13px',
                   letterSpacing: '0.08em',
                   textTransform: 'uppercase',
-                  color: '#9B9690',
+                  color: '#64748B',
                   marginBottom: '10px',
                   fontWeight: 500,
                 }}
@@ -200,10 +200,10 @@ export default function AdminLoginPage() {
                     width: '100%',
                     padding: '14px 16px',
                     paddingRight: '48px',
-                    backgroundColor: '#232324',
-                    border: '1px solid #2E2E30',
-                    borderRadius: '2px',
-                    color: '#F0EDE6',
+                    backgroundColor: '#F8FAFC',
+                    border: '1px solid #E2E8F0',
+                    borderRadius: '8px',
+                    color: '#0F172A',
                     fontSize: '16px',
                     outline: 'none',
                   }}
@@ -219,7 +219,7 @@ export default function AdminLoginPage() {
                     background: 'none',
                     border: 'none',
                     cursor: 'pointer',
-                    color: '#9B9690',
+                    color: '#64748B',
                     fontSize: '18px',
                     lineHeight: 1,
                     padding: 0,
@@ -235,10 +235,10 @@ export default function AdminLoginPage() {
               disabled={loading}
               style={{
                 padding: '14px',
-                backgroundColor: '#C9A84C',
-                color: '#0E0E0F',
+                backgroundColor: '#1D4ED8',
+                color: '#FFFFFF',
                 border: 'none',
-                borderRadius: '2px',
+                borderRadius: '8px',
                 fontSize: '15px',
                 fontWeight: 600,
                 cursor: loading ? 'not-allowed' : 'pointer',
@@ -253,11 +253,11 @@ export default function AdminLoginPage() {
           <div style={{ textAlign: 'center', marginTop: '24px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <a
               href="/admin/recuperar-senha"
-              style={{ fontSize: '13px', color: '#9B9690', textDecoration: 'none' }}
+              style={{ fontSize: '13px', color: '#64748B', textDecoration: 'none' }}
             >
               Esqueci minha senha
             </a>
-            <p style={{ fontSize: '12px', color: '#2E2E30', margin: 0 }}>
+            <p style={{ fontSize: '12px', color: '#64748B', margin: 0 }}>
               Acesso restrito a administradores
             </p>
           </div>

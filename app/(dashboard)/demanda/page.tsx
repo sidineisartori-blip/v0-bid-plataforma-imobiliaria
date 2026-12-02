@@ -21,12 +21,12 @@ export default async function DemandaPage() {
   if (!temAcesso) {
     return (
       <div style={{ padding: 32, maxWidth: 640 }}>
-        <h1 style={{ fontFamily: 'var(--font-serif, serif)', fontSize: 24, margin: '0 0 8px', color: 'var(--color-text)' }}>Mapa de Demanda</h1>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 24, margin: '0 0 8px', color: 'var(--color-text)' }}>Mapa de Demanda</h1>
         <p style={{ color: 'var(--color-muted)', fontSize: 14, lineHeight: 1.6 }}>
           Veja onde estão os compradores e locatários e o que eles procuram antes mesmo de captar o imóvel:
           pedidos ativos por bairro comparados com a oferta disponível. Recurso do plano Premium.
         </p>
-        <Link href="/plano" style={{ display: 'inline-block', marginTop: 12, background: 'var(--color-gold)', color: 'var(--color-dark)', padding: '10px 18px', borderRadius: 2, fontWeight: 600, fontSize: 14, textDecoration: 'none' }}>
+        <Link href="/plano" style={{ display: 'inline-block', marginTop: 12, background: 'var(--color-gold)', color: 'var(--color-dark)', padding: '10px 18px', borderRadius: 8, fontWeight: 600, fontSize: 14, textDecoration: 'none' }}>
           Conhecer o plano Premium
         </Link>
       </div>

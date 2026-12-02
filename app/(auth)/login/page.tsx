@@ -25,10 +25,10 @@ function LoginForm() {
   useEffect(() => { setMontado(true) }, [])
 
   const aplicarFocus = (e: React.FocusEvent<HTMLInputElement>) => {
-    e.currentTarget.style.borderColor = '#C9A84C'
+    e.currentTarget.style.borderColor = '#1D4ED8'
   }
   const removerFocus = (e: React.FocusEvent<HTMLInputElement>) => {
-    e.currentTarget.style.borderColor = '#2E2E30'
+    e.currentTarget.style.borderColor = '#E2E8F0'
   }
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -78,20 +78,20 @@ function LoginForm() {
   const inputStyle: React.CSSProperties = {
     width: '100%',
     padding: '14px 16px',
-    backgroundColor: '#232324',
-    border: '1px solid #2E2E30',
-    borderRadius: '2px',
-    color: '#F0EDE6',
+    backgroundColor: '#F8FAFC',
+    border: '1px solid #E2E8F0',
+    borderRadius: '8px',
+    color: '#0F172A',
     fontSize: '16px',
     outline: 'none',
-    fontFamily: 'DM Sans, sans-serif',
+    fontFamily: 'var(--font-body)',
     transition: 'border-color 0.15s',
   }
 
   const bannerGreen: React.CSSProperties = {
-    backgroundColor: 'rgba(92,184,138,0.1)',
-    border: '1px solid rgba(92,184,138,0.25)',
-    borderRadius: '2px',
+    backgroundColor: 'rgba(21,128,61,0.1)',
+    border: '1px solid rgba(21,128,61,0.25)',
+    borderRadius: '8px',
     padding: '14px 16px',
     marginBottom: '20px',
     fontSize: '15px',
@@ -102,7 +102,7 @@ function LoginForm() {
   return (
     <div style={{
       minHeight: '100vh',
-      backgroundColor: '#0E0E0F',
+      backgroundColor: '#F4F6FA',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -112,38 +112,38 @@ function LoginForm() {
       {/* Grid lines */}
       <div style={{
         position: 'absolute', inset: 0, opacity: 0.03,
-        backgroundImage: `linear-gradient(rgba(201,168,76,1) 1px, transparent 1px), linear-gradient(90deg, rgba(201,168,76,1) 1px, transparent 1px)`,
+        backgroundImage: `linear-gradient(rgba(29,78,216,1) 1px, transparent 1px), linear-gradient(90deg, rgba(29,78,216,1) 1px, transparent 1px)`,
         backgroundSize: '50px 50px',
       }} />
       {/* Radial glow */}
       <div style={{
         position: 'absolute', inset: 0,
-        background: 'radial-gradient(ellipse 600px 400px at 50% 40%, rgba(201,168,76,0.08) 0%, transparent 70%)',
+        background: 'radial-gradient(ellipse 600px 400px at 50% 40%, rgba(29,78,216,0.08) 0%, transparent 70%)',
       }} />
 
       <div style={{ position: 'relative', width: '100%', maxWidth: '400px', padding: '0 24px' }}>
         {/* Logo */}
         <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-          <h1 style={{ fontFamily: 'Playfair Display, serif', fontSize: '56px', fontWeight: 700, color: '#C9A84C', margin: 0, lineHeight: 1 }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '56px', fontWeight: 700, color: '#1D4ED8', margin: 0, lineHeight: 1 }}>
             BID
           </h1>
-          <p style={{ fontSize: '13px', letterSpacing: '0.25em', textTransform: 'uppercase', color: '#9B9690', marginTop: '12px' }}>
+          <p style={{ fontSize: '13px', letterSpacing: '0.25em', textTransform: 'uppercase', color: '#64748B', marginTop: '12px' }}>
             Plataforma Imobiliaria
           </p>
         </div>
 
         {/* Divider */}
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: '40px' }}>
-          <div style={{ flex: 1, height: '1px', backgroundColor: 'rgba(201,168,76,0.15)' }} />
-          <div style={{ width: '80px', height: '1px', backgroundColor: '#C9A84C' }} />
-          <div style={{ flex: 1, height: '1px', backgroundColor: 'rgba(201,168,76,0.15)' }} />
+          <div style={{ flex: 1, height: '1px', backgroundColor: 'rgba(29,78,216,0.15)' }} />
+          <div style={{ width: '80px', height: '1px', backgroundColor: '#1D4ED8' }} />
+          <div style={{ flex: 1, height: '1px', backgroundColor: 'rgba(29,78,216,0.15)' }} />
         </div>
 
         {/* Card */}
         <div style={{
-          backgroundColor: '#181819',
-          border: '1px solid rgba(201,168,76,0.2)',
-          borderRadius: '2px',
+          backgroundColor: '#FFFFFF',
+          border: '1px solid rgba(29,78,216,0.2)',
+          borderRadius: '8px',
           padding: '48px',
           opacity: montado ? 1 : 0,
           transform: montado ? 'translateY(0)' : 'translateY(8px)',
@@ -164,13 +164,13 @@ function LoginForm() {
           {/* Erro */}
           {erro && (
             <div style={{
-              backgroundColor: 'rgba(224,92,92,0.1)',
-              border: '1px solid rgba(224,92,92,0.3)',
-              borderRadius: '2px',
+              backgroundColor: 'rgba(220,38,38,0.1)',
+              border: '1px solid rgba(220,38,38,0.3)',
+              borderRadius: '8px',
               padding: '14px 16px',
               marginBottom: '24px',
               fontSize: '15px',
-              color: '#E05C5C',
+              color: '#DC2626',
             }}>
               {erro}
             </div>
@@ -179,7 +179,7 @@ function LoginForm() {
           <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             {/* E-mail */}
             <div>
-              <label style={{ display: 'block', fontSize: '13px', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#9B9690', marginBottom: '10px', fontWeight: 500 }}>
+              <label style={{ display: 'block', fontSize: '13px', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#64748B', marginBottom: '10px', fontWeight: 500 }}>
                 E-mail
               </label>
               <input
@@ -196,7 +196,7 @@ function LoginForm() {
 
             {/* Senha com toggle */}
             <div>
-              <label style={{ display: 'block', fontSize: '13px', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#9B9690', marginBottom: '10px', fontWeight: 500 }}>
+              <label style={{ display: 'block', fontSize: '13px', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#64748B', marginBottom: '10px', fontWeight: 500 }}>
                 Senha
               </label>
               <div style={{ position: 'relative' }}>
@@ -214,7 +214,7 @@ function LoginForm() {
                   type="button"
                   onClick={() => setMostrar(p => !p)}
                   aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
-                  style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#9B9690', fontSize: '18px', lineHeight: 1, padding: 0 }}
+                  style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#64748B', fontSize: '18px', lineHeight: 1, padding: 0 }}
                 >
                   {mostrarSenha ? '○' : '●'}
                 </button>
@@ -228,15 +228,15 @@ function LoginForm() {
               onMouseLeave={() => setHoverBotao(false)}
               style={{
                 padding: '14px',
-                backgroundColor: hoverBotao && !loading ? '#B8942F' : '#C9A84C',
-                color: '#0E0E0F',
+                backgroundColor: hoverBotao && !loading ? '#1E40AF' : '#1D4ED8',
+                color: '#FFFFFF',
                 border: 'none',
-                borderRadius: '2px',
+                borderRadius: '8px',
                 fontSize: '15px',
                 fontWeight: 600,
                 cursor: loading ? 'not-allowed' : 'pointer',
                 opacity: loading ? 0.7 : 1,
-                fontFamily: 'DM Sans, sans-serif',
+                fontFamily: 'var(--font-body)',
                 letterSpacing: '0.05em',
                 display: 'flex',
                 alignItems: 'center',
@@ -247,8 +247,8 @@ function LoginForm() {
             >
               {loading && (
                 <svg width="18" height="18" viewBox="0 0 24 24" style={{ animation: 'bid-spin 0.7s linear infinite' }}>
-                  <circle cx="12" cy="12" r="9" fill="none" stroke="#0E0E0F" strokeOpacity="0.25" strokeWidth="3" />
-                  <path d="M12 3a9 9 0 0 1 9 9" fill="none" stroke="#0E0E0F" strokeWidth="3" strokeLinecap="round" />
+                  <circle cx="12" cy="12" r="9" fill="none" stroke="#F4F6FA" strokeOpacity="0.25" strokeWidth="3" />
+                  <path d="M12 3a9 9 0 0 1 9 9" fill="none" stroke="#F4F6FA" strokeWidth="3" strokeLinecap="round" />
                 </svg>
               )}
               {loading ? 'Entrando...' : 'Entrar'}
@@ -256,13 +256,13 @@ function LoginForm() {
             <style>{'@keyframes bid-spin { to { transform: rotate(360deg) } }'}</style>
           </form>
 
-          <div style={{ marginTop: '32px', paddingTop: '32px', borderTop: '1px solid #232324', display: 'flex', flexDirection: 'column', gap: '14px', alignItems: 'center' }}>
-            <Link href="/recuperar-senha" style={{ fontSize: '15px', color: '#C9A84C', textDecoration: 'none' }}>
+          <div style={{ marginTop: '32px', paddingTop: '32px', borderTop: '1px solid #E2E8F0', display: 'flex', flexDirection: 'column', gap: '14px', alignItems: 'center' }}>
+            <Link href="/recuperar-senha" style={{ fontSize: '15px', color: '#1D4ED8', textDecoration: 'none' }}>
               Esqueci minha senha
             </Link>
-            <p style={{ fontSize: '15px', color: '#9B9690', margin: 0 }}>
+            <p style={{ fontSize: '15px', color: '#64748B', margin: 0 }}>
               Nao tem conta?{' '}
-              <Link href="/cadastro" style={{ color: '#C9A84C', textDecoration: 'none', fontWeight: 500 }}>
+              <Link href="/cadastro" style={{ color: '#1D4ED8', textDecoration: 'none', fontWeight: 500 }}>
                 Cadastre-se
               </Link>
             </p>

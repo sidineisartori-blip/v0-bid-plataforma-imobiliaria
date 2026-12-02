@@ -163,9 +163,9 @@ export default function BairroCombobox({
             left: 0,
             right: 0,
             zIndex: 5,
-            backgroundColor: '#232324',
-            border: '1px solid #2E2E30',
-            borderRadius: '2px',
+            backgroundColor: '#F8FAFC',
+            border: '1px solid #E2E8F0',
+            borderRadius: '8px',
             maxHeight: '180px',
             overflowY: 'auto',
             boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
@@ -186,12 +186,12 @@ export default function BairroCombobox({
                 textAlign: 'left',
                 padding: '8px 12px',
                 fontSize: '13px',
-                color: '#F0EDE6',
+                color: '#0F172A',
                 background: 'none',
                 border: 'none',
                 cursor: 'pointer',
               }}
-              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#2E2E30')}
+              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#EEF2F6')}
               onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
             >
               {b.name}
@@ -208,10 +208,10 @@ export default function BairroCombobox({
                 textAlign: 'left',
                 padding: '8px 12px',
                 fontSize: '13px',
-                color: '#C9A84C',
+                color: '#1D4ED8',
                 background: 'none',
                 border: 'none',
-                borderTop: filtrados.length > 0 ? '1px solid #2E2E30' : 'none',
+                borderTop: filtrados.length > 0 ? '1px solid #E2E8F0' : 'none',
                 cursor: adding ? 'default' : 'pointer',
               }}
             >

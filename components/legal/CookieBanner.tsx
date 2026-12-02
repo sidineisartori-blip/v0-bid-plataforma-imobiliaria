@@ -28,15 +28,15 @@ export default function CookieBanner() {
   return (
     <div style={{
       position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 9999,
-      background: '#181819', borderTop: '1px solid #2E2E30',
+      background: '#FFFFFF', borderTop: '1px solid #E2E8F0',
       padding: '16px 24px',
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       gap: 16, flexWrap: 'wrap',
     }}>
-      <p style={{ fontSize: 13, color: '#9B9690', margin: 0, flex: 1, minWidth: 240 }}>
+      <p style={{ fontSize: 13, color: '#64748B', margin: 0, flex: 1, minWidth: 240 }}>
         Usamos cookies essenciais para autenticação e cookies de análise para melhorar o produto.
         Consulte nossa{' '}
-        <Link href="/privacidade" style={{ color: '#C9A84C', textDecoration: 'underline' }}>
+        <Link href="/privacidade" style={{ color: '#1D4ED8', textDecoration: 'underline' }}>
           Política de Privacidade
         </Link>.
       </p>
@@ -44,8 +44,8 @@ export default function CookieBanner() {
         <button
           onClick={decline}
           style={{
-            background: 'none', border: '1px solid #2E2E30', borderRadius: 2,
-            color: '#9B9690', fontSize: 12, padding: '7px 16px', cursor: 'pointer',
+            background: 'none', border: '1px solid #E2E8F0', borderRadius: 8,
+            color: '#64748B', fontSize: 12, padding: '7px 16px', cursor: 'pointer',
           }}
         >
           Apenas essenciais
@@ -53,8 +53,8 @@ export default function CookieBanner() {
         <button
           onClick={accept}
           style={{
-            background: '#C9A84C', border: 'none', borderRadius: 2,
-            color: '#0E0E0F', fontSize: 12, fontWeight: 700, padding: '7px 16px', cursor: 'pointer',
+            background: '#1D4ED8', border: 'none', borderRadius: 8,
+            color: '#FFFFFF', fontSize: 12, fontWeight: 700, padding: '7px 16px', cursor: 'pointer',
           }}
         >
           Aceitar todos

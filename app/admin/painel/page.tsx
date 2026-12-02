@@ -50,7 +50,7 @@ interface Plano {
   ativo: boolean
 }
 
-const PLANO_VAZIO = { id: 'free', nome: 'Free', valor: 0, cor: '#9B9690', limite_imoveis: 5, limite_solicitacoes: 10, ordem: 0, ativo: true }
+const PLANO_VAZIO = { id: 'free', nome: 'Free', valor: 0, cor: '#64748B', limite_imoveis: 5, limite_solicitacoes: 10, ordem: 0, ativo: true }
 
 interface Pagamento {
   id: string
@@ -91,10 +91,10 @@ function Modal({ titulo, onClose, children }: { titulo: string; onClose: () => v
       style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
-      <div ref={ref} style={{ backgroundColor: '#181819', border: '1px solid #2E2E30', borderRadius: 4, width: '100%', maxWidth: 520, maxHeight: '90vh', overflowY: 'auto' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px', borderBottom: '1px solid #232324' }}>
-          <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: 20, fontWeight: 600, color: '#F0EDE6', margin: 0 }}>{titulo}</h2>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#9B9690', fontSize: 22, cursor: 'pointer', lineHeight: 1, padding: 0 }}>×</button>
+      <div ref={ref} style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, width: '100%', maxWidth: 520, maxHeight: '90vh', overflowY: 'auto' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px', borderBottom: '1px solid #E2E8F0' }}>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 600, color: '#0F172A', margin: 0 }}>{titulo}</h2>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#64748B', fontSize: 22, cursor: 'pointer', lineHeight: 1, padding: 0 }}>×</button>
         </div>
         <div style={{ padding: 24 }}>{children}</div>
       </div>
@@ -106,15 +106,15 @@ function Modal({ titulo, onClose, children }: { titulo: string; onClose: () => v
 function Campo({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <label style={{ fontSize: 11, color: '#9B9690', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600 }}>{label}</label>
+      <label style={{ fontSize: 11, color: '#64748B', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600 }}>{label}</label>
       {children}
     </div>
   )
 }
 
 const inputStyle: React.CSSProperties = {
-  padding: '11px 13px', backgroundColor: '#0E0E0F', border: '1px solid #2E2E30',
-  borderRadius: 2, color: '#F0EDE6', fontSize: 14, outline: 'none', width: '100%', boxSizing: 'border-box',
+  padding: '11px 13px', backgroundColor: '#F4F6FA', border: '1px solid #E2E8F0',
+  borderRadius: 8, color: '#0F172A', fontSize: 14, outline: 'none', width: '100%', boxSizing: 'border-box',
 }
 
 const selectStyle: React.CSSProperties = { ...inputStyle, cursor: 'pointer' }
@@ -172,13 +172,13 @@ function ModalCriar({ planos, onClose, onSalvo }: { planos: Plano[]; onClose: ()
           </Campo>
         </div>
 
-        {erro && <p style={{ fontSize: 13, color: '#E05C5C', margin: 0 }}>{erro}</p>}
+        {erro && <p style={{ fontSize: 13, color: '#DC2626', margin: 0 }}>{erro}</p>}
 
         <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 4 }}>
-          <button type="button" onClick={onClose} style={{ padding: '10px 20px', background: 'none', border: '1px solid #2E2E30', borderRadius: 2, color: '#9B9690', fontSize: 14, cursor: 'pointer' }}>
+          <button type="button" onClick={onClose} style={{ padding: '10px 20px', background: 'none', border: '1px solid #E2E8F0', borderRadius: 8, color: '#64748B', fontSize: 14, cursor: 'pointer' }}>
             Cancelar
           </button>
-          <button type="submit" disabled={salvando} style={{ padding: '10px 24px', backgroundColor: '#C9A84C', border: 'none', borderRadius: 2, color: '#0E0E0F', fontSize: 14, fontWeight: 700, cursor: salvando ? 'not-allowed' : 'pointer', opacity: salvando ? 0.7 : 1 }}>
+          <button type="submit" disabled={salvando} style={{ padding: '10px 24px', backgroundColor: '#1D4ED8', border: 'none', borderRadius: 8, color: '#FFFFFF', fontSize: 14, fontWeight: 700, cursor: salvando ? 'not-allowed' : 'pointer', opacity: salvando ? 0.7 : 1 }}>
             {salvando ? 'Criando...' : 'Criar Corretor'}
           </button>
         </div>
@@ -226,9 +226,9 @@ function ModalEditar({ corretor, planos, onClose, onSalvo }: { corretor: Correto
     <Modal titulo={`Editar — ${corretor.full_name}`} onClose={onClose}>
       <form onSubmit={salvar} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         {/* Info somente leitura */}
-        <div style={{ backgroundColor: '#0E0E0F', border: '1px solid #232324', borderRadius: 2, padding: '10px 14px' }}>
-          <p style={{ fontSize: 12, color: '#9B9690', margin: '0 0 2px' }}>E-mail (imutável)</p>
-          <p style={{ fontSize: 14, color: '#F0EDE6', margin: 0 }}>{corretor.email}</p>
+        <div style={{ backgroundColor: '#F4F6FA', border: '1px solid #E2E8F0', borderRadius: 8, padding: '10px 14px' }}>
+          <p style={{ fontSize: 12, color: '#64748B', margin: '0 0 2px' }}>E-mail (imutável)</p>
+          <p style={{ fontSize: 14, color: '#0F172A', margin: 0 }}>{corretor.email}</p>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
@@ -262,13 +262,13 @@ function ModalEditar({ corretor, planos, onClose, onSalvo }: { corretor: Correto
           </Campo>
         </div>
 
-        {erro && <p style={{ fontSize: 13, color: '#E05C5C', margin: 0 }}>{erro}</p>}
+        {erro && <p style={{ fontSize: 13, color: '#DC2626', margin: 0 }}>{erro}</p>}
 
         <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 4 }}>
-          <button type="button" onClick={onClose} style={{ padding: '10px 20px', background: 'none', border: '1px solid #2E2E30', borderRadius: 2, color: '#9B9690', fontSize: 14, cursor: 'pointer' }}>
+          <button type="button" onClick={onClose} style={{ padding: '10px 20px', background: 'none', border: '1px solid #E2E8F0', borderRadius: 8, color: '#64748B', fontSize: 14, cursor: 'pointer' }}>
             Cancelar
           </button>
-          <button type="submit" disabled={salvando} style={{ padding: '10px 24px', backgroundColor: '#C9A84C', border: 'none', borderRadius: 2, color: '#0E0E0F', fontSize: 14, fontWeight: 700, cursor: salvando ? 'not-allowed' : 'pointer', opacity: salvando ? 0.7 : 1 }}>
+          <button type="submit" disabled={salvando} style={{ padding: '10px 24px', backgroundColor: '#1D4ED8', border: 'none', borderRadius: 8, color: '#FFFFFF', fontSize: 14, fontWeight: 700, cursor: salvando ? 'not-allowed' : 'pointer', opacity: salvando ? 0.7 : 1 }}>
             {salvando ? 'Salvando...' : 'Salvar Alterações'}
           </button>
         </div>
@@ -282,17 +282,17 @@ function ModalExcluir({ corretor, onClose, onConfirm, excluindo }: { corretor: C
   return (
     <Modal titulo="Confirmar Exclusão" onClose={onClose}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <div style={{ backgroundColor: 'rgba(224,92,92,0.08)', border: '1px solid rgba(224,92,92,0.2)', borderRadius: 2, padding: 16 }}>
-          <p style={{ fontSize: 14, color: '#E05C5C', margin: '0 0 8px', fontWeight: 600 }}>⚠ Atenção — esta ação não pode ser desfeita</p>
-          <p style={{ fontSize: 13, color: '#9B9690', margin: 0, lineHeight: 1.5 }}>
-            O corretor <strong style={{ color: '#F0EDE6' }}>{corretor.full_name}</strong> ({corretor.email}) será desativado. Todos os seus imóveis e solicitações permanecem no banco, mas o acesso à plataforma será bloqueado.
+        <div style={{ backgroundColor: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.2)', borderRadius: 8, padding: 16 }}>
+          <p style={{ fontSize: 14, color: '#DC2626', margin: '0 0 8px', fontWeight: 600 }}>⚠ Atenção — esta ação não pode ser desfeita</p>
+          <p style={{ fontSize: 13, color: '#64748B', margin: 0, lineHeight: 1.5 }}>
+            O corretor <strong style={{ color: '#0F172A' }}>{corretor.full_name}</strong> ({corretor.email}) será desativado. Todos os seus imóveis e solicitações permanecem no banco, mas o acesso à plataforma será bloqueado.
           </p>
         </div>
         <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
-          <button onClick={onClose} disabled={excluindo} style={{ padding: '10px 20px', background: 'none', border: '1px solid #2E2E30', borderRadius: 2, color: '#9B9690', fontSize: 14, cursor: 'pointer' }}>
+          <button onClick={onClose} disabled={excluindo} style={{ padding: '10px 20px', background: 'none', border: '1px solid #E2E8F0', borderRadius: 8, color: '#64748B', fontSize: 14, cursor: 'pointer' }}>
             Cancelar
           </button>
-          <button onClick={onConfirm} disabled={excluindo} style={{ padding: '10px 24px', backgroundColor: '#E05C5C', border: 'none', borderRadius: 2, color: '#fff', fontSize: 14, fontWeight: 700, cursor: excluindo ? 'not-allowed' : 'pointer', opacity: excluindo ? 0.7 : 1 }}>
+          <button onClick={onConfirm} disabled={excluindo} style={{ padding: '10px 24px', backgroundColor: '#DC2626', border: 'none', borderRadius: 8, color: '#fff', fontSize: 14, fontWeight: 700, cursor: excluindo ? 'not-allowed' : 'pointer', opacity: excluindo ? 0.7 : 1 }}>
             {excluindo ? 'Excluindo...' : 'Confirmar Exclusão'}
           </button>
         </div>
@@ -308,7 +308,7 @@ function ModalPlano({ plano, onClose, onSalvo }: { plano: Plano | null; onClose:
     id: plano?.id || '',
     nome: plano?.nome || '',
     valor: String(plano?.valor ?? 0),
-    cor: plano?.cor || '#5C9BE0',
+    cor: plano?.cor || '#0369A1',
     limite_imoveis: String(plano?.limite_imoveis ?? 5),
     limite_solicitacoes: String(plano?.limite_solicitacoes ?? 10),
     ordem: String(plano?.ordem ?? 0),
@@ -351,7 +351,7 @@ function ModalPlano({ plano, onClose, onSalvo }: { plano: Plano | null; onClose:
             <input style={inputStyle} type="number" min={0} step="0.01" value={form.valor} onChange={set('valor')} required />
           </Campo>
           <Campo label="Cor (hex) *">
-            <input style={inputStyle} value={form.cor} onChange={set('cor')} required placeholder="#5C9BE0" />
+            <input style={inputStyle} value={form.cor} onChange={set('cor')} required placeholder="#0369A1" />
           </Campo>
           <Campo label="Limite de imóveis (-1 = ilimitado)">
             <input style={inputStyle} type="number" value={form.limite_imoveis} onChange={set('limite_imoveis')} />
@@ -364,13 +364,13 @@ function ModalPlano({ plano, onClose, onSalvo }: { plano: Plano | null; onClose:
           </Campo>
         </div>
 
-        {erro && <p style={{ fontSize: 13, color: '#E05C5C', margin: 0 }}>{erro}</p>}
+        {erro && <p style={{ fontSize: 13, color: '#DC2626', margin: 0 }}>{erro}</p>}
 
         <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 4 }}>
-          <button type="button" onClick={onClose} style={{ padding: '10px 20px', background: 'none', border: '1px solid #2E2E30', borderRadius: 2, color: '#9B9690', fontSize: 14, cursor: 'pointer' }}>
+          <button type="button" onClick={onClose} style={{ padding: '10px 20px', background: 'none', border: '1px solid #E2E8F0', borderRadius: 8, color: '#64748B', fontSize: 14, cursor: 'pointer' }}>
             Cancelar
           </button>
-          <button type="submit" disabled={salvando} style={{ padding: '10px 24px', backgroundColor: '#C9A84C', border: 'none', borderRadius: 2, color: '#0E0E0F', fontSize: 14, fontWeight: 700, cursor: salvando ? 'not-allowed' : 'pointer', opacity: salvando ? 0.7 : 1 }}>
+          <button type="submit" disabled={salvando} style={{ padding: '10px 24px', backgroundColor: '#1D4ED8', border: 'none', borderRadius: 8, color: '#FFFFFF', fontSize: 14, fontWeight: 700, cursor: salvando ? 'not-allowed' : 'pointer', opacity: salvando ? 0.7 : 1 }}>
             {salvando ? 'Salvando...' : editando ? 'Salvar Alterações' : 'Criar Plano'}
           </button>
         </div>
@@ -384,18 +384,18 @@ function ModalExcluirPlano({ plano, onClose, onConfirm, excluindo, erro }: { pla
   return (
     <Modal titulo="Excluir Plano" onClose={onClose}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <div style={{ backgroundColor: 'rgba(224,92,92,0.08)', border: '1px solid rgba(224,92,92,0.2)', borderRadius: 2, padding: 16 }}>
-          <p style={{ fontSize: 14, color: '#E05C5C', margin: '0 0 8px', fontWeight: 600 }}>⚠ Esta ação não pode ser desfeita</p>
-          <p style={{ fontSize: 13, color: '#9B9690', margin: 0, lineHeight: 1.5 }}>
-            O plano <strong style={{ color: '#F0EDE6' }}>{plano.nome}</strong> será excluído permanentemente.
+        <div style={{ backgroundColor: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.2)', borderRadius: 8, padding: 16 }}>
+          <p style={{ fontSize: 14, color: '#DC2626', margin: '0 0 8px', fontWeight: 600 }}>⚠ Esta ação não pode ser desfeita</p>
+          <p style={{ fontSize: 13, color: '#64748B', margin: 0, lineHeight: 1.5 }}>
+            O plano <strong style={{ color: '#0F172A' }}>{plano.nome}</strong> será excluído permanentemente.
           </p>
         </div>
-        {erro && <p style={{ fontSize: 13, color: '#E05C5C', margin: 0 }}>{erro}</p>}
+        {erro && <p style={{ fontSize: 13, color: '#DC2626', margin: 0 }}>{erro}</p>}
         <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
-          <button onClick={onClose} disabled={excluindo} style={{ padding: '10px 20px', background: 'none', border: '1px solid #2E2E30', borderRadius: 2, color: '#9B9690', fontSize: 14, cursor: 'pointer' }}>
+          <button onClick={onClose} disabled={excluindo} style={{ padding: '10px 20px', background: 'none', border: '1px solid #E2E8F0', borderRadius: 8, color: '#64748B', fontSize: 14, cursor: 'pointer' }}>
             Cancelar
           </button>
-          <button onClick={onConfirm} disabled={excluindo} style={{ padding: '10px 24px', backgroundColor: '#E05C5C', border: 'none', borderRadius: 2, color: '#fff', fontSize: 14, fontWeight: 700, cursor: excluindo ? 'not-allowed' : 'pointer', opacity: excluindo ? 0.7 : 1 }}>
+          <button onClick={onConfirm} disabled={excluindo} style={{ padding: '10px 24px', backgroundColor: '#DC2626', border: 'none', borderRadius: 8, color: '#fff', fontSize: 14, fontWeight: 700, cursor: excluindo ? 'not-allowed' : 'pointer', opacity: excluindo ? 0.7 : 1 }}>
             {excluindo ? 'Excluindo...' : 'Confirmar Exclusão'}
           </button>
         </div>
@@ -427,8 +427,8 @@ function ModalConfirmarPagamento({ pag, onClose, onConfirm, confirmando }: { pag
   return (
     <Modal titulo={`Pagamento — ${pag.corretor?.full_name || pag.corretor_id}`} onClose={onClose}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div style={{ backgroundColor: '#0E0E0F', border: '1px solid #232324', borderRadius: 2, padding: '10px 14px', fontSize: 13, color: '#9B9690' }}>
-          Mês: <strong style={{ color: '#F0EDE6' }}>{pag.mes_referencia}</strong> · Valor: <strong style={{ color: '#C9A84C' }}>R$ {Number(pag.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong> · Vencimento: <strong style={{ color: '#F0EDE6' }}>{new Date(pag.data_vencimento + 'T12:00:00').toLocaleDateString('pt-BR')}</strong>
+        <div style={{ backgroundColor: '#F4F6FA', border: '1px solid #E2E8F0', borderRadius: 8, padding: '10px 14px', fontSize: 13, color: '#64748B' }}>
+          Mês: <strong style={{ color: '#0F172A' }}>{pag.mes_referencia}</strong> · Valor: <strong style={{ color: '#1D4ED8' }}>R$ {Number(pag.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong> · Vencimento: <strong style={{ color: '#0F172A' }}>{new Date(pag.data_vencimento + 'T12:00:00').toLocaleDateString('pt-BR')}</strong>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <Campo label="Status *">
@@ -455,10 +455,10 @@ function ModalConfirmarPagamento({ pag, onClose, onConfirm, confirmando }: { pag
           />
         </Campo>
         <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 4 }}>
-          <button onClick={onClose} disabled={confirmando} style={{ padding: '10px 20px', background: 'none', border: '1px solid #2E2E30', borderRadius: 2, color: '#9B9690', fontSize: 14, cursor: 'pointer' }}>
+          <button onClick={onClose} disabled={confirmando} style={{ padding: '10px 20px', background: 'none', border: '1px solid #E2E8F0', borderRadius: 8, color: '#64748B', fontSize: 14, cursor: 'pointer' }}>
             Cancelar
           </button>
-          <button onClick={() => onConfirm(form)} disabled={confirmando} style={{ padding: '10px 24px', backgroundColor: '#5CB88A', border: 'none', borderRadius: 2, color: '#fff', fontSize: 14, fontWeight: 700, cursor: confirmando ? 'not-allowed' : 'pointer', opacity: confirmando ? 0.7 : 1 }}>
+          <button onClick={() => onConfirm(form)} disabled={confirmando} style={{ padding: '10px 24px', backgroundColor: '#15803D', border: 'none', borderRadius: 8, color: '#fff', fontSize: 14, fontWeight: 700, cursor: confirmando ? 'not-allowed' : 'pointer', opacity: confirmando ? 0.7 : 1 }}>
             {confirmando ? 'Salvando...' : 'Confirmar'}
           </button>
         </div>
@@ -660,30 +660,30 @@ export default function AdminPainelPage() {
 
   const btnAba = (id: Aba): React.CSSProperties => ({
     background: 'none', border: 'none',
-    borderBottom: aba === id ? '2px solid #C9A84C' : '2px solid transparent',
-    color: aba === id ? '#C9A84C' : '#9B9690',
+    borderBottom: aba === id ? '2px solid #1D4ED8' : '2px solid transparent',
+    color: aba === id ? '#1D4ED8' : '#64748B',
     fontSize: '15px', fontWeight: aba === id ? 600 : 400,
     padding: '12px 20px', cursor: 'pointer', transition: 'color 0.15s',
   })
 
   const metricaBox = (valor: string | number, label: string, destaque?: string) => (
-    <div style={{ backgroundColor: '#181819', border: '1px solid rgba(201,168,76,0.1)', borderRadius: '2px', padding: '24px 28px' }}>
-      <p style={{ fontSize: '12px', color: '#9B9690', letterSpacing: '0.1em', textTransform: 'uppercase', margin: '0 0 10px' }}>{label}</p>
-      <p style={{ fontFamily: 'var(--font-serif, serif)', fontSize: '36px', fontWeight: 700, color: destaque || '#F0EDE6', margin: 0 }}>{valor}</p>
+    <div style={{ backgroundColor: '#FFFFFF', border: '1px solid rgba(29,78,216,0.1)', borderRadius: '8px', padding: '24px 28px' }}>
+      <p style={{ fontSize: '12px', color: '#64748B', letterSpacing: '0.1em', textTransform: 'uppercase', margin: '0 0 10px' }}>{label}</p>
+      <p style={{ fontFamily: 'var(--font-display)', fontSize: '36px', fontWeight: 700, color: destaque || '#0F172A', margin: 0 }}>{valor}</p>
     </div>
   )
 
   if (loading || !session) {
     return (
-      <div style={{ minHeight: '100vh', backgroundColor: '#0E0E0F', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ width: '40px', height: '40px', border: '3px solid #232324', borderTopColor: '#C9A84C', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
+      <div style={{ minHeight: '100vh', backgroundColor: '#F4F6FA', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ width: '40px', height: '40px', border: '3px solid #E2E8F0', borderTopColor: '#1D4ED8', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
         <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
       </div>
     )
   }
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#0E0E0F' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: '#F4F6FA' }}>
       {/* Modais */}
       {modalCriar && <ModalCriar planos={planos} onClose={() => setModalCriar(false)} onSalvo={carregarDados} />}
       {modalEditar && <ModalEditar corretor={modalEditar} planos={planos} onClose={() => setModalEditar(null)} onSalvo={carregarDados} />}
@@ -719,14 +719,14 @@ export default function AdminPainelPage() {
       )}
 
       {/* Header */}
-      <header style={{ backgroundColor: '#181819', borderBottom: '1px solid #232324', padding: '16px 40px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <header style={{ backgroundColor: '#FFFFFF', borderBottom: '1px solid #E2E8F0', padding: '16px 40px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-          <h1 style={{ fontFamily: 'Playfair Display, serif', fontSize: '28px', fontWeight: 700, color: '#C9A84C', margin: 0 }}>BID</h1>
-          <span style={{ fontSize: '14px', color: '#9B9690' }}>Painel Master</span>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 700, color: '#1D4ED8', margin: 0 }}>BID</h1>
+          <span style={{ fontSize: '14px', color: '#64748B' }}>Painel Master</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-          <span style={{ fontSize: '14px', color: '#F0EDE6' }}>{session.full_name}</span>
-          <button onClick={logout} style={{ backgroundColor: 'transparent', border: '1px solid #E05C5C40', color: '#E05C5C', borderRadius: '2px', padding: '8px 16px', fontSize: '14px', cursor: 'pointer' }}>
+          <span style={{ fontSize: '14px', color: '#0F172A' }}>{session.full_name}</span>
+          <button onClick={logout} style={{ backgroundColor: 'transparent', border: '1px solid #E05C5C40', color: '#DC2626', borderRadius: '8px', padding: '8px 16px', fontSize: '14px', cursor: 'pointer' }}>
             Sair
           </button>
         </div>
@@ -734,23 +734,23 @@ export default function AdminPainelPage() {
 
       <div style={{ padding: '40px' }}>
         {/* Abas */}
-        <div style={{ borderBottom: '1px solid #232324', marginBottom: '32px', display: 'flex', alignItems: 'center' }}>
+        <div style={{ borderBottom: '1px solid #E2E8F0', marginBottom: '32px', display: 'flex', alignItems: 'center' }}>
           {(['dashboard', 'corretores', 'planos', 'financeiro'] as Aba[]).map((id) => (
             <button key={id} style={btnAba(id)} onClick={() => setAba(id)}>
-              {aba === id && <span style={{ color: '#C9A84C', fontSize: '6px', marginRight: '8px', verticalAlign: 'middle', display: 'inline-block' }} aria-hidden="true">●</span>}
+              {aba === id && <span style={{ color: '#1D4ED8', fontSize: '6px', marginRight: '8px', verticalAlign: 'middle', display: 'inline-block' }} aria-hidden="true">●</span>}
               {id === 'dashboard' && 'Dashboard'}
               {id === 'corretores' && `Corretores (${corretores.length})`}
               {id === 'planos' && 'Gerenciar Planos'}
               {id === 'financeiro' && 'Financeiro'}
             </button>
           ))}
-          <button style={{ ...btnAba('relatorios'), marginLeft: 'auto', border: '1px solid #C9A84C40', borderRadius: '2px', padding: '8px 16px', display: 'flex', alignItems: 'center', gap: '6px' }} onClick={() => router.push('/admin/relatorios')}>
+          <button style={{ ...btnAba('relatorios'), marginLeft: 'auto', border: '1px solid #C9A84C40', borderRadius: '8px', padding: '8px 16px', display: 'flex', alignItems: 'center', gap: '6px' }} onClick={() => router.push('/admin/relatorios')}>
             📊 Relatórios
           </button>
-          <button style={{ ...btnAba('relatorios'), marginLeft: '8px', border: '1px solid #C9A84C40', borderRadius: '2px', padding: '8px 16px' }} onClick={() => router.push('/admin/distribuicao')}>
+          <button style={{ ...btnAba('relatorios'), marginLeft: '8px', border: '1px solid #C9A84C40', borderRadius: '8px', padding: '8px 16px' }} onClick={() => router.push('/admin/distribuicao')}>
             Distribuição e Score
           </button>
-          <button style={{ ...btnAba('relatorios'), marginLeft: '8px', border: '1px solid #C9A84C40', borderRadius: '2px', padding: '8px 16px' }} onClick={() => router.push('/admin/whatsapp')}>
+          <button style={{ ...btnAba('relatorios'), marginLeft: '8px', border: '1px solid #C9A84C40', borderRadius: '8px', padding: '8px 16px' }} onClick={() => router.push('/admin/whatsapp')}>
             WhatsApp
           </button>
         </div>
@@ -760,8 +760,8 @@ export default function AdminPainelPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px' }}>
             {metricaBox(metricas.totalCorretores, 'Total Corretores')}
             {metricaBox(metricas.corretoresAtivos, 'Corretores Ativos')}
-            {metricaBox(metricas.assinaturasPagas, 'Assinantes Pagos', '#5CB88A')}
-            {metricaBox(formatCurrency(metricas.mrrTotal), 'MRR Total', '#C9A84C')}
+            {metricaBox(metricas.assinaturasPagas, 'Assinantes Pagos', '#15803D')}
+            {metricaBox(formatCurrency(metricas.mrrTotal), 'MRR Total', '#1D4ED8')}
           </div>
         )}
 
@@ -775,38 +775,38 @@ export default function AdminPainelPage() {
                 placeholder="Buscar por nome, e-mail ou CRECI..."
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
-                style={{ flex: 1, minWidth: 220, maxWidth: 360, padding: '11px 14px', backgroundColor: '#181819', border: '1px solid #232324', borderRadius: '2px', color: '#F0EDE6', fontSize: '14px', outline: 'none' }}
+                style={{ flex: 1, minWidth: 220, maxWidth: 360, padding: '11px 14px', backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '8px', color: '#0F172A', fontSize: '14px', outline: 'none' }}
               />
-              <select value={filtroPlano} onChange={(e) => setFiltroPlano(e.target.value)} style={{ padding: '11px 14px', backgroundColor: '#181819', border: '1px solid #232324', borderRadius: '2px', color: '#F0EDE6', fontSize: '14px', outline: 'none', cursor: 'pointer' }}>
+              <select value={filtroPlano} onChange={(e) => setFiltroPlano(e.target.value)} style={{ padding: '11px 14px', backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '8px', color: '#0F172A', fontSize: '14px', outline: 'none', cursor: 'pointer' }}>
                 <option value="todos">Todos os planos</option>
                 {planos.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
               </select>
-              <select value={filtroStatus} onChange={(e) => setFiltroStatus(e.target.value)} style={{ padding: '11px 14px', backgroundColor: '#181819', border: '1px solid #232324', borderRadius: '2px', color: '#F0EDE6', fontSize: '14px', outline: 'none', cursor: 'pointer' }}>
+              <select value={filtroStatus} onChange={(e) => setFiltroStatus(e.target.value)} style={{ padding: '11px 14px', backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '8px', color: '#0F172A', fontSize: '14px', outline: 'none', cursor: 'pointer' }}>
                 <option value="todos">Todos os status</option>
                 <option value="ativo">Ativos</option>
                 <option value="inativo">Inativos</option>
               </select>
-              <span style={{ fontSize: '13px', color: '#9B9690', flexShrink: 0 }}>{corretoresFiltrados.length} corretor(es)</span>
+              <span style={{ fontSize: '13px', color: '#64748B', flexShrink: 0 }}>{corretoresFiltrados.length} corretor(es)</span>
               <button
                 onClick={() => setModalCriar(true)}
-                style={{ marginLeft: 'auto', padding: '11px 20px', backgroundColor: '#C9A84C', border: 'none', borderRadius: '2px', color: '#0E0E0F', fontSize: '14px', fontWeight: 700, cursor: 'pointer', flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6 }}
+                style={{ marginLeft: 'auto', padding: '11px 20px', backgroundColor: '#1D4ED8', border: 'none', borderRadius: '8px', color: '#FFFFFF', fontSize: '14px', fontWeight: 700, cursor: 'pointer', flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6 }}
               >
                 + Novo Corretor
               </button>
             </div>
 
             {/* Tabela */}
-            <div style={{ backgroundColor: '#181819', border: '1px solid rgba(201,168,76,0.1)', borderRadius: '2px', overflowX: 'auto' }}>
+            <div style={{ backgroundColor: '#FFFFFF', border: '1px solid rgba(29,78,216,0.1)', borderRadius: '8px', overflowX: 'auto' }}>
               {/* Cabeçalho */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 160px 110px 90px 80px 160px 100px', gap: 0, padding: '12px 20px', borderBottom: '1px solid #232324', backgroundColor: '#232324' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 160px 110px 90px 80px 160px 100px', gap: 0, padding: '12px 20px', borderBottom: '1px solid #E2E8F0', backgroundColor: '#F8FAFC' }}>
                 {['Nome', 'E-mail', 'CRECI', 'Status', 'Plano', 'Alterar Plano', 'Ações'].map(h => (
-                  <span key={h} style={{ fontSize: '11px', color: '#9B9690', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600 }}>{h}</span>
+                  <span key={h} style={{ fontSize: '11px', color: '#64748B', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600 }}>{h}</span>
                 ))}
               </div>
 
               {corretoresFiltrados.length === 0 && (
                 <div style={{ padding: '48px', textAlign: 'center' }}>
-                  <p style={{ fontSize: 15, color: '#9B9690' }}>Nenhum corretor encontrado.</p>
+                  <p style={{ fontSize: 15, color: '#64748B' }}>Nenhum corretor encontrado.</p>
                 </div>
               )}
 
@@ -821,15 +821,15 @@ export default function AdminPainelPage() {
                     style={{
                       display: 'grid', gridTemplateColumns: '1fr 160px 110px 90px 80px 160px 100px',
                       gap: 0, padding: '14px 20px',
-                      borderBottom: i < corretoresFiltrados.length - 1 ? '1px solid #232324' : 'none',
+                      borderBottom: i < corretoresFiltrados.length - 1 ? '1px solid #E2E8F0' : 'none',
                       alignItems: 'center',
-                      backgroundColor: inativo ? 'rgba(224,92,92,0.03)' : linhaHover === cor.id ? '#1E1E20' : 'transparent',
+                      backgroundColor: inativo ? 'rgba(220,38,38,0.03)' : linhaHover === cor.id ? '#F8FAFC' : 'transparent',
                       transition: 'background-color 0.1s',
                       opacity: inativo ? 0.6 : 1,
                     }}
                   >
                     {/* Nome */}
-                    <span style={{ fontSize: '14px', color: '#F0EDE6', display: 'flex', alignItems: 'center', gap: 8, overflow: 'hidden' }}>
+                    <span style={{ fontSize: '14px', color: '#0F172A', display: 'flex', alignItems: 'center', gap: 8, overflow: 'hidden' }}>
                       <span style={{ width: 30, height: 30, borderRadius: '50%', backgroundColor: `${planoInfo.cor}26`, border: `1px solid ${planoInfo.cor}59`, color: planoInfo.cor, fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                         {getIniciais(cor.full_name)}
                       </span>
@@ -837,18 +837,18 @@ export default function AdminPainelPage() {
                     </span>
 
                     {/* Email */}
-                    <span style={{ fontSize: '13px', color: '#9B9690', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{cor.email || '—'}</span>
+                    <span style={{ fontSize: '13px', color: '#64748B', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{cor.email || '—'}</span>
 
                     {/* CRECI */}
-                    <span style={{ fontSize: '13px', color: '#9B9690' }}>{cor.creci || '—'}</span>
+                    <span style={{ fontSize: '13px', color: '#64748B' }}>{cor.creci || '—'}</span>
 
                     {/* Status CRECI */}
-                    <span style={{ fontSize: '11px', padding: '3px 8px', borderRadius: '2px', display: 'inline-block', textTransform: 'capitalize', backgroundColor: cor.creci_status === 'ativo' ? 'rgba(92,184,138,0.12)' : cor.creci_status === 'pendente' ? 'rgba(201,168,76,0.12)' : 'rgba(224,92,92,0.12)', color: cor.creci_status === 'ativo' ? '#5CB88A' : cor.creci_status === 'pendente' ? '#C9A84C' : '#E05C5C' }}>
+                    <span style={{ fontSize: '11px', padding: '3px 8px', borderRadius: '8px', display: 'inline-block', textTransform: 'capitalize', backgroundColor: cor.creci_status === 'ativo' ? 'rgba(21,128,61,0.12)' : cor.creci_status === 'pendente' ? 'rgba(29,78,216,0.12)' : 'rgba(220,38,38,0.12)', color: cor.creci_status === 'ativo' ? '#15803D' : cor.creci_status === 'pendente' ? '#1D4ED8' : '#DC2626' }}>
                       {cor.creci_status}
                     </span>
 
                     {/* Plano badge */}
-                    <span style={{ fontSize: '11px', padding: '3px 8px', borderRadius: '2px', backgroundColor: `${planoInfo.cor}20`, color: planoInfo.cor, display: 'inline-block', textTransform: 'capitalize' }}>
+                    <span style={{ fontSize: '11px', padding: '3px 8px', borderRadius: '8px', backgroundColor: `${planoInfo.cor}20`, color: planoInfo.cor, display: 'inline-block', textTransform: 'capitalize' }}>
                       {planoInfo.nome}
                     </span>
 
@@ -857,7 +857,7 @@ export default function AdminPainelPage() {
                       value={cor.plano || 'free'}
                       onChange={(e) => alterarPlano(cor.id, e.target.value)}
                       disabled={atualizando === cor.id || inativo}
-                      style={{ padding: '7px 10px', backgroundColor: '#232324', border: '1px solid #2E2E30', borderRadius: '2px', color: '#F0EDE6', fontSize: '13px', cursor: atualizando === cor.id || inativo ? 'not-allowed' : 'pointer', opacity: atualizando === cor.id ? 0.6 : 1 }}
+                      style={{ padding: '7px 10px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '8px', color: '#0F172A', fontSize: '13px', cursor: atualizando === cor.id || inativo ? 'not-allowed' : 'pointer', opacity: atualizando === cor.id ? 0.6 : 1 }}
                     >
                       {planos.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
                     </select>
@@ -867,14 +867,14 @@ export default function AdminPainelPage() {
                       <button
                         onClick={() => setModalEditar(cor)}
                         title="Editar"
-                        style={{ padding: '6px 10px', backgroundColor: 'transparent', border: '1px solid #2E2E30', borderRadius: 2, color: '#9B9690', fontSize: 14, cursor: 'pointer', lineHeight: 1 }}
+                        style={{ padding: '6px 10px', backgroundColor: 'transparent', border: '1px solid #E2E8F0', borderRadius: 8, color: '#64748B', fontSize: 14, cursor: 'pointer', lineHeight: 1 }}
                       >
                         ✏
                       </button>
                       <button
                         onClick={() => setModalExcluir(cor)}
                         title="Excluir"
-                        style={{ padding: '6px 10px', backgroundColor: 'transparent', border: '1px solid rgba(224,92,92,0.3)', borderRadius: 2, color: '#E05C5C', fontSize: 14, cursor: 'pointer', lineHeight: 1 }}
+                        style={{ padding: '6px 10px', backgroundColor: 'transparent', border: '1px solid rgba(220,38,38,0.3)', borderRadius: 8, color: '#DC2626', fontSize: 14, cursor: 'pointer', lineHeight: 1 }}
                       >
                         ✕
                       </button>
@@ -891,10 +891,10 @@ export default function AdminPainelPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             {/* Header com botão criar */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <h2 style={{ fontFamily: 'var(--font-serif, serif)', fontSize: '20px', fontWeight: 600, color: '#F0EDE6', margin: 0 }}>Planos</h2>
+              <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 600, color: '#0F172A', margin: 0 }}>Planos</h2>
               <button
                 onClick={() => setModalCriarPlano(true)}
-                style={{ padding: '10px 20px', backgroundColor: '#C9A84C', border: 'none', borderRadius: '2px', color: '#0E0E0F', fontSize: '14px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
+                style={{ padding: '10px 20px', backgroundColor: '#1D4ED8', border: 'none', borderRadius: '8px', color: '#FFFFFF', fontSize: '14px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
               >
                 + Novo Plano
               </button>
@@ -904,74 +904,74 @@ export default function AdminPainelPage() {
               {planos.map((plano) => {
                 const assinantes = corretores.filter((c) => c.plano === plano.id).length
                 return (
-                  <div key={plano.id} style={{ backgroundColor: '#181819', border: `1px solid ${plano.cor}40`, borderRadius: '2px', padding: '24px', opacity: plano.ativo ? 1 : 0.5 }}>
+                  <div key={plano.id} style={{ backgroundColor: '#FFFFFF', border: `1px solid ${plano.cor}40`, borderRadius: '8px', padding: '24px', opacity: plano.ativo ? 1 : 0.5 }}>
                     {/* Cabeçalho do card */}
                     <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '14px' }}>
                       <div>
-                        <h3 style={{ fontFamily: 'var(--font-serif, serif)', fontSize: '20px', fontWeight: 600, color: plano.cor, margin: '0 0 4px' }}>{plano.nome}</h3>
-                        {!plano.ativo && <span style={{ fontSize: '11px', color: '#E05C5C', letterSpacing: '0.05em' }}>INATIVO</span>}
+                        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 600, color: plano.cor, margin: '0 0 4px' }}>{plano.nome}</h3>
+                        {!plano.ativo && <span style={{ fontSize: '11px', color: '#DC2626', letterSpacing: '0.05em' }}>INATIVO</span>}
                       </div>
                       <div style={{ display: 'flex', gap: 6 }}>
                         <button
                           onClick={() => setModalEditarPlano(plano)}
                           title="Editar plano"
-                          style={{ padding: '5px 9px', backgroundColor: 'transparent', border: '1px solid #2E2E30', borderRadius: 2, color: '#9B9690', fontSize: 13, cursor: 'pointer', lineHeight: 1 }}
+                          style={{ padding: '5px 9px', backgroundColor: 'transparent', border: '1px solid #E2E8F0', borderRadius: 8, color: '#64748B', fontSize: 13, cursor: 'pointer', lineHeight: 1 }}
                         >✏</button>
                         <button
                           onClick={() => { setModalExcluirPlano(plano); setErroExcluirPlano('') }}
                           title="Excluir plano"
                           disabled={plano.id === 'free'}
-                          style={{ padding: '5px 9px', backgroundColor: 'transparent', border: '1px solid rgba(224,92,92,0.3)', borderRadius: 2, color: '#E05C5C', fontSize: 13, cursor: plano.id === 'free' ? 'not-allowed' : 'pointer', opacity: plano.id === 'free' ? 0.4 : 1, lineHeight: 1 }}
+                          style={{ padding: '5px 9px', backgroundColor: 'transparent', border: '1px solid rgba(220,38,38,0.3)', borderRadius: 8, color: '#DC2626', fontSize: 13, cursor: plano.id === 'free' ? 'not-allowed' : 'pointer', opacity: plano.id === 'free' ? 0.4 : 1, lineHeight: 1 }}
                         >✕</button>
                       </div>
                     </div>
 
-                    <p style={{ fontSize: '26px', fontWeight: 700, color: '#F0EDE6', margin: '0 0 16px' }}>
+                    <p style={{ fontSize: '26px', fontWeight: 700, color: '#0F172A', margin: '0 0 16px' }}>
                       {plano.valor > 0 ? `R$ ${plano.valor}` : 'Grátis'}
-                      {plano.valor > 0 && <span style={{ fontSize: '14px', color: '#9B9690', fontWeight: 400 }}>/mês</span>}
+                      {plano.valor > 0 && <span style={{ fontSize: '14px', color: '#64748B', fontWeight: 400 }}>/mês</span>}
                     </p>
-                    <div style={{ fontSize: '13px', color: '#9B9690', lineHeight: 1.8 }}>
+                    <div style={{ fontSize: '13px', color: '#64748B', lineHeight: 1.8 }}>
                       <p style={{ margin: 0 }}>Imóveis: {plano.limite_imoveis === -1 ? 'Ilimitados' : plano.limite_imoveis}</p>
                       <p style={{ margin: 0 }}>Solicitações: {plano.limite_solicitacoes === -1 ? 'Ilimitadas' : plano.limite_solicitacoes}</p>
                     </div>
-                    <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #232324', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: '13px', padding: '3px 10px', borderRadius: '2px', backgroundColor: `${plano.cor}20`, color: plano.cor }}>{assinantes} assinante{assinantes !== 1 ? 's' : ''}</span>
+                    <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ fontSize: '13px', padding: '3px 10px', borderRadius: '8px', backgroundColor: `${plano.cor}20`, color: plano.cor }}>{assinantes} assinante{assinantes !== 1 ? 's' : ''}</span>
                       <span style={{ fontSize: '13px', color: plano.cor, fontWeight: 600 }}>{formatCurrency(plano.valor * assinantes)}/mês</span>
                     </div>
                   </div>
                 )
               })}
               {planos.length === 0 && (
-                <div style={{ gridColumn: '1/-1', padding: '48px', textAlign: 'center', backgroundColor: '#181819', border: '1px solid #232324', borderRadius: 2 }}>
-                  <p style={{ color: '#9B9690', fontSize: 14, margin: 0 }}>Nenhum plano cadastrado. Execute o SQL de setup e clique em recarregar.</p>
+                <div style={{ gridColumn: '1/-1', padding: '48px', textAlign: 'center', backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8 }}>
+                  <p style={{ color: '#64748B', fontSize: 14, margin: 0 }}>Nenhum plano cadastrado. Execute o SQL de setup e clique em recarregar.</p>
                 </div>
               )}
             </div>
 
             <div>
-              <h3 style={{ fontFamily: 'var(--font-serif, serif)', fontSize: '18px', fontWeight: 600, color: '#F0EDE6', margin: '0 0 16px' }}>Assinaturas Ativas</h3>
-              <div style={{ backgroundColor: '#181819', border: '1px solid rgba(201,168,76,0.1)', borderRadius: '2px', overflow: 'hidden' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 100px 100px 120px 100px', gap: 0, padding: '12px 20px', borderBottom: '1px solid #232324', backgroundColor: '#232324' }}>
+              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '18px', fontWeight: 600, color: '#0F172A', margin: '0 0 16px' }}>Assinaturas Ativas</h3>
+              <div style={{ backgroundColor: '#FFFFFF', border: '1px solid rgba(29,78,216,0.1)', borderRadius: '8px', overflow: 'hidden' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 100px 100px 120px 100px', gap: 0, padding: '12px 20px', borderBottom: '1px solid #E2E8F0', backgroundColor: '#F8FAFC' }}>
                   {['Corretor', 'Plano', 'Valor', 'Início', 'Ações'].map(h => (
-                    <span key={h} style={{ fontSize: '11px', color: '#9B9690', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600 }}>{h}</span>
+                    <span key={h} style={{ fontSize: '11px', color: '#64748B', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600 }}>{h}</span>
                   ))}
                 </div>
                 {assinaturas.filter(a => a.status === 'ativa').slice(0, 30).map((ass, i, arr) => {
                   const planoInfo = planos.find(p => p.id === ass.plano) || planos[0] || PLANO_VAZIO
                   return (
-                    <div key={ass.id} style={{ display: 'grid', gridTemplateColumns: '1fr 100px 100px 120px 100px', gap: 0, padding: '14px 20px', borderBottom: i < arr.length - 1 ? '1px solid #232324' : 'none', alignItems: 'center' }}>
-                      <span style={{ fontSize: '14px', color: '#F0EDE6' }}>{ass.corretor?.full_name || '—'}</span>
-                      <span style={{ fontSize: '11px', padding: '3px 8px', borderRadius: '2px', backgroundColor: `${planoInfo.cor}20`, color: planoInfo.cor, display: 'inline-block' }}>{planoInfo.nome}</span>
-                      <span style={{ fontSize: '13px', color: '#C9A84C' }}>{formatCurrency(ass.valor_mensal)}</span>
-                      <span style={{ fontSize: '12px', color: '#9B9690' }}>{formatDate(ass.periodo_inicio)}</span>
-                      <button onClick={() => setConfirmarCancelamento({ id: ass.id, corretorId: ass.corretor_id })} disabled={atualizando === ass.id} style={{ backgroundColor: 'transparent', border: '1px solid #E05C5C40', color: '#E05C5C', borderRadius: '2px', padding: '5px 10px', fontSize: '12px', cursor: 'pointer' }}>
+                    <div key={ass.id} style={{ display: 'grid', gridTemplateColumns: '1fr 100px 100px 120px 100px', gap: 0, padding: '14px 20px', borderBottom: i < arr.length - 1 ? '1px solid #E2E8F0' : 'none', alignItems: 'center' }}>
+                      <span style={{ fontSize: '14px', color: '#0F172A' }}>{ass.corretor?.full_name || '—'}</span>
+                      <span style={{ fontSize: '11px', padding: '3px 8px', borderRadius: '8px', backgroundColor: `${planoInfo.cor}20`, color: planoInfo.cor, display: 'inline-block' }}>{planoInfo.nome}</span>
+                      <span style={{ fontSize: '13px', color: '#1D4ED8' }}>{formatCurrency(ass.valor_mensal)}</span>
+                      <span style={{ fontSize: '12px', color: '#64748B' }}>{formatDate(ass.periodo_inicio)}</span>
+                      <button onClick={() => setConfirmarCancelamento({ id: ass.id, corretorId: ass.corretor_id })} disabled={atualizando === ass.id} style={{ backgroundColor: 'transparent', border: '1px solid #E05C5C40', color: '#DC2626', borderRadius: '8px', padding: '5px 10px', fontSize: '12px', cursor: 'pointer' }}>
                         Cancelar
                       </button>
                     </div>
                   )
                 })}
                 {assinaturas.filter(a => a.status === 'ativa').length === 0 && (
-                  <div style={{ padding: '40px', textAlign: 'center' }}><p style={{ fontSize: 14, color: '#9B9690' }}>Nenhuma assinatura ativa.</p></div>
+                  <div style={{ padding: '40px', textAlign: 'center' }}><p style={{ fontSize: 14, color: '#64748B' }}>Nenhuma assinatura ativa.</p></div>
                 )}
               </div>
             </div>
@@ -989,15 +989,15 @@ export default function AdminPainelPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             {/* KPIs */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px' }}>
-              {metricaBox(formatCurrency(metricas.mrrTotal), 'MRR Total', '#C9A84C')}
-              {metricaBox(metricas.assinaturasPagas, 'Assinantes Pagos', '#5CB88A')}
+              {metricaBox(formatCurrency(metricas.mrrTotal), 'MRR Total', '#1D4ED8')}
+              {metricaBox(metricas.assinaturasPagas, 'Assinantes Pagos', '#15803D')}
               {metricaBox(formatCurrency(metricas.assinaturasPagas > 0 ? metricas.mrrTotal / metricas.assinaturasPagas : 0), 'Ticket Médio')}
-              {metricaBox(formatCurrency(metricas.mrrTotal * 12), 'ARR Projetado', '#5C9BE0')}
+              {metricaBox(formatCurrency(metricas.mrrTotal * 12), 'ARR Projetado', '#0369A1')}
             </div>
 
             {/* Receita por plano */}
-            <div style={{ backgroundColor: '#181819', border: '1px solid rgba(201,168,76,0.1)', borderRadius: '2px', padding: '28px' }}>
-              <h3 style={{ fontFamily: 'var(--font-serif, serif)', fontSize: '18px', fontWeight: 600, color: '#F0EDE6', margin: '0 0 20px' }}>Receita por Plano</h3>
+            <div style={{ backgroundColor: '#FFFFFF', border: '1px solid rgba(29,78,216,0.1)', borderRadius: '8px', padding: '28px' }}>
+              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '18px', fontWeight: 600, color: '#0F172A', margin: '0 0 20px' }}>Receita por Plano</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 {planos.filter(p => p.valor > 0).map(plano => {
                   const assinantes = corretores.filter(c => c.plano === plano.id).length
@@ -1006,11 +1006,11 @@ export default function AdminPainelPage() {
                   return (
                     <div key={plano.id}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                        <span style={{ fontSize: '15px', color: '#F0EDE6' }}>{plano.nome}</span>
+                        <span style={{ fontSize: '15px', color: '#0F172A' }}>{plano.nome}</span>
                         <span style={{ fontSize: '15px', color: plano.cor, fontWeight: 600 }}>{formatCurrency(receita)} ({pct.toFixed(1)}%)</span>
                       </div>
-                      <div style={{ height: '8px', backgroundColor: '#232324', borderRadius: '4px', overflow: 'hidden' }}>
-                        <div style={{ height: '100%', width: `${pct}%`, backgroundColor: plano.cor, borderRadius: '4px', transition: 'width 0.3s ease' }} />
+                      <div style={{ height: '8px', backgroundColor: '#F8FAFC', borderRadius: '8px', overflow: 'hidden' }}>
+                        <div style={{ height: '100%', width: `${pct}%`, backgroundColor: plano.cor, borderRadius: '8px', transition: 'width 0.3s ease' }} />
                       </div>
                     </div>
                   )
@@ -1022,40 +1022,40 @@ export default function AdminPainelPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {/* Header cobrança */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                <h3 style={{ fontFamily: 'var(--font-serif, serif)', fontSize: '18px', fontWeight: 600, color: '#F0EDE6', margin: 0 }}>Cobrança Mensal</h3>
+                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '18px', fontWeight: 600, color: '#0F172A', margin: 0 }}>Cobrança Mensal</h3>
                 <input
                   type="month"
                   value={mesPagamento}
                   onChange={e => setMesPagamento(e.target.value)}
-                  style={{ padding: '8px 12px', backgroundColor: '#181819', border: '1px solid #2E2E30', borderRadius: 2, color: '#F0EDE6', fontSize: 14, outline: 'none' }}
+                  style={{ padding: '8px 12px', backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, color: '#0F172A', fontSize: 14, outline: 'none' }}
                 />
                 <button
                   onClick={gerarCobrancas}
                   disabled={gerando}
-                  style={{ padding: '9px 18px', backgroundColor: '#5C9BE0', border: 'none', borderRadius: 2, color: '#fff', fontSize: 13, fontWeight: 700, cursor: gerando ? 'not-allowed' : 'pointer', opacity: gerando ? 0.7 : 1 }}
+                  style={{ padding: '9px 18px', backgroundColor: '#0369A1', border: 'none', borderRadius: 8, color: '#fff', fontSize: 13, fontWeight: 700, cursor: gerando ? 'not-allowed' : 'pointer', opacity: gerando ? 0.7 : 1 }}
                 >
                   {gerando ? 'Gerando...' : '⚡ Gerar Cobranças'}
                 </button>
-                {msgGerar && <span style={{ fontSize: 13, color: '#5CB88A' }}>{msgGerar}</span>}
+                {msgGerar && <span style={{ fontSize: 13, color: '#15803D' }}>{msgGerar}</span>}
                 <div style={{ marginLeft: 'auto', display: 'flex', gap: 12, fontSize: 13 }}>
-                  <span style={{ color: '#5CB88A' }}>✓ {pagPagos} pagos</span>
-                  <span style={{ color: '#C9A84C' }}>⏳ {pagPendentes} pendentes</span>
-                  {pagAtrasados > 0 && <span style={{ color: '#E05C5C' }}>⚠ {pagAtrasados} atrasados</span>}
-                  {recebidoMes > 0 && <span style={{ color: '#C9A84C', fontWeight: 700 }}>{formatCurrency(recebidoMes)} recebido</span>}
+                  <span style={{ color: '#15803D' }}>✓ {pagPagos} pagos</span>
+                  <span style={{ color: '#1D4ED8' }}>⏳ {pagPendentes} pendentes</span>
+                  {pagAtrasados > 0 && <span style={{ color: '#DC2626' }}>⚠ {pagAtrasados} atrasados</span>}
+                  {recebidoMes > 0 && <span style={{ color: '#1D4ED8', fontWeight: 700 }}>{formatCurrency(recebidoMes)} recebido</span>}
                 </div>
               </div>
 
               {/* Tabela de pagamentos */}
-              <div style={{ backgroundColor: '#181819', border: '1px solid rgba(201,168,76,0.1)', borderRadius: 2, overflow: 'hidden' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px 90px 100px 110px 120px', gap: 0, padding: '12px 20px', borderBottom: '1px solid #232324', backgroundColor: '#232324' }}>
+              <div style={{ backgroundColor: '#FFFFFF', border: '1px solid rgba(29,78,216,0.1)', borderRadius: 8, overflow: 'hidden' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px 90px 100px 110px 120px', gap: 0, padding: '12px 20px', borderBottom: '1px solid #E2E8F0', backgroundColor: '#F8FAFC' }}>
                   {['Corretor', 'Plano', 'Valor', 'Vencimento', 'Status', 'Ações'].map(h => (
-                    <span key={h} style={{ fontSize: '11px', color: '#9B9690', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600 }}>{h}</span>
+                    <span key={h} style={{ fontSize: '11px', color: '#64748B', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600 }}>{h}</span>
                   ))}
                 </div>
 
                 {pagamentos.length === 0 && (
                   <div style={{ padding: '40px', textAlign: 'center' }}>
-                    <p style={{ color: '#9B9690', fontSize: 14, margin: 0 }}>
+                    <p style={{ color: '#64748B', fontSize: 14, margin: 0 }}>
                       Nenhuma cobrança para {mesPagamento}. Clique em "Gerar Cobranças" para criar.
                     </p>
                   </div>
@@ -1063,27 +1063,27 @@ export default function AdminPainelPage() {
 
                 {pagamentos.map((pag, i) => {
                   const planoInfo = planos.find(p => p.id === pag.plano) || PLANO_VAZIO
-                  const statusColor = pag.status === 'pago' ? '#5CB88A' : pag.status === 'atrasado' ? '#E05C5C' : pag.status === 'isento' ? '#9B9690' : '#C9A84C'
+                  const statusColor = pag.status === 'pago' ? '#15803D' : pag.status === 'atrasado' ? '#DC2626' : pag.status === 'isento' ? '#64748B' : '#1D4ED8'
                   const statusLabel = { pago: 'Pago', atrasado: 'Atrasado', isento: 'Isento', pendente: 'Pendente' }[pag.status]
                   return (
                     <div
                       key={pag.id}
-                      style={{ display: 'grid', gridTemplateColumns: '1fr 90px 90px 100px 110px 120px', gap: 0, padding: '14px 20px', borderBottom: i < pagamentos.length - 1 ? '1px solid #232324' : 'none', alignItems: 'center' }}
+                      style={{ display: 'grid', gridTemplateColumns: '1fr 90px 90px 100px 110px 120px', gap: 0, padding: '14px 20px', borderBottom: i < pagamentos.length - 1 ? '1px solid #E2E8F0' : 'none', alignItems: 'center' }}
                     >
                       <div>
-                        <p style={{ fontSize: 14, color: '#F0EDE6', margin: 0 }}>{pag.corretor?.full_name || '—'}</p>
-                        <p style={{ fontSize: 11, color: '#9B9690', margin: '2px 0 0' }}>{pag.corretor?.email || ''}</p>
+                        <p style={{ fontSize: 14, color: '#0F172A', margin: 0 }}>{pag.corretor?.full_name || '—'}</p>
+                        <p style={{ fontSize: 11, color: '#64748B', margin: '2px 0 0' }}>{pag.corretor?.email || ''}</p>
                       </div>
-                      <span style={{ fontSize: '11px', padding: '3px 8px', borderRadius: 2, backgroundColor: `${planoInfo.cor}20`, color: planoInfo.cor, display: 'inline-block' }}>{planoInfo.nome}</span>
-                      <span style={{ fontSize: '13px', color: '#C9A84C' }}>{formatCurrency(Number(pag.valor))}</span>
-                      <span style={{ fontSize: '12px', color: '#9B9690' }}>{new Date(pag.data_vencimento + 'T12:00:00').toLocaleDateString('pt-BR')}</span>
+                      <span style={{ fontSize: '11px', padding: '3px 8px', borderRadius: 8, backgroundColor: `${planoInfo.cor}20`, color: planoInfo.cor, display: 'inline-block' }}>{planoInfo.nome}</span>
+                      <span style={{ fontSize: '13px', color: '#1D4ED8' }}>{formatCurrency(Number(pag.valor))}</span>
+                      <span style={{ fontSize: '12px', color: '#64748B' }}>{new Date(pag.data_vencimento + 'T12:00:00').toLocaleDateString('pt-BR')}</span>
                       <div>
-                        <span style={{ fontSize: '11px', padding: '3px 10px', borderRadius: 2, backgroundColor: `${statusColor}20`, color: statusColor, display: 'inline-block' }}>{statusLabel}</span>
-                        {pag.data_pagamento && <p style={{ fontSize: 10, color: '#9B9690', margin: '3px 0 0' }}>{new Date(pag.data_pagamento + 'T12:00:00').toLocaleDateString('pt-BR')}</p>}
+                        <span style={{ fontSize: '11px', padding: '3px 10px', borderRadius: 8, backgroundColor: `${statusColor}20`, color: statusColor, display: 'inline-block' }}>{statusLabel}</span>
+                        {pag.data_pagamento && <p style={{ fontSize: 11, color: '#64748B', margin: '3px 0 0' }}>{new Date(pag.data_pagamento + 'T12:00:00').toLocaleDateString('pt-BR')}</p>}
                       </div>
                       <button
                         onClick={() => setModalConfirmarPag(pag)}
-                        style={{ padding: '6px 12px', backgroundColor: pag.status === 'pago' ? 'transparent' : '#5CB88A', border: pag.status === 'pago' ? '1px solid #2E2E30' : 'none', borderRadius: 2, color: pag.status === 'pago' ? '#9B9690' : '#fff', fontSize: 12, fontWeight: pag.status === 'pago' ? 400 : 700, cursor: 'pointer' }}
+                        style={{ padding: '6px 12px', backgroundColor: pag.status === 'pago' ? 'transparent' : '#15803D', border: pag.status === 'pago' ? '1px solid #E2E8F0' : 'none', borderRadius: 8, color: pag.status === 'pago' ? '#64748B' : '#fff', fontSize: 12, fontWeight: pag.status === 'pago' ? 400 : 700, cursor: 'pointer' }}
                       >
                         {pag.status === 'pago' ? 'Editar' : 'Confirmar'}
                       </button>

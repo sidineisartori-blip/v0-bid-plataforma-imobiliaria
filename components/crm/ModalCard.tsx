@@ -144,7 +144,7 @@ export default function ModalCard({ card, corretorId, onClose, onMovido }: Modal
         className="w-full max-w-[500px] rounded-sm border flex flex-col gap-5 p-7"
         style={{
           backgroundColor: 'var(--color-dark-2)',
-          borderColor: 'rgba(201,168,76,0.2)',
+          borderColor: 'rgba(29,78,216,0.2)',
           maxHeight: '90vh',
           overflowY: 'auto',
         }}
@@ -169,7 +169,7 @@ export default function ModalCard({ card, corretorId, onClose, onMovido }: Modal
           className="rounded-sm border p-4 flex flex-col gap-2 text-[12px]"
           style={{
             backgroundColor: 'var(--color-dark-3)',
-            borderColor: 'rgba(201,168,76,0.1)',
+            borderColor: 'rgba(29,78,216,0.1)',
           }}
         >
           {card.parceria?.comissao_split && (
@@ -221,7 +221,7 @@ export default function ModalCard({ card, corretorId, onClose, onMovido }: Modal
               disabled={loading || novaColuna === etapaAtual}
               className="px-4 py-2 text-sm rounded-sm font-medium transition-colors"
               style={{
-                backgroundColor: novaColuna === etapaAtual ? 'rgba(201,168,76,0.2)' : 'var(--color-gold)',
+                backgroundColor: novaColuna === etapaAtual ? 'rgba(29,78,216,0.2)' : 'var(--color-gold)',
                 color: novaColuna === etapaAtual ? 'var(--color-muted)' : 'var(--color-dark)',
               }}
             >
@@ -270,7 +270,7 @@ export default function ModalCard({ card, corretorId, onClose, onMovido }: Modal
               disabled={!todosMarcados || loading}
               className="mt-4 w-full py-2 rounded-sm text-sm font-medium transition-colors"
               style={{
-                backgroundColor: todosMarcados ? 'var(--color-gold)' : 'rgba(201,168,76,0.2)',
+                backgroundColor: todosMarcados ? 'var(--color-gold)' : 'rgba(29,78,216,0.2)',
                 color: todosMarcados ? 'var(--color-dark)' : 'var(--color-muted)',
               }}
             >

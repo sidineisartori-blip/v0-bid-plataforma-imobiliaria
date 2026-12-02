@@ -163,19 +163,19 @@ export default function SiteConfigClient({
 
   const inputStyle: React.CSSProperties = {
     width: '100%',
-    backgroundColor: '#181819',
-    border: '1px solid #2E2E30',
-    borderRadius: '2px',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid #E2E8F0',
+    borderRadius: '8px',
     padding: '12px 14px',
     fontSize: '14px',
-    color: '#F0EDE6',
+    color: '#0F172A',
     outline: 'none',
     boxSizing: 'border-box',
   }
 
   const labelStyle: React.CSSProperties = {
     fontSize: '12px',
-    color: '#9B9690',
+    color: '#64748B',
     letterSpacing: '0.04em',
     textTransform: 'uppercase' as const,
     marginBottom: '8px',
@@ -186,10 +186,10 @@ export default function SiteConfigClient({
   const tabStyle = (active: boolean): React.CSSProperties => ({
     flex: 1,
     padding: '12px 8px',
-    backgroundColor: active ? 'rgba(201,168,76,0.1)' : 'transparent',
+    backgroundColor: active ? 'rgba(29,78,216,0.1)' : 'transparent',
     border: 'none',
-    borderBottom: active ? '2px solid #C9A84C' : '2px solid transparent',
-    color: active ? '#C9A84C' : '#9B9690',
+    borderBottom: active ? '2px solid #1D4ED8' : '2px solid transparent',
+    color: active ? '#1D4ED8' : '#64748B',
     fontSize: '12px',
     fontWeight: 600,
     cursor: 'pointer',
@@ -206,24 +206,24 @@ export default function SiteConfigClient({
       {/* Header */}
       <div style={{ marginBottom: '20px' }}>
         <h1 style={{
-          fontFamily: 'var(--font-serif, serif)',
+          fontFamily: 'var(--font-display)',
           fontSize: '22px',
           fontWeight: 700,
-          color: '#F0EDE6',
+          color: '#0F172A',
           margin: '0 0 6px'
         }}>
           Meu Site
         </h1>
-        <p style={{ fontSize: '13px', color: '#9B9690', margin: 0, lineHeight: 1.5 }}>
+        <p style={{ fontSize: '13px', color: '#64748B', margin: 0, lineHeight: 1.5 }}>
           Configure e compartilhe sua pagina publica de corretor.
         </p>
       </div>
 
       {/* Status Card */}
       <div style={{
-        backgroundColor: status === 'Ativa' ? 'rgba(92,184,138,0.08)' : 'rgba(224,92,92,0.08)',
-        border: `1px solid ${status === 'Ativa' ? 'rgba(92,184,138,0.25)' : 'rgba(224,92,92,0.25)'}`,
-        borderRadius: '2px',
+        backgroundColor: status === 'Ativa' ? 'rgba(21,128,61,0.08)' : 'rgba(220,38,38,0.08)',
+        border: `1px solid ${status === 'Ativa' ? 'rgba(21,128,61,0.25)' : 'rgba(220,38,38,0.25)'}`,
+        borderRadius: '8px',
         padding: '14px 16px',
         display: 'flex',
         alignItems: 'center',
@@ -233,10 +233,10 @@ export default function SiteConfigClient({
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={{
             width: '10px', height: '10px', borderRadius: '50%',
-            backgroundColor: status === 'Ativa' ? '#5CB88A' : '#E05C5C',
+            backgroundColor: status === 'Ativa' ? '#15803D' : '#DC2626',
           }} />
           <div>
-            <p style={{ fontSize: '14px', fontWeight: 600, color: '#F0EDE6', margin: 0 }}>
+            <p style={{ fontSize: '14px', fontWeight: 600, color: '#0F172A', margin: 0 }}>
               {status === 'Ativa' ? 'Site ativo' : 'Site pausado'}
             </p>
           </div>
@@ -247,7 +247,7 @@ export default function SiteConfigClient({
           rel="noopener noreferrer"
           style={{
             fontSize: '12px',
-            color: '#C9A84C',
+            color: '#1D4ED8',
             textDecoration: 'none',
             fontWeight: 500,
           }}
@@ -259,7 +259,7 @@ export default function SiteConfigClient({
       {/* Tabs */}
       <div style={{
         display: 'flex',
-        borderBottom: '1px solid #232324',
+        borderBottom: '1px solid #E2E8F0',
         marginBottom: '20px',
       }}>
         <button style={tabStyle(abaAtiva === 'config')} onClick={() => setAbaAtiva('config')}>
@@ -285,17 +285,17 @@ export default function SiteConfigClient({
             <div style={{
               display: 'flex',
               alignItems: 'center',
-              backgroundColor: '#181819',
-              border: '1px solid #2E2E30',
-              borderRadius: '2px',
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #E2E8F0',
+              borderRadius: '8px',
               overflow: 'hidden',
             }}>
               <span style={{
                 padding: '12px',
                 fontSize: '13px',
-                color: '#9B9690',
-                backgroundColor: '#141415',
-                borderRight: '1px solid #2E2E30',
+                color: '#64748B',
+                backgroundColor: '#FFFFFF',
+                borderRight: '1px solid #E2E8F0',
                 whiteSpace: 'nowrap',
               }}>
                 {baseUrl.replace('https://', '')}/corretor/
@@ -355,10 +355,10 @@ export default function SiteConfigClient({
           {erro && (
             <p style={{
               fontSize: '13px',
-              color: '#E05C5C',
-              backgroundColor: 'rgba(224,92,92,0.08)',
+              color: '#DC2626',
+              backgroundColor: 'rgba(220,38,38,0.08)',
               padding: '12px 14px',
-              borderRadius: '2px',
+              borderRadius: '8px',
               margin: 0
             }}>
               {erro}
@@ -370,10 +370,10 @@ export default function SiteConfigClient({
             onClick={handleSalvar}
             disabled={salvando}
             style={{
-              backgroundColor: salvando ? '#a08840' : '#C9A84C',
-              color: '#0E0E0F',
+              backgroundColor: salvando ? '#1E40AF' : '#1D4ED8',
+              color: '#FFFFFF',
               border: 'none',
-              borderRadius: '2px',
+              borderRadius: '8px',
               padding: '14px',
               fontSize: '14px',
               fontWeight: 600,
@@ -401,15 +401,15 @@ export default function SiteConfigClient({
               <input
                 value={linkPublico}
                 readOnly
-                style={{ ...inputStyle, backgroundColor: '#141415', color: '#9B9690' }}
+                style={{ ...inputStyle, backgroundColor: '#FFFFFF', color: '#64748B' }}
               />
               <button
                 onClick={() => handleCopiar(linkPublico, 'link')}
                 style={{
-                  backgroundColor: copiado === 'link' ? 'rgba(92,184,138,0.15)' : 'rgba(201,168,76,0.1)',
-                  color: copiado === 'link' ? '#5CB88A' : '#C9A84C',
-                  border: `1px solid ${copiado === 'link' ? 'rgba(92,184,138,0.3)' : 'rgba(201,168,76,0.3)'}`,
-                  borderRadius: '2px',
+                  backgroundColor: copiado === 'link' ? 'rgba(21,128,61,0.15)' : 'rgba(29,78,216,0.1)',
+                  color: copiado === 'link' ? '#15803D' : '#1D4ED8',
+                  border: `1px solid ${copiado === 'link' ? 'rgba(21,128,61,0.3)' : 'rgba(29,78,216,0.3)'}`,
+                  borderRadius: '8px',
                   padding: '12px',
                   fontSize: '13px',
                   fontWeight: 600,
@@ -424,28 +424,28 @@ export default function SiteConfigClient({
 
           {/* QR Code placeholder */}
           <div style={{
-            backgroundColor: '#141415',
-            border: '1px solid #232324',
-            borderRadius: '2px',
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #E2E8F0',
+            borderRadius: '8px',
             padding: '24px',
             textAlign: 'center',
           }}>
             <div style={{
               width: '140px',
               height: '140px',
-              backgroundColor: '#F0EDE6',
+              backgroundColor: '#0F172A',
               margin: '0 auto 16px',
-              borderRadius: '4px',
+              borderRadius: '8px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               fontSize: '11px',
-              color: '#0E0E0F',
+              color: '#FFFFFF',
               fontWeight: 600,
             }}>
               QR CODE
             </div>
-            <p style={{ fontSize: '12px', color: '#9B9690', margin: 0 }}>
+            <p style={{ fontSize: '12px', color: '#64748B', margin: 0 }}>
               Escaneie para acessar seu site
             </p>
           </div>
@@ -471,7 +471,7 @@ export default function SiteConfigClient({
                     padding: '12px',
                     backgroundColor: rede.cor,
                     color: '#fff',
-                    borderRadius: '2px',
+                    borderRadius: '8px',
                     fontSize: '13px',
                     fontWeight: 600,
                     textAlign: 'center',
@@ -490,15 +490,15 @@ export default function SiteConfigClient({
       {abaAtiva === 'embed' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div style={{
-            backgroundColor: 'rgba(201,168,76,0.05)',
-            border: '1px solid rgba(201,168,76,0.15)',
-            borderRadius: '2px',
+            backgroundColor: 'rgba(29,78,216,0.05)',
+            border: '1px solid rgba(29,78,216,0.15)',
+            borderRadius: '8px',
             padding: '14px 16px',
           }}>
-            <p style={{ fontSize: '13px', color: '#F0EDE6', margin: '0 0 4px', fontWeight: 500 }}>
+            <p style={{ fontSize: '13px', color: '#0F172A', margin: '0 0 4px', fontWeight: 500 }}>
               Incorpore seu catalogo em outros sites
             </p>
-            <p style={{ fontSize: '12px', color: '#9B9690', margin: 0, lineHeight: 1.5 }}>
+            <p style={{ fontSize: '12px', color: '#64748B', margin: 0, lineHeight: 1.5 }}>
               Cole o codigo abaixo no HTML de qualquer pagina para exibir seu catalogo de imoveis.
             </p>
           </div>
@@ -512,8 +512,8 @@ export default function SiteConfigClient({
               rows={4}
               style={{
                 ...inputStyle,
-                backgroundColor: '#141415',
-                color: '#9B9690',
+                backgroundColor: '#FFFFFF',
+                color: '#64748B',
                 fontFamily: 'monospace',
                 fontSize: '12px',
                 lineHeight: 1.5,
@@ -522,10 +522,10 @@ export default function SiteConfigClient({
             <button
               onClick={() => handleCopiar(embedCode, 'iframe')}
               style={{
-                backgroundColor: copiado === 'iframe' ? 'rgba(92,184,138,0.15)' : 'rgba(201,168,76,0.1)',
-                color: copiado === 'iframe' ? '#5CB88A' : '#C9A84C',
-                border: `1px solid ${copiado === 'iframe' ? 'rgba(92,184,138,0.3)' : 'rgba(201,168,76,0.3)'}`,
-                borderRadius: '2px',
+                backgroundColor: copiado === 'iframe' ? 'rgba(21,128,61,0.15)' : 'rgba(29,78,216,0.1)',
+                color: copiado === 'iframe' ? '#15803D' : '#1D4ED8',
+                border: `1px solid ${copiado === 'iframe' ? 'rgba(21,128,61,0.3)' : 'rgba(29,78,216,0.3)'}`,
+                borderRadius: '8px',
                 padding: '12px',
                 fontSize: '13px',
                 fontWeight: 600,
@@ -544,15 +544,15 @@ export default function SiteConfigClient({
             <input
               value={`${linkPublico}?embed=true`}
               readOnly
-              style={{ ...inputStyle, backgroundColor: '#141415', color: '#9B9690', fontSize: '13px' }}
+              style={{ ...inputStyle, backgroundColor: '#FFFFFF', color: '#64748B', fontSize: '13px' }}
             />
             <button
               onClick={() => handleCopiar(`${linkPublico}?embed=true`, 'embedlink')}
               style={{
-                backgroundColor: copiado === 'embedlink' ? 'rgba(92,184,138,0.15)' : 'transparent',
-                color: copiado === 'embedlink' ? '#5CB88A' : '#9B9690',
-                border: '1px solid rgba(155,150,144,0.2)',
-                borderRadius: '2px',
+                backgroundColor: copiado === 'embedlink' ? 'rgba(21,128,61,0.15)' : 'transparent',
+                color: copiado === 'embedlink' ? '#15803D' : '#64748B',
+                border: '1px solid rgba(100,116,139,0.2)',
+                borderRadius: '8px',
                 padding: '12px',
                 fontSize: '13px',
                 fontWeight: 500,
@@ -567,17 +567,17 @@ export default function SiteConfigClient({
 
           {/* Instrucoes */}
           <div style={{
-            backgroundColor: '#141415',
-            border: '1px solid #232324',
-            borderRadius: '2px',
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #E2E8F0',
+            borderRadius: '8px',
             padding: '16px',
           }}>
-            <p style={{ fontSize: '12px', fontWeight: 600, color: '#C9A84C', margin: '0 0 10px' }}>
+            <p style={{ fontSize: '12px', fontWeight: 600, color: '#1D4ED8', margin: '0 0 10px' }}>
               Como usar
             </p>
             <ol style={{
               fontSize: '12px',
-              color: '#9B9690',
+              color: '#64748B',
               margin: 0,
               paddingLeft: '18px',
               lineHeight: 1.7
@@ -608,11 +608,11 @@ export default function SiteConfigClient({
               <img
                 src={avatarUrl}
                 alt="Preview"
-                style={{ width: 72, height: 72, borderRadius: '50%', objectFit: 'cover', marginTop: 10, border: '2px solid #2E2E30' }}
+                style={{ width: 72, height: 72, borderRadius: '50%', objectFit: 'cover', marginTop: 10, border: '2px solid #E2E8F0' }}
                 onError={e => { (e.target as HTMLImageElement).style.display = 'none' }}
               />
             )}
-            <p style={{ fontSize: 11, color: '#9B9690', marginTop: 6 }}>Cole a URL de uma foto hospedada (Google Drive, Imgur, LinkedIn, etc.)</p>
+            <p style={{ fontSize: 11, color: '#64748B', marginTop: 6 }}>Cole a URL de uma foto hospedada (Google Drive, Imgur, LinkedIn, etc.)</p>
           </div>
 
           {/* Bio */}
@@ -626,7 +626,7 @@ export default function SiteConfigClient({
               placeholder="Apresentacao profissional exibida no seu site publico..."
               style={{ ...inputStyle, resize: 'vertical', minHeight: 90 }}
             />
-            <p style={{ fontSize: 11, color: '#9B9690', marginTop: 4 }}>{bio.length}/500 caracteres</p>
+            <p style={{ fontSize: 11, color: '#64748B', marginTop: 4 }}>{bio.length}/500 caracteres</p>
           </div>
 
           {/* Cidade e WhatsApp */}
@@ -635,15 +635,15 @@ export default function SiteConfigClient({
               <label style={labelStyle}>Cidades de atuação</label>
               <div style={{ display: 'grid', gap: 10 }}>
                 {areas.map((a, i) => (
-                  <div key={i} style={{ border: '1px solid #2E2E30', borderRadius: 2, padding: 10, display: 'grid', gap: 8 }}>
+                  <div key={i} style={{ border: '1px solid #E2E8F0', borderRadius: 8, padding: 10, display: 'grid', gap: 8 }}>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                       <input aria-label={`Cidade ${i + 1}`} value={a.cidade} onChange={e => mudarArea(i, 'cidade', e.target.value)} style={{ ...inputStyle, flex: '1 1 180px' }} placeholder="Ex: Jacarezinho" />
-                      <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 12, color: '#F0EDE6', cursor: 'pointer' }}>
+                      <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 12, color: '#0F172A', cursor: 'pointer' }}>
                         <input type="checkbox" checked={a.toda} onChange={e => mudarArea(i, 'toda', e.target.checked)} /> Atuo em toda a cidade
                       </label>
                       {areas.length > 1 && (
                         <button type="button" onClick={() => setAreas((l) => l.filter((_, k) => k !== i))} aria-label={`Remover cidade ${i + 1}`}
-                          style={{ background: 'transparent', border: '1px solid #2E2E30', color: '#9B9690', borderRadius: 2, padding: '6px 10px', cursor: 'pointer', fontSize: 12 }}>Remover</button>
+                          style={{ background: 'transparent', border: '1px solid #E2E8F0', color: '#64748B', borderRadius: 8, padding: '6px 10px', cursor: 'pointer', fontSize: 12 }}>Remover</button>
                       )}
                     </div>
                     {!a.toda && (
@@ -653,8 +653,8 @@ export default function SiteConfigClient({
                 ))}
               </div>
               <button type="button" onClick={() => setAreas((l) => [...l, { cidade: '', toda: true, bairros: '' }])}
-                style={{ marginTop: 8, background: 'transparent', border: '1px dashed #C9A84C', color: '#C9A84C', borderRadius: 2, padding: '8px 12px', cursor: 'pointer', fontSize: 12 }}>+ Adicionar cidade</button>
-              <p style={{ fontSize: 11, color: '#9B9690', marginTop: 6, lineHeight: 1.5 }}>
+                style={{ marginTop: 8, background: 'transparent', border: '1px dashed #1D4ED8', color: '#1D4ED8', borderRadius: 8, padding: '8px 12px', cursor: 'pointer', fontSize: 12 }}>+ Adicionar cidade</button>
+              <p style={{ fontSize: 11, color: '#64748B', marginTop: 6, lineHeight: 1.5 }}>
                 A primeira cidade é a principal. Leads e imóveis de proprietários dessas cidades chegam a você; quem declarou o bairro exato tem prioridade sobre quem atua na cidade toda, e o empate é decidido pelo Score BID.
               </p>
             </div>
@@ -669,27 +669,27 @@ export default function SiteConfigClient({
             <label style={labelStyle}>Redes sociais</label>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ width: 90, fontSize: 13, color: '#9B9690', flexShrink: 0 }}>Instagram</span>
+                <span style={{ width: 90, fontSize: 13, color: '#64748B', flexShrink: 0 }}>Instagram</span>
                 <input value={instagram} onChange={e => setInstagram(e.target.value)} style={inputStyle} placeholder="@seu.perfil ou URL completa" />
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ width: 90, fontSize: 13, color: '#9B9690', flexShrink: 0 }}>LinkedIn</span>
+                <span style={{ width: 90, fontSize: 13, color: '#64748B', flexShrink: 0 }}>LinkedIn</span>
                 <input value={linkedin} onChange={e => setLinkedin(e.target.value)} style={inputStyle} placeholder="linkedin.com/in/seu-perfil" />
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ width: 90, fontSize: 13, color: '#9B9690', flexShrink: 0 }}>Facebook</span>
+                <span style={{ width: 90, fontSize: 13, color: '#64748B', flexShrink: 0 }}>Facebook</span>
                 <input value={facebook} onChange={e => setFacebook(e.target.value)} style={inputStyle} placeholder="facebook.com/seu-perfil" />
               </div>
             </div>
           </div>
 
-          {erroPerfil && <p style={{ fontSize: 13, color: '#E05C5C', backgroundColor: 'rgba(224,92,92,0.08)', padding: '12px 14px', borderRadius: 2, margin: 0 }}>{erroPerfil}</p>}
-          {perfilSalvo && <p style={{ fontSize: 13, color: '#5CB88A', backgroundColor: 'rgba(92,184,138,0.08)', padding: '12px 14px', borderRadius: 2, margin: 0 }}>Perfil atualizado com sucesso!</p>}
+          {erroPerfil && <p style={{ fontSize: 13, color: '#DC2626', backgroundColor: 'rgba(220,38,38,0.08)', padding: '12px 14px', borderRadius: 8, margin: 0 }}>{erroPerfil}</p>}
+          {perfilSalvo && <p style={{ fontSize: 13, color: '#15803D', backgroundColor: 'rgba(21,128,61,0.08)', padding: '12px 14px', borderRadius: 8, margin: 0 }}>Perfil atualizado com sucesso!</p>}
 
           <button
             onClick={handleSalvarPerfil}
             disabled={salvandoPerfil}
-            style={{ padding: '14px', backgroundColor: salvandoPerfil ? '#B8942F' : '#C9A84C', border: 'none', borderRadius: 2, color: '#0E0E0F', fontSize: 14, fontWeight: 700, cursor: salvandoPerfil ? 'not-allowed' : 'pointer', opacity: salvandoPerfil ? 0.7 : 1 }}
+            style={{ padding: '14px', backgroundColor: salvandoPerfil ? '#1E40AF' : '#1D4ED8', border: 'none', borderRadius: 8, color: '#FFFFFF', fontSize: 14, fontWeight: 700, cursor: salvandoPerfil ? 'not-allowed' : 'pointer', opacity: salvandoPerfil ? 0.7 : 1 }}
           >
             {salvandoPerfil ? 'Salvando...' : 'Salvar Perfil'}
           </button>
@@ -698,16 +698,16 @@ export default function SiteConfigClient({
 
       {/* Rodape Info */}
       <div style={{
-        backgroundColor: 'rgba(201,168,76,0.04)',
-        border: '1px solid rgba(201,168,76,0.1)',
-        borderRadius: '2px',
+        backgroundColor: 'rgba(29,78,216,0.04)',
+        border: '1px solid rgba(29,78,216,0.1)',
+        borderRadius: '8px',
         padding: '16px',
         marginTop: '28px',
       }}>
-        <p style={{ fontSize: '12px', fontWeight: 600, color: '#C9A84C', margin: '0 0 10px' }}>
+        <p style={{ fontSize: '12px', fontWeight: 600, color: '#1D4ED8', margin: '0 0 10px' }}>
           O que os visitantes podem fazer?
         </p>
-        <ul style={{ fontSize: '12px', color: '#9B9690', margin: 0, paddingLeft: '16px', lineHeight: 1.7 }}>
+        <ul style={{ fontSize: '12px', color: '#64748B', margin: 0, paddingLeft: '16px', lineHeight: 1.7 }}>
           <li>Ver seu catalogo completo de imoveis</li>
           <li>Enviar solicitacoes de busca personalizadas</li>
           <li>Proprietarios podem cadastrar imoveis para voce vender</li>

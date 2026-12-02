@@ -24,8 +24,8 @@ export default async function FichaPage({ params }: { params: Promise<{ token: s
       <div style={{ minHeight: '100vh', backgroundColor: '#F8F7F5', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
         <div style={{ textAlign: 'center', maxWidth: 480 }}>
           <div style={{ fontSize: 56, marginBottom: 16 }}>✓</div>
-          <h1 style={{ fontFamily: 'Georgia, serif', fontSize: 26, color: '#1A1A1A', marginBottom: 10 }}>Ficha já enviada</h1>
-          <p style={{ color: '#6B6560', fontSize: 15, lineHeight: 1.7 }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 26, color: '#0F172A', marginBottom: 10 }}>Ficha já enviada</h1>
+          <p style={{ color: '#64748B', fontSize: 15, lineHeight: 1.7 }}>
             Seus dados já foram enviados com sucesso. O corretor entrará em contato em breve.
           </p>
         </div>

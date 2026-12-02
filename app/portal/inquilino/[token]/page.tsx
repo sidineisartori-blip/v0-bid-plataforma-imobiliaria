@@ -38,12 +38,12 @@ interface VistoriaPortal {
 }
 
 const STATUS_MAP: Record<string, { label: string; cor: string }> = {
-  aberto:                { label: 'Aguardando análise',     cor: '#C9A84C' },
-  aprovado_corretor:     { label: 'Ag. proprietário',       cor: '#60a5fa' },
-  aprovado_proprietario: { label: 'Autorizado',             cor: '#5CB88A' },
-  em_execucao:           { label: 'Em execução',            cor: '#a78bfa' },
-  concluido:             { label: 'Concluído',              cor: '#9B9690' },
-  recusado:              { label: 'Recusado',               cor: '#E05C5C' },
+  aberto:                { label: 'Aguardando análise',     cor: '#1D4ED8' },
+  aprovado_corretor:     { label: 'Ag. proprietário',       cor: '#0369A1' },
+  aprovado_proprietario: { label: 'Autorizado',             cor: '#15803D' },
+  em_execucao:           { label: 'Em execução',            cor: '#7C3AED' },
+  concluido:             { label: 'Concluído',              cor: '#64748B' },
+  recusado:              { label: 'Recusado',               cor: '#DC2626' },
 }
 
 const CAT_LABEL: Record<string, string> = {
@@ -52,12 +52,12 @@ const CAT_LABEL: Record<string, string> = {
 }
 
 const C = {
-  bg: '#0E0E0F',
-  card: '#181819',
-  border: '#2E2E30',
-  gold: '#C9A84C',
-  text: '#F0EDE6',
-  muted: '#9B9690',
+  bg: '#F4F6FA',
+  card: '#FFFFFF',
+  border: '#E2E8F0',
+  gold: '#1D4ED8',
+  text: '#0F172A',
+  muted: '#64748B',
 }
 
 export default function PortalInquilino() {
@@ -145,8 +145,8 @@ export default function PortalInquilino() {
     setEnviando(false)
   }
 
-  const INP: React.CSSProperties = { background: '#141415', border: `1px solid ${C.border}`, borderRadius: 4, padding: '10px 12px', fontSize: 13, color: C.text, width: '100%', outline: 'none', boxSizing: 'border-box' }
-  const BTN: React.CSSProperties = { background: C.gold, color: '#0E0E0F', border: 'none', borderRadius: 4, padding: '12px 20px', fontSize: 14, fontWeight: 700, cursor: 'pointer', width: '100%' }
+  const INP: React.CSSProperties = { background: '#FFFFFF', border: `1px solid ${C.border}`, borderRadius: 8, padding: '10px 12px', fontSize: 13, color: C.text, width: '100%', outline: 'none', boxSizing: 'border-box' }
+  const BTN: React.CSSProperties = { background: C.gold, color: '#FFFFFF', border: 'none', borderRadius: 8, padding: '12px 20px', fontSize: 14, fontWeight: 700, cursor: 'pointer', width: '100%' }
 
   if (loading) return (
     <div style={{ minHeight: '100vh', background: C.bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -165,7 +165,7 @@ export default function PortalInquilino() {
   )
 
   return (
-    <div style={{ minHeight: '100vh', background: C.bg, color: C.text, fontFamily: 'system-ui, sans-serif' }}>
+    <div style={{ minHeight: '100vh', background: C.bg, color: C.text, fontFamily: 'var(--font-body)' }}>
       {/* Header */}
       <div style={{ background: C.card, borderBottom: `1px solid ${C.border}`, padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
         <div style={{ fontWeight: 700, fontSize: 18, color: C.gold, letterSpacing: 2 }}>BID</div>
@@ -176,8 +176,8 @@ export default function PortalInquilino() {
       <div style={{ maxWidth: 600, margin: '0 auto', padding: '24px 16px', display: 'flex', flexDirection: 'column', gap: 16 }}>
         {/* Mensagem de feedback */}
         {msg && (
-          <div style={{ background: msg.tipo === 'ok' ? 'rgba(92,184,138,0.12)' : 'rgba(224,92,92,0.12)', border: `1px solid ${msg.tipo === 'ok' ? 'rgba(92,184,138,0.3)' : 'rgba(224,92,92,0.3)'}`, borderRadius: 4, padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <p style={{ fontSize: 13, color: msg.tipo === 'ok' ? '#5CB88A' : '#E05C5C', margin: 0 }}>{msg.texto}</p>
+          <div style={{ background: msg.tipo === 'ok' ? 'rgba(21,128,61,0.12)' : 'rgba(220,38,38,0.12)', border: `1px solid ${msg.tipo === 'ok' ? 'rgba(21,128,61,0.3)' : 'rgba(220,38,38,0.3)'}`, borderRadius: 8, padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <p style={{ fontSize: 13, color: msg.tipo === 'ok' ? '#15803D' : '#DC2626', margin: 0 }}>{msg.texto}</p>
             <button onClick={() => setMsg(null)} style={{ background: 'none', border: 'none', color: C.muted, cursor: 'pointer', fontSize: 16 }}>×</button>
           </div>
         )}
@@ -197,7 +197,7 @@ export default function PortalInquilino() {
           )}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             {contrato?.valor_aluguel && (
-              <div style={{ background: '#141415', borderRadius: 4, padding: '10px 14px' }}>
+              <div style={{ background: '#FFFFFF', borderRadius: 8, padding: '10px 14px' }}>
                 <p style={{ fontSize: 11, color: C.muted, marginBottom: 4 }}>Aluguel</p>
                 <p style={{ fontSize: 16, fontWeight: 700, color: C.gold }}>
                   R$ {contrato.valor_aluguel.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
@@ -205,19 +205,19 @@ export default function PortalInquilino() {
               </div>
             )}
             {contrato?.dia_vencimento && (
-              <div style={{ background: '#141415', borderRadius: 4, padding: '10px 14px' }}>
+              <div style={{ background: '#FFFFFF', borderRadius: 8, padding: '10px 14px' }}>
                 <p style={{ fontSize: 11, color: C.muted, marginBottom: 4 }}>Vencimento</p>
                 <p style={{ fontSize: 16, fontWeight: 700, color: C.text }}>Dia {contrato.dia_vencimento}</p>
               </div>
             )}
             {contrato?.data_inicio && (
-              <div style={{ background: '#141415', borderRadius: 4, padding: '10px 14px' }}>
+              <div style={{ background: '#FFFFFF', borderRadius: 8, padding: '10px 14px' }}>
                 <p style={{ fontSize: 11, color: C.muted, marginBottom: 4 }}>Início</p>
                 <p style={{ fontSize: 14, color: C.text }}>{new Date(contrato.data_inicio + 'T00:00:00').toLocaleDateString('pt-BR')}</p>
               </div>
             )}
             {contrato?.data_fim && (
-              <div style={{ background: '#141415', borderRadius: 4, padding: '10px 14px' }}>
+              <div style={{ background: '#FFFFFF', borderRadius: 8, padding: '10px 14px' }}>
                 <p style={{ fontSize: 11, color: C.muted, marginBottom: 4 }}>Encerramento</p>
                 <p style={{ fontSize: 14, color: C.text }}>{new Date(contrato.data_fim + 'T00:00:00').toLocaleDateString('pt-BR')}</p>
               </div>
@@ -237,7 +237,7 @@ export default function PortalInquilino() {
 
         {/* Formulário de novo chamado */}
         {formulario && (
-          <div style={{ background: C.card, border: `1px solid rgba(201,168,76,0.25)`, borderRadius: 8, padding: '20px' }}>
+          <div style={{ background: C.card, border: `1px solid rgba(29,78,216,0.25)`, borderRadius: 8, padding: '20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <p style={{ fontSize: 14, fontWeight: 700, color: C.text }}>Novo Chamado de Serviço</p>
               <button onClick={() => setFormulario(false)} style={{ background: 'none', border: 'none', color: C.muted, cursor: 'pointer', fontSize: 20 }}>×</button>
@@ -272,15 +272,15 @@ export default function PortalInquilino() {
               <div>
                 <label style={{ display: 'block', fontSize: 11, color: C.muted, marginBottom: 8 }}>FOTOS / VÍDEOS</label>
                 <input ref={fileRef} type="file" multiple accept="image/*,video/*" style={{ display: 'none' }} onChange={(e) => e.target.files && uploadFotos(e.target.files)} />
-                <button onClick={() => fileRef.current?.click()} disabled={uploading} style={{ background: 'rgba(201,168,76,0.08)', border: '1px dashed rgba(201,168,76,0.3)', borderRadius: 4, padding: '10px 16px', fontSize: 13, color: C.gold, cursor: 'pointer', width: '100%' }}>
+                <button onClick={() => fileRef.current?.click()} disabled={uploading} style={{ background: 'rgba(29,78,216,0.08)', border: '1px dashed rgba(29,78,216,0.3)', borderRadius: 8, padding: '10px 16px', fontSize: 13, color: C.gold, cursor: 'pointer', width: '100%' }}>
                   {uploading ? 'Enviando...' : '📷 Adicionar fotos ou vídeos'}
                 </button>
                 {midiaUrls.length > 0 && (
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
                     {midiaUrls.map((url, i) => (
                       <div key={i} style={{ position: 'relative' }}>
-                        <img src={url} alt="" style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 4, border: `1px solid ${C.border}` }} />
-                        <button onClick={() => setMidiaUrls((p) => p.filter((_, idx) => idx !== i))} style={{ position: 'absolute', top: 2, right: 2, background: '#0E0E0F', color: '#E05C5C', border: 'none', borderRadius: 9999, width: 18, height: 18, fontSize: 10, cursor: 'pointer', lineHeight: 1 }}>×</button>
+                        <img src={url} alt="" style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 8, border: `1px solid ${C.border}` }} />
+                        <button onClick={() => setMidiaUrls((p) => p.filter((_, idx) => idx !== i))} style={{ position: 'absolute', top: 2, right: 2, background: '#F4F6FA', color: '#DC2626', border: 'none', borderRadius: 9999, width: 18, height: 18, fontSize: 11, cursor: 'pointer', lineHeight: 1 }}>×</button>
                       </div>
                     ))}
                   </div>
@@ -301,12 +301,12 @@ export default function PortalInquilino() {
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {vistorias.map((v) => {
-                const tipoMap = { entrada: { label: 'Vistoria de Entrada', cor: '#5CB88A' }, saida: { label: 'Vistoria de Saída', cor: '#E05C5C' } }
+                const tipoMap = { entrada: { label: 'Vistoria de Entrada', cor: '#15803D' }, saida: { label: 'Vistoria de Saída', cor: '#DC2626' } }
                 const tm = tipoMap[v.tipo] || { label: v.tipo, cor: C.muted }
                 const jaAssinada = !!v.assinado_por_inquilino_em
                 const pendente = v.assinado_por_corretor_em && !jaAssinada
                 return (
-                  <div key={v.id} style={{ background: C.card, border: `1px solid ${pendente ? 'rgba(201,168,76,0.35)' : C.border}`, borderRadius: 8, padding: '14px 16px' }}>
+                  <div key={v.id} style={{ background: C.card, border: `1px solid ${pendente ? 'rgba(29,78,216,0.35)' : C.border}`, borderRadius: 8, padding: '14px 16px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
                       <div>
                         <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 4, flexWrap: 'wrap' }}>
@@ -319,9 +319,9 @@ export default function PortalInquilino() {
                         </div>
                         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                           {jaAssinada ? (
-                            <span style={{ fontSize: 12, color: '#5CB88A' }}>✓ Assinado por você em {new Date(v.assinado_por_inquilino_em!).toLocaleDateString('pt-BR')}</span>
+                            <span style={{ fontSize: 12, color: '#15803D' }}>✓ Assinado por você em {new Date(v.assinado_por_inquilino_em!).toLocaleDateString('pt-BR')}</span>
                           ) : pendente ? (
-                            <span style={{ fontSize: 12, color: '#C9A84C' }}>⏳ Aguarda sua assinatura</span>
+                            <span style={{ fontSize: 12, color: '#1D4ED8' }}>⏳ Aguarda sua assinatura</span>
                           ) : (
                             <span style={{ fontSize: 12, color: C.muted }}>Aguarda finalização pelo corretor</span>
                           )}
@@ -331,7 +331,7 @@ export default function PortalInquilino() {
                         <button
                           onClick={() => assinarVistoria(v.id)}
                           disabled={assinando === v.id}
-                          style={{ background: '#5CB88A', color: '#0E0E0F', border: 'none', borderRadius: 6, padding: '9px 16px', fontSize: 13, fontWeight: 700, cursor: assinando === v.id ? 'default' : 'pointer', whiteSpace: 'nowrap' }}
+                          style={{ background: '#15803D', color: '#FFFFFF', border: 'none', borderRadius: 6, padding: '9px 16px', fontSize: 13, fontWeight: 700, cursor: assinando === v.id ? 'default' : 'pointer', whiteSpace: 'nowrap' }}
                         >
                           {assinando === v.id ? 'Assinando...' : '✓ Assinar Vistoria'}
                         </button>
@@ -361,7 +361,7 @@ export default function PortalInquilino() {
                   <div key={c.id} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: '14px 16px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6, gap: 8, flexWrap: 'wrap' }}>
                       <span style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{c.titulo}</span>
-                      <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 4, background: 'rgba(0,0,0,0.3)', color: sm.cor, fontWeight: 600, whiteSpace: 'nowrap' }}>
+                      <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 8, background: 'rgba(0,0,0,0.3)', color: sm.cor, fontWeight: 600, whiteSpace: 'nowrap' }}>
                         {sm.label}
                       </span>
                     </div>
@@ -374,7 +374,7 @@ export default function PortalInquilino() {
                       <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
                         {c.midia_urls.map((url, i) => (
                           <a key={i} href={url} target="_blank" rel="noopener noreferrer">
-                            <img src={url} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 4, border: `1px solid ${C.border}` }} />
+                            <img src={url} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 8, border: `1px solid ${C.border}` }} />
                           </a>
                         ))}
                       </div>

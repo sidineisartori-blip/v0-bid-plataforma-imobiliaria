@@ -151,27 +151,27 @@ function PainelDetalhe({
   }
 
   const card: React.CSSProperties = {
-    background: '#0E0E0F',
-    border: '1px solid #2E2E30',
+    background: '#F4F6FA',
+    border: '1px solid #E2E8F0',
     borderTop: 'none',
     borderRadius: '0 0 4px 4px',
     overflow: 'hidden',
   }
 
   const sectionTitle: React.CSSProperties = {
-    fontSize: 10, fontWeight: 700, color: '#C9A84C',
+    fontSize: 11, fontWeight: 700, color: '#1D4ED8',
     letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 10,
   }
 
   const pill: React.CSSProperties = {
     display: 'inline-block',
-    background: '#1A1A1B', border: '1px solid #2E2E30',
+    background: '#FFFFFF', border: '1px solid #E2E8F0',
     borderRadius: 999, fontSize: 11, color: '#D4CFC7',
     padding: '3px 10px', marginRight: 6, marginBottom: 4,
   }
 
   const btnStyle = (color: string, bg: string, border?: string): React.CSSProperties => ({
-    padding: '8px 14px', borderRadius: 3,
+    padding: '8px 14px', borderRadius: 6,
     border: border ?? 'none',
     cursor: 'pointer', fontSize: 12, fontWeight: 600,
     color, background: bg, display: 'inline-flex',
@@ -182,7 +182,7 @@ function PainelDetalhe({
   if (loading) {
     return (
       <div style={card}>
-        <div style={{ padding: '20px', textAlign: 'center', color: '#9B9690', fontSize: 12 }}>
+        <div style={{ padding: '20px', textAlign: 'center', color: '#64748B', fontSize: 12 }}>
           Carregando detalhes…
         </div>
       </div>
@@ -192,9 +192,9 @@ function PainelDetalhe({
   if (!detalhe?.solicitacao) {
     return (
       <div style={card}>
-        <div style={{ padding: '16px', color: '#9B9690', fontSize: 12 }}>
+        <div style={{ padding: '16px', color: '#64748B', fontSize: 12 }}>
           Detalhes não disponíveis para notificações antigas.{' '}
-          <a href="/solicitacoes" style={{ color: '#C9A84C' }}>Ver solicitações →</a>
+          <a href="/solicitacoes" style={{ color: '#1D4ED8' }}>Ver solicitações →</a>
         </div>
       </div>
     )
@@ -210,14 +210,14 @@ function PainelDetalhe({
   return (
     <div style={card}>
       {/* Perfil */}
-      <div style={{ padding: '16px 20px', borderBottom: '1px solid #1A1A1B' }}>
+      <div style={{ padding: '16px 20px', borderBottom: '1px solid #E2E8F0' }}>
         <div style={sectionTitle}>Perfil do Lead</div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 15, fontWeight: 700, color: '#F0EDE6', marginBottom: 4 }}>
+            <div style={{ fontSize: 15, fontWeight: 700, color: '#0F172A', marginBottom: 4 }}>
               {sol.cliente_nome}
             </div>
-            <div style={{ fontSize: 12, color: '#9B9690', marginBottom: 10 }}>
+            <div style={{ fontSize: 12, color: '#64748B', marginBottom: 10 }}>
               📱 {fmtPhone(sol.cliente_phone)}
               {sol.cliente_email && <span style={{ marginLeft: 10 }}>✉ {sol.cliente_email}</span>}
             </div>
@@ -233,17 +233,17 @@ function PainelDetalhe({
           </div>
           <div style={{ textAlign: 'right', flexShrink: 0 }}>
             <div style={{
-              display: 'inline-block', fontSize: 10, fontWeight: 700,
+              display: 'inline-block', fontSize: 11, fontWeight: 700,
               padding: '3px 8px', borderRadius: 999,
-              background: sol.status === 'ativa' ? 'rgba(52,168,83,0.15)' : 'rgba(155,150,144,0.15)',
-              color: sol.status === 'ativa' ? '#34A853' : '#9B9690',
+              background: sol.status === 'ativa' ? 'rgba(52,168,83,0.15)' : 'rgba(100,116,139,0.15)',
+              color: sol.status === 'ativa' ? '#15803D' : '#64748B',
               textTransform: 'uppercase', letterSpacing: '0.06em',
             }}>{sol.status}</div>
-            <div style={{ fontSize: 10, color: '#9B9690', marginTop: 4 }}>
+            <div style={{ fontSize: 11, color: '#64748B', marginTop: 4 }}>
               Recebido {tempoRelativo(sol.created_at)}
             </div>
             {sol.ultimo_contato_em && (
-              <div style={{ fontSize: 10, color: '#34A853', marginTop: 2 }}>
+              <div style={{ fontSize: 11, color: '#15803D', marginTop: 2 }}>
                 ✓ Contatado {tempoRelativo(sol.ultimo_contato_em)}
               </div>
             )}
@@ -252,7 +252,7 @@ function PainelDetalhe({
       </div>
 
       {/* Imóveis compatíveis */}
-      <div style={{ padding: '14px 20px', borderBottom: '1px solid #1A1A1B' }}>
+      <div style={{ padding: '14px 20px', borderBottom: '1px solid #E2E8F0' }}>
         <div style={sectionTitle}>
           {compat.length > 0
             ? `${compat.length} imóve${compat.length === 1 ? 'l compatível' : 'is compatíveis'} na sua carteira`
@@ -267,34 +267,34 @@ function PainelDetalhe({
                 href={`/imoveis/${im.id}`}
                 style={{
                   display: 'flex', gap: 8, alignItems: 'center',
-                  background: '#181819', border: '1px solid #2E2E30',
-                  borderRadius: 3, padding: '8px 10px',
+                  background: '#FFFFFF', border: '1px solid #E2E8F0',
+                  borderRadius: 6, padding: '8px 10px',
                   textDecoration: 'none',
                   flex: '1 1 calc(50% - 4px)',
                 }}
               >
                 {im.image_urls?.[0] ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={im.image_urls[0]} alt="" style={{ width: 44, height: 36, objectFit: 'cover', borderRadius: 2, flexShrink: 0 }} />
+                  <img src={im.image_urls[0]} alt="" style={{ width: 44, height: 36, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }} />
                 ) : (
-                  <div style={{ width: 44, height: 36, background: '#232324', borderRadius: 2, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>🏠</div>
+                  <div style={{ width: 44, height: 36, background: '#F8FAFC', borderRadius: 8, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>🏠</div>
                 )}
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 11, color: '#F0EDE6', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <div style={{ fontSize: 11, color: '#0F172A', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {im.titulo}
                   </div>
-                  <div style={{ fontSize: 10, color: '#9B9690', marginTop: 1 }}>
+                  <div style={{ fontSize: 11, color: '#64748B', marginTop: 1 }}>
                     {im.bairro || im.cidade}
                     {im.quartos ? ` · ${im.quartos}q` : ''}
                     {im.valor ? ` · ${fmtValor(im.valor)}` : ''}
                   </div>
-                  {im.aceita_animal && <div style={{ fontSize: 9, color: '#C9A84C' }}>🐾 aceita animal</div>}
+                  {im.aceita_animal && <div style={{ fontSize: 11, color: '#1D4ED8' }}>🐾 aceita animal</div>}
                 </div>
               </a>
             ))}
           </div>
         ) : (
-          <a href="/imoveis" style={{ fontSize: 12, color: '#C9A84C', textDecoration: 'none' }}>
+          <a href="/imoveis" style={{ fontSize: 12, color: '#1D4ED8', textDecoration: 'none' }}>
             Cadastrar imóvel para este perfil →
           </a>
         )}
@@ -312,7 +312,7 @@ function PainelDetalhe({
           <span>📱</span> WhatsApp
         </a>
 
-        <a href="/solicitacoes" style={btnStyle('#F0EDE6', '#232324')}>
+        <a href="/solicitacoes" style={btnStyle('#0F172A', '#F8FAFC')}>
           <span>📋</span> Ver Solicitação
         </a>
 
@@ -321,9 +321,9 @@ function PainelDetalhe({
           disabled={registrando || contatado || !!sol.ultimo_contato_em}
           style={{
             ...btnStyle(
-              contatado || sol.ultimo_contato_em ? '#34A853' : '#C9A84C',
+              contatado || sol.ultimo_contato_em ? '#15803D' : '#1D4ED8',
               'transparent',
-              `1px solid ${contatado || sol.ultimo_contato_em ? '#34A853' : '#C9A84C'}`
+              `1px solid ${contatado || sol.ultimo_contato_em ? '#15803D' : '#1D4ED8'}`
             ),
             opacity: registrando ? 0.6 : 1,
           }}
@@ -399,30 +399,30 @@ export default function NotificacoesClient({ notificacoes: inicial, corretorId }
       {toast && (
         <div style={{
           position: 'fixed', top: 20, right: 20, zIndex: 200,
-          background: '#181819', border: '1px solid rgba(201,168,76,0.3)',
-          borderRadius: 2, padding: '12px 16px', maxWidth: 340,
+          background: '#FFFFFF', border: '1px solid rgba(29,78,216,0.3)',
+          borderRadius: 8, padding: '12px 16px', maxWidth: 340,
           display: 'flex', alignItems: 'flex-start', gap: 10,
           boxShadow: '0 8px 24px rgba(0,0,0,0.4)', animation: 'slideInRight 0.3s ease',
         }}>
           <span style={{ fontSize: 18, marginTop: 1 }}>{rotulos[toast.tipo] || '🔔'}</span>
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 13, color: '#F0EDE6', fontWeight: 500 }}>{toast.titulo}</div>
-            <div style={{ fontSize: 11, color: '#9B9690', marginTop: 2 }}>
+            <div style={{ fontSize: 13, color: '#0F172A', fontWeight: 500 }}>{toast.titulo}</div>
+            <div style={{ fontSize: 11, color: '#64748B', marginTop: 2 }}>
               {toast.mensagem.length > 70 ? toast.mensagem.slice(0, 70) + '...' : toast.mensagem}
             </div>
           </div>
-          <button onClick={() => setToast(null)} style={{ background: 'none', border: 'none', color: '#9B9690', cursor: 'pointer', fontSize: 18, lineHeight: 1, padding: 0 }}>×</button>
+          <button onClick={() => setToast(null)} style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', fontSize: 18, lineHeight: 1, padding: 0 }}>×</button>
         </div>
       )}
 
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 26, color: '#F0EDE6', fontWeight: 700 }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 26, color: '#0F172A', fontWeight: 700 }}>
             Notificacoes
           </h1>
           {naoLidas > 0 && (
-            <span style={{ background: '#E05C5C', color: '#fff', fontSize: 11, fontWeight: 700, borderRadius: 999, padding: '2px 8px' }}>
+            <span style={{ background: '#DC2626', color: '#fff', fontSize: 11, fontWeight: 700, borderRadius: 999, padding: '2px 8px' }}>
               {naoLidas}
             </span>
           )}
@@ -430,7 +430,7 @@ export default function NotificacoesClient({ notificacoes: inicial, corretorId }
         {naoLidas > 0 && (
           <button
             onClick={marcarTodasLidas}
-            style={{ background: 'none', border: '1px solid rgba(201,168,76,0.3)', borderRadius: 2, color: '#C9A84C', fontSize: 12, padding: '6px 14px', cursor: 'pointer' }}
+            style={{ background: 'none', border: '1px solid rgba(29,78,216,0.3)', borderRadius: 8, color: '#1D4ED8', fontSize: 12, padding: '6px 14px', cursor: 'pointer' }}
           >
             Marcar todas como lidas
           </button>
@@ -438,7 +438,7 @@ export default function NotificacoesClient({ notificacoes: inicial, corretorId }
       </div>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: 4, marginBottom: 24, borderBottom: '1px solid #232324' }}>
+      <div style={{ display: 'flex', gap: 4, marginBottom: 24, borderBottom: '1px solid #E2E8F0' }}>
         {tabs.map(t => (
           <button
             key={t.id}
@@ -446,14 +446,14 @@ export default function NotificacoesClient({ notificacoes: inicial, corretorId }
             style={{
               background: 'none', border: 'none', cursor: 'pointer',
               fontSize: 13, padding: '8px 14px',
-              color: tab === t.id ? '#C9A84C' : '#9B9690',
-              borderBottom: tab === t.id ? '2px solid #C9A84C' : '2px solid transparent',
+              color: tab === t.id ? '#1D4ED8' : '#64748B',
+              borderBottom: tab === t.id ? '2px solid #1D4ED8' : '2px solid transparent',
               fontWeight: tab === t.id ? 600 : 400, marginBottom: -1,
             }}
           >
             {t.label}
             {t.id === 'nao_lidas' && naoLidas > 0 && (
-              <span style={{ marginLeft: 6, background: '#E05C5C', color: '#fff', fontSize: 10, borderRadius: 999, padding: '1px 6px' }}>{naoLidas}</span>
+              <span style={{ marginLeft: 6, background: '#DC2626', color: '#fff', fontSize: 11, borderRadius: 999, padding: '1px 6px' }}>{naoLidas}</span>
             )}
           </button>
         ))}
@@ -462,7 +462,7 @@ export default function NotificacoesClient({ notificacoes: inicial, corretorId }
       {/* Lista */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         {filtradas.length === 0 && (
-          <div style={{ textAlign: 'center', color: '#9B9690', fontSize: 13, padding: '48px 0' }}>
+          <div style={{ textAlign: 'center', color: '#64748B', fontSize: 13, padding: '48px 0' }}>
             Nenhuma notificacao encontrada.
           </div>
         )}
@@ -479,18 +479,18 @@ export default function NotificacoesClient({ notificacoes: inicial, corretorId }
                   display: 'flex', alignItems: 'flex-start', gap: 14,
                   padding: '14px 16px',
                   background: estaExpandido
-                    ? 'rgba(201,168,76,0.08)'
-                    : n.lida ? 'transparent' : 'rgba(201,168,76,0.04)',
-                  borderLeft: (estaExpandido || !n.lida) ? '2px solid #C9A84C' : '2px solid transparent',
+                    ? 'rgba(29,78,216,0.08)'
+                    : n.lida ? 'transparent' : 'rgba(29,78,216,0.04)',
+                  borderLeft: (estaExpandido || !n.lida) ? '2px solid #1D4ED8' : '2px solid transparent',
                   borderTop: 'none', borderRight: 'none',
-                  borderBottom: '1px solid #232324',
+                  borderBottom: '1px solid #E2E8F0',
                   borderRadius: estaExpandido ? '2px 2px 0 0' : 2,
                   cursor: 'pointer', textAlign: 'left', width: '100%',
                   transition: 'background 0.15s',
                 }}
-                onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(201,168,76,0.08)' }}
+                onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(29,78,216,0.08)' }}
                 onMouseLeave={e => {
-                  const bg = estaExpandido ? 'rgba(201,168,76,0.08)' : n.lida ? 'transparent' : 'rgba(201,168,76,0.04)'
+                  const bg = estaExpandido ? 'rgba(29,78,216,0.08)' : n.lida ? 'transparent' : 'rgba(29,78,216,0.04)'
                   ;(e.currentTarget as HTMLButtonElement).style.background = bg
                 }}
               >
@@ -498,22 +498,22 @@ export default function NotificacoesClient({ notificacoes: inicial, corretorId }
                   {rotulos[n.tipo] || '🔔'}
                 </span>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 13, color: '#F0EDE6', fontWeight: n.lida ? 400 : 600 }}>
+                  <div style={{ fontSize: 13, color: '#0F172A', fontWeight: n.lida ? 400 : 600 }}>
                     {n.titulo}
                   </div>
-                  <div style={{ fontSize: 12, color: '#9B9690', marginTop: 3, lineHeight: 1.5 }}>
+                  <div style={{ fontSize: 12, color: '#64748B', marginTop: 3, lineHeight: 1.5 }}>
                     {n.mensagem}
                   </div>
                   {expandivel && !estaExpandido && (
-                    <div style={{ fontSize: 11, color: '#C9A84C', marginTop: 5 }}>
+                    <div style={{ fontSize: 11, color: '#1D4ED8', marginTop: 5 }}>
                       Clique para ver perfil e compatibilidades →
                     </div>
                   )}
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6, flexShrink: 0 }}>
-                  <span style={{ fontSize: 11, color: '#9B9690' }}>{tempoRelativo(n.created_at)}</span>
-                  {!n.lida && <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#C9A84C', display: 'block' }} />}
-                  {expandivel && <span style={{ fontSize: 10, color: '#9B9690' }}>{estaExpandido ? '▲' : '▼'}</span>}
+                  <span style={{ fontSize: 11, color: '#64748B' }}>{tempoRelativo(n.created_at)}</span>
+                  {!n.lida && <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#1D4ED8', display: 'block' }} />}
+                  {expandivel && <span style={{ fontSize: 11, color: '#64748B' }}>{estaExpandido ? '▲' : '▼'}</span>}
                 </div>
               </button>
 

@@ -96,7 +96,7 @@ export default function ModalParceria({ match, parceiro, corretorId, onClose }: 
         className="w-full max-w-[480px] rounded-sm border p-8 flex flex-col gap-6"
         style={{
           backgroundColor: 'var(--color-dark-2)',
-          borderColor: 'rgba(201,168,76,0.2)',
+          borderColor: 'rgba(29,78,216,0.2)',
         }}
       >
         {/* Header */}
@@ -118,7 +118,7 @@ export default function ModalParceria({ match, parceiro, corretorId, onClose }: 
           className="rounded-sm border p-4"
           style={{
             backgroundColor: 'var(--color-dark-3)',
-            borderColor: 'rgba(201,168,76,0.15)',
+            borderColor: 'rgba(29,78,216,0.15)',
           }}
         >
           <div className="flex items-start justify-between mb-1">
@@ -128,7 +128,7 @@ export default function ModalParceria({ match, parceiro, corretorId, onClose }: 
             <span
               className="text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-sm font-semibold"
               style={{
-                backgroundColor: 'rgba(201,168,76,0.12)',
+                backgroundColor: 'rgba(29,78,216,0.12)',
                 color: 'var(--color-gold)',
               }}
             >
@@ -232,8 +232,8 @@ export default function ModalParceria({ match, parceiro, corretorId, onClose }: 
           className="text-[11px] rounded-sm border px-3 py-2.5 leading-relaxed"
           style={{
             color: 'var(--color-gold)',
-            backgroundColor: 'rgba(201,168,76,0.06)',
-            borderColor: 'rgba(201,168,76,0.15)',
+            backgroundColor: 'rgba(29,78,216,0.06)',
+            borderColor: 'rgba(29,78,216,0.15)',
           }}
         >
           Após aceite mútuo: A Certisign enviará o contrato para assinatura digital de ambos. Os dados completos do imóvel e do cliente só serão liberados após as duas assinaturas.
@@ -261,7 +261,7 @@ export default function ModalParceria({ match, parceiro, corretorId, onClose }: 
             disabled={loading}
             className="px-5 py-2 text-sm rounded-sm font-medium transition-colors"
             style={{
-              backgroundColor: loading ? 'rgba(201,168,76,0.5)' : 'var(--color-gold)',
+              backgroundColor: loading ? 'rgba(29,78,216,0.5)' : 'var(--color-gold)',
               color: 'var(--color-dark)',
             }}
           >

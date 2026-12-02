@@ -27,9 +27,9 @@ interface PainelCompatibilidadesProps {
 
 function scoreColor(score: number): string {
   // Faixas do PRD 5.3: forte 80-100, medio 51-79, fraco ate 50
-  if (score >= 80) return '#5CB88A'
-  if (score >= 51) return '#C9A84C'
-  return '#9B9690'
+  if (score >= 80) return '#15803D'
+  if (score >= 51) return '#1D4ED8'
+  return '#64748B'
 }
 
 export default function PainelCompatibilidades({ imovel, corretorId, onClose, onMatchCriado }: PainelCompatibilidadesProps) {
@@ -120,8 +120,8 @@ export default function PainelCompatibilidades({ imovel, corretorId, onClose, on
           position: 'relative',
           width: 'min(460px, 100%)',
           height: '100%',
-          backgroundColor: '#0E0E0F',
-          borderLeft: '1px solid rgba(201,168,76,0.15)',
+          backgroundColor: '#F4F6FA',
+          borderLeft: '1px solid rgba(29,78,216,0.15)',
           boxShadow: '-8px 0 24px rgba(0,0,0,0.4)',
           display: 'flex',
           flexDirection: 'column',
@@ -132,7 +132,7 @@ export default function PainelCompatibilidades({ imovel, corretorId, onClose, on
         <div
           style={{
             padding: '20px 24px',
-            borderBottom: '1px solid #232324',
+            borderBottom: '1px solid #E2E8F0',
             display: 'flex',
             alignItems: 'flex-start',
             justifyContent: 'space-between',
@@ -140,16 +140,16 @@ export default function PainelCompatibilidades({ imovel, corretorId, onClose, on
           }}
         >
           <div style={{ minWidth: 0 }}>
-            <p style={{ fontSize: 11, letterSpacing: '0.08em', color: '#9B9690', textTransform: 'uppercase' }}>
+            <p style={{ fontSize: 11, letterSpacing: '0.08em', color: '#64748B', textTransform: 'uppercase' }}>
               Compatibilidades
             </p>
-            <p style={{ fontSize: 17, fontWeight: 600, color: '#F0EDE6', marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <p style={{ fontSize: 17, fontWeight: 600, color: '#0F172A', marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {imovel.titulo}
             </p>
-            <p style={{ fontSize: 13, color: '#9B9690', marginTop: 2 }}>
+            <p style={{ fontSize: 13, color: '#64748B', marginTop: 2 }}>
               {[imovel.bairro, imovel.cidade].filter(Boolean).join(' · ')}
               {' · '}
-              <span style={{ color: '#C9A84C' }}>{formatCurrency(imovel.valor)}</span>
+              <span style={{ color: '#1D4ED8' }}>{formatCurrency(imovel.valor)}</span>
             </p>
           </div>
           <button
@@ -157,9 +157,9 @@ export default function PainelCompatibilidades({ imovel, corretorId, onClose, on
             aria-label="Fechar"
             style={{
               background: 'none',
-              border: '1px solid #232324',
-              borderRadius: 2,
-              color: '#9B9690',
+              border: '1px solid #E2E8F0',
+              borderRadius: 8,
+              color: '#64748B',
               cursor: 'pointer',
               fontSize: 16,
               padding: '4px 10px',
@@ -173,7 +173,7 @@ export default function PainelCompatibilidades({ imovel, corretorId, onClose, on
         {/* Conteúdo */}
         <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px' }}>
           {carregando && (
-            <p style={{ fontSize: 14, color: '#9B9690', textAlign: 'center', padding: '40px 0' }}>
+            <p style={{ fontSize: 14, color: '#64748B', textAlign: 'center', padding: '40px 0' }}>
               Buscando solicitações compatíveis…
             </p>
           )}
@@ -181,12 +181,12 @@ export default function PainelCompatibilidades({ imovel, corretorId, onClose, on
           {erro && !carregando && (
             <div
               style={{
-                backgroundColor: 'rgba(224,92,92,0.08)',
-                border: '1px solid rgba(224,92,92,0.3)',
-                borderRadius: 2,
+                backgroundColor: 'rgba(220,38,38,0.08)',
+                border: '1px solid rgba(220,38,38,0.3)',
+                borderRadius: 8,
                 padding: '12px 16px',
                 fontSize: 13,
-                color: '#E05C5C',
+                color: '#DC2626',
               }}
             >
               {erro}
@@ -195,8 +195,8 @@ export default function PainelCompatibilidades({ imovel, corretorId, onClose, on
 
           {!carregando && !erro && compativeis.length === 0 && (
             <div style={{ textAlign: 'center', padding: '48px 0' }}>
-              <p style={{ fontSize: 15, color: '#9B9690' }}>Nenhuma compatibilidade encontrada.</p>
-              <p style={{ fontSize: 13, color: '#2E2E30', marginTop: 8 }}>
+              <p style={{ fontSize: 15, color: '#64748B' }}>Nenhuma compatibilidade encontrada.</p>
+              <p style={{ fontSize: 13, color: '#64748B', marginTop: 8 }}>
                 Quando houver solicitações compatíveis na mesma cidade, elas aparecerão aqui.
               </p>
             </div>
@@ -208,9 +208,9 @@ export default function PainelCompatibilidades({ imovel, corretorId, onClose, on
                 <div
                   key={sol.id}
                   style={{
-                    backgroundColor: '#181819',
-                    border: '1px solid rgba(201,168,76,0.12)',
-                    borderRadius: 2,
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid rgba(29,78,216,0.12)',
+                    borderRadius: 8,
                     padding: 16,
                     display: 'flex',
                     gap: 14,
@@ -219,25 +219,25 @@ export default function PainelCompatibilidades({ imovel, corretorId, onClose, on
                 >
                   {/* Score */}
                   <div style={{ width: 48, flexShrink: 0, textAlign: 'center' }}>
-                    <p style={{ fontFamily: 'var(--font-serif)', fontSize: 22, fontWeight: 700, lineHeight: 1, color: scoreColor(sol.score) }}>
+                    <p style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 700, lineHeight: 1, color: scoreColor(sol.score) }}>
                       {sol.score}%
                     </p>
                   </div>
 
                   {/* Info da solicitação */}
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ fontSize: 14, fontWeight: 500, color: '#F0EDE6' }}>
+                    <p style={{ fontSize: 14, fontWeight: 500, color: '#0F172A' }}>
                       {sol.cliente_nome || 'Cliente sigiloso'}
                     </p>
-                    <p style={{ fontSize: 12, color: '#9B9690', marginTop: 2 }}>
+                    <p style={{ fontSize: 12, color: '#64748B', marginTop: 2 }}>
                       {[sol.tipo_negocio, sol.tipo_imovel].filter(Boolean).join(' · ') || '—'}
                     </p>
-                    <p style={{ fontSize: 12, color: '#9B9690', marginTop: 2 }}>
+                    <p style={{ fontSize: 12, color: '#64748B', marginTop: 2 }}>
                       {[sol.bairro_desejado, sol.cidade].filter(Boolean).join(' · ')}
                       {sol.quartos ? ` · ${sol.quartos}Q` : ''}
                     </p>
                     {(sol.valor_min || sol.valor_max) && (
-                      <p style={{ fontSize: 12, color: '#C9A84C', marginTop: 4 }}>
+                      <p style={{ fontSize: 12, color: '#1D4ED8', marginTop: 4 }}>
                         {sol.valor_min ? formatCurrency(sol.valor_min) : '—'}
                         {' até '}
                         {sol.valor_max ? formatCurrency(sol.valor_max) : '—'}
@@ -251,10 +251,10 @@ export default function PainelCompatibilidades({ imovel, corretorId, onClose, on
                           style={{
                             fontSize: 11,
                             fontWeight: 600,
-                            color: '#5CB88A',
-                            backgroundColor: 'rgba(92,184,138,0.1)',
-                            border: '1px solid rgba(92,184,138,0.3)',
-                            borderRadius: 2,
+                            color: '#15803D',
+                            backgroundColor: 'rgba(21,128,61,0.1)',
+                            border: '1px solid rgba(21,128,61,0.3)',
+                            borderRadius: 8,
                             padding: '4px 10px',
                           }}
                         >
@@ -267,10 +267,10 @@ export default function PainelCompatibilidades({ imovel, corretorId, onClose, on
                           style={{
                             fontSize: 12,
                             fontWeight: 600,
-                            color: '#0E0E0F',
-                            backgroundColor: '#C9A84C',
+                            color: '#FFFFFF',
+                            backgroundColor: '#1D4ED8',
                             border: 'none',
-                            borderRadius: 2,
+                            borderRadius: 8,
                             padding: '6px 14px',
                             cursor: gerandoId === sol.id ? 'not-allowed' : 'pointer',
                           }}

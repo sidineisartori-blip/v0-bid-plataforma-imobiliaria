@@ -60,7 +60,7 @@ function Avatar({ nome, size = 32 }: { nome: string; size?: number }) {
       style={{
         width: size,
         height: size,
-        backgroundColor: 'rgba(201,168,76,0.15)',
+        backgroundColor: 'rgba(29,78,216,0.15)',
         color: 'var(--color-gold)',
         fontSize: size * 0.35,
       }}
@@ -154,13 +154,13 @@ export default function ChatClient({ negociacoes, naoLidas, corretorId }: ChatCl
         style={{
           width: 220,
           backgroundColor: 'var(--color-dark-2)',
-          borderColor: 'rgba(201,168,76,0.12)',
+          borderColor: 'rgba(29,78,216,0.12)',
         }}
       >
         {/* Header lista */}
         <div
           className="flex items-center justify-between px-4 py-3 border-b"
-          style={{ borderColor: 'rgba(201,168,76,0.1)' }}
+          style={{ borderColor: 'rgba(29,78,216,0.1)' }}
         >
           <span className="text-[12px] font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text)' }}>
             Conversas
@@ -210,8 +210,8 @@ export default function ChatClient({ negociacoes, naoLidas, corretorId }: ChatCl
                   onClick={() => setNegociacaoAtiva(neg)}
                   className="w-full text-left px-4 py-3 flex flex-col gap-0.5 border-b transition-colors"
                   style={{
-                    backgroundColor: ativo ? 'rgba(201,168,76,0.07)' : 'transparent',
-                    borderColor: 'rgba(201,168,76,0.07)',
+                    backgroundColor: ativo ? 'rgba(29,78,216,0.07)' : 'transparent',
+                    borderColor: 'rgba(29,78,216,0.07)',
                     borderLeft: ativo ? '2px solid var(--color-gold)' : '2px solid transparent',
                   }}
                 >
@@ -252,7 +252,7 @@ export default function ChatClient({ negociacoes, naoLidas, corretorId }: ChatCl
             className="flex items-center justify-between px-5 py-3 border-b flex-shrink-0"
             style={{
               backgroundColor: 'var(--color-dark-2)',
-              borderColor: 'rgba(201,168,76,0.12)',
+              borderColor: 'rgba(29,78,216,0.12)',
             }}
           >
             <div className="flex items-center gap-3">
@@ -270,9 +270,9 @@ export default function ChatClient({ negociacoes, naoLidas, corretorId }: ChatCl
               onClick={() => setFixarInput((v: boolean) => !v)}
               className="text-[11px] px-3 py-1.5 rounded-sm border transition-colors"
               style={{
-                borderColor: fixarInput ? 'var(--color-gold)' : 'rgba(201,168,76,0.25)',
+                borderColor: fixarInput ? 'var(--color-gold)' : 'rgba(29,78,216,0.25)',
                 color: fixarInput ? 'var(--color-gold)' : 'var(--color-muted)',
-                backgroundColor: fixarInput ? 'rgba(201,168,76,0.07)' : 'transparent',
+                backgroundColor: fixarInput ? 'rgba(29,78,216,0.07)' : 'transparent',
               }}
             >
               Fixar combinado
@@ -284,8 +284,8 @@ export default function ChatClient({ negociacoes, naoLidas, corretorId }: ChatCl
             <div
               className="flex items-center gap-3 px-5 py-2.5 border-b"
               style={{
-                backgroundColor: 'rgba(201,168,76,0.04)',
-                borderColor: 'rgba(201,168,76,0.14)',
+                backgroundColor: 'rgba(29,78,216,0.04)',
+                borderColor: 'rgba(29,78,216,0.14)',
               }}
             >
               <input
@@ -312,8 +312,8 @@ export default function ChatClient({ negociacoes, naoLidas, corretorId }: ChatCl
             <div
               className="flex items-start gap-2 px-5 py-2.5 border-b"
               style={{
-                backgroundColor: 'rgba(201,168,76,0.07)',
-                borderColor: 'rgba(201,168,76,0.14)',
+                backgroundColor: 'rgba(29,78,216,0.07)',
+                borderColor: 'rgba(29,78,216,0.14)',
               }}
             >
               <span className="text-[10px] font-bold mt-0.5" style={{ color: 'var(--color-gold)' }}>
@@ -363,9 +363,9 @@ export default function ChatClient({ negociacoes, naoLidas, corretorId }: ChatCl
                         className="rounded-sm px-3 py-2 text-[13px] leading-relaxed"
                         style={{
                           backgroundColor: isEnviada
-                            ? 'rgba(201,168,76,0.14)'
+                            ? 'rgba(29,78,216,0.14)'
                             : 'var(--color-dark-3)',
-                          color: isEnviada ? '#F5E9C8' : 'var(--color-text)',
+                          color: isEnviada ? '#EFF4FF' : 'var(--color-text)',
                         }}
                       >
                         {msg.conteudo}
@@ -399,7 +399,7 @@ export default function ChatClient({ negociacoes, naoLidas, corretorId }: ChatCl
             className="flex items-center gap-3 px-5 py-3 border-t flex-shrink-0"
             style={{
               backgroundColor: 'var(--color-dark-2)',
-              borderColor: 'rgba(201,168,76,0.12)',
+              borderColor: 'rgba(29,78,216,0.12)',
             }}
           >
             <input
@@ -411,7 +411,7 @@ export default function ChatClient({ negociacoes, naoLidas, corretorId }: ChatCl
               className="flex-1 rounded-sm px-3 py-2 text-[13px] outline-none"
               style={{
                 backgroundColor: 'var(--color-dark-3)',
-                border: '1px solid rgba(201,168,76,0.14)',
+                border: '1px solid rgba(29,78,216,0.14)',
                 color: 'var(--color-text)',
               }}
             />
@@ -436,15 +436,15 @@ export default function ChatClient({ negociacoes, naoLidas, corretorId }: ChatCl
         >
           {negociacoes.length === 0 ? (
             <>
-              <p className="text-[17px] font-medium" style={{ color: '#F0EDE6' }}>Nenhuma conversa ainda</p>
+              <p className="text-[17px] font-medium" style={{ color: '#0F172A' }}>Nenhuma conversa ainda</p>
               <p className="text-[14px] text-center" style={{ color: 'var(--color-muted)', maxWidth: '320px', lineHeight: 1.6 }}>
                 Aceite um match e proponha uma parceria para iniciar uma conversa com seu corretor parceiro.
               </p>
               <button
                 onClick={() => router.push('/matches')}
                 style={{
-                  backgroundColor: '#C9A84C', color: '#0E0E0F',
-                  border: 'none', borderRadius: '2px', padding: '10px 24px',
+                  backgroundColor: '#1D4ED8', color: '#FFFFFF',
+                  border: 'none', borderRadius: '8px', padding: '10px 24px',
                   fontSize: '14px', fontWeight: 600, cursor: 'pointer',
                 }}
               >

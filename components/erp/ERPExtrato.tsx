@@ -66,21 +66,21 @@ export default function ERPExtrato({ movimentacoes, saldoAnterior, mesInicial }:
     <div>
       {/* Navegação */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
-        <button onClick={() => setMes(mesAnterior(mes))} style={{ background: '#232324', border: '1px solid #2E2E30', borderRadius: 2, padding: '6px 14px', fontSize: 13, color: '#9B9690', cursor: 'pointer' }}>← Anterior</button>
-        <span style={{ fontSize: 15, fontWeight: 600, color: '#F0EDE6', minWidth: 100, textAlign: 'center' }}>{formatarMes(mes)}</span>
-        <button onClick={() => setMes(mesSeguinte(mes))} style={{ background: '#232324', border: '1px solid #2E2E30', borderRadius: 2, padding: '6px 14px', fontSize: 13, color: '#9B9690', cursor: 'pointer' }}>Seguinte →</button>
+        <button onClick={() => setMes(mesAnterior(mes))} style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 8, padding: '6px 14px', fontSize: 13, color: '#64748B', cursor: 'pointer' }}>← Anterior</button>
+        <span style={{ fontSize: 15, fontWeight: 600, color: '#0F172A', minWidth: 100, textAlign: 'center' }}>{formatarMes(mes)}</span>
+        <button onClick={() => setMes(mesSeguinte(mes))} style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 8, padding: '6px 14px', fontSize: 13, color: '#64748B', cursor: 'pointer' }}>Seguinte →</button>
       </div>
 
       {/* KPIs */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 12, marginBottom: 20 }}>
         {[
-          { label: 'Saldo anterior',  val: fmtBRLFull(saldoAnterior), cor: '#9B9690' },
-          { label: 'Entradas',        val: fmtBRLFull(totalEntradas), cor: '#5CB88A' },
-          { label: 'Saídas',          val: fmtBRLFull(totalSaidas),   cor: '#E05C5C' },
-          { label: 'Saldo final',     val: fmtBRLFull(saldoFinal),    cor: saldoFinal >= 0 ? '#5CB88A' : '#E05C5C' },
+          { label: 'Saldo anterior',  val: fmtBRLFull(saldoAnterior), cor: '#64748B' },
+          { label: 'Entradas',        val: fmtBRLFull(totalEntradas), cor: '#15803D' },
+          { label: 'Saídas',          val: fmtBRLFull(totalSaidas),   cor: '#DC2626' },
+          { label: 'Saldo final',     val: fmtBRLFull(saldoFinal),    cor: saldoFinal >= 0 ? '#15803D' : '#DC2626' },
         ].map((k) => (
-          <div key={k.label} style={{ background: '#181819', border: '1px solid rgba(201,168,76,0.1)', borderRadius: 2, padding: '12px 16px' }}>
-            <p style={{ fontSize: 11, color: '#9B9690', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{k.label}</p>
+          <div key={k.label} style={{ background: '#FFFFFF', border: '1px solid rgba(29,78,216,0.1)', borderRadius: 8, padding: '12px 16px' }}>
+            <p style={{ fontSize: 11, color: '#64748B', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{k.label}</p>
             <p style={{ fontSize: 17, fontWeight: 700, color: k.cor }}>{k.val}</p>
           </div>
         ))}
@@ -88,27 +88,27 @@ export default function ERPExtrato({ movimentacoes, saldoAnterior, mesInicial }:
 
       {/* Extrato */}
       {linhas.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '40px 0', color: '#9B9690', fontSize: 14 }}>
+        <div style={{ textAlign: 'center', padding: '40px 0', color: '#64748B', fontSize: 14 }}>
           Sem movimentações em {formatarMes(mes)}.
         </div>
       ) : (
         <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-        <div style={{ background: '#181819', border: '1px solid rgba(201,168,76,0.1)', borderRadius: 2, minWidth: 520 }}>
+        <div style={{ background: '#FFFFFF', border: '1px solid rgba(29,78,216,0.1)', borderRadius: 8, minWidth: 520 }}>
           {/* Saldo anterior */}
-          <div style={{ display: 'grid', gridTemplateColumns: '80px 1fr auto auto', gap: 12, padding: '10px 18px', borderBottom: '1px solid #232324', alignItems: 'center' }}>
-            <span style={{ fontSize: 11, color: '#9B9690' }}>Saldo ant.</span>
-            <span style={{ fontSize: 12, color: '#9B9690' }}>Saldo do período anterior</span>
+          <div style={{ display: 'grid', gridTemplateColumns: '80px 1fr auto auto', gap: 12, padding: '10px 18px', borderBottom: '1px solid #E2E8F0', alignItems: 'center' }}>
+            <span style={{ fontSize: 11, color: '#64748B' }}>Saldo ant.</span>
+            <span style={{ fontSize: 12, color: '#64748B' }}>Saldo do período anterior</span>
             <span></span>
-            <span style={{ fontSize: 13, fontWeight: 600, color: '#9B9690', textAlign: 'right', minWidth: 110 }}>{fmtBRLFull(saldoAnterior)}</span>
+            <span style={{ fontSize: 13, fontWeight: 600, color: '#64748B', textAlign: 'right', minWidth: 110 }}>{fmtBRLFull(saldoAnterior)}</span>
           </div>
 
           {(Object.entries(porData) as Array<[string, LinhaExtrato[]]>).map(([data, movs]) => (
             <div key={data}>
               {/* Separador de data */}
-              <div style={{ padding: '6px 18px', background: '#0F0F10', borderBottom: '1px solid #1A1A1B' }}>
-                <span style={{ fontSize: 11, color: '#9B9690', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{formatData(data)}</span>
+              <div style={{ padding: '6px 18px', background: '#F4F6FA', borderBottom: '1px solid #E2E8F0' }}>
+                <span style={{ fontSize: 11, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{formatData(data)}</span>
                 {movs.length > 1 && (
-                  <span style={{ fontSize: 11, color: '#9B9690', marginLeft: 8 }}>
+                  <span style={{ fontSize: 11, color: '#64748B', marginLeft: 8 }}>
                     {movs.length} movimentações
                   </span>
                 )}
@@ -121,18 +121,18 @@ export default function ERPExtrato({ movimentacoes, saldoAnterior, mesInicial }:
                     gridTemplateColumns: '24px 1fr auto auto',
                     gap: 12,
                     padding: '10px 18px',
-                    borderBottom: '1px solid #1A1A1B',
+                    borderBottom: '1px solid #E2E8F0',
                     alignItems: 'center',
                   }}
                 >
-                  <span style={{ fontSize: 14, color: m.tipo === 'entrada' ? '#5CB88A' : '#E05C5C', fontWeight: 700 }}>
+                  <span style={{ fontSize: 14, color: m.tipo === 'entrada' ? '#15803D' : '#DC2626', fontWeight: 700 }}>
                     {ORIGEM_ICON[m.origem]}
                   </span>
-                  <span style={{ fontSize: 13, color: '#F0EDE6' }}>{m.descricao}</span>
-                  <span style={{ fontSize: 13, fontWeight: 600, color: m.tipo === 'entrada' ? '#5CB88A' : '#E05C5C', textAlign: 'right', minWidth: 110 }}>
+                  <span style={{ fontSize: 13, color: '#0F172A' }}>{m.descricao}</span>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: m.tipo === 'entrada' ? '#15803D' : '#DC2626', textAlign: 'right', minWidth: 110 }}>
                     {m.tipo === 'entrada' ? '+' : '−'} {fmtBRLFull(m.valor)}
                   </span>
-                  <span style={{ fontSize: 12, color: '#9B9690', textAlign: 'right', minWidth: 110 }}>
+                  <span style={{ fontSize: 12, color: '#64748B', textAlign: 'right', minWidth: 110 }}>
                     {fmtBRLFull(m.saldoCorrente)}
                   </span>
                 </div>
@@ -141,11 +141,11 @@ export default function ERPExtrato({ movimentacoes, saldoAnterior, mesInicial }:
           ))}
 
           {/* Saldo final */}
-          <div style={{ display: 'grid', gridTemplateColumns: '80px 1fr auto auto', gap: 12, padding: '12px 18px', borderTop: '1px solid rgba(201,168,76,0.15)', alignItems: 'center' }}>
-            <span style={{ fontSize: 11, color: '#C9A84C', fontWeight: 600, textTransform: 'uppercase' }}>Saldo final</span>
+          <div style={{ display: 'grid', gridTemplateColumns: '80px 1fr auto auto', gap: 12, padding: '12px 18px', borderTop: '1px solid rgba(29,78,216,0.15)', alignItems: 'center' }}>
+            <span style={{ fontSize: 11, color: '#1D4ED8', fontWeight: 600, textTransform: 'uppercase' }}>Saldo final</span>
             <span></span>
             <span></span>
-            <span style={{ fontSize: 15, fontWeight: 700, color: saldoFinal >= 0 ? '#5CB88A' : '#E05C5C', textAlign: 'right', minWidth: 110 }}>{fmtBRLFull(saldoFinal)}</span>
+            <span style={{ fontSize: 15, fontWeight: 700, color: saldoFinal >= 0 ? '#15803D' : '#DC2626', textAlign: 'right', minWidth: 110 }}>{fmtBRLFull(saldoFinal)}</span>
           </div>
         </div>
         </div>

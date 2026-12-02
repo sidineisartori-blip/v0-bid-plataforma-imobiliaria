@@ -6,15 +6,15 @@ export default function Loading() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#0E0E0F',
+        backgroundColor: '#F4F6FA',
       }}
     >
       <div
         style={{
           width: '32px',
           height: '32px',
-          border: '2px solid rgba(201,168,76,0.2)',
-          borderTopColor: '#C9A84C',
+          border: '2px solid rgba(29,78,216,0.2)',
+          borderTopColor: '#1D4ED8',
           borderRadius: '50%',
           animation: 'spin 0.8s linear infinite',
         }}

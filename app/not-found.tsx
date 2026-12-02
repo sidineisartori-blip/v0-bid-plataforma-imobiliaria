@@ -5,14 +5,14 @@ export default function NotFound() {
     <div
       style={{
         minHeight: '100vh',
-        backgroundColor: '#0E0E0F',
+        backgroundColor: '#F4F6FA',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
         position: 'relative',
         overflow: 'hidden',
-        fontFamily: 'var(--font-sans, DM Sans, sans-serif)',
+        fontFamily: 'var(--font-body)',
       }}
     >
       {/* Radial gradient sutil */}
@@ -20,7 +20,7 @@ export default function NotFound() {
         style={{
           position: 'absolute',
           inset: 0,
-          background: 'radial-gradient(ellipse 600px 400px at 50% 40%, rgba(201,168,76,0.06) 0%, transparent 70%)',
+          background: 'radial-gradient(ellipse 600px 400px at 50% 40%, rgba(29,78,216,0.06) 0%, transparent 70%)',
           pointerEvents: 'none',
         }}
       />
@@ -30,10 +30,10 @@ export default function NotFound() {
         {/* Logo */}
         <p
           style={{
-            fontFamily: 'var(--font-serif, Playfair Display, serif)',
+            fontFamily: 'var(--font-display)',
             fontSize: '14px',
             letterSpacing: '0.25em',
-            color: '#C9A84C',
+            color: '#1D4ED8',
             fontWeight: 600,
             marginBottom: '8px',
           }}
@@ -44,10 +44,10 @@ export default function NotFound() {
         {/* Codigo */}
         <h1
           style={{
-            fontFamily: 'var(--font-serif, Playfair Display, serif)',
+            fontFamily: 'var(--font-display)',
             fontSize: '72px',
             fontWeight: 700,
-            color: '#F0EDE6',
+            color: '#0F172A',
             lineHeight: 1,
             margin: 0,
           }}
@@ -58,10 +58,10 @@ export default function NotFound() {
         {/* Titulo */}
         <h2
           style={{
-            fontFamily: 'var(--font-serif, Playfair Display, serif)',
+            fontFamily: 'var(--font-display)',
             fontSize: '22px',
             fontWeight: 400,
-            color: '#F0EDE6',
+            color: '#0F172A',
             margin: 0,
           }}
         >
@@ -72,7 +72,7 @@ export default function NotFound() {
         <p
           style={{
             fontSize: '14px',
-            color: '#9B9690',
+            color: '#64748B',
             maxWidth: '340px',
             lineHeight: 1.6,
             margin: 0,
@@ -86,7 +86,7 @@ export default function NotFound() {
           style={{
             width: '40px',
             height: '1px',
-            backgroundColor: 'rgba(201,168,76,0.3)',
+            backgroundColor: 'rgba(29,78,216,0.3)',
             margin: '8px 0',
           }}
         />
@@ -96,10 +96,10 @@ export default function NotFound() {
           <Link
             href="/dashboard"
             style={{
-              backgroundColor: '#C9A84C',
-              color: '#0E0E0F',
+              backgroundColor: '#1D4ED8',
+              color: '#FFFFFF',
               border: 'none',
-              borderRadius: '2px',
+              borderRadius: '8px',
               padding: '10px 24px',
               fontSize: '13px',
               fontWeight: 600,
@@ -113,9 +113,9 @@ export default function NotFound() {
             href="/login"
             style={{
               backgroundColor: 'transparent',
-              color: '#F0EDE6',
-              border: '1px solid #2E2E30',
-              borderRadius: '2px',
+              color: '#0F172A',
+              border: '1px solid #E2E8F0',
+              borderRadius: '8px',
               padding: '10px 24px',
               fontSize: '13px',
               fontWeight: 400,

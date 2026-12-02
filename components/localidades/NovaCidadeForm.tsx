@@ -47,9 +47,9 @@ export default function NovaCidadeForm({ onCreated, onError, onCancel, inputStyl
         alignItems: 'center',
         marginTop: '6px',
         padding: '10px',
-        backgroundColor: '#232324',
-        border: '1px solid #2E2E30',
-        borderRadius: '2px',
+        backgroundColor: '#F8FAFC',
+        border: '1px solid #E2E8F0',
+        borderRadius: '8px',
       }}
     >
       <input
@@ -86,10 +86,10 @@ export default function NovaCidadeForm({ onCreated, onError, onCancel, inputStyl
         disabled={salvando || !nome.trim()}
         style={{
           padding: '9px 14px',
-          borderRadius: '2px',
-          border: '1px solid #C9A84C',
+          borderRadius: '8px',
+          border: '1px solid #1D4ED8',
           backgroundColor: 'transparent',
-          color: '#C9A84C',
+          color: '#1D4ED8',
           fontSize: '12px',
           fontWeight: 600,
           cursor: salvando || !nome.trim() ? 'default' : 'pointer',
@@ -104,10 +104,10 @@ export default function NovaCidadeForm({ onCreated, onError, onCancel, inputStyl
         onClick={onCancel}
         style={{
           padding: '9px 10px',
-          borderRadius: '2px',
-          border: '1px solid rgba(201,168,76,0.2)',
+          borderRadius: '8px',
+          border: '1px solid rgba(29,78,216,0.2)',
           backgroundColor: 'transparent',
-          color: '#9B9690',
+          color: '#64748B',
           fontSize: '12px',
           cursor: 'pointer',
         }}

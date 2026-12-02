@@ -17,18 +17,18 @@ interface ModalSolicitacaoProps {
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
-  backgroundColor: '#232324',
-  border: '1px solid #2E2E30',
-  borderRadius: '2px',
+  backgroundColor: '#F8FAFC',
+  border: '1px solid #E2E8F0',
+  borderRadius: '8px',
   padding: '9px 12px',
   fontSize: '13px',
-  color: '#F0EDE6',
+  color: '#0F172A',
   outline: 'none',
 }
 
 const labelStyle: React.CSSProperties = {
   fontSize: '11px',
-  color: '#9B9690',
+  color: '#64748B',
   marginBottom: '4px',
   display: 'block',
 }
@@ -231,9 +231,9 @@ export default function ModalSolicitacao({
     >
       <div
         style={{
-          backgroundColor: '#181819',
-          border: '1px solid #232324',
-          borderRadius: '2px',
+          backgroundColor: '#FFFFFF',
+          border: '1px solid #E2E8F0',
+          borderRadius: '8px',
           width: '100%',
           maxWidth: '600px',
           maxHeight: '90vh',
@@ -246,22 +246,22 @@ export default function ModalSolicitacao({
         <div
           style={{
             padding: '20px 24px',
-            borderBottom: '1px solid #232324',
+            borderBottom: '1px solid #E2E8F0',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             position: 'sticky',
             top: 0,
-            backgroundColor: '#181819',
+            backgroundColor: '#FFFFFF',
             zIndex: 1,
           }}
         >
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '18px', color: '#F0EDE6' }}>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '18px', color: '#0F172A' }}>
             {solicitacao ? 'Editar Solicitacao' : 'Nova Solicitacao'}
           </h2>
           <button
             onClick={() => onClose()}
-            style={{ background: 'none', border: 'none', color: '#9B9690', cursor: 'pointer', fontSize: '20px', lineHeight: 1 }}
+            style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', fontSize: '20px', lineHeight: 1 }}
           >
             &times;
           </button>
@@ -269,7 +269,7 @@ export default function ModalSolicitacao({
 
         {/* Tabs — só exibe quando editando solicitação existente */}
         {solicitacao?.id && (
-          <div style={{ display: 'flex', borderBottom: '1px solid #232324', backgroundColor: '#181819', position: 'sticky', top: '61px', zIndex: 1 }}>
+          <div style={{ display: 'flex', borderBottom: '1px solid #E2E8F0', backgroundColor: '#FFFFFF', position: 'sticky', top: '61px', zIndex: 1 }}>
             {(['dados', 'compativeis'] as const).map((tab) => (
               <button
                 key={tab}
@@ -283,9 +283,9 @@ export default function ModalSolicitacao({
                   fontSize: '13px',
                   fontWeight: 600,
                   border: 'none',
-                  borderBottom: activeTab === tab ? '2px solid #C9A84C' : '2px solid transparent',
+                  borderBottom: activeTab === tab ? '2px solid #1D4ED8' : '2px solid transparent',
                   backgroundColor: 'transparent',
-                  color: activeTab === tab ? '#C9A84C' : '#9B9690',
+                  color: activeTab === tab ? '#1D4ED8' : '#64748B',
                   cursor: 'pointer',
                 }}
               >
@@ -299,34 +299,34 @@ export default function ModalSolicitacao({
         {solicitacao?.id && activeTab === 'compativeis' && (
           <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {compativeisLoading && (
-              <p style={{ fontSize: '13px', color: '#9B9690', textAlign: 'center' }}>Calculando compatibilidades...</p>
+              <p style={{ fontSize: '13px', color: '#64748B', textAlign: 'center' }}>Calculando compatibilidades...</p>
             )}
             {compativeisErro && (
-              <div style={{ backgroundColor: 'rgba(224,92,92,0.1)', border: '1px solid rgba(224,92,92,0.25)', borderRadius: 2, padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <p style={{ fontSize: '13px', color: '#E05C5C', margin: 0 }}>{compativeisErro}</p>
-                <button type="button" onClick={fetchCompativeis} style={{ fontSize: 12, color: '#E05C5C', background: 'none', border: '1px solid rgba(224,92,92,0.3)', borderRadius: 2, padding: '4px 10px', cursor: 'pointer' }}>Tentar novamente</button>
+              <div style={{ backgroundColor: 'rgba(220,38,38,0.1)', border: '1px solid rgba(220,38,38,0.25)', borderRadius: 8, padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <p style={{ fontSize: '13px', color: '#DC2626', margin: 0 }}>{compativeisErro}</p>
+                <button type="button" onClick={fetchCompativeis} style={{ fontSize: 12, color: '#DC2626', background: 'none', border: '1px solid rgba(220,38,38,0.3)', borderRadius: 8, padding: '4px 10px', cursor: 'pointer' }}>Tentar novamente</button>
               </div>
             )}
             {matchErro && (
-              <p style={{ fontSize: '12px', color: '#E05C5C', margin: 0 }}>{matchErro}</p>
+              <p style={{ fontSize: '12px', color: '#DC2626', margin: 0 }}>{matchErro}</p>
             )}
             {!compativeisLoading && !compativeisErro && compativeis.length === 0 && (
-              <p style={{ fontSize: '13px', color: '#9B9690', textAlign: 'center' }}>Nenhum imóvel compatível encontrado (score ≥ 70).</p>
+              <p style={{ fontSize: '13px', color: '#64748B', textAlign: 'center' }}>Nenhum imóvel compatível encontrado (score ≥ 70).</p>
             )}
             {compativeis.map((im) => {
               const id = im.id as string
               const jaFeito = matchFeito.has(id)
               return (
-                <div key={id} style={{ backgroundColor: '#232324', border: '1px solid #2E2E30', borderRadius: '2px', padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+                <div key={id} style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                      <span style={{ fontSize: '13px', fontWeight: 600, color: '#F0EDE6' }}>{im.titulo as string}</span>
-                      <span style={{ fontSize: '11px', backgroundColor: 'rgba(201,168,76,0.15)', color: '#C9A84C', padding: '2px 6px', borderRadius: '2px' }}>Score {im.score as number}%</span>
+                      <span style={{ fontSize: '13px', fontWeight: 600, color: '#0F172A' }}>{im.titulo as string}</span>
+                      <span style={{ fontSize: '11px', backgroundColor: 'rgba(29,78,216,0.15)', color: '#1D4ED8', padding: '2px 6px', borderRadius: '8px' }}>Score {im.score as number}%</span>
                       {!!(im.corretor as Record<string, unknown>)?.nome && (
-                        <span style={{ fontSize: '11px', color: '#6b6860' }}>via {(im.corretor as Record<string, unknown>).nome as string}</span>
+                        <span style={{ fontSize: '11px', color: '#64748B' }}>via {(im.corretor as Record<string, unknown>).nome as string}</span>
                       )}
                     </div>
-                    <p style={{ fontSize: '12px', color: '#9B9690', margin: 0 }}>
+                    <p style={{ fontSize: '12px', color: '#64748B', margin: 0 }}>
                       {im.tipo_imovel as string} · {im.tipo_negocio as string} · {im.cidade as string}
                       {im.valor ? ` · R$ ${(im.valor as number).toLocaleString('pt-BR')}` : ''}
                       {im.quartos ? ` · ${im.quartos as number}q` : ''}
@@ -341,10 +341,10 @@ export default function ModalSolicitacao({
                       padding: '7px 14px',
                       fontSize: '12px',
                       fontWeight: 600,
-                      borderRadius: '2px',
-                      border: jaFeito ? '1px solid #3d5a3e' : '1px solid #C9A84C',
-                      backgroundColor: jaFeito ? 'rgba(92,184,138,0.1)' : 'transparent',
-                      color: jaFeito ? '#5CB88A' : '#C9A84C',
+                      borderRadius: '8px',
+                      border: jaFeito ? '1px solid #3d5a3e' : '1px solid #1D4ED8',
+                      backgroundColor: jaFeito ? 'rgba(21,128,61,0.1)' : 'transparent',
+                      color: jaFeito ? '#15803D' : '#1D4ED8',
                       cursor: jaFeito ? 'default' : 'pointer',
                       whiteSpace: 'nowrap',
                       flexShrink: 0,
@@ -413,7 +413,7 @@ export default function ModalSolicitacao({
                 <button
                   type="button"
                   onClick={() => setShowNovaCidade((v) => !v)}
-                  style={{ background: 'none', border: 'none', color: '#C9A84C', fontSize: '11px', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: '#1D4ED8', fontSize: '11px', cursor: 'pointer', padding: 0 }}
                 >
                   + Nova cidade
                 </button>
@@ -441,7 +441,7 @@ export default function ModalSolicitacao({
             <div>
               <label style={labelStyle}>
                 Bairros desejados{' '}
-                <span style={{ color: '#5CB88A', fontSize: '10px' }}>vazio = todos</span>
+                <span style={{ color: '#15803D', fontSize: '11px' }}>vazio = todos</span>
               </label>
               {form.bairros.length > 0 && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '6px' }}>
@@ -450,7 +450,7 @@ export default function ModalSolicitacao({
                       key={b}
                       type="button"
                       onClick={() => set('bairros', form.bairros.filter((x) => x !== b))}
-                      style={{ fontSize: '11px', padding: '3px 8px', borderRadius: '2px', border: '1px solid #2E2E30', background: 'rgba(201,168,76,0.12)', color: '#C9A84C', cursor: 'pointer' }}
+                      style={{ fontSize: '11px', padding: '3px 8px', borderRadius: '8px', border: '1px solid #E2E8F0', background: 'rgba(29,78,216,0.12)', color: '#1D4ED8', cursor: 'pointer' }}
                       aria-label={`Remover bairro ${b}`}
                     >
                       {b} ×
@@ -581,7 +581,7 @@ export default function ModalSolicitacao({
           <div>
             <label style={labelStyle}>
               Observacoes{' '}
-              <span style={{ color: '#9B9690', fontSize: '10px' }}>
+              <span style={{ color: '#64748B', fontSize: '11px' }}>
                 — Visivel ao parceiro somente apos aceite
               </span>
             </label>
@@ -594,7 +594,7 @@ export default function ModalSolicitacao({
           </div>
 
           {error && (
-            <p style={{ fontSize: '12px', color: '#E05C5C' }}>{error}</p>
+            <p style={{ fontSize: '12px', color: '#DC2626' }}>{error}</p>
           )}
 
           {/* Botoes */}
@@ -604,10 +604,10 @@ export default function ModalSolicitacao({
               onClick={() => onClose()}
               style={{
                 padding: '9px 20px',
-                borderRadius: '2px',
-                border: '1px solid rgba(201,168,76,0.2)',
+                borderRadius: '8px',
+                border: '1px solid rgba(29,78,216,0.2)',
                 backgroundColor: 'transparent',
-                color: '#9B9690',
+                color: '#64748B',
                 fontSize: '13px',
                 cursor: 'pointer',
               }}
@@ -619,10 +619,10 @@ export default function ModalSolicitacao({
               disabled={loading}
               style={{
                 padding: '9px 20px',
-                borderRadius: '2px',
+                borderRadius: '8px',
                 border: 'none',
-                backgroundColor: loading ? '#a08840' : '#C9A84C',
-                color: '#0E0E0F',
+                backgroundColor: loading ? '#1E40AF' : '#1D4ED8',
+                color: '#FFFFFF',
                 fontSize: '13px',
                 fontWeight: 600,
                 cursor: loading ? 'not-allowed' : 'pointer',

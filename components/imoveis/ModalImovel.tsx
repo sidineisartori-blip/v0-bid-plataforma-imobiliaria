@@ -27,29 +27,29 @@ interface ViaCepResponse {
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
-  backgroundColor: '#232324',
-  border: '1px solid #2E2E30',
-  borderRadius: '2px',
+  backgroundColor: '#F8FAFC',
+  border: '1px solid #E2E8F0',
+  borderRadius: '8px',
   padding: '9px 12px',
   fontSize: '13px',
-  color: '#F0EDE6',
+  color: '#0F172A',
   outline: 'none',
 }
 
 const labelStyle: React.CSSProperties = {
   fontSize: '11px',
-  color: '#9B9690',
+  color: '#64748B',
   marginBottom: '4px',
   display: 'block',
 }
 
 const sectionTitleStyle: React.CSSProperties = {
-  fontFamily: 'var(--font-serif)',
+  fontFamily: 'var(--font-display)',
   fontSize: '13px',
-  color: '#C9A84C',
+  color: '#1D4ED8',
   marginBottom: '12px',
   paddingBottom: '8px',
-  borderBottom: '1px solid #232324',
+  borderBottom: '1px solid #E2E8F0',
 }
 
 type FormData = {
@@ -460,9 +460,9 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
     >
       <div
         style={{
-          backgroundColor: '#181819',
-          border: '1px solid #232324',
-          borderRadius: '2px',
+          backgroundColor: '#FFFFFF',
+          border: '1px solid #E2E8F0',
+          borderRadius: '8px',
           width: '100%',
           maxWidth: '640px',
           maxHeight: '90vh',
@@ -475,22 +475,22 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
         <div
           style={{
             padding: '20px 24px',
-            borderBottom: '1px solid #232324',
+            borderBottom: '1px solid #E2E8F0',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             position: 'sticky',
             top: 0,
-            backgroundColor: '#181819',
+            backgroundColor: '#FFFFFF',
             zIndex: 1,
           }}
         >
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '18px', color: '#F0EDE6' }}>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '18px', color: '#0F172A' }}>
             {imovel ? 'Editar Imóvel' : 'Cadastrar Imóvel'}
           </h2>
           <button
             onClick={() => onClose()}
-            style={{ background: 'none', border: 'none', color: '#9B9690', cursor: 'pointer', fontSize: '20px', lineHeight: 1 }}
+            style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', fontSize: '20px', lineHeight: 1 }}
           >
             &times;
           </button>
@@ -498,7 +498,7 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
 
         {/* Tabs — só exibe quando editando um imóvel existente */}
         {imovel?.id && (
-          <div style={{ display: 'flex', borderBottom: '1px solid #232324', backgroundColor: '#181819', position: 'sticky', top: '61px', zIndex: 1 }}>
+          <div style={{ display: 'flex', borderBottom: '1px solid #E2E8F0', backgroundColor: '#FFFFFF', position: 'sticky', top: '61px', zIndex: 1 }}>
             {(['dados', 'compativeis'] as const).map((tab) => (
               <button
                 key={tab}
@@ -512,9 +512,9 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
                   fontSize: '13px',
                   fontWeight: 600,
                   border: 'none',
-                  borderBottom: activeTab === tab ? '2px solid #C9A84C' : '2px solid transparent',
+                  borderBottom: activeTab === tab ? '2px solid #1D4ED8' : '2px solid transparent',
                   backgroundColor: 'transparent',
-                  color: activeTab === tab ? '#C9A84C' : '#9B9690',
+                  color: activeTab === tab ? '#1D4ED8' : '#64748B',
                   cursor: 'pointer',
                   transition: 'color 0.15s',
                 }}
@@ -529,25 +529,25 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
         {imovel?.id && activeTab === 'compativeis' && (
           <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {compativeisLoading && (
-              <p style={{ fontSize: '13px', color: '#9B9690', textAlign: 'center' }}>Calculando compatibilidades...</p>
+              <p style={{ fontSize: '13px', color: '#64748B', textAlign: 'center' }}>Calculando compatibilidades...</p>
             )}
             {!compativeisLoading && compativeis.length === 0 && (
-              <p style={{ fontSize: '13px', color: '#9B9690', textAlign: 'center' }}>Nenhuma solicitação compatível encontrada (score ≥ 70).</p>
+              <p style={{ fontSize: '13px', color: '#64748B', textAlign: 'center' }}>Nenhuma solicitação compatível encontrada (score ≥ 70).</p>
             )}
             {compativeis.map((sol) => {
               const id = sol.id as string
               const jaFeito = matchFeito.has(id)
               return (
-                <div key={id} style={{ backgroundColor: '#232324', border: '1px solid #2E2E30', borderRadius: '2px', padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+                <div key={id} style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                      <span style={{ fontSize: '13px', fontWeight: 600, color: '#F0EDE6' }}>{(sol.cliente_nome as string) || 'Cliente sigiloso'}</span>
-                      <span style={{ fontSize: '11px', backgroundColor: 'rgba(201,168,76,0.15)', color: '#C9A84C', padding: '2px 6px', borderRadius: '2px' }}>Score {sol.score as number}%{sol.banda ? ` · ${sol.banda === 'medio' ? 'médio' : sol.banda}` : ''}</span>
+                      <span style={{ fontSize: '13px', fontWeight: 600, color: '#0F172A' }}>{(sol.cliente_nome as string) || 'Cliente sigiloso'}</span>
+                      <span style={{ fontSize: '11px', backgroundColor: 'rgba(29,78,216,0.15)', color: '#1D4ED8', padding: '2px 6px', borderRadius: '8px' }}>Score {sol.score as number}%{sol.banda ? ` · ${sol.banda === 'medio' ? 'médio' : sol.banda}` : ''}</span>
                       {!!(sol.corretor as Record<string, unknown>)?.nome && (
-                        <span style={{ fontSize: '11px', color: '#6b6860' }}>via {(sol.corretor as Record<string, unknown>).nome as string}</span>
+                        <span style={{ fontSize: '11px', color: '#64748B' }}>via {(sol.corretor as Record<string, unknown>).nome as string}</span>
                       )}
                     </div>
-                    <p style={{ fontSize: '12px', color: '#9B9690', margin: 0 }}>
+                    <p style={{ fontSize: '12px', color: '#64748B', margin: 0 }}>
                       {sol.tipo_imovel as string} · {sol.tipo_negocio as string} · {sol.cidade as string}
                       {sol.valor_max ? ` · até R$ ${(sol.valor_max as number).toLocaleString('pt-BR')}` : ''}
                       {sol.quartos ? ` · ${sol.quartos as number}q` : ''}
@@ -561,10 +561,10 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
                       padding: '7px 14px',
                       fontSize: '12px',
                       fontWeight: 600,
-                      borderRadius: '2px',
-                      border: jaFeito ? '1px solid #3d5a3e' : '1px solid #C9A84C',
-                      backgroundColor: jaFeito ? 'rgba(92,184,138,0.1)' : 'transparent',
-                      color: jaFeito ? '#5CB88A' : '#C9A84C',
+                      borderRadius: '8px',
+                      border: jaFeito ? '1px solid #3d5a3e' : '1px solid #1D4ED8',
+                      backgroundColor: jaFeito ? 'rgba(21,128,61,0.1)' : 'transparent',
+                      color: jaFeito ? '#15803D' : '#1D4ED8',
                       cursor: jaFeito ? 'default' : 'pointer',
                       whiteSpace: 'nowrap',
                       flexShrink: 0,
@@ -583,12 +583,12 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
           {/* Toast de sucesso (WhatsApp) */}
           {toast && (
             <div style={{
-              backgroundColor: 'rgba(92,184,138,0.1)',
-              border: '1px solid rgba(92,184,138,0.3)',
-              borderRadius: '2px',
+              backgroundColor: 'rgba(21,128,61,0.1)',
+              border: '1px solid rgba(21,128,61,0.3)',
+              borderRadius: '8px',
               padding: '14px 16px',
               fontSize: '13px',
-              color: '#5CB88A',
+              color: '#15803D',
               display: 'flex',
               alignItems: 'center',
               gap: '10px',
@@ -601,12 +601,12 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
           {/* Erro */}
           {error && (
             <div style={{
-              backgroundColor: 'rgba(224,92,92,0.1)',
-              border: '1px solid rgba(224,92,92,0.3)',
-              borderRadius: '2px',
+              backgroundColor: 'rgba(220,38,38,0.1)',
+              border: '1px solid rgba(220,38,38,0.3)',
+              borderRadius: '8px',
               padding: '14px 16px',
               fontSize: '13px',
-              color: '#E05C5C',
+              color: '#DC2626',
             }}>
               {error}
             </div>
@@ -623,7 +623,7 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
               </select>
               {!adicionandoNegocio ? (
                 <button type="button" onClick={() => setAdicionandoNegocio(true)}
-                  style={{ background: 'none', border: 'none', color: '#C9A84C', fontSize: '11px', cursor: 'pointer', padding: '4px 0 0', textDecoration: 'underline' }}>
+                  style={{ background: 'none', border: 'none', color: '#1D4ED8', fontSize: '11px', cursor: 'pointer', padding: '4px 0 0', textDecoration: 'underline' }}>
                   + Adicionar tipo personalizado
                 </button>
               ) : (
@@ -634,11 +634,11 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); salvarNovoNegocio() } }}
                     autoFocus />
                   <button type="button" onClick={salvarNovoNegocio}
-                    style={{ background: '#C9A84C', border: 'none', color: '#1A1A1B', borderRadius: '2px', padding: '0 10px', fontSize: '12px', cursor: 'pointer' }}>
+                    style={{ background: '#1D4ED8', border: 'none', color: '#FFFFFF', borderRadius: '8px', padding: '0 10px', fontSize: '12px', cursor: 'pointer' }}>
                     Salvar
                   </button>
                   <button type="button" onClick={() => { setAdicionandoNegocio(false); setNovoNegocio('') }}
-                    style={{ background: '#2E2E30', border: 'none', color: '#9B9690', borderRadius: '2px', padding: '0 8px', cursor: 'pointer' }}>
+                    style={{ background: '#EEF2F6', border: 'none', color: '#64748B', borderRadius: '8px', padding: '0 8px', cursor: 'pointer' }}>
                     ✕
                   </button>
                 </div>
@@ -653,7 +653,7 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
               </select>
               {!adicionandoImovel ? (
                 <button type="button" onClick={() => setAdicionandoImovel(true)}
-                  style={{ background: 'none', border: 'none', color: '#C9A84C', fontSize: '11px', cursor: 'pointer', padding: '4px 0 0', textDecoration: 'underline' }}>
+                  style={{ background: 'none', border: 'none', color: '#1D4ED8', fontSize: '11px', cursor: 'pointer', padding: '4px 0 0', textDecoration: 'underline' }}>
                   + Adicionar tipo personalizado
                 </button>
               ) : (
@@ -664,11 +664,11 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); salvarNovoImovel() } }}
                     autoFocus />
                   <button type="button" onClick={salvarNovoImovel}
-                    style={{ background: '#C9A84C', border: 'none', color: '#1A1A1B', borderRadius: '2px', padding: '0 10px', fontSize: '12px', cursor: 'pointer' }}>
+                    style={{ background: '#1D4ED8', border: 'none', color: '#FFFFFF', borderRadius: '8px', padding: '0 10px', fontSize: '12px', cursor: 'pointer' }}>
                     Salvar
                   </button>
                   <button type="button" onClick={() => { setAdicionandoImovel(false); setNovoImovel('') }}
-                    style={{ background: '#2E2E30', border: 'none', color: '#9B9690', borderRadius: '2px', padding: '0 8px', cursor: 'pointer' }}>
+                    style={{ background: '#EEF2F6', border: 'none', color: '#64748B', borderRadius: '8px', padding: '0 8px', cursor: 'pointer' }}>
                     ✕
                   </button>
                 </div>
@@ -705,11 +705,11 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
               <label style={labelStyle}>
                 Fotos do Imóvel
-                <span style={{ color: '#9B9690', fontWeight: 400 }}> (mín. {MIN_FOTOS}, máx. {MAX_FOTOS})</span>
+                <span style={{ color: '#64748B', fontWeight: 400 }}> (mín. {MIN_FOTOS}, máx. {MAX_FOTOS})</span>
               </label>
               <span style={{
                 fontSize: '11px',
-                color: totalFotos >= MIN_FOTOS ? '#5CB88A' : '#9B9690',
+                color: totalFotos >= MIN_FOTOS ? '#15803D' : '#64748B',
               }}>
                 {totalFotos} {totalFotos === 1 ? 'foto selecionada' : 'fotos selecionadas'}
               </span>
@@ -722,9 +722,9 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
               style={{
                 width: '100%',
                 padding: '20px',
-                border: `1px dashed ${totalFotos >= MIN_FOTOS ? 'rgba(92,184,138,0.4)' : 'rgba(201,168,76,0.3)'}`,
-                borderRadius: '2px',
-                backgroundColor: 'rgba(201,168,76,0.03)',
+                border: `1px dashed ${totalFotos >= MIN_FOTOS ? 'rgba(21,128,61,0.4)' : 'rgba(29,78,216,0.3)'}`,
+                borderRadius: '8px',
+                backgroundColor: 'rgba(29,78,216,0.03)',
                 cursor: 'pointer',
                 display: 'flex',
                 flexDirection: 'column',
@@ -733,11 +733,11 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
                 marginBottom: totalFotos > 0 ? '12px' : '0',
               }}
             >
-              <span style={{ fontSize: '20px', color: '#C9A84C' }}>+</span>
-              <span style={{ fontSize: '12px', color: '#9B9690' }}>
+              <span style={{ fontSize: '20px', color: '#1D4ED8' }}>+</span>
+              <span style={{ fontSize: '12px', color: '#64748B' }}>
                 Clique para adicionar fotos
               </span>
-              <span style={{ fontSize: '11px', color: '#9B9690', opacity: 0.7 }}>
+              <span style={{ fontSize: '11px', color: '#64748B', opacity: 0.7 }}>
                 JPG, PNG, WEBP · Restam {MAX_FOTOS - totalFotos} slots
               </span>
             </button>
@@ -768,8 +768,8 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
                         width: '100%',
                         height: '80px',
                         objectFit: 'cover',
-                        borderRadius: '2px',
-                        border: '1px solid #2E2E30',
+                        borderRadius: '8px',
+                        border: '1px solid #E2E8F0',
                         display: 'block',
                       }}
                     />
@@ -782,10 +782,10 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
                         right: '3px',
                         width: '18px',
                         height: '18px',
-                        borderRadius: '2px',
-                        backgroundColor: 'rgba(14,14,15,0.85)',
+                        borderRadius: '8px',
+                        backgroundColor: 'rgba(15,23,42,0.85)',
                         border: 'none',
-                        color: '#E05C5C',
+                        color: '#DC2626',
                         fontSize: '11px',
                         lineHeight: '18px',
                         cursor: 'pointer',
@@ -809,8 +809,8 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
                         width: '100%',
                         height: '80px',
                         objectFit: 'cover',
-                        borderRadius: '2px',
-                        border: '1px solid rgba(201,168,76,0.3)',
+                        borderRadius: '8px',
+                        border: '1px solid rgba(29,78,216,0.3)',
                         display: 'block',
                       }}
                     />
@@ -823,10 +823,10 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
                         right: '3px',
                         width: '18px',
                         height: '18px',
-                        borderRadius: '2px',
-                        backgroundColor: 'rgba(14,14,15,0.85)',
+                        borderRadius: '8px',
+                        backgroundColor: 'rgba(15,23,42,0.85)',
                         border: 'none',
-                        color: '#E05C5C',
+                        color: '#DC2626',
                         fontSize: '11px',
                         lineHeight: '18px',
                         cursor: 'pointer',
@@ -843,9 +843,9 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
                       position: 'absolute',
                       bottom: '3px',
                       left: '3px',
-                      fontSize: '9px',
-                      backgroundColor: 'rgba(201,168,76,0.85)',
-                      color: '#0E0E0F',
+                      fontSize: '11px',
+                      backgroundColor: 'rgba(29,78,216,0.85)',
+                      color: '#FFFFFF',
                       padding: '1px 4px',
                       borderRadius: '1px',
                       fontWeight: 600,
@@ -859,7 +859,7 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
             )}
 
             {totalFotos > 0 && totalFotos < MIN_FOTOS && (
-              <p style={{ fontSize: '11px', color: '#E8C96A', marginTop: '8px' }}>
+              <p style={{ fontSize: '11px', color: '#1E40AF', marginTop: '8px' }}>
                 Adicione mais {MIN_FOTOS - totalFotos} foto(s) para atingir o mínimo recomendado.
               </p>
             )}
@@ -877,7 +877,7 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
                 style={{
                   ...inputStyle,
                   paddingRight: '40px',
-                  borderColor: cepOk ? 'rgba(92,184,138,0.5)' : cepError ? 'rgba(224,92,92,0.5)' : '#2E2E30',
+                  borderColor: cepOk ? 'rgba(21,128,61,0.5)' : cepError ? 'rgba(220,38,38,0.5)' : '#E2E8F0',
                 }}
                 value={form.cep}
                 onChange={handleCepChange}
@@ -889,13 +889,13 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
                 top: '50%',
                 transform: 'translateY(-50%)',
                 fontSize: '13px',
-                color: cepLoading ? '#9B9690' : cepOk ? '#5CB88A' : '#2E2E30',
+                color: cepLoading ? '#64748B' : cepOk ? '#15803D' : '#64748B',
               }}>
                 {cepLoading ? '...' : cepOk ? '✓' : ''}
               </span>
             </div>
             {cepError && (
-              <p style={{ fontSize: '11px', color: '#E05C5C', marginTop: '4px' }}>{cepError}</p>
+              <p style={{ fontSize: '11px', color: '#DC2626', marginTop: '4px' }}>{cepError}</p>
             )}
           </div>
 
@@ -908,8 +908,8 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
                 type="text"
                 style={{
                   ...inputStyle,
-                  backgroundColor: cepOk ? '#1a2a20' : '#1c1c1d',
-                  color: cepOk ? '#5CB88A' : '#9B9690',
+                  backgroundColor: cepOk ? '#1a2a20' : '#FFFFFF',
+                  color: cepOk ? '#15803D' : '#64748B',
                   cursor: 'default',
                 }}
                 value={form.cidade}
@@ -923,8 +923,8 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
                 type="text"
                 style={{
                   ...inputStyle,
-                  backgroundColor: cepOk ? '#1a2a20' : '#1c1c1d',
-                  color: cepOk ? '#5CB88A' : '#9B9690',
+                  backgroundColor: cepOk ? '#1a2a20' : '#FFFFFF',
+                  color: cepOk ? '#15803D' : '#64748B',
                   cursor: 'default',
                 }}
                 value={form.estado}
@@ -1216,7 +1216,7 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
                         gap: '10px',
                         cursor: 'pointer',
                         fontSize: '13px',
-                        color: '#F0EDE6',
+                        color: '#0F172A',
                       }}
                     >
                       <input
@@ -1226,7 +1226,7 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
                         style={{
                           width: '14px',
                           height: '14px',
-                          accentColor: '#C9A84C',
+                          accentColor: '#1D4ED8',
                           cursor: 'pointer',
                         }}
                       />
@@ -1269,11 +1269,11 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
           <p
             style={{
               fontSize: '11px',
-              color: '#9B9690',
-              backgroundColor: '#232324',
+              color: '#64748B',
+              backgroundColor: '#F8FAFC',
               padding: '10px 12px',
-              borderRadius: '2px',
-              borderLeft: '2px solid #C9A84C',
+              borderRadius: '8px',
+              borderLeft: '2px solid #1D4ED8',
             }}
           >
             Após salvar, o termo de autorização será enviado ao proprietário via Certisign para assinatura digital.
@@ -1286,10 +1286,10 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
               onClick={() => onClose()}
               style={{
                 padding: '9px 20px',
-                borderRadius: '2px',
-                border: '1px solid rgba(201,168,76,0.2)',
+                borderRadius: '8px',
+                border: '1px solid rgba(29,78,216,0.2)',
                 backgroundColor: 'transparent',
-                color: '#9B9690',
+                color: '#64748B',
                 fontSize: '13px',
                 cursor: 'pointer',
               }}
@@ -1301,10 +1301,10 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
               disabled={loadingGeral}
               style={{
                 padding: '9px 20px',
-                borderRadius: '2px',
+                borderRadius: '8px',
                 border: 'none',
-                backgroundColor: loadingGeral ? '#a08840' : '#C9A84C',
-                color: '#0E0E0F',
+                backgroundColor: loadingGeral ? '#1E40AF' : '#1D4ED8',
+                color: '#FFFFFF',
                 fontSize: '13px',
                 fontWeight: 600,
                 cursor: loadingGeral ? 'not-allowed' : 'pointer',

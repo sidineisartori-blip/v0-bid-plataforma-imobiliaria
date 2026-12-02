@@ -17,7 +17,7 @@ interface ModalContratoProps {
 const INPUT = {
   background: 'var(--color-dark-3)',
   border: '1px solid var(--color-dark-4)',
-  borderRadius: 2,
+  borderRadius: 8,
   padding: '8px 12px',
   fontSize: 13,
   color: 'var(--color-text)',
@@ -145,8 +145,8 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
       <div
         style={{
           background: 'var(--color-dark-2)',
-          border: '1px solid rgba(201,168,76,0.2)',
-          borderRadius: 2,
+          border: '1px solid rgba(29,78,216,0.2)',
+          borderRadius: 8,
           width: '100%',
           maxWidth: 620,
           maxHeight: '90vh',
@@ -159,7 +159,7 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
       >
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 20, fontWeight: 700, color: 'var(--color-text)' }}>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700, color: 'var(--color-text)' }}>
             {isEdicao ? 'Editar Contrato' : 'Novo Contrato'}
           </h2>
           <button onClick={onClose} style={{ color: 'var(--color-muted)', fontSize: 20, background: 'none', border: 'none', cursor: 'pointer', lineHeight: 1 }}>×</button>
@@ -197,7 +197,7 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
         </Field>
 
         {/* Divider */}
-        <div style={{ borderTop: '1px solid rgba(201,168,76,0.1)', paddingTop: 4 }}>
+        <div style={{ borderTop: '1px solid rgba(29,78,216,0.1)', paddingTop: 4 }}>
           <p style={{ fontSize: 11, color: 'var(--color-gold)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 12 }}>
             Dados do Cliente
           </p>
@@ -218,7 +218,7 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
         </div>
 
         {/* Valores */}
-        <div style={{ borderTop: '1px solid rgba(201,168,76,0.1)', paddingTop: 4 }}>
+        <div style={{ borderTop: '1px solid rgba(29,78,216,0.1)', paddingTop: 4 }}>
           <p style={{ fontSize: 11, color: 'var(--color-gold)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 12 }}>
             Valores & Comissão
           </p>
@@ -262,7 +262,7 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
 
         {/* Locação: campos específicos */}
         {tipo === 'locacao' && (
-          <div style={{ borderTop: '1px solid rgba(201,168,76,0.1)', paddingTop: 4 }}>
+          <div style={{ borderTop: '1px solid rgba(29,78,216,0.1)', paddingTop: 4 }}>
             <p style={{ fontSize: 11, color: 'var(--color-gold)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 12 }}>
               Dados da Locação
             </p>
@@ -294,9 +294,9 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
 
         {/* Dados do Proprietário (para notificações de chamados de locação) */}
         {tipo === 'locacao' && (
-          <div style={{ borderTop: '1px solid rgba(201,168,76,0.1)', paddingTop: 4 }}>
+          <div style={{ borderTop: '1px solid rgba(29,78,216,0.1)', paddingTop: 4 }}>
             <p style={{ fontSize: 11, color: 'var(--color-gold)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 12 }}>
-              Proprietário <span style={{ fontSize: 10, color: 'var(--color-muted)', textTransform: 'none', letterSpacing: 0 }}>(para notificações de chamados)</span>
+              Proprietário <span style={{ fontSize: 11, color: 'var(--color-muted)', textTransform: 'none', letterSpacing: 0 }}>(para notificações de chamados)</span>
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
               <Field label="Nome">
@@ -323,7 +323,7 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
           />
         </Field>
 
-        {error && <p style={{ fontSize: 12, color: '#ef4444' }}>{error}</p>}
+        {error && <p style={{ fontSize: 12, color: '#DC2626' }}>{error}</p>}
 
         {/* Footer */}
         <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', paddingTop: 4 }}>
@@ -332,7 +332,7 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
             style={{
               background: 'none',
               border: '1px solid var(--color-dark-4)',
-              borderRadius: 2,
+              borderRadius: 8,
               padding: '9px 18px',
               fontSize: 13,
               color: 'var(--color-muted)',
@@ -345,9 +345,9 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
             onClick={handleSalvar}
             disabled={loading}
             style={{
-              background: loading ? 'rgba(201,168,76,0.5)' : 'var(--color-gold)',
+              background: loading ? 'rgba(29,78,216,0.5)' : 'var(--color-gold)',
               border: 'none',
-              borderRadius: 2,
+              borderRadius: 8,
               padding: '9px 22px',
               fontSize: 13,
               fontWeight: 600,

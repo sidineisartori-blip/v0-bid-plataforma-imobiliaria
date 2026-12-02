@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useEffect, ReactNode, cloneElement, isValidElement } from 'react'
-import { Menu } from 'lucide-react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { Menu, Bell } from 'lucide-react'
 
 interface DashboardShellProps {
   sidebar: ReactNode
@@ -10,29 +12,40 @@ interface DashboardShellProps {
 
 const STORAGE_KEY = 'bid_sidebar_collapsed'
 
+/**
+ * Moldura do painel: sidebar fixa no desktop (recolhivel) e, abaixo de
+ * 1024px, barra superior com menu em gaveta.
+ */
 export default function DashboardShell({ sidebar, children }: DashboardShellProps) {
   const [collapsed, setCollapsed] = useState(false)
-  const [mounted, setMounted] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const pathname = usePathname()
 
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    if (saved === 'true') setCollapsed(true)
-    setMounted(true)
-
-    const check = () => setIsMobile(window.innerWidth < 768)
-    check()
-    window.addEventListener('resize', check)
-    return () => window.removeEventListener('resize', check)
+    try { if (localStorage.getItem(STORAGE_KEY) === 'true') setCollapsed(true) } catch {}
+    const mq = window.matchMedia('(max-width: 1023px)')
+    const aplicar = () => setIsMobile(mq.matches)
+    aplicar()
+    mq.addEventListener('change', aplicar)
+    return () => mq.removeEventListener('change', aplicar)
   }, [])
 
-  function handleCollapsedChange(v: boolean) {
+  // Fecha a gaveta ao navegar
+  useEffect(() => setMobileOpen(false), [pathname])
+
+  // Trava a rolagem da pagina com a gaveta aberta
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? 'hidden' : ''
+    return () => { document.body.style.overflow = '' }
+  }, [mobileOpen])
+
+  function alternar(v: boolean) {
     setCollapsed(v)
-    localStorage.setItem(STORAGE_KEY, String(v))
+    try { localStorage.setItem(STORAGE_KEY, String(v)) } catch {}
   }
 
-  const sidebarWithProps = mounted && isValidElement(sidebar)
+  const sidebarComProps = isValidElement(sidebar)
     ? cloneElement(sidebar as React.ReactElement<{
         collapsed?: boolean
         onCollapsedChange?: (v: boolean) => void
@@ -40,47 +53,50 @@ export default function DashboardShell({ sidebar, children }: DashboardShellProp
         onMobileClose?: () => void
       }>, {
         collapsed: isMobile ? false : collapsed,
-        onCollapsedChange: handleCollapsedChange,
-        mobileOpen,
+        onCollapsedChange: isMobile ? undefined : alternar,
+        mobileOpen: isMobile && mobileOpen,
         onMobileClose: () => setMobileOpen(false),
       })
     : sidebar
 
   return (
-    // data-surface="cockpit" liga o tema claro de trabalho (globals.css).
-    // A sidebar continua escura de propósito: não sobrescrevemos os tokens
-    // --sidebar-* no cockpit, então ela herda o dourado sobre escuro da marca.
-    <div data-surface="cockpit" className="flex h-screen overflow-hidden bg-background">
+    <div className="flex h-dvh overflow-hidden bg-[var(--bid-bg)] text-[var(--bid-text)]">
       {isMobile && mobileOpen && (
-        <div
-          onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-40 bg-black/60"
-          aria-hidden="true"
-        />
+        <div onClick={() => setMobileOpen(false)} className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[1px]" aria-hidden="true" />
       )}
 
       <div
         className={[
           'top-0 left-0 bottom-0 transition-transform duration-200 ease-out',
-          isMobile ? 'fixed z-50' : 'relative',
+          isMobile ? 'fixed z-50 shadow-[var(--bid-shadow-lg)]' : 'relative',
           isMobile && !mobileOpen ? '-translate-x-full' : 'translate-x-0',
         ].join(' ')}
       >
-        {sidebarWithProps}
+        {sidebarComProps}
       </div>
 
-      <main className="flex-1 min-w-0 overflow-y-auto bg-background text-foreground">
+      <div className="flex min-w-0 flex-1 flex-col">
         {isMobile && (
-          <button
-            onClick={() => setMobileOpen(true)}
-            aria-label="Abrir menu"
-            className="fixed top-3.5 left-3.5 z-30 flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card text-primary shadow-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
-            <Menu className="h-[18px] w-[18px]" />
-          </button>
+          <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-[var(--bid-border)] bg-[var(--bid-surface)] px-3">
+            <button
+              onClick={() => setMobileOpen(true)}
+              aria-label="Abrir menu"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-[var(--bid-text)] hover:bg-[var(--bid-surface-3)]"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <Link href="/dashboard" className="flex items-center gap-2" aria-label="BID — visão geral">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--bid-primary)] text-[14px] font-bold text-white">B</span>
+              <span className="text-[16px] font-bold tracking-tight">BID</span>
+            </Link>
+            <Link href="/notificacoes" aria-label="Notificações"
+              className="ml-auto flex h-11 w-11 items-center justify-center rounded-lg text-[var(--bid-muted)] hover:bg-[var(--bid-surface-3)]">
+              <Bell className="h-5 w-5" />
+            </Link>
+          </header>
         )}
-        {children}
-      </main>
+        <main className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden">{children}</main>
+      </div>
     </div>
   )
 }

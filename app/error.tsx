@@ -12,12 +12,12 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
     <div
       style={{
         minHeight: '100vh',
-        backgroundColor: '#0E0E0F',
+        backgroundColor: '#F4F6FA',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        fontFamily: 'var(--font-sans, DM Sans, sans-serif)',
+        fontFamily: 'var(--font-body)',
         position: 'relative',
         overflow: 'hidden',
       }}
@@ -26,7 +26,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
         style={{
           position: 'absolute',
           inset: 0,
-          background: 'radial-gradient(ellipse 500px 300px at 50% 40%, rgba(224,92,92,0.04) 0%, transparent 70%)',
+          background: 'radial-gradient(ellipse 500px 300px at 50% 40%, rgba(220,38,38,0.04) 0%, transparent 70%)',
           pointerEvents: 'none',
         }}
       />
@@ -48,9 +48,9 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
           style={{
             width: '56px',
             height: '56px',
-            borderRadius: '2px',
-            backgroundColor: 'rgba(224,92,92,0.1)',
-            border: '1px solid rgba(224,92,92,0.2)',
+            borderRadius: '8px',
+            backgroundColor: 'rgba(220,38,38,0.1)',
+            border: '1px solid rgba(220,38,38,0.2)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -62,10 +62,10 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
 
         <h1
           style={{
-            fontFamily: 'var(--font-serif, Playfair Display, serif)',
+            fontFamily: 'var(--font-display)',
             fontSize: '26px',
             fontWeight: 600,
-            color: '#F0EDE6',
+            color: '#0F172A',
             margin: 0,
           }}
         >
@@ -76,13 +76,13 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
           <p
             style={{
               fontSize: '13px',
-              color: '#9B9690',
+              color: '#64748B',
               lineHeight: 1.6,
               margin: 0,
               fontFamily: 'var(--font-mono, monospace)',
-              backgroundColor: '#181819',
-              border: '1px solid #232324',
-              borderRadius: '2px',
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #E2E8F0',
+              borderRadius: '8px',
               padding: '10px 14px',
               width: '100%',
               textAlign: 'left',
@@ -97,7 +97,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
           style={{
             width: '40px',
             height: '1px',
-            backgroundColor: 'rgba(201,168,76,0.3)',
+            backgroundColor: 'rgba(29,78,216,0.3)',
             margin: '4px 0',
           }}
         />
@@ -106,10 +106,10 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
           <button
             onClick={reset}
             style={{
-              backgroundColor: '#C9A84C',
-              color: '#0E0E0F',
+              backgroundColor: '#1D4ED8',
+              color: '#FFFFFF',
               border: 'none',
-              borderRadius: '2px',
+              borderRadius: '8px',
               padding: '10px 24px',
               fontSize: '13px',
               fontWeight: 600,
@@ -122,9 +122,9 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
             href="/dashboard"
             style={{
               backgroundColor: 'transparent',
-              color: '#F0EDE6',
-              border: '1px solid #2E2E30',
-              borderRadius: '2px',
+              color: '#0F172A',
+              border: '1px solid #E2E8F0',
+              borderRadius: '8px',
               padding: '10px 24px',
               fontSize: '13px',
               textDecoration: 'none',

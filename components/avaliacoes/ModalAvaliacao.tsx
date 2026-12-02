@@ -39,7 +39,7 @@ function EstrelasInput({ value, onChange }: { value: number; onChange: (v: numbe
             cursor: 'pointer',
             padding: '2px',
             fontSize: '20px',
-            color: i <= (hover || value) ? '#C9A84C' : '#2E2E30',
+            color: i <= (hover || value) ? '#1D4ED8' : '#64748B',
             transition: 'color 0.1s',
           }}
         >
@@ -123,19 +123,19 @@ export default function ModalAvaliacao({ corretorId, avaliadoId, avaliadoNome, c
       style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '16px' }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
-      <div style={{ backgroundColor: '#181819', border: '1px solid rgba(201,168,76,0.15)', borderRadius: '2px', width: '100%', maxWidth: '440px', maxHeight: '90vh', overflowY: 'auto' }}>
+      <div style={{ backgroundColor: '#FFFFFF', border: '1px solid rgba(29,78,216,0.15)', borderRadius: '8px', width: '100%', maxWidth: '440px', maxHeight: '90vh', overflowY: 'auto' }}>
 
         {/* Header */}
-        <div style={{ padding: '20px 24px', borderBottom: '1px solid #232324', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div style={{ padding: '20px 24px', borderBottom: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div>
-            <p style={{ fontFamily: 'var(--font-serif, serif)', fontSize: '17px', fontWeight: 700, color: '#F0EDE6', margin: '0 0 4px' }}>
+            <p style={{ fontFamily: 'var(--font-display)', fontSize: '17px', fontWeight: 700, color: '#0F172A', margin: '0 0 4px' }}>
               Avaliar Parceiro
             </p>
-            <p style={{ fontSize: '12px', color: '#9B9690', margin: 0 }}>
+            <p style={{ fontSize: '12px', color: '#64748B', margin: 0 }}>
               {contexto || `Avaliando: ${avaliadoNome}`} · Avaliacao anonima e obrigatoria para arquivar.
             </p>
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#9B9690', cursor: 'pointer', fontSize: '18px', padding: '0', flexShrink: 0, marginLeft: '12px' }}>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', fontSize: '18px', padding: '0', flexShrink: 0, marginLeft: '12px' }}>
             ✕
           </button>
         </div>
@@ -146,7 +146,7 @@ export default function ModalAvaliacao({ corretorId, avaliadoId, avaliadoNome, c
             {/* Criterios */}
             {CRITERIOS.map(({ key, label }) => (
               <div key={key} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '13px', color: '#F0EDE6' }}>{label}</span>
+                <span style={{ fontSize: '13px', color: '#0F172A' }}>{label}</span>
                 <EstrelasInput value={notas[key]} onChange={(v) => setNota(key, v)} />
               </div>
             ))}
@@ -154,16 +154,16 @@ export default function ModalAvaliacao({ corretorId, avaliadoId, avaliadoNome, c
             {/* Nota final */}
             {todosPreenchidos && (
               <div style={{
-                backgroundColor: '#232324',
-                borderRadius: '2px',
+                backgroundColor: '#F8FAFC',
+                borderRadius: '8px',
                 padding: '16px',
                 textAlign: 'center',
-                border: '1px solid rgba(201,168,76,0.1)',
+                border: '1px solid rgba(29,78,216,0.1)',
               }}>
-                <p style={{ fontSize: '11px', color: '#9B9690', letterSpacing: '0.08em', textTransform: 'uppercase', margin: '0 0 4px' }}>
+                <p style={{ fontSize: '11px', color: '#64748B', letterSpacing: '0.08em', textTransform: 'uppercase', margin: '0 0 4px' }}>
                   Nota Final
                 </p>
-                <p style={{ fontFamily: 'var(--font-serif, serif)', fontSize: '30px', fontWeight: 700, color: '#C9A84C', margin: 0 }}>
+                <p style={{ fontFamily: 'var(--font-display)', fontSize: '30px', fontWeight: 700, color: '#1D4ED8', margin: 0 }}>
                   {notaFinal.toFixed(1)}
                 </p>
               </div>
@@ -171,7 +171,7 @@ export default function ModalAvaliacao({ corretorId, avaliadoId, avaliadoNome, c
 
             {/* Comentario */}
             <div>
-              <label style={{ fontSize: '11px', color: '#9B9690', letterSpacing: '0.05em', textTransform: 'uppercase' as const, display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '11px', color: '#64748B', letterSpacing: '0.05em', textTransform: 'uppercase' as const, display: 'block', marginBottom: '6px' }}>
                 Comentario (opcional)
               </label>
               <textarea
@@ -181,12 +181,12 @@ export default function ModalAvaliacao({ corretorId, avaliadoId, avaliadoNome, c
                 placeholder="Descreva sua experiencia com este parceiro..."
                 style={{
                   width: '100%',
-                  backgroundColor: '#232324',
-                  border: '1px solid #2E2E30',
-                  borderRadius: '2px',
+                  backgroundColor: '#F8FAFC',
+                  border: '1px solid #E2E8F0',
+                  borderRadius: '8px',
                   padding: '9px 12px',
                   fontSize: '13px',
-                  color: '#F0EDE6',
+                  color: '#0F172A',
                   outline: 'none',
                   resize: 'vertical',
                   boxSizing: 'border-box',
@@ -195,23 +195,23 @@ export default function ModalAvaliacao({ corretorId, avaliadoId, avaliadoNome, c
             </div>
 
             {erro && (
-              <p style={{ fontSize: '12px', color: '#E05C5C', backgroundColor: 'rgba(224,92,92,0.08)', padding: '8px 12px', borderRadius: '2px', margin: 0 }}>
+              <p style={{ fontSize: '12px', color: '#DC2626', backgroundColor: 'rgba(220,38,38,0.08)', padding: '8px 12px', borderRadius: '8px', margin: 0 }}>
                 {erro}
               </p>
             )}
           </div>
 
           {/* Footer */}
-          <div style={{ padding: '16px 24px', borderTop: '1px solid #232324' }}>
+          <div style={{ padding: '16px 24px', borderTop: '1px solid #E2E8F0' }}>
             <button
               type="submit"
               disabled={!todosPreenchidos || enviando}
               style={{
                 width: '100%',
-                backgroundColor: todosPreenchidos ? '#C9A84C' : '#232324',
-                color: todosPreenchidos ? '#0E0E0F' : '#9B9690',
+                backgroundColor: todosPreenchidos ? '#1D4ED8' : '#F8FAFC',
+                color: todosPreenchidos ? '#FFFFFF' : '#64748B',
                 border: 'none',
-                borderRadius: '2px',
+                borderRadius: '8px',
                 padding: '11px',
                 fontSize: '13px',
                 fontWeight: 600,

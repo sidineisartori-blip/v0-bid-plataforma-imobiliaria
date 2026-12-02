@@ -7,9 +7,9 @@ export default function TermosPage() {
     <div
       style={{
         minHeight: '100vh',
-        backgroundColor: '#0E0E0F',
-        color: '#F0EDE6',
-        fontFamily: 'DM Sans, sans-serif',
+        backgroundColor: '#F4F6FA',
+        color: '#0F172A',
+        fontFamily: 'var(--font-body)',
         padding: '60px 24px',
       }}
     >
@@ -20,7 +20,7 @@ export default function TermosPage() {
             href="/cadastro"
             style={{
               fontSize: '13px',
-              color: '#C9A84C',
+              color: '#1D4ED8',
               textDecoration: 'none',
               letterSpacing: '0.05em',
               display: 'inline-flex',
@@ -33,28 +33,28 @@ export default function TermosPage() {
           </a>
           <h1
             style={{
-              fontFamily: 'Playfair Display, serif',
+              fontFamily: 'var(--font-display)',
               fontSize: '40px',
               fontWeight: 700,
-              color: '#F0EDE6',
+              color: '#0F172A',
               margin: '0 0 12px',
             }}
           >
             Termos de Uso
           </h1>
-          <p style={{ fontSize: '15px', color: '#9B9690', margin: 0 }}>
+          <p style={{ fontSize: '15px', color: '#64748B', margin: 0 }}>
             Última atualização: Janeiro de 2025
           </p>
         </div>
 
         {/* Divider */}
-        <div style={{ height: '1px', backgroundColor: '#232324', marginBottom: '40px' }} />
+        <div style={{ height: '1px', backgroundColor: '#F8FAFC', marginBottom: '40px' }} />
 
         {/* Conteúdo */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '36px', lineHeight: 1.8, fontSize: '16px', color: '#C8C2B8' }}>
 
           <section>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '22px', color: '#F0EDE6', margin: '0 0 16px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: '#0F172A', margin: '0 0 16px' }}>
               1. Aceitação dos Termos
             </h2>
             <p style={{ margin: 0 }}>
@@ -63,7 +63,7 @@ export default function TermosPage() {
           </section>
 
           <section>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '22px', color: '#F0EDE6', margin: '0 0 16px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: '#0F172A', margin: '0 0 16px' }}>
               2. Descrição do Serviço
             </h2>
             <p style={{ margin: 0 }}>
@@ -72,7 +72,7 @@ export default function TermosPage() {
           </section>
 
           <section>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '22px', color: '#F0EDE6', margin: '0 0 16px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: '#0F172A', margin: '0 0 16px' }}>
               3. Cadastro e Elegibilidade
             </h2>
             <p style={{ margin: '0 0 12px' }}>Para utilizar a plataforma, o usuário deve:</p>
@@ -85,7 +85,7 @@ export default function TermosPage() {
           </section>
 
           <section>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '22px', color: '#F0EDE6', margin: '0 0 16px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: '#0F172A', margin: '0 0 16px' }}>
               4. Uso Aceitável
             </h2>
             <p style={{ margin: '0 0 12px' }}>É vedado ao usuário:</p>
@@ -99,7 +99,7 @@ export default function TermosPage() {
           </section>
 
           <section>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '22px', color: '#F0EDE6', margin: '0 0 16px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: '#0F172A', margin: '0 0 16px' }}>
               5. Planos e Pagamentos
             </h2>
             <p style={{ margin: 0 }}>
@@ -108,7 +108,7 @@ export default function TermosPage() {
           </section>
 
           <section>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '22px', color: '#F0EDE6', margin: '0 0 16px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: '#0F172A', margin: '0 0 16px' }}>
               6. Propriedade Intelectual
             </h2>
             <p style={{ margin: 0 }}>
@@ -117,7 +117,7 @@ export default function TermosPage() {
           </section>
 
           <section>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '22px', color: '#F0EDE6', margin: '0 0 16px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: '#0F172A', margin: '0 0 16px' }}>
               7. Limitação de Responsabilidade
             </h2>
             <p style={{ margin: 0 }}>
@@ -126,7 +126,7 @@ export default function TermosPage() {
           </section>
 
           <section>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '22px', color: '#F0EDE6', margin: '0 0 16px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: '#0F172A', margin: '0 0 16px' }}>
               8. Rescisão
             </h2>
             <p style={{ margin: 0 }}>
@@ -135,7 +135,7 @@ export default function TermosPage() {
           </section>
 
           <section>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '22px', color: '#F0EDE6', margin: '0 0 16px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: '#0F172A', margin: '0 0 16px' }}>
               9. Legislação Aplicável
             </h2>
             <p style={{ margin: 0 }}>
@@ -144,12 +144,12 @@ export default function TermosPage() {
           </section>
 
           <section>
-            <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '22px', color: '#F0EDE6', margin: '0 0 16px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: '#0F172A', margin: '0 0 16px' }}>
               10. Contato
             </h2>
             <p style={{ margin: 0 }}>
               Dúvidas sobre estes termos podem ser enviadas para{' '}
-              <a href="mailto:contato@bid.app.br" style={{ color: '#C9A84C', textDecoration: 'none' }}>
+              <a href="mailto:contato@bid.app.br" style={{ color: '#1D4ED8', textDecoration: 'none' }}>
                 contato@bid.app.br
               </a>
               .
@@ -162,7 +162,7 @@ export default function TermosPage() {
           style={{
             marginTop: '60px',
             paddingTop: '32px',
-            borderTop: '1px solid #232324',
+            borderTop: '1px solid #E2E8F0',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -170,12 +170,12 @@ export default function TermosPage() {
             gap: '12px',
           }}
         >
-          <p style={{ fontSize: '13px', color: '#9B9690', margin: 0 }}>
+          <p style={{ fontSize: '13px', color: '#64748B', margin: 0 }}>
             © 2025 BID Plataforma Imobiliária. Todos os direitos reservados.
           </p>
           <a
             href="/privacidade"
-            style={{ fontSize: '13px', color: '#C9A84C', textDecoration: 'none' }}
+            style={{ fontSize: '13px', color: '#1D4ED8', textDecoration: 'none' }}
           >
             Política de Privacidade →
           </a>

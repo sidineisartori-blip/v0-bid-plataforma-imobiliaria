@@ -9,15 +9,15 @@ import {
 import { formatCurrency } from '@/lib/utils'
 
 const CORES = {
-  ouro:  '#C9A84C',
-  verde: '#5CB88A',
-  azul:  '#5C9BE0',
-  roxo:  '#9B7FE0',
-  coral: '#E07C5C',
-  cinza: '#9B9690',
-  fundo: '#0E0E0F',
-  card:  '#181819',
-  borda: '#232324',
+  ouro:  '#1D4ED8',
+  verde: '#15803D',
+  azul:  '#0369A1',
+  roxo:  '#7C3AED',
+  coral: '#DC2626',
+  cinza: '#64748B',
+  fundo: '#F4F6FA',
+  card:  '#FFFFFF',
+  borda: '#F8FAFC',
 }
 
 interface DadosCorretor {
@@ -54,9 +54,9 @@ type Aba = 'visao-geral' | 'portfolio' | 'matches' | 'desempenho'
 
 function KpiCard({ label, valor, cor, sub }: { label: string; valor: string | number; cor?: string; sub?: string }) {
   return (
-    <div style={{ backgroundColor: CORES.card, border: `1px solid ${cor ? cor + '30' : CORES.borda}`, borderRadius: 4, padding: '20px 24px' }}>
+    <div style={{ backgroundColor: CORES.card, border: `1px solid ${cor ? cor + '30' : CORES.borda}`, borderRadius: 8, padding: '20px 24px' }}>
       <p style={{ fontSize: 11, color: CORES.cinza, letterSpacing: '0.1em', textTransform: 'uppercase', margin: '0 0 8px' }}>{label}</p>
-      <p style={{ fontFamily: 'Playfair Display, serif', fontSize: 30, fontWeight: 700, color: cor || '#F0EDE6', margin: 0 }}>{valor}</p>
+      <p style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 700, color: cor || '#0F172A', margin: 0 }}>{valor}</p>
       {sub && <p style={{ fontSize: 12, color: CORES.cinza, margin: '5px 0 0' }}>{sub}</p>}
     </div>
   )
@@ -64,7 +64,7 @@ function KpiCard({ label, valor, cor, sub }: { label: string; valor: string | nu
 
 function ChartCard({ title, children, height = 240 }: { title: string; children: React.ReactNode; height?: number }) {
   return (
-    <div style={{ backgroundColor: CORES.card, border: `1px solid ${CORES.borda}`, borderRadius: 4, padding: '20px 16px' }}>
+    <div style={{ backgroundColor: CORES.card, border: `1px solid ${CORES.borda}`, borderRadius: 8, padding: '20px 16px' }}>
       <p style={{ fontSize: 12, color: CORES.cinza, margin: '0 0 16px', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>{title}</p>
       <div style={{ height }}>{children}</div>
     </div>
@@ -72,8 +72,8 @@ function ChartCard({ title, children, height = 240 }: { title: string; children:
 }
 
 const tooltipStyle = {
-  contentStyle: { backgroundColor: '#1E1E20', border: `1px solid ${CORES.borda}`, borderRadius: 4 },
-  labelStyle: { color: '#F0EDE6', fontSize: 13 },
+  contentStyle: { backgroundColor: '#F8FAFC', border: `1px solid ${CORES.borda}`, borderRadius: 8 },
+  labelStyle: { color: '#0F172A', fontSize: 13 },
   itemStyle: { color: CORES.cinza, fontSize: 13 },
 }
 
@@ -100,7 +100,7 @@ function PlanoBloqueio({ plano, onUpgrade }: { plano: string; onUpgrade: () => v
         📊
       </div>
       <div>
-        <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: 26, color: '#F0EDE6', margin: '0 0 12px' }}>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 26, color: '#0F172A', margin: '0 0 12px' }}>
           Relatórios Avançados
         </h2>
         <p style={{ fontSize: 15, color: CORES.cinza, maxWidth: 480, lineHeight: 1.6, margin: 0 }}>
@@ -111,7 +111,7 @@ function PlanoBloqueio({ plano, onUpgrade }: { plano: string; onUpgrade: () => v
       <div style={{
         backgroundColor: CORES.card,
         border: `1px solid ${CORES.borda}`,
-        borderRadius: 4,
+        borderRadius: 8,
         padding: '20px 32px',
         display: 'grid',
         gridTemplateColumns: 'repeat(3, 1fr)',
@@ -133,15 +133,15 @@ function PlanoBloqueio({ plano, onUpgrade }: { plano: string; onUpgrade: () => v
       </div>
       <div>
         <p style={{ fontSize: 13, color: CORES.cinza, marginBottom: 12 }}>
-          Seu plano atual: <span style={{ color: '#F0EDE6', fontWeight: 600, textTransform: 'uppercase' }}>{plano}</span>
+          Seu plano atual: <span style={{ color: '#0F172A', fontWeight: 600, textTransform: 'uppercase' }}>{plano}</span>
         </p>
         <button
           onClick={onUpgrade}
           style={{
             backgroundColor: CORES.azul,
             border: 'none',
-            borderRadius: 4,
-            color: '#0E0E0F',
+            borderRadius: 8,
+            color: '#FFFFFF',
             fontSize: 15,
             fontWeight: 700,
             padding: '14px 36px',
@@ -213,7 +213,7 @@ export default function RelatoriosCorretorClient({
       {/* Cabeçalho */}
       <div style={{ marginBottom: 32, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
         <div>
-          <h1 style={{ fontFamily: 'Playfair Display, serif', fontSize: 28, fontWeight: 700, color: '#F0EDE6', margin: '0 0 6px' }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 700, color: '#0F172A', margin: '0 0 6px' }}>
             Relatórios
           </h1>
           <p style={{ fontSize: 14, color: CORES.cinza, margin: 0 }}>
@@ -224,7 +224,7 @@ export default function RelatoriosCorretorClient({
           <span style={{
             fontSize: 12,
             padding: '4px 12px',
-            borderRadius: 2,
+            borderRadius: 8,
             backgroundColor: `${CORES.azul}20`,
             color: CORES.azul,
             textTransform: 'uppercase',
@@ -271,7 +271,7 @@ export default function RelatoriosCorretorClient({
           </div>
 
           <div>
-            <h3 style={{ fontFamily: 'Playfair Display, serif', fontSize: 16, color: '#F0EDE6', margin: '0 0 16px', paddingBottom: 10, borderBottom: `1px solid ${CORES.borda}` }}>
+            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, color: '#0F172A', margin: '0 0 16px', paddingBottom: 10, borderBottom: `1px solid ${CORES.borda}` }}>
               Evolução Mensal (6 meses)
             </h3>
             <ChartCard title="Imóveis · Solicitações · Matches · Leads" height={280}>
@@ -410,10 +410,10 @@ export default function RelatoriosCorretorClient({
           </div>
 
           <div>
-            <h3 style={{ fontFamily: 'Playfair Display, serif', fontSize: 16, color: '#F0EDE6', margin: '0 0 16px', paddingBottom: 10, borderBottom: `1px solid ${CORES.borda}` }}>
+            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, color: '#0F172A', margin: '0 0 16px', paddingBottom: 10, borderBottom: `1px solid ${CORES.borda}` }}>
               Funil de Conversão
             </h3>
-            <div style={{ backgroundColor: CORES.card, border: `1px solid ${CORES.borda}`, borderRadius: 4, padding: 24 }}>
+            <div style={{ backgroundColor: CORES.card, border: `1px solid ${CORES.borda}`, borderRadius: 8, padding: 24 }}>
               {dados.funil.map((etapa, i) => {
                 const max = dados.funil[0]?.valor || 1
                 const pct = Math.round((etapa.valor / max) * 100)
@@ -421,13 +421,13 @@ export default function RelatoriosCorretorClient({
                 return (
                   <div key={etapa.etapa} style={{ marginBottom: i < dados.funil.length - 1 ? 18 : 0 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                      <span style={{ fontSize: 14, color: '#F0EDE6' }}>{etapa.etapa}</span>
+                      <span style={{ fontSize: 14, color: '#0F172A' }}>{etapa.etapa}</span>
                       <span style={{ fontSize: 14, color: cores[i], fontWeight: 600 }}>
                         {etapa.valor} <span style={{ color: CORES.cinza, fontWeight: 400 }}>({pct}%)</span>
                       </span>
                     </div>
-                    <div style={{ height: 8, backgroundColor: CORES.borda, borderRadius: 4, overflow: 'hidden' }}>
-                      <div style={{ height: '100%', width: `${pct}%`, backgroundColor: cores[i], borderRadius: 4, transition: 'width 0.5s ease' }} />
+                    <div style={{ height: 8, backgroundColor: CORES.borda, borderRadius: 8, overflow: 'hidden' }}>
+                      <div style={{ height: '100%', width: `${pct}%`, backgroundColor: cores[i], borderRadius: 8, transition: 'width 0.5s ease' }} />
                     </div>
                   </div>
                 )
@@ -447,7 +447,7 @@ export default function RelatoriosCorretorClient({
           </div>
 
           <div>
-            <h3 style={{ fontFamily: 'Playfair Display, serif', fontSize: 16, color: '#F0EDE6', margin: '0 0 16px', paddingBottom: 10, borderBottom: `1px solid ${CORES.borda}` }}>
+            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 16, color: '#0F172A', margin: '0 0 16px', paddingBottom: 10, borderBottom: `1px solid ${CORES.borda}` }}>
               Atividade Mensal
             </h3>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
@@ -477,7 +477,7 @@ export default function RelatoriosCorretorClient({
           </div>
 
           {/* Scorecard resumo */}
-          <div style={{ backgroundColor: CORES.card, border: `1px solid ${CORES.borda}`, borderRadius: 4, padding: 28 }}>
+          <div style={{ backgroundColor: CORES.card, border: `1px solid ${CORES.borda}`, borderRadius: 8, padding: 28 }}>
             <p style={{ fontSize: 13, color: CORES.cinza, textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, margin: '0 0 20px' }}>Scorecard de Desempenho</p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
               {[
@@ -486,9 +486,9 @@ export default function RelatoriosCorretorClient({
                 { label: 'Score Médio de Match',      valor: `${r.scoreMedio}%`, meta: '> 75%', ok: r.scoreMedio > 75 },
                 { label: 'Taxa de Contato',            valor: r.totalViews > 0 ? `${Math.round(r.totalContatos / r.totalViews * 100)}%` : '—', meta: '> 5%', ok: r.totalViews > 0 && r.totalContatos / r.totalViews > 0.05 },
               ].map(item => (
-                <div key={item.label} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', backgroundColor: '#1C1C1E', borderRadius: 4 }}>
+                <div key={item.label} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', backgroundColor: '#1C1C1E', borderRadius: 8 }}>
                   <div>
-                    <p style={{ fontSize: 13, color: '#F0EDE6', margin: '0 0 4px' }}>{item.label}</p>
+                    <p style={{ fontSize: 13, color: '#0F172A', margin: '0 0 4px' }}>{item.label}</p>
                     <p style={{ fontSize: 12, color: CORES.cinza, margin: 0 }}>Meta: {item.meta}</p>
                   </div>
                   <div style={{ textAlign: 'right' }}>

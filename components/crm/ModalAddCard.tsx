@@ -48,7 +48,7 @@ export default function ModalAddCard({ corretorId, onClose }: ModalAddCardProps)
         className="w-full max-w-[420px] rounded-sm border p-7 flex flex-col gap-5"
         style={{
           backgroundColor: 'var(--color-dark-2)',
-          borderColor: 'rgba(201,168,76,0.2)',
+          borderColor: 'rgba(29,78,216,0.2)',
         }}
       >
         <div className="flex items-center justify-between">
@@ -129,7 +129,7 @@ export default function ModalAddCard({ corretorId, onClose }: ModalAddCardProps)
             disabled={loading || !titulo.trim()}
             className="px-5 py-2 text-sm rounded-sm font-medium transition-colors"
             style={{
-              backgroundColor: titulo.trim() ? 'var(--color-gold)' : 'rgba(201,168,76,0.3)',
+              backgroundColor: titulo.trim() ? 'var(--color-gold)' : 'rgba(29,78,216,0.3)',
               color: titulo.trim() ? 'var(--color-dark)' : 'var(--color-muted)',
             }}
           >

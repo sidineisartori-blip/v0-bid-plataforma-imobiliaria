@@ -21,9 +21,9 @@ interface ImoveisClientProps {
 
 const btnIconStyle: React.CSSProperties = {
   background: 'none',
-  border: '1px solid #232324',
-  borderRadius: '2px',
-  color: '#9B9690',
+  border: '1px solid #E2E8F0',
+  borderRadius: '8px',
+  color: '#64748B',
   cursor: 'pointer',
   fontSize: '16px',
   padding: '6px 10px',
@@ -149,12 +149,12 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
   }
 
   const selectStyle: React.CSSProperties = {
-    backgroundColor: '#181819',
-    border: '1px solid #232324',
-    borderRadius: '2px',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid #E2E8F0',
+    borderRadius: '8px',
     padding: '10px 14px',
     fontSize: '15px',
-    color: '#F0EDE6',
+    color: '#0F172A',
     outline: 'none',
     cursor: 'pointer',
   }
@@ -200,16 +200,16 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
             </select>
 
             {/* Toggle de visualizacao */}
-            <div style={{ display: 'flex', border: '1px solid #232324', borderRadius: '2px', overflow: 'hidden' }}>
+            <div style={{ display: 'flex', border: '1px solid #E2E8F0', borderRadius: '8px', overflow: 'hidden' }}>
               <button
                 onClick={() => mudarView('grade')}
                 title="Visualizar em grade"
                 aria-label="Visualizar em grade"
                 aria-pressed={viewMode === 'grade'}
                 style={{
-                  background: viewMode === 'grade' ? 'rgba(201,168,76,0.15)' : 'transparent',
+                  background: viewMode === 'grade' ? 'rgba(29,78,216,0.15)' : 'transparent',
                   border: 'none',
-                  color: viewMode === 'grade' ? '#C9A84C' : '#9B9690',
+                  color: viewMode === 'grade' ? '#1D4ED8' : '#64748B',
                   cursor: 'pointer',
                   fontSize: '16px',
                   padding: '8px 12px',
@@ -225,10 +225,10 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                 aria-label="Visualizar em lista"
                 aria-pressed={viewMode === 'lista'}
                 style={{
-                  background: viewMode === 'lista' ? 'rgba(201,168,76,0.15)' : 'transparent',
+                  background: viewMode === 'lista' ? 'rgba(29,78,216,0.15)' : 'transparent',
                   border: 'none',
-                  borderLeft: '1px solid #232324',
-                  color: viewMode === 'lista' ? '#C9A84C' : '#9B9690',
+                  borderLeft: '1px solid #E2E8F0',
+                  color: viewMode === 'lista' ? '#1D4ED8' : '#64748B',
                   cursor: 'pointer',
                   fontSize: '16px',
                   padding: '8px 12px',
@@ -243,10 +243,10 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
           <button
             onClick={abrirNovo}
             style={{
-              backgroundColor: '#C9A84C',
-              color: '#0E0E0F',
+              backgroundColor: '#1D4ED8',
+              color: '#FFFFFF',
               border: 'none',
-              borderRadius: '2px',
+              borderRadius: '8px',
               padding: '12px 24px',
               fontSize: '15px',
               fontWeight: 600,
@@ -259,17 +259,17 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
 
         {/* Contagem + Export */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-          <p style={{ fontSize: '13px', color: '#9B9690' }}>
+          <p style={{ fontSize: '13px', color: '#64748B' }}>
             {imoveisFiltrados.length} {imoveisFiltrados.length === 1 ? 'imóvel' : 'imóveis'}
             {imoveisFiltrados.length > 0 && ` · Total: ${formatCurrency(imoveisFiltrados.reduce((s: number, i: Imovel) => s + (i.valor || 0), 0))}`}
           </p>
           <div style={{ display: 'flex', gap: 6 }}>
             <button onClick={() => exportarCSV(imoveisParaExport(imoveisFiltrados), 'imoveis')}
-              style={{ background: 'none', border: '1px solid #2E2E30', borderRadius: 2, padding: '4px 10px', fontSize: 11, color: '#9B9690', cursor: 'pointer' }}>
+              style={{ background: 'none', border: '1px solid #E2E8F0', borderRadius: 8, padding: '4px 10px', fontSize: 11, color: '#64748B', cursor: 'pointer' }}>
               CSV
             </button>
             <button onClick={() => exportarXLS(imoveisParaExport(imoveisFiltrados), 'imoveis')}
-              style={{ background: 'none', border: '1px solid #2E2E30', borderRadius: 2, padding: '4px 10px', fontSize: 11, color: '#9B9690', cursor: 'pointer' }}>
+              style={{ background: 'none', border: '1px solid #E2E8F0', borderRadius: 8, padding: '4px 10px', fontSize: 11, color: '#64748B', cursor: 'pointer' }}>
               XLS
             </button>
           </div>
@@ -279,15 +279,15 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
         {imoveisFiltrados.length === 0 && (
           <div
             style={{
-              backgroundColor: '#181819',
-              border: '1px solid rgba(201,168,76,0.1)',
-              borderRadius: '2px',
+              backgroundColor: '#FFFFFF',
+              border: '1px solid rgba(29,78,216,0.1)',
+              borderRadius: '8px',
               overflow: 'hidden',
             }}
           >
             <div style={{ padding: '64px', textAlign: 'center' }}>
-              <p style={{ fontSize: '16px', color: '#9B9690' }}>Nenhum imovel encontrado.</p>
-              <p style={{ fontSize: '14px', color: '#2E2E30', marginTop: '10px' }}>
+              <p style={{ fontSize: '16px', color: '#64748B' }}>Nenhum imovel encontrado.</p>
+              <p style={{ fontSize: '14px', color: '#64748B', marginTop: '10px' }}>
                 Clique em &ldquo;+ Cadastrar Imovel&rdquo; para adicionar.
               </p>
             </div>
@@ -310,25 +310,25 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                 <div
                   key={imovel.id}
                   style={{
-                    backgroundColor: '#181819',
-                    border: '1px solid rgba(201,168,76,0.1)',
-                    borderRadius: '2px',
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid rgba(29,78,216,0.1)',
+                    borderRadius: '8px',
                     overflow: 'hidden',
                     display: 'flex',
                     flexDirection: 'column',
                     transition: 'border-color 0.15s, box-shadow 0.15s',
                   }}
                   onMouseEnter={(e: React.MouseEvent<HTMLDivElement>) => {
-                    e.currentTarget.style.borderColor = 'rgba(201,168,76,0.3)'
+                    e.currentTarget.style.borderColor = 'rgba(29,78,216,0.3)'
                     e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.3)'
                   }}
                   onMouseLeave={(e: React.MouseEvent<HTMLDivElement>) => {
-                    e.currentTarget.style.borderColor = 'rgba(201,168,76,0.1)'
+                    e.currentTarget.style.borderColor = 'rgba(29,78,216,0.1)'
                     e.currentTarget.style.boxShadow = 'none'
                   }}
                 >
                   {/* Thumbnail */}
-                  <div style={{ position: 'relative', height: '160px', backgroundColor: '#232324', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                  <div style={{ position: 'relative', height: '160px', backgroundColor: '#F8FAFC', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
                     {temImagem ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -341,7 +341,7 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                     )}
                     <span style={{
                       position: 'absolute', top: '10px', right: '10px',
-                      fontSize: '12px', padding: '4px 10px', borderRadius: '2px',
+                      fontSize: '12px', padding: '4px 10px', borderRadius: '8px',
                       backgroundColor: sc.bg, color: sc.text,
                     }}>
                       {STATUS_LABELS[imovel.status as ImovelStatus]}
@@ -350,13 +350,13 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
 
                   {/* Conteúdo */}
                   <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
-                    <p style={{ fontSize: '16px', color: '#F0EDE6', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <p style={{ fontSize: '16px', color: '#0F172A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {imovel.titulo}
                     </p>
-                    <p style={{ fontSize: '13px', color: '#9B9690' }}>
+                    <p style={{ fontSize: '13px', color: '#64748B' }}>
                       {[imovel.cidade, imovel.bairro].filter(Boolean).join(' · ') || '—'}
                     </p>
-                    <p style={{ fontSize: '18px', color: '#C9A84C', marginTop: '6px' }}>
+                    <p style={{ fontSize: '18px', color: '#1D4ED8', marginTop: '6px' }}>
                       {formatCurrency(imovel.valor)}
                     </p>
 
@@ -378,7 +378,7 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                       </button>
                       <button
                         title="Excluir"
-                        style={{ ...btnIconStyle, color: deletandoId === imovel.id ? '#E05C5C' : '#9B9690' }}
+                        style={{ ...btnIconStyle, color: deletandoId === imovel.id ? '#DC2626' : '#64748B' }}
                         disabled={deletandoId === imovel.id}
                         onClick={() => setConfirmarExcluir(imovel.id)}
                       >
@@ -396,9 +396,9 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
         {imoveisFiltrados.length > 0 && viewMode === 'lista' && (
         <div
           style={{
-            backgroundColor: '#181819',
-            border: '1px solid rgba(201,168,76,0.1)',
-            borderRadius: '2px',
+            backgroundColor: '#FFFFFF',
+            border: '1px solid rgba(29,78,216,0.1)',
+            borderRadius: '8px',
             overflow: 'hidden',
           }}
         >
@@ -413,10 +413,10 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                     alignItems: 'center',
                     gap: '20px',
                     padding: '18px 24px',
-                    borderBottom: i < imoveisVisiveis.length - 1 ? '1px solid #232324' : 'none',
+                    borderBottom: i < imoveisVisiveis.length - 1 ? '1px solid #E2E8F0' : 'none',
                     transition: 'background-color 0.15s',
                   }}
-                  onMouseEnter={(e: React.MouseEvent<HTMLDivElement>) => ((e.currentTarget as HTMLDivElement).style.backgroundColor = 'rgba(201,168,76,0.02)')}
+                  onMouseEnter={(e: React.MouseEvent<HTMLDivElement>) => ((e.currentTarget as HTMLDivElement).style.backgroundColor = 'rgba(29,78,216,0.02)')}
                   onMouseLeave={(e: React.MouseEvent<HTMLDivElement>) => ((e.currentTarget as HTMLDivElement).style.backgroundColor = 'transparent')}
                 >
                   {/* Miniatura: primeira foto do imóvel, com fallback para emoji */}
@@ -425,9 +425,9 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                       width: '56px',
                       height: '56px',
                       flexShrink: 0,
-                      borderRadius: '2px',
+                      borderRadius: '8px',
                       overflow: 'hidden',
-                      backgroundColor: '#232324',
+                      backgroundColor: '#F8FAFC',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -463,16 +463,16 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
-                      <p style={{ fontSize: '16px', fontWeight: 500, color: '#F0EDE6', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <p style={{ fontSize: '16px', fontWeight: 500, color: '#0F172A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {imovel.titulo}
                       </p>
                       {imovel.lancamento && (
                         <span style={{
                           fontSize: '11px',
                           padding: '2px 8px',
-                          borderRadius: '2px',
-                          backgroundColor: 'rgba(201,168,76,0.15)',
-                          color: '#C9A84C',
+                          borderRadius: '8px',
+                          backgroundColor: 'rgba(29,78,216,0.15)',
+                          color: '#1D4ED8',
                           fontWeight: 600,
                           letterSpacing: '0.05em',
                           flexShrink: 0,
@@ -481,12 +481,12 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                         </span>
                       )}
                     </div>
-                    <p style={{ fontSize: '14px', color: '#9B9690' }}>
+                    <p style={{ fontSize: '14px', color: '#64748B' }}>
                       {[imovel.bairro, imovel.cidade].filter(Boolean).join(' · ')}
                       {' · '}
                       {imovel.quartos}Q {imovel.banheiros}B {imovel.vagas}V
                       {' · '}
-                      <span style={{ color: '#C9A84C' }}>{formatCurrency(imovel.valor)}</span>
+                      <span style={{ color: '#1D4ED8' }}>{formatCurrency(imovel.valor)}</span>
                     </p>
                   </button>
 
@@ -494,7 +494,7 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                   <span style={{
                     fontSize: '13px',
                     padding: '5px 14px',
-                    borderRadius: '2px',
+                    borderRadius: '8px',
                     backgroundColor: sc.bg,
                     color: sc.text,
                     flexShrink: 0,
@@ -511,10 +511,10 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                         disabled={autorizandoId === imovel.id}
                         onClick={() => enviarAutorizacao(imovel)}
                         style={{
-                          backgroundColor: 'rgba(92,184,138,0.1)',
-                          border: '1px solid rgba(92,184,138,0.35)',
-                          borderRadius: '2px',
-                          color: '#5CB88A',
+                          backgroundColor: 'rgba(21,128,61,0.1)',
+                          border: '1px solid rgba(21,128,61,0.35)',
+                          borderRadius: '8px',
+                          color: '#15803D',
                           cursor: autorizandoId === imovel.id ? 'not-allowed' : 'pointer',
                           fontSize: '11px',
                           fontWeight: 600,
@@ -545,7 +545,7 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                     </button>
                     <button
                       title="Excluir"
-                      style={{ ...btnIconStyle, color: deletandoId === imovel.id ? '#E05C5C' : '#9B9690' }}
+                      style={{ ...btnIconStyle, color: deletandoId === imovel.id ? '#DC2626' : '#64748B' }}
                       disabled={deletandoId === imovel.id}
                       onClick={() => setConfirmarExcluir(imovel.id)}
                     >
@@ -566,9 +566,9 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
               onClick={() => setPagina((p: number) => Math.max(1, p - 1))}
               disabled={paginaAtual === 1}
               style={{
-                background: '#181819', border: '1px solid #232324', borderRadius: 2,
+                background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8,
                 padding: '6px 14px', fontSize: 13, cursor: paginaAtual === 1 ? 'default' : 'pointer',
-                color: paginaAtual === 1 ? '#2E2E30' : '#9B9690',
+                color: paginaAtual === 1 ? '#EEF2F6' : '#64748B',
               }}
             >←</button>
             {Array.from({ length: totalPaginas }, (_, i) => i + 1).map((n) => (
@@ -576,10 +576,10 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                 key={n}
                 onClick={() => setPagina(n)}
                 style={{
-                  background: n === paginaAtual ? '#C9A84C' : '#181819',
-                  border: '1px solid ' + (n === paginaAtual ? '#C9A84C' : '#232324'),
-                  borderRadius: 2, padding: '6px 12px', fontSize: 13,
-                  color: n === paginaAtual ? '#0F0F10' : '#9B9690',
+                  background: n === paginaAtual ? '#1D4ED8' : '#FFFFFF',
+                  border: '1px solid ' + (n === paginaAtual ? '#1D4ED8' : '#F8FAFC'),
+                  borderRadius: 8, padding: '6px 12px', fontSize: 13,
+                  color: n === paginaAtual ? '#F4F6FA' : '#64748B',
                   cursor: 'pointer', fontWeight: n === paginaAtual ? 700 : 400,
                 }}
               >{n}</button>
@@ -588,9 +588,9 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
               onClick={() => setPagina((p: number) => Math.min(totalPaginas, p + 1))}
               disabled={paginaAtual === totalPaginas}
               style={{
-                background: '#181819', border: '1px solid #232324', borderRadius: 2,
+                background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8,
                 padding: '6px 14px', fontSize: 13, cursor: paginaAtual === totalPaginas ? 'default' : 'pointer',
-                color: paginaAtual === totalPaginas ? '#2E2E30' : '#9B9690',
+                color: paginaAtual === totalPaginas ? '#EEF2F6' : '#64748B',
               }}
             >→</button>
           </div>

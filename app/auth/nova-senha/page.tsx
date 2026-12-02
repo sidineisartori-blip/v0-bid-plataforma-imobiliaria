@@ -40,19 +40,19 @@ export default function NovaSenhaPage() {
   const inputStyle: React.CSSProperties = {
     width: '100%',
     padding: '10px 44px 10px 14px',
-    backgroundColor: '#232324',
-    border: '1px solid #2E2E30',
-    borderRadius: '2px',
-    color: '#F0EDE6',
+    backgroundColor: '#F8FAFC',
+    border: '1px solid #E2E8F0',
+    borderRadius: '8px',
+    color: '#0F172A',
     fontSize: '14px',
     outline: 'none',
-    fontFamily: 'DM Sans, sans-serif',
+    fontFamily: 'var(--font-body)',
   }
 
   return (
     <div style={{
       minHeight: '100vh',
-      backgroundColor: '#0E0E0F',
+      backgroundColor: '#F4F6FA',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -61,46 +61,46 @@ export default function NovaSenhaPage() {
     }}>
       <div style={{
         position: 'absolute', inset: 0, opacity: 0.03,
-        backgroundImage: `linear-gradient(rgba(201,168,76,1) 1px, transparent 1px), linear-gradient(90deg, rgba(201,168,76,1) 1px, transparent 1px)`,
+        backgroundImage: `linear-gradient(rgba(29,78,216,1) 1px, transparent 1px), linear-gradient(90deg, rgba(29,78,216,1) 1px, transparent 1px)`,
         backgroundSize: '50px 50px',
       }} />
       <div style={{
         position: 'absolute', inset: 0,
-        background: 'radial-gradient(ellipse 600px 400px at 50% 40%, rgba(201,168,76,0.08) 0%, transparent 70%)',
+        background: 'radial-gradient(ellipse 600px 400px at 50% 40%, rgba(29,78,216,0.08) 0%, transparent 70%)',
       }} />
 
       <div style={{ position: 'relative', width: '100%', maxWidth: '400px', padding: '0 24px' }}>
         <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-          <h1 style={{ fontFamily: 'Playfair Display, serif', fontSize: '48px', fontWeight: 700, color: '#C9A84C', margin: 0, lineHeight: 1 }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '48px', fontWeight: 700, color: '#1D4ED8', margin: 0, lineHeight: 1 }}>
             BID
           </h1>
-          <p style={{ fontSize: '10px', letterSpacing: '0.25em', textTransform: 'uppercase', color: '#9B9690', marginTop: '8px' }}>
+          <p style={{ fontSize: '11px', letterSpacing: '0.25em', textTransform: 'uppercase', color: '#64748B', marginTop: '8px' }}>
             Plataforma Imobiliária
           </p>
         </div>
 
         <div style={{
-          backgroundColor: '#181819',
-          border: '1px solid rgba(201,168,76,0.2)',
-          borderRadius: '2px',
+          backgroundColor: '#FFFFFF',
+          border: '1px solid rgba(29,78,216,0.2)',
+          borderRadius: '8px',
           padding: '40px',
         }}>
-          <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '22px', fontWeight: 400, color: '#F0EDE6', margin: '0 0 8px' }}>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', fontWeight: 400, color: '#0F172A', margin: '0 0 8px' }}>
             Nova Senha
           </h2>
-          <p style={{ fontSize: '13px', color: '#9B9690', marginBottom: '28px', lineHeight: 1.6 }}>
+          <p style={{ fontSize: '13px', color: '#64748B', marginBottom: '28px', lineHeight: 1.6 }}>
             Escolha uma nova senha segura para sua conta.
           </p>
 
           {erro && (
             <div style={{
-              backgroundColor: 'rgba(224,92,92,0.1)',
-              border: '1px solid rgba(224,92,92,0.3)',
-              borderRadius: '2px',
+              backgroundColor: 'rgba(220,38,38,0.1)',
+              border: '1px solid rgba(220,38,38,0.3)',
+              borderRadius: '8px',
               padding: '10px 14px',
               marginBottom: '20px',
               fontSize: '13px',
-              color: '#E05C5C',
+              color: '#DC2626',
             }}>
               {erro}
             </div>
@@ -108,7 +108,7 @@ export default function NovaSenhaPage() {
 
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '11px', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#9B9690', marginBottom: '8px' }}>
+              <label style={{ display: 'block', fontSize: '11px', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#64748B', marginBottom: '8px' }}>
                 Nova Senha
               </label>
               <div style={{ position: 'relative' }}>
@@ -124,7 +124,7 @@ export default function NovaSenhaPage() {
                   type="button"
                   onClick={() => setMostrar1(p => !p)}
                   aria-label={mostrar1 ? 'Ocultar senha' : 'Mostrar senha'}
-                  style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#9B9690', fontSize: '15px', lineHeight: 1, padding: 0 }}
+                  style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#64748B', fontSize: '15px', lineHeight: 1, padding: 0 }}
                 >
                   {mostrar1 ? '○' : '●'}
                 </button>
@@ -132,7 +132,7 @@ export default function NovaSenhaPage() {
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '11px', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#9B9690', marginBottom: '8px' }}>
+              <label style={{ display: 'block', fontSize: '11px', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#64748B', marginBottom: '8px' }}>
                 Confirmar Senha
               </label>
               <div style={{ position: 'relative' }}>
@@ -148,7 +148,7 @@ export default function NovaSenhaPage() {
                   type="button"
                   onClick={() => setMostrar2(p => !p)}
                   aria-label={mostrar2 ? 'Ocultar senha' : 'Mostrar senha'}
-                  style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#9B9690', fontSize: '15px', lineHeight: 1, padding: 0 }}
+                  style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#64748B', fontSize: '15px', lineHeight: 1, padding: 0 }}
                 >
                   {mostrar2 ? '○' : '●'}
                 </button>
@@ -160,15 +160,15 @@ export default function NovaSenhaPage() {
               disabled={loading}
               style={{
                 padding: '11px',
-                backgroundColor: '#C9A84C',
-                color: '#0E0E0F',
+                backgroundColor: '#1D4ED8',
+                color: '#FFFFFF',
                 border: 'none',
-                borderRadius: '2px',
+                borderRadius: '8px',
                 fontSize: '13px',
                 fontWeight: 600,
                 cursor: loading ? 'not-allowed' : 'pointer',
                 opacity: loading ? 0.7 : 1,
-                fontFamily: 'DM Sans, sans-serif',
+                fontFamily: 'var(--font-body)',
                 letterSpacing: '0.05em',
               }}
             >

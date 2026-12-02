@@ -24,7 +24,7 @@ export interface VencimentoInfo {
 }
 
 export function calcVencimento(dataISO: string | null | undefined): VencimentoInfo {
-  if (!dataISO) return { status: 'sem_data', label: '—', dias: 0, cor: '#9B9690', bgCor: 'rgba(155,150,144,0.1)' }
+  if (!dataISO) return { status: 'sem_data', label: '—', dias: 0, cor: '#64748B', bgCor: 'rgba(100,116,139,0.1)' }
 
   const hoje = new Date()
   hoje.setHours(0, 0, 0, 0)
@@ -32,17 +32,17 @@ export function calcVencimento(dataISO: string | null | undefined): VencimentoIn
   data.setHours(0, 0, 0, 0)
   const diff = Math.round((data.getTime() - hoje.getTime()) / 86400000)
 
-  if (diff === 0)  return { status: 'vence_hoje',    label: 'Vence hoje',          dias: 0,    cor: '#E05C5C', bgCor: 'rgba(224,92,92,0.12)' }
-  if (diff === 1)  return { status: 'vence_amanha',  label: 'Vence amanhã',        dias: 1,    cor: '#C9A84C', bgCor: 'rgba(201,168,76,0.12)' }
-  if (diff <= 7)   return { status: 'vence_em_breve',label: `Vence em ${diff}d`,   dias: diff, cor: '#C9A84C', bgCor: 'rgba(201,168,76,0.1)'  }
-  if (diff <= 30)  return { status: 'a_vencer',      label: `Vence em ${diff}d`,   dias: diff, cor: '#9B9690', bgCor: 'rgba(155,150,144,0.08)' }
-  if (diff > 30)   return { status: 'ok',            label: `Vence em ${diff}d`,   dias: diff, cor: '#5CB88A', bgCor: 'rgba(92,184,138,0.08)'  }
+  if (diff === 0)  return { status: 'vence_hoje',    label: 'Vence hoje',          dias: 0,    cor: '#DC2626', bgCor: 'rgba(220,38,38,0.12)' }
+  if (diff === 1)  return { status: 'vence_amanha',  label: 'Vence amanhã',        dias: 1,    cor: '#1D4ED8', bgCor: 'rgba(29,78,216,0.12)' }
+  if (diff <= 7)   return { status: 'vence_em_breve',label: `Vence em ${diff}d`,   dias: diff, cor: '#1D4ED8', bgCor: 'rgba(29,78,216,0.1)'  }
+  if (diff <= 30)  return { status: 'a_vencer',      label: `Vence em ${diff}d`,   dias: diff, cor: '#64748B', bgCor: 'rgba(100,116,139,0.08)' }
+  if (diff > 30)   return { status: 'ok',            label: `Vence em ${diff}d`,   dias: diff, cor: '#15803D', bgCor: 'rgba(21,128,61,0.08)'  }
 
   const atraso = Math.abs(diff)
-  if (atraso === 0) return { status: 'venceu_hoje',   label: 'Venceu hoje',         dias: diff, cor: '#E05C5C', bgCor: 'rgba(224,92,92,0.12)' }
-  if (atraso <= 3)  return { status: 'atrasado_leve', label: `Venceu há ${atraso}d`,dias: diff, cor: '#E05C5C', bgCor: 'rgba(224,92,92,0.1)'  }
-  if (atraso <= 15) return { status: 'atrasado',      label: `Atrasado ${atraso}d`, dias: diff, cor: '#E05C5C', bgCor: 'rgba(224,92,92,0.12)' }
-  return              { status: 'atrasado_grave', label: `Atrasado ${atraso}d`, dias: diff, cor: '#E05C5C', bgCor: 'rgba(224,92,92,0.16)' }
+  if (atraso === 0) return { status: 'venceu_hoje',   label: 'Venceu hoje',         dias: diff, cor: '#DC2626', bgCor: 'rgba(220,38,38,0.12)' }
+  if (atraso <= 3)  return { status: 'atrasado_leve', label: `Venceu há ${atraso}d`,dias: diff, cor: '#DC2626', bgCor: 'rgba(220,38,38,0.1)'  }
+  if (atraso <= 15) return { status: 'atrasado',      label: `Atrasado ${atraso}d`, dias: diff, cor: '#DC2626', bgCor: 'rgba(220,38,38,0.12)' }
+  return              { status: 'atrasado_grave', label: `Atrasado ${atraso}d`, dias: diff, cor: '#DC2626', bgCor: 'rgba(220,38,38,0.16)' }
 }
 
 /** Calcula se um contrato de locação precisa de reajuste (aniversário nos próximos 30 dias) */

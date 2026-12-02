@@ -21,13 +21,13 @@ export interface Vistoria {
 }
 
 const TIPO_MAP = {
-  entrada: { label: 'Entrada', cor: '#5CB88A', bg: 'rgba(92,184,138,0.12)' },
-  saida:   { label: 'Saída',   cor: '#E05C5C', bg: 'rgba(224,92,92,0.12)' },
+  entrada: { label: 'Entrada', cor: '#15803D', bg: 'rgba(21,128,61,0.12)' },
+  saida:   { label: 'Saída',   cor: '#DC2626', bg: 'rgba(220,38,38,0.12)' },
 }
 
 const STATUS_MAP = {
-  em_preenchimento: { label: 'Em Preenchimento', cor: '#C9A84C', bg: 'rgba(201,168,76,0.12)' },
-  finalizada:       { label: 'Finalizada',        cor: '#5CB88A', bg: 'rgba(92,184,138,0.12)' },
+  em_preenchimento: { label: 'Em Preenchimento', cor: '#1D4ED8', bg: 'rgba(29,78,216,0.12)' },
+  finalizada:       { label: 'Finalizada',        cor: '#15803D', bg: 'rgba(21,128,61,0.12)' },
 }
 
 interface Props {
@@ -35,12 +35,12 @@ interface Props {
 }
 
 const INP: React.CSSProperties = {
-  background: '#181819',
-  border: '1px solid #2E2E30',
-  borderRadius: 2,
+  background: '#FFFFFF',
+  border: '1px solid #E2E8F0',
+  borderRadius: 8,
   padding: '8px 12px',
   fontSize: 13,
-  color: '#F0EDE6',
+  color: '#0F172A',
   outline: 'none',
 }
 
@@ -105,11 +105,11 @@ export default function ERPVistorias({ contratos }: Props) {
       <ToastContainer toasts={toasts} onRemover={removerToast} />
 
       {/* Criar nova vistoria */}
-      <div style={{ background: '#181819', border: '1px solid rgba(201,168,76,0.15)', borderRadius: 2, padding: '16px', marginBottom: 20 }}>
-        <p style={{ fontSize: 11, color: '#C9A84C', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 14 }}>Nova Vistoria</p>
+      <div style={{ background: '#FFFFFF', border: '1px solid rgba(29,78,216,0.15)', borderRadius: 8, padding: '16px', marginBottom: 20 }}>
+        <p style={{ fontSize: 11, color: '#1D4ED8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 14 }}>Nova Vistoria</p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
           <div style={{ flex: '2 1 200px' }}>
-            <label style={{ display: 'block', fontSize: 11, color: '#9B9690', marginBottom: 5 }}>CONTRATO</label>
+            <label style={{ display: 'block', fontSize: 11, color: '#64748B', marginBottom: 5 }}>CONTRATO</label>
             <select value={formCriar.contratoId} onChange={(e) => setFormCriar((p) => ({ ...p, contratoId: e.target.value }))} style={INP}>
               <option value="">— Selecionar —</option>
               {contratoLocacao.map((c) => (
@@ -120,20 +120,20 @@ export default function ERPVistorias({ contratos }: Props) {
             </select>
           </div>
           <div style={{ flex: '1 1 120px' }}>
-            <label style={{ display: 'block', fontSize: 11, color: '#9B9690', marginBottom: 5 }}>TIPO</label>
+            <label style={{ display: 'block', fontSize: 11, color: '#64748B', marginBottom: 5 }}>TIPO</label>
             <select value={formCriar.tipo} onChange={(e) => setFormCriar((p) => ({ ...p, tipo: e.target.value }))} style={INP}>
               <option value="entrada">Entrada</option>
               <option value="saida">Saída</option>
             </select>
           </div>
           <div style={{ flex: '1 1 140px' }}>
-            <label style={{ display: 'block', fontSize: 11, color: '#9B9690', marginBottom: 5 }}>DATA DA VISTORIA</label>
+            <label style={{ display: 'block', fontSize: 11, color: '#64748B', marginBottom: 5 }}>DATA DA VISTORIA</label>
             <input type="date" value={formCriar.data} onChange={(e) => setFormCriar((p) => ({ ...p, data: e.target.value }))} style={INP} />
           </div>
           <button
             onClick={criarVistoria}
             disabled={criando}
-            style={{ background: '#C9A84C', color: '#0E0E0F', border: 'none', borderRadius: 2, padding: '9px 18px', fontSize: 13, fontWeight: 600, cursor: criando ? 'default' : 'pointer', whiteSpace: 'nowrap' }}
+            style={{ background: '#1D4ED8', color: '#FFFFFF', border: 'none', borderRadius: 8, padding: '9px 18px', fontSize: 13, fontWeight: 600, cursor: criando ? 'default' : 'pointer', whiteSpace: 'nowrap' }}
           >
             {criando ? 'Criando...' : '+ Criar Vistoria'}
           </button>
@@ -157,13 +157,13 @@ export default function ERPVistorias({ contratos }: Props) {
 
       {/* Lista */}
       {carregando ? (
-        <p style={{ color: '#9B9690', fontSize: 13 }}>Carregando...</p>
+        <p style={{ color: '#64748B', fontSize: 13 }}>Carregando...</p>
       ) : filtradas.length === 0 ? (
-        <div style={{ background: '#181819', border: '1px solid rgba(201,168,76,0.1)', borderRadius: 2, padding: '50px 20px', textAlign: 'center' }}>
-          <p style={{ color: '#9B9690', fontSize: 14 }}>Nenhuma vistoria registrada. Crie a primeira acima.</p>
+        <div style={{ background: '#FFFFFF', border: '1px solid rgba(29,78,216,0.1)', borderRadius: 8, padding: '50px 20px', textAlign: 'center' }}>
+          <p style={{ color: '#64748B', fontSize: 14 }}>Nenhuma vistoria registrada. Crie a primeira acima.</p>
         </div>
       ) : (
-        <div style={{ background: '#181819', border: '1px solid rgba(201,168,76,0.1)', borderRadius: 2, overflow: 'hidden' }}>
+        <div style={{ background: '#FFFFFF', border: '1px solid rgba(29,78,216,0.1)', borderRadius: 8, overflow: 'hidden' }}>
           {filtradas.map((v, i) => {
             const tm = TIPO_MAP[v.tipo]
             const sm = STATUS_MAP[v.status]
@@ -176,7 +176,7 @@ export default function ERPVistorias({ contratos }: Props) {
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   padding: '12px 16px',
-                  borderBottom: i < filtradas.length - 1 ? '1px solid #232324' : 'none',
+                  borderBottom: i < filtradas.length - 1 ? '1px solid #E2E8F0' : 'none',
                   cursor: 'pointer',
                   gap: 12,
                   borderLeft: `3px solid ${tm.cor}`,
@@ -184,24 +184,24 @@ export default function ERPVistorias({ contratos }: Props) {
               >
                 <div>
                   <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginBottom: 4 }}>
-                    <span style={{ fontSize: 10, padding: '2px 8px', borderRadius: 2, fontWeight: 700, background: tm.bg, color: tm.cor }}>
+                    <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 8, fontWeight: 700, background: tm.bg, color: tm.cor }}>
                       {tm.label}
                     </span>
-                    <span style={{ fontSize: 10, padding: '2px 8px', borderRadius: 2, background: sm.bg, color: sm.cor }}>{sm.label}</span>
-                    <span style={{ fontSize: 13, fontWeight: 600, color: '#F0EDE6' }}>{v.contrato?.cliente_nome}</span>
-                    {v.contrato?.imovel && <span style={{ fontSize: 12, color: '#9B9690' }}>{v.contrato.imovel.titulo} — {v.contrato.imovel.cidade}</span>}
+                    <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 8, background: sm.bg, color: sm.cor }}>{sm.label}</span>
+                    <span style={{ fontSize: 13, fontWeight: 600, color: '#0F172A' }}>{v.contrato?.cliente_nome}</span>
+                    {v.contrato?.imovel && <span style={{ fontSize: 12, color: '#64748B' }}>{v.contrato.imovel.titulo} — {v.contrato.imovel.cidade}</span>}
                   </div>
                   <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                     {v.data_vistoria && (
-                      <span style={{ fontSize: 12, color: '#9B9690' }}>
+                      <span style={{ fontSize: 12, color: '#64748B' }}>
                         {new Date(v.data_vistoria + 'T00:00:00').toLocaleDateString('pt-BR')}
                       </span>
                     )}
-                    <span style={{ fontSize: 12, color: '#9B9690' }}>
+                    <span style={{ fontSize: 12, color: '#64748B' }}>
                       Criada em {new Date(v.created_at).toLocaleDateString('pt-BR')}
                     </span>
                     {v.assinado_por_corretor_em && (
-                      <span style={{ fontSize: 12, color: '#5CB88A' }}>✓ Assinado</span>
+                      <span style={{ fontSize: 12, color: '#15803D' }}>✓ Assinado</span>
                     )}
                   </div>
                 </div>
@@ -209,12 +209,12 @@ export default function ERPVistorias({ contratos }: Props) {
                   {v.status === 'finalizada' && (
                     <button
                       onClick={(e) => { e.stopPropagation(); window.open(`/imprimir/vistoria/${v.id}`, '_blank') }}
-                      style={{ background: 'rgba(96,165,250,0.08)', border: '1px solid rgba(96,165,250,0.2)', borderRadius: 2, padding: '5px 10px', fontSize: 11, color: '#60a5fa', cursor: 'pointer' }}
+                      style={{ background: 'rgba(3,105,161,0.08)', border: '1px solid rgba(3,105,161,0.2)', borderRadius: 8, padding: '5px 10px', fontSize: 11, color: '#0369A1', cursor: 'pointer' }}
                     >
                       🖨
                     </button>
                   )}
-                  <span style={{ color: '#C9A84C', fontSize: 13 }}>Abrir →</span>
+                  <span style={{ color: '#1D4ED8', fontSize: 13 }}>Abrir →</span>
                 </div>
               </div>
             )
