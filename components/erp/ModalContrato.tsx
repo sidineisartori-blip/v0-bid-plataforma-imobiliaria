@@ -1,4 +1,5 @@
 'use client'
+import CampoReais from '@/components/bid/CampoReais'
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -226,10 +227,10 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
             <Field label={tipo === 'locacao' ? 'Valor Total (R$) *' : 'Valor de Venda (R$) *'}>
-              <input type="number" value={valorContrato} onChange={(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setValorContrato(e.target.value)} style={INPUT} placeholder="0,00" />
+              <CampoReais value={valorContrato} onChange={setValorContrato} style={INPUT} />
             </Field>
             <Field label="Comissão (R$)">
-              <input type="number" value={valorComissao} onChange={(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setValorComissao(e.target.value)} style={INPUT} placeholder="0,00" />
+              <CampoReais value={valorComissao} onChange={setValorComissao} style={INPUT} />
             </Field>
             <Field label="Comissão (%)">
               <input type="number" value={percComissao} onChange={(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setPercComissao(e.target.value)} style={INPUT} placeholder="6" />
@@ -270,7 +271,7 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 12 }}>
               <Field label="Aluguel (R$/mês)">
-                <input type="number" value={valorAluguel} onChange={(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setValorAluguel(e.target.value)} style={INPUT} placeholder="0,00" />
+                <CampoReais value={valorAluguel} onChange={setValorAluguel} style={INPUT} />
               </Field>
               <Field label="Dia Vencimento">
                 <input type="number" min="1" max="31" value={diaVencimento} onChange={(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setDiaVencimento(e.target.value)} style={INPUT} placeholder="5" />
