@@ -4,10 +4,10 @@
 - Arquivos numerados: `0002_organizacoes.sql`, `0003_org_id.sql`, ... Um arquivo por mudança.
 - Toda migração é **aditiva** e acompanha um arquivo de reversão `NNNN_..._reverter.sql`.
 - Cabeçalho obrigatório: objetivo, data em que foi aplicada e por quem autorizada.
-- `0001_baseline.sql` (esquema antes da Fase 1): **pendente** — gerado do catálogo em 2026-12-02,
-  mas sem forma segura de exportar o arquivo inteiro pelo navegador. Opções: Supabase CLI
-  (`supabase db dump --schema public`, exige a senha do banco) ou download autorizado do resultado.
-  Os SQLs avulsos na raiz do repositório (`prd-*.sql`, `seguranca-*.sql`, ...) documentam o histórico até aqui.
+- `0001_baseline.sql`: esquema `public` antes da Fase 1 (43 tabelas, 55 políticas, 12 funções, 7 gatilhos, 65 índices), exportado em 2026-12-02 pelo **MCP do Supabase** (`.mcp.json` na pasta do projeto, OAuth, restrito ao projeto). Documental: não reexecutar. Os SQLs avulsos na raiz documentam o histórico até aqui.
+
+## Tipos — `shared/supabase/database.types.ts`
+Gerados pelo MCP (`generate_typescript_types`). Regenerar a cada migração que mude o esquema; não editar à mão.
 
 ## Testes de banco — `supabase/tests/`
 - Scripts SQL que rodam **no próprio banco, dentro de `begin ... rollback`**: aplicam a migração,
