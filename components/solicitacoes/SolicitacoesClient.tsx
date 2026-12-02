@@ -81,7 +81,7 @@ function BadgeAtendimento({ sol }: { sol: Solicitacao }) {
 function BadgeImoveis({ qtd }: { qtd: number | undefined }) {
   const n = qtd ?? 0
   return (
-    <span title={`${n} imóvel(is) enviado(s)`} style={{ fontSize: '11px', padding: '2px 7px', borderRadius: '8px', backgroundColor: n > 0 ? 'rgba(3,105,161,0.15)' : 'rgba(15,23,42,0.5)', color: n > 0 ? '#0369A1' : '#64748B', whiteSpace: 'nowrap' }}>
+    <span title={`${n} imóvel(is) enviado(s)`} style={{ fontSize: '11px', padding: '2px 7px', borderRadius: '8px', backgroundColor: n > 0 ? 'rgba(3,105,161,0.15)' : '#EEF2F6', color: n > 0 ? '#0369A1' : '#64748B', whiteSpace: 'nowrap' }}>
       🏠 {n}
     </span>
   )
@@ -308,6 +308,10 @@ export default function SolicitacoesClient({ solicitacoes, cidades, corretorId }
       )}
 
       <div style={{ padding: '32px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <header>
+          <h1 style={{ fontSize: 28, fontWeight: 700, color: '#0F172A', letterSpacing: '-0.015em', lineHeight: 1.2 }}>Solicitações</h1>
+          <p style={{ fontSize: 14, color: '#64748B', marginTop: 4 }}>O que cada cliente procura. O BID cruza estes pedidos com os imóveis da rede.</p>
+        </header>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
           {/* Filtros */}
