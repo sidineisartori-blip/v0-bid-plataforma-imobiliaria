@@ -45,47 +45,28 @@ export default function CRMTabs({ negociacoes, leads, corretorId }: Props) {
 
   return (
     <div>
-      {/* Tab bar */}
-      <div style={{
-        display: 'flex', gap: 0, borderBottom: '1px solid #E2E8F0',
-        padding: '0 32px', background: 'var(--color-dark-2)',
-      }}>
-        {TABS.map((tab) => {
-          const count = tab.key === 'negociacoes' ? negociacoes.length : leads.length
-          const ativo = aba === tab.key
-          return (
-            <button
-              key={tab.key}
-              onClick={() => setAba(tab.key)}
-              style={{
-                background: 'none',
-                border: 'none',
-                borderBottom: ativo ? '2px solid #1D4ED8' : '2px solid transparent',
-                padding: '14px 20px',
-                fontSize: 13,
-                fontWeight: ativo ? 600 : 400,
-                color: ativo ? '#1D4ED8' : '#64748B',
-                cursor: 'pointer',
-                display: 'flex',
-                gap: 7,
-                alignItems: 'center',
-                transition: 'color 0.15s',
-              }}
-            >
-              {tab.label}
-              {count > 0 && (
-                <span style={{
-                  fontSize: 11, background: ativo ? 'rgba(29,78,216,0.15)' : '#F8FAFC',
-                  color: ativo ? '#1D4ED8' : '#64748B',
-                  borderRadius: 9999, padding: '1px 6px', fontWeight: 600,
-                }}>
-                  {count}
-                </span>
-              )}
-            </button>
-          )
-        })}
-      </div>
+      <header className="border-b border-[var(--bid-border)] bg-[var(--bid-surface)] px-4 pt-6 sm:px-6 lg:px-8">
+        <h1 className="text-[24px] font-bold tracking-tight text-[var(--bid-text)] sm:text-[28px]">CRM</h1>
+        <p className="mt-1 text-[14px] text-[var(--bid-muted)]">Acompanhe cada negócio do match ao fechamento e organize seus leads.</p>
+        <div role="tablist" aria-label="Seções do CRM" className="mt-4 flex gap-1">
+          {TABS.map((tab) => {
+            const count = tab.key === 'negociacoes' ? negociacoes.length : leads.length
+            const ativo = aba === tab.key
+            return (
+              <button
+                key={tab.key}
+                role="tab"
+                aria-selected={ativo}
+                onClick={() => setAba(tab.key)}
+                className={`-mb-px inline-flex min-h-[44px] items-center gap-2 border-b-2 px-4 text-[14px] transition-colors ${ativo ? 'border-[var(--bid-primary)] font-semibold text-[var(--bid-primary)]' : 'border-transparent font-medium text-[var(--bid-muted)] hover:text-[var(--bid-text)]'}`}
+              >
+                {tab.label}
+                <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${ativo ? 'bg-[var(--bid-primary-soft)] text-[var(--bid-primary)]' : 'bg-[var(--bid-surface-3)] text-[var(--bid-muted)]'}`}>{count}</span>
+              </button>
+            )
+          })}
+        </div>
+      </header>
 
       {/* Content */}
       {aba === 'negociacoes' && (

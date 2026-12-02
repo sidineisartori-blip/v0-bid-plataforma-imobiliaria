@@ -1,15 +1,15 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+import { Plus, Search, AlertTriangle, Users, Home, Clock } from 'lucide-react'
 import ModalCard from './ModalCard'
-import { ETAPAS, ETAPA_DICA, ETAPA_FINAL, normalizarEtapa, type Etapa } from '@/lib/kanban'
 import ModalAddCard from './ModalAddCard'
+import { ETAPAS, ETAPA_DICA, ETAPA_FINAL, normalizarEtapa, type Etapa } from '@/lib/kanban'
+import { formatCurrency } from '@/lib/format'
 import { ToastContainer, useToastSimples } from '@/components/ui/ToastSimples'
-
-const COLUNAS = ETAPAS
-const COLUNA_DICA = ETAPA_DICA
+import { Botao, Badge, Alerta, EstadoVazio, Card } from '@/components/bid/ui'
+import { cn } from '@/lib/utils'
 
 interface Negociacao {
   id: string
@@ -38,6 +38,10 @@ interface CRMClientProps {
   corretorId: string
 }
 
+const COR_ETAPA: Record<Etapa, string> = {
+  Match: '#7C3AED', Contato: '#0369A1', Visita: '#1D4ED8', Proposta: '#B45309', Fechamento: '#15803D',
+}
+
 function getCardTitulo(card: Negociacao) {
   return (
     card.parceria?.match?.imovel?.titulo ||
@@ -48,52 +52,55 @@ function getCardTitulo(card: Negociacao) {
 }
 
 function getCardDetalhe(card: Negociacao) {
-  return (
-    (card.parceria?.match?.imovel?.bairro
-      ? `${card.parceria.match.imovel.bairro}, ${card.parceria.match.imovel.cidade}`
-      : card.parceria?.match?.solicitacao?.cidade) ||
-    card.detalhe ||
-    ''
-  )
+  const im = card.parceria?.match?.imovel
+  return (im?.bairro ? `${im.bairro}, ${im.cidade}` : card.parceria?.match?.solicitacao?.cidade) || card.detalhe || ''
 }
 
-function isInterno(card: Negociacao) {
-  return card.parceria?.match?.tipo === 'interno'
-}
-
-function diasSemAtualizar(card: Negociacao) {
-  return Math.floor((Date.now() - new Date(card.updated_at).getTime()) / 86400000)
-}
-
-function isParado(card: Negociacao) {
-  return diasSemAtualizar(card) >= 15 && normalizarEtapa(card.coluna) !== ETAPA_FINAL
-}
+const diasSemAtualizar = (card: Negociacao) => Math.floor((Date.now() - new Date(card.updated_at).getTime()) / 86400000)
+const isParado = (card: Negociacao) => diasSemAtualizar(card) >= 15 && normalizarEtapa(card.coluna) !== ETAPA_FINAL
 
 export default function CRMClient({ negociacoes, corretorId }: CRMClientProps) {
   const router = useRouter()
-  const supabase = createClient()
   const [toasts, addToast, removerToast] = useToastSimples()
 
   const [cardSelecionado, setCardSelecionado] = useState<Negociacao | null>(null)
   const [showAddCard, setShowAddCard] = useState(false)
   const [dragSobre, setDragSobre] = useState<string | null>(null)
-  // Estado local: o card muda de coluna na hora, sem depender do refresh
-  // do servidor (que as vezes devolvia a pagina em cache)
+  const [busca, setBusca] = useState('')
+  const [soParados, setSoParados] = useState(false)
+  const [movendo, setMovendo] = useState<string | null>(null)
+
+  // Estado local: o card muda de coluna na hora, sem esperar o servidor
   const [lista, setLista] = useState<Negociacao[]>(negociacoes)
   useEffect(() => { setLista(negociacoes) }, [negociacoes])
   const moverLocal = (id: string, coluna: string) =>
     setLista((l) => l.map((n) => (n.id === id ? { ...n, coluna, updated_at: new Date().toISOString() } : n)))
 
-  const cardosParados = lista.filter(isParado)
+  const parados = lista.filter(isParado)
 
-  async function handleDragDrop(cardId: string, novaColuna: Etapa) {
-    const card = negociacoes.find((n) => n.id === cardId)
-    if (!card || normalizarEtapa(card.coluna) === novaColuna) return
+  const visiveis = useMemo(() => {
+    const q = busca.trim().toLowerCase()
+    return lista.filter((n) => {
+      if (soParados && !isParado(n)) return false
+      if (!q) return true
+      const alvo = [getCardTitulo(n), getCardDetalhe(n), n.parceria?.match?.solicitacao?.cliente_nome].join(' ').toLowerCase()
+      return alvo.includes(q)
+    })
+  }, [lista, busca, soParados])
 
-    moverLocal(cardId, novaColuna)
+  async function mover(cardId: string, novaColuna: Etapa) {
+    // Usa o estado atual (nao a prop), senao mover de volta um card ja movido era ignorado
+    const card = lista.find((n) => n.id === cardId)
     setDragSobre(null)
+    if (!card || normalizarEtapa(card.coluna) === novaColuna) return
+    if (novaColuna === ETAPA_FINAL && !window.confirm(
+      `Mover "${getCardTitulo(card)}" para Fechamento?\n\nO imóvel será inativado e os clientes receberão o pedido de avaliação.`
+    )) return
 
-    // Servidor move a negociacao dos dois corretores e, em Fechamento,
+    const anterior = card.coluna
+    moverLocal(cardId, novaColuna)
+    setMovendo(cardId)
+    // O servidor move a negociacao dos dois corretores e, em Fechamento,
     // inativa o imovel (PRD 7.1 / 9.2)
     const res = await fetch(`/api/negociacoes/${cardId}/mover`, {
       method: 'POST',
@@ -101,212 +108,162 @@ export default function CRMClient({ negociacoes, corretorId }: CRMClientProps) {
       body: JSON.stringify({ etapa: novaColuna }),
     })
     const j = await res.json().catch(() => ({}))
+    setMovendo(null)
 
     if (!res.ok) {
-      moverLocal(cardId, card.coluna)
-      addToast('erro', 'Erro ao mover card', j.error || 'Tente novamente')
+      moverLocal(cardId, anterior)
+      addToast('erro', 'Não foi possível mover', j.error || 'Tente novamente')
     } else {
       const titulo = getCardTitulo(card)
-      const extra = j.imovelInativado ? ' · imóvel inativado' : ''
-      addToast('sucesso', `Movido para ${novaColuna}${extra}`, titulo.length > 40 ? titulo.slice(0, 40) + '…' : titulo)
+      addToast('sucesso', `Movido para ${novaColuna}${j.imovelInativado ? ' · imóvel inativado' : ''}`, titulo.length > 40 ? titulo.slice(0, 40) + '…' : titulo)
     }
     router.refresh()
   }
 
+  const fechados = lista.filter((c) => normalizarEtapa(c.coluna) === ETAPA_FINAL).length
+  const valorFunil = lista
+    .filter((c) => normalizarEtapa(c.coluna) !== ETAPA_FINAL)
+    .reduce((s, c) => s + (c.parceria?.match?.imovel?.valor || 0), 0)
+
   return (
-    <div className="p-8 flex flex-col gap-6" style={{ color: 'var(--color-text)' }}>
+    <div className="flex flex-col gap-4 px-4 pb-8 pt-4 sm:px-6 lg:px-8">
       <ToastContainer toasts={toasts} onRemover={removerToast} />
 
-      {/* Alertas */}
-      {cardosParados.length > 0 && (
-        <div
-          className="rounded-sm border px-4 py-3 text-sm flex items-center justify-between"
-          style={{ backgroundColor: 'rgba(29,78,216,0.07)', borderColor: 'rgba(29,78,216,0.25)', color: 'var(--color-gold)' }}
-        >
-          <span>⚠ {cardosParados.length} negociação(ões) sem atualização há mais de 15 dias.</span>
-          <span style={{ fontSize: 11, color: '#64748B' }}>Clique no card para atualizar</span>
+      {/* Barra de ferramentas */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative min-w-[220px] flex-1 sm:max-w-sm">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--bid-muted)]" aria-hidden />
+          <input
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Buscar imóvel, cliente ou bairro"
+            aria-label="Buscar negociações"
+            className="h-[42px] w-full rounded-lg border border-[var(--bid-border-strong)] bg-[var(--bid-surface)] pl-9 pr-3 text-[14px] outline-none focus:border-[var(--bid-primary)]"
+          />
         </div>
-      )}
-
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="font-serif text-2xl font-bold" style={{ color: 'var(--color-text)' }}>
-            CRM Kanban
-          </h1>
-          <p className="text-sm mt-0.5" style={{ color: 'var(--color-muted)' }}>
-            {negociacoes.length} negociação(ões) ·{' '}
-            {lista.filter(c => normalizarEtapa(c.coluna) === ETAPA_FINAL).length} concluídas
+        {parados.length > 0 && (
+          <button
+            onClick={() => setSoParados((v) => !v)}
+            aria-pressed={soParados}
+            className={cn('inline-flex h-[42px] items-center gap-2 rounded-lg px-3 text-[13px] font-semibold ring-1 ring-inset transition-colors',
+              soParados ? 'bg-[var(--bid-warning)] text-white ring-transparent' : 'bg-[var(--bid-warning-soft)] text-[var(--bid-warning)] ring-[rgba(180,83,9,.3)]')}
+          >
+            <AlertTriangle className="h-4 w-4" /> {parados.length} parada(s)
+          </button>
+        )}
+        <div className="ml-auto flex items-center gap-3">
+          <p className="hidden text-[13px] text-[var(--bid-muted)] md:block">
+            <strong className="text-[var(--bid-text)]">{lista.length}</strong> negociações · <strong className="text-[var(--bid-text)]">{fechados}</strong> fechadas
+            {valorFunil > 0 && <> · <strong className="text-[var(--bid-text)]">{formatCurrency(valorFunil)}</strong> em andamento</>}
           </p>
+          <Botao onClick={() => setShowAddCard(true)}><Plus className="h-4 w-4" /> Novo card</Botao>
         </div>
-        <button
-          onClick={() => setShowAddCard(true)}
-          className="text-sm px-4 py-2 rounded-sm font-medium"
-          style={{ backgroundColor: 'var(--color-gold)', color: 'var(--color-dark)' }}
-        >
-          + Novo Card
-        </button>
       </div>
 
-      {/* Empty state global */}
-      {negociacoes.length === 0 && (
-        <div style={{
-          background: '#FFFFFF', border: '1px solid rgba(29,78,216,0.1)',
-          borderRadius: 8, padding: '60px 20px', textAlign: 'center',
-        }}>
-          <p style={{ fontSize: 16, color: '#64748B', marginBottom: 12 }}>
-            Nenhuma negociação ativa ainda.
-          </p>
-          <p style={{ fontSize: 13, color: '#64748B', marginBottom: 20 }}>
-            Aceite um match ou proponha uma parceria para criar seu primeiro card.
-          </p>
-          <button
-            onClick={() => setShowAddCard(true)}
-            style={{ background: '#1D4ED8', color: '#FFFFFF', border: 'none', borderRadius: 8, padding: '10px 20px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
-          >
-            + Criar card manual
-          </button>
-        </div>
+      {soParados && (
+        <Alerta tom="aviso">Mostrando só negociações sem atualização há 15 dias ou mais. Abra o card e registre o andamento.</Alerta>
       )}
 
-      {/* Board */}
-      {negociacoes.length > 0 && (
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(6, 172px)',
-          gap: '7px',
-          overflowX: 'auto',
-          paddingBottom: '8px',
-          minWidth: '1100px',
-        }}>
-          {COLUNAS.map((coluna) => {
-            const cards = lista.filter((n: Negociacao) => normalizarEtapa(n.coluna) === coluna)
-            const isDragTarget = dragSobre === coluna
-            return (
-              <div
-                key={coluna}
-                className="rounded-sm flex flex-col"
-                style={{
-                  backgroundColor: isDragTarget ? 'rgba(29,78,216,0.06)' : 'var(--color-dark-3)',
-                  border: isDragTarget ? '1px solid rgba(29,78,216,0.3)' : '1px solid transparent',
-                  padding: '9px',
-                  minHeight: '300px',
-                  transition: 'background 0.15s, border 0.15s',
-                }}
-                onDragOver={(e: React.DragEvent<HTMLDivElement>) => { e.preventDefault(); setDragSobre(coluna) }}
-                onDragLeave={() => setDragSobre(null)}
-                onDrop={(e: React.DragEvent<HTMLDivElement>) => {
-                  const cardId = e.dataTransfer.getData('cardId')
-                  if (cardId) handleDragDrop(cardId, coluna)
-                }}
-              >
-                {/* Coluna Header */}
-                <div className="flex items-center justify-between mb-1 px-1">
-                  <p className="text-[9px] uppercase tracking-widest font-semibold" style={{ color: 'var(--color-gold)' }}>
-                    {coluna}
-                  </p>
-                  <span className="text-[9px] font-mono" style={{ color: 'var(--color-muted)' }}>
-                    ({cards.length})
-                  </span>
-                </div>
-                {/* Dica da coluna */}
-                <p style={{ fontSize: 11, color: '#64748B', marginBottom: 8, paddingLeft: 4, lineHeight: 1.3 }}>
-                  {COLUNA_DICA[coluna]}
-                </p>
-
-                {/* Cards */}
-                <div className="flex flex-col gap-2 flex-1">
-                  {cards.length === 0 && (
-                    <div style={{
-                      border: '1px dashed rgba(29,78,216,0.1)',
-                      borderRadius: 8,
-                      padding: '16px 8px',
-                      textAlign: 'center',
-                      fontSize: 11,
-                      color: '#64748B',
-                    }}>
-                      Arraste um card aqui
+      {lista.length === 0 ? (
+        <Card>
+          <EstadoVazio
+            icone={<Users className="h-6 w-6" />}
+            titulo="Nenhuma negociação ainda"
+            descricao="Aceite um match ou proponha uma parceria e o negócio aparece aqui. Você também pode criar um card manual."
+            acao={<Botao onClick={() => setShowAddCard(true)}><Plus className="h-4 w-4" /> Criar card manual</Botao>}
+          />
+        </Card>
+      ) : (
+        /* Quadro: rola na horizontal em telas menores; cada coluna tem largura legivel */
+        <div className="-mx-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+          <div className="grid min-w-max grid-flow-col auto-cols-[minmax(272px,1fr)] gap-3" data-grade-fixa>
+            {ETAPAS.map((etapa) => {
+              const cards = visiveis.filter((n) => normalizarEtapa(n.coluna) === etapa)
+              const alvo = dragSobre === etapa
+              const soma = cards.reduce((s, c) => s + (c.parceria?.match?.imovel?.valor || 0), 0)
+              return (
+                <section
+                  key={etapa}
+                  aria-label={`Etapa ${etapa}`}
+                  className={cn('flex min-h-[420px] flex-col rounded-xl border bg-[var(--bid-surface-2)] transition-colors',
+                    alvo ? 'border-[var(--bid-primary)] bg-[var(--bid-primary-soft)]' : 'border-[var(--bid-border)]')}
+                  onDragOver={(e) => { e.preventDefault(); setDragSobre(etapa) }}
+                  onDragLeave={() => setDragSobre(null)}
+                  onDrop={(e) => { const id = e.dataTransfer.getData('cardId'); if (id) mover(id, etapa) }}
+                >
+                  <header className="border-b border-[var(--bid-border)] px-3 py-3">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 rounded-full" style={{ background: COR_ETAPA[etapa] }} aria-hidden />
+                      <h3 className="text-[14px] font-semibold text-[var(--bid-text)]">{etapa}</h3>
+                      <span className="rounded-full bg-[var(--bid-surface-3)] px-2 py-0.5 text-[12px] font-semibold tabular-nums text-[var(--bid-text-2)]">{cards.length}</span>
+                      {soma > 0 && <span className="ml-auto text-[12px] tabular-nums text-[var(--bid-muted)]">{formatCurrency(soma)}</span>}
                     </div>
-                  )}
-                  {cards.map((card: Negociacao) => {
-                    const titulo = getCardTitulo(card)
-                    const detalhe = getCardDetalhe(card)
-                    const parado = isParado(card)
-                    const interno = isInterno(card)
-                    const dias = diasSemAtualizar(card)
+                    <p className="mt-1 text-[12px] leading-snug text-[var(--bid-muted)]">{ETAPA_DICA[etapa]}</p>
+                  </header>
 
-                    const borderColor = parado
-                      ? 'var(--color-red)'
-                      : interno
-                      ? 'var(--color-blue)'
-                      : 'var(--color-gold)'
-
-                    return (
-                      <div
-                        key={card.id}
-                        draggable
-                        onDragStart={(e: React.DragEvent<HTMLDivElement>) => e.dataTransfer.setData('cardId', card.id)}
-                        onClick={() => setCardSelecionado(card)}
-                        className="rounded-sm cursor-pointer transition-all"
-                        style={{
-                          backgroundColor: 'var(--color-dark-4)',
-                          borderLeft: `2px solid ${borderColor}`,
-                          padding: '8px 10px',
-                        }}
-                      >
-                        <p className="text-[11px] font-semibold leading-tight" style={{ color: 'var(--color-text)' }}>
-                          {titulo}
-                        </p>
-                        {detalhe && (
-                          <p className="text-[10px] mt-0.5 truncate" style={{ color: 'var(--color-muted)' }}>
-                            {detalhe}
-                          </p>
-                        )}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 4, flexWrap: 'wrap' }}>
-                          {card.parceria?.match?.tipo && (
-                            <span
-                              className="inline-block text-[9px] uppercase tracking-wide px-1 py-0.5 rounded-sm"
-                              style={{
-                                color: interno ? 'var(--color-blue)' : 'var(--color-gold)',
-                                backgroundColor: interno ? 'rgba(3,105,161,0.12)' : 'rgba(29,78,216,0.12)',
-                              }}
+                  <div className="flex flex-1 flex-col gap-2 p-2">
+                    {cards.length === 0 && (
+                      <p className="rounded-lg border border-dashed border-[var(--bid-border-strong)] px-3 py-6 text-center text-[12px] text-[var(--bid-muted)]">
+                        Arraste um card para cá
+                      </p>
+                    )}
+                    {cards.map((card) => {
+                      const titulo = getCardTitulo(card)
+                      const detalhe = getCardDetalhe(card)
+                      const parado = isParado(card)
+                      const dias = diasSemAtualizar(card)
+                      const m = card.parceria?.match
+                      return (
+                        <article
+                          key={card.id}
+                          draggable
+                          onDragStart={(e) => e.dataTransfer.setData('cardId', card.id)}
+                          className={cn('group rounded-lg border bg-[var(--bid-surface)] shadow-[var(--bid-shadow-sm)] transition-shadow hover:shadow-[var(--bid-shadow-md)]',
+                            parado ? 'border-[rgba(180,83,9,.45)]' : 'border-[var(--bid-border)]', movendo === card.id && 'opacity-60')}
+                        >
+                          <button onClick={() => setCardSelecionado(card)} className="block w-full px-3 pt-3 text-left" aria-label={`Abrir ${titulo}`}>
+                            <p className="line-clamp-2 text-[14px] font-semibold leading-snug text-[var(--bid-text)]">{titulo}</p>
+                            {detalhe && <p className="mt-0.5 truncate text-[12px] text-[var(--bid-muted)]">{detalhe}</p>}
+                            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                              {m?.imovel?.valor ? <span className="text-[13px] font-semibold tabular-nums text-[var(--bid-text)]">{formatCurrency(m.imovel.valor)}</span> : null}
+                              {typeof m?.score === 'number' && <Badge tom={m.score >= 80 ? 'sucesso' : 'primario'}>{m.score}%</Badge>}
+                              {m?.tipo && (
+                                <Badge tom={m.tipo === 'interno' ? 'info' : 'roxo'}>
+                                  {m.tipo === 'interno' ? <><Home className="h-3 w-3" /> Carteira</> : <><Users className="h-3 w-3" /> Parceria</>}
+                                </Badge>
+                              )}
+                            </div>
+                            {m?.solicitacao?.cliente_nome && (
+                              <p className="mt-1.5 truncate text-[12px] text-[var(--bid-text-2)]">Cliente: {m.solicitacao.cliente_nome}</p>
+                            )}
+                          </button>
+                          <div className="mt-2 flex items-center gap-2 border-t border-[var(--bid-border)] px-3 py-2">
+                            <span className={cn('inline-flex items-center gap-1 text-[12px]', parado ? 'font-semibold text-[var(--bid-warning)]' : 'text-[var(--bid-muted)]')}>
+                              <Clock className="h-3.5 w-3.5" aria-hidden />
+                              {dias === 0 ? 'hoje' : `${dias}d`}{parado && ' parado'}
+                            </span>
+                            {/* Mover sem arrastar: funciona no celular e no teclado */}
+                            <select
+                              aria-label={`Mover ${titulo} para outra etapa`}
+                              value={normalizarEtapa(card.coluna)}
+                              disabled={movendo === card.id}
+                              onChange={(e) => mover(card.id, e.target.value as Etapa)}
+                              className="ml-auto h-8 max-w-[130px] rounded-md border border-[var(--bid-border)] bg-[var(--bid-surface-2)] px-2 text-[12px] font-medium text-[var(--bid-text-2)]"
                             >
-                              {card.parceria.match.tipo}
-                            </span>
-                          )}
-                          {parado && (
-                            <span style={{ fontSize: 11, color: '#DC2626', backgroundColor: 'rgba(220,38,38,0.1)', padding: '1px 5px', borderRadius: 8 }}>
-                              {dias}d parado
-                            </span>
-                          )}
-                          {!parado && dias > 0 && (
-                            <span style={{ fontSize: 11, color: '#64748B' }}>
-                              {dias}d
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    )
-                  })}
-
-                  {/* Botão + Card */}
-                  <button
-                    onClick={() => setShowAddCard(true)}
-                    className="mt-auto w-full rounded-sm border border-dashed text-[11px] py-2 transition-colors"
-                    style={{ borderColor: 'rgba(29,78,216,0.14)', color: 'var(--color-muted)' }}
-                    onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(29,78,216,0.30)' }}
-                    onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(29,78,216,0.14)' }}
-                  >
-                    + Card
-                  </button>
-                </div>
-              </div>
-            )
-          })}
+                              {ETAPAS.map((e) => <option key={e} value={e}>{e}</option>)}
+                            </select>
+                          </div>
+                        </article>
+                      )
+                    })}
+                  </div>
+                </section>
+              )
+            })}
+          </div>
         </div>
       )}
 
-      {/* Modals */}
       {cardSelecionado && (
         <ModalCard
           card={cardSelecionado}
