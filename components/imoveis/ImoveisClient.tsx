@@ -184,9 +184,13 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
         />
       )}
       <div style={{ padding: '40px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+        <header>
+          <h1 style={{ fontSize: 28, fontWeight: 700, color: '#0F172A', letterSpacing: '-0.015em', lineHeight: 1.2 }}>Meus imóveis</h1>
+          <p style={{ fontSize: 14, color: '#64748B', marginTop: 4 }}>Sua carteira. Clique em um imóvel para ver os clientes compatíveis.</p>
+        </header>
         {/* Header com filtros e botao */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
-          <div style={{ display: 'flex', gap: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <select
               style={selectStyle}
               value={filtroStatus}
@@ -422,8 +426,9 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '20px',
-                    padding: '18px 24px',
+                    flexWrap: 'wrap',
+                    gap: '12px 20px',
+                    padding: '16px 20px',
                     borderBottom: i < imoveisVisiveis.length - 1 ? '1px solid #E2E8F0' : 'none',
                     transition: 'background-color 0.15s',
                   }}
@@ -462,7 +467,7 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                     onClick={() => setImovelCompat(imovel)}
                     title="Ver compatibilidades"
                     style={{
-                      flex: 1,
+                      flex: '1 1 220px',
                       minWidth: 0,
                       background: 'none',
                       border: 'none',
