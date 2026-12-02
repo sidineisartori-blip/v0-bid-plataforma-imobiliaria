@@ -1,9 +1,9 @@
 # BID — Arquitetura
 
 > Documento vivo. Atualize sempre que um módulo, fluxo ou fronteira mudar.
-> Última revisão: 2026-12-02 (auditoria arquitetural, antes da fase de implementação).
+> Última revisão: 2026-12-02 (fim da Fase 1 — Fundação; ver [FASE-1-RELATORIO.md](FASE-1-RELATORIO.md)).
 > Documentos irmãos: [DATA-DOMAIN-MAP.md](DATA-DOMAIN-MAP.md), [DEVELOPMENT-STANDARDS.md](DEVELOPMENT-STANDARDS.md) e o plano técnico da Fase 1 [FASE-1-PLANO.md](FASE-1-PLANO.md).
-> Direção aprovada conceitualmente pelo usuário em 2026-12-02. A execução da Fase 1 aguarda aprovação do plano técnico.
+> Direção aprovada pelo usuário em 2026-12-02. Fase 1 executada no mesmo dia (etapas 1–8, migrações 0001–0009).
 
 **Legenda de status:** ✅ já implementado · 🟡 parcial · 🔴 necessário · 🔵 evolução futura
 
@@ -98,6 +98,8 @@ Os motivos:
 ```
 Visitante (anon) ─► páginas públicas, /corretor/[slug], links por token (autorizar, avaliar, portal, ficha)
 Corretor (Supabase Auth) ─► painel (app/(dashboard)), RLS por corretor_id = auth.uid()
+                            + (Fase 1) políticas por organização em paralelo: membro ativo da org, com papel
+                              (dono, gestor, corretor, financeiro, assistente) — funções em privado.*
 Admin master (admin_users + JWT próprio, cookie admin_token) ─► /admin/*, rotas usam service role
 Cron (GitHub Actions + CRON_SECRET) ─► /api/cron/*
 Webhooks (Mercado Pago / Meta, assinatura HMAC) ─► /api/webhooks/*
@@ -271,8 +273,14 @@ flowchart LR
 
 A estratégia completa está em [DATA-DOMAIN-MAP §6](DATA-DOMAIN-MAP.md#6-eventos-e-notificações). Em resumo:
 
-- **Simples primeiro:** uma tabela `eventos_outbox` (com evento, payload, `org_id`, status, tentativas e chave de idempotência) e uma função `publicar(evento)` que grava na mesma transação da mudança de negócio.
-- **Processamento:** uma rota `/api/cron/eventos`, acionada a cada minuto pelo GitHub Actions ou pelo Vercel Cron, processa os pendentes com retentativa e backoff. Falhas definitivas ficam com `status = 'falhou'`, e há uma tela no admin para reprocessar.
+✅ Implementado na Fase 1 (migração 0009, `modules/eventos/`):
+
+- **Publicação na mesma transação:** gatilhos AFTER nas tabelas gravam em `eventos_outbox` (chave de idempotência única `<tipo>:<id>`). Se a publicação falhar, o registro de negócio é salvo mesmo assim e o erro vai para `eventos_erros_publicacao`; a reconciliação (`eventos_reconciliar()`) republica depois.
+- **Processamento:** `/api/cron/eventos` a cada 5 min pelo GitHub Actions (o mínimo dele), reservando com `for update skip locked` (`eventos_reservar()`), mais o processamento imediato após o Instant Match. Backoff 1/5/15/60 min; na 5ª falha `status = 'falhou'` + alerta em `alertas_admin`.
+- **Sem efeito duplicado:** `eventos_entregas` guarda o status por consumidor; reprocessar só repete quem falhou. Notificações têm `evento_id` com índice único por corretor.
+- **Monitor:** Admin → Eventos (contagens, falhas, erros de publicação, reprocessar/descartar).
+- **Eventos ativos:** `match.criado` → consumidor `notificar_corretores_match`. Próximos candidatos: `demanda.criada`, `imovel.autorizado`.
+- **Novo consumidor:** criar em `modules/eventos/consumidores/`, idempotente, e registrar em `CONSUMIDORES` (`modules/eventos/processador.ts`). Novo tipo de evento: gatilho em migração nova, no padrão de `privado.tg_evento_match_criado`.
 - **Sem fila externa** (Inngest, QStash, SQS) até o volume justificar. A troca futura é local: só o processador muda.
 
 ---
@@ -281,14 +289,15 @@ A estratégia completa está em [DATA-DOMAIN-MAP §6](DATA-DOMAIN-MAP.md#6-event
 
 | Tema | Hoje | Recomendação | Status |
 |---|---|---|---|
-| Ambientes | Só produção (o BID novo) e o site antigo | Branch do Supabase (ou projeto de homologação) + Preview da Vercel apontando para ele | 🔴 |
-| Migrações | SQL avulso na raiz, executado à mão | Pasta `supabase/migrations/` numerada + Supabase CLI; os arquivos atuais viram a "baseline" | 🔴 |
+| Ambientes | Banco atual (`glybcgawwsmztrkrnajx`) usado como ambiente de aplicação, por decisão do usuário; cada migração testada antes em transação com rollback, com backup lógico local | Branch do Supabase (ou projeto de homologação) + Preview da Vercel apontando para ele | 🟡 |
+| Migrações | `supabase/migrations/` 0001 (baseline) a 0009, cada uma com reversão em `supabase/reversao/`; aplicadas pelo MCP do Supabase | Supabase CLI no CI quando houver homologação | 🟡 |
 | Backups | Plano gratuito sem backup automático | Plano Pro (PITR) antes da virada, ou dump diário agendado | 🔴 |
 | Monitoramento de erros | Logs da Vercel | Sentry (gratuito no início) | 🔴 |
 | Auditoria | `audit_log` usado só no admin de corretores | Auditar toda ação sensível (financeiro, permissões, exclusões) via serviço `auditar()` | 🟡 |
 | API pública e webhooks | Não há | `/api/v1/*` com chave por organização + webhooks assinados (FASE 6) | 🔵 |
 | Versionamento | Commits na `main` | Tags semânticas por release + CHANGELOG | 🔵 |
-| Tipos do banco | Manuais | `supabase gen types` em `shared/supabase/database.types.ts` | 🔴 |
+| Tipos do banco | Gerados pelo MCP em `shared/supabase/database.types.ts` (regenerar a cada migração) | Gerar no CI | ✅ |
+| Testes | Vitest (42 testes de regras puras) no CI; isolamento entre organizações em `supabase/tests/isolamento_organizacoes.sql` | Rodar o SQL de isolamento no CI contra homologação | 🟡 |
 
 ---
 
@@ -308,6 +317,8 @@ A sequência foi ajustada em relação à proposta original. Os motivos:
 | **4. ERP financeiro** | Livro-razão (`lancamentos`); contas a pagar e receber; repasses automáticos; conciliação (OFX/API bancária); relatórios | 3 | Alta | Erro financeiro é crítico | Fechamento mensal conciliado sem planilha |
 | **5. Intelligence** | Gateway de IA (`modules/intelligence`); geração de anúncio; assistente do corretor; sugestão de próximos passos; análise de mercado e preço | 1 (eventos e permissões) | Média | Custo, privacidade, alucinação | Cada uso de IA auditado, com limite por plano e só dados autorizados |
 | **6. Ecossistema** | API pública v1; webhooks; portais (ZAP/VivaReal/OLX); módulos por plano; redes, representantes master | 3, 4 | Alta | Contratos de integração | Primeira rede com várias organizações integrada |
+
+**Status da Fase 1 (2026-12-02):** concluída nas etapas 1–8 ([relatório](FASE-1-RELATORIO.md)). Feito: cliente admin único + trava no ESLint, migrações versionadas 0001–0009 com reversão, tipos gerados, Vitest no CI, organizações e membros, `org_id` em 21 tabelas, 58 políticas por organização (em paralelo às antigas), pessoas + associação dos registros antigos + fila de revisão, identidades HMAC, outbox de eventos com piloto `match.criado`. **Ficou para depois:** remover as políticas antigas por `corretor_id` (só após a tela de membros e um período de observação), homologação separada, Sentry, `organizacaoAtual()`/troca de organização na interface (hoje cada corretor tem uma organização só).
 
 **Pode ser antecipado, por ser barato e de alto valor:** a FASE 5 "geração de descrição de anúncio" depende só do gateway de IA, e o Hub já monta o prompt.
 

@@ -78,9 +78,9 @@ Consequência: a mesma pessoa que pede um imóvel, depois vende o seu e depois a
 | Equipe | `equipes` | core/tenancy | crm, comissões | 🔵 |
 | Membro (vínculo usuário ↔ organização, com papel) | `membros` | core/tenancy | todos | ✅ (0003) |
 | Usuário / corretor (perfil profissional) | `corretores` (mantida) | core/auth | todos | ✅ |
-| Pessoa **da organização** (contato: nome, documento, telefone, observações privadas, consentimentos) — é também o relacionamento comercial com aquela org | `pessoas` (com `org_id`) | core/pessoas | todos | 🔴 |
-| Identidade técnica (hash de documento/telefone) que liga registros `pessoas` de orgs diferentes da mesma pessoa real — só service role | `identidades` | core/pessoas | plataforma (antifraude, estatística) | 🔴 |
-| Papéis da pessoa (comprador, locatário, proprietário, interessado) — derivados dos vínculos | view `pessoas_papeis` | core/pessoas | crm, erp | 🔴 |
+| Pessoa **da organização** (contato: nome, documento, telefone, observações privadas, consentimentos) — é também o relacionamento comercial com aquela org | `pessoas` (com `org_id`) | core/pessoas | todos | ✅ (0007–0008; 124 pessoas, 139/139 registros antigos ligados) |
+| Identidade técnica (hash de documento/telefone) que liga registros `pessoas` de orgs diferentes da mesma pessoa real — só service role | `identidades` + `pessoas_identidades` | core/pessoas | plataforma (antifraude, estatística) | ✅ (0007; HMAC gerado pelo cron `/api/cron/identidades`) |
+| Papéis da pessoa (comprador, locatário, proprietário, interessado) — derivados dos vínculos | view `pessoas_papeis` | core/pessoas | crm, erp | ✅ (0007) |
 | Imóvel | `imoveis` (mantida; `prop_*` → `proprietario_id`) | imoveis | todos | 🟡 |
 | Demanda (pedido) | `solicitacoes` (mantida; `cliente_*` → `pessoa_id`) | demandas | matching, crm | 🟡 |
 | Negócio (oportunidade no pipeline) | `negociacoes` (generalizada) | crm | parcerias, comissões, financeiro | 🟡 |
@@ -234,7 +234,7 @@ Representante Master ── papel de plataforma com escopo de região (cidades) 
 | `imovel.criado` / `imovel.autorizado` | imoveis | matching, intelligence (anúncio) |
 | `demanda.criada` | demandas | distribuicao (se orgânica), matching |
 | `lead.atribuido` | distribuicao | notificacoes (corretor), crm |
-| `match.criado` | matching | notificacoes (in-app; WhatsApp ao cliente só com opt-in), crm |
+| `match.criado` ✅ (0009, gatilho em `matches`) | matching | ✅ `notificar_corretores_match` (in-app); WhatsApp ao cliente ainda direto no Instant Match; crm |
 | `parceria.aceita` | parcerias | crm (cria negócio nos dois lados), documentos (termo) |
 | `visita.agendada` / `proposta.criada` | crm | notificacoes |
 | `negocio.fechado` | crm | imoveis (inativa), comissoes, avaliacoes_cliente, analytics |
@@ -244,9 +244,9 @@ Representante Master ── papel de plataforma com escopo de região (cidades) 
 
 ### 6.2 Mecânica
 
-- **`eventos_outbox`:** `id`, `tipo`, `org_id`, `payload jsonb`, `chave_idempotencia` (única), `status` (`pendente`, `processado`, `falhou`), `tentativas`, `proxima_tentativa`, `erro`.
-- **`publicar()`:** grava na mesma transação ou rota da mudança de negócio. Com a chave de idempotência, o mesmo evento nunca é processado duas vezes.
-- **Processador:** `/api/cron/eventos`, a cada minuto, em lotes, com backoff exponencial e no máximo 5 tentativas. Falha definitiva gera um alerta no admin.
+- ✅ **`eventos_outbox`** (0009): `id`, `tipo`, `chave_idempotencia` (única), `org_id`, `agregado`/`agregado_id`, `payload jsonb`, `origem` (gatilho, reconciliacao, manual), `status` (`pendente`, `processando`, `processado`, `falhou`, `descartado`), `tentativas`, `proxima_tentativa_em`, `ultimo_erro`. Mais `eventos_entregas` (status por consumidor) e `eventos_erros_publicacao`. Tudo só service role.
+- ✅ **Publicação:** gatilho AFTER na tabela de negócio, na mesma transação (`privado.publicar_evento`, idempotente). Falha ao publicar não derruba o registro; a reconciliação republica.
+- ✅ **Processador:** `modules/eventos/processador.ts`, pelo cron `/api/cron/eventos` a cada 5 min (mínimo do GitHub Actions) e logo após o Instant Match. Backoff 1/5/15/60 min, no máximo 5 tentativas; falha definitiva gera alerta em `alertas_admin`. Monitor em Admin → Eventos.
 - **Notificações:** um único serviço, `notificacoes.enviar(destinatario, tipo, dados, canais)`, que respeita preferências, opt-in e opt-out e registra tudo. Os gatilhos de banco não criam notificações; os duplicados foram removidos em 02/12.
 
 ---

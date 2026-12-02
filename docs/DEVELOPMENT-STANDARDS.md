@@ -2,16 +2,16 @@
 
 > Regras obrigatórias para qualquer código novo e para todo código antigo que for alterado.
 > Princípio: **crescer em funcionalidades sem crescer em complexidade.**
-> Última revisão: 2026-12-02.
+> Última revisão: 2026-12-02 (fim da Fase 1).
 
 ---
 
 ## 0. Antes de escrever código
 
-> Multi-tenant: a partir da Fase 1, todo registro de negócio tem `org_id`. Consultas novas filtram pela organização ativa (`organizacaoAtual()`), e políticas novas seguem o padrão de [FASE-1-PLANO §5](FASE-1-PLANO.md#5-impactos-nas-políticas-rls). Estar autenticado **não** é autorização suficiente: confira o papel do membro.
+> Multi-tenant: desde a Fase 1, todo registro de negócio tem `org_id`, preenchido pelo gatilho `privado.tg_org_responsavel` a partir de `corretor_id` (não grave `org_id` à mão). Leituras do usuário usam o cliente do usuário e o RLS isola por organização. Políticas novas seguem o padrão `org_*` de [FASE-1-PLANO §13.1](FASE-1-PLANO.md#131-rls-de-escrita-por-papel-substitui-o-exemplo-de-5), com `privado.tenho_papel(org, papeis)`. Estar autenticado **não** é autorização suficiente: confira o papel do membro. (`organizacaoAtual()` só será criada quando houver usuário em mais de uma organização.)
 
 1. Leia [ARCHITECTURE.md](ARCHITECTURE.md) e [DATA-DOMAIN-MAP.md](DATA-DOMAIN-MAP.md).
-2. **Já existe um módulo, serviço ou componente que faz isso?** Procure em `lib/` (e, no futuro, `modules/`) e em `components/bid/`. Reutilize antes de criar.
+2. **Já existe um módulo, serviço ou componente que faz isso?** Procure em `modules/`, `lib/` e `components/bid/`. Reutilize antes de criar.
 3. Identifique o impacto em outros módulos e nas permissões (RLS).
 4. Ao terminar, atualize a documentação se a arquitetura, uma entidade ou uma regra mudou.
 5. Rode `npm run lint`, `npx tsc --noEmit` e os testes do módulo.
@@ -30,7 +30,7 @@
 | Hook | `hooks/` (genérico) ou `modules/<m>/hooks/` | Só via rota ou serviço | Sim |
 | Tipos | `types/bid.ts` (hoje); tipos gerados do banco + `modules/<m>/tipos.ts` (alvo) | — | — |
 
-**Referências de bons exemplos no código atual:** `lib/matching.ts`, `lib/distribuicao.ts`, `lib/tipos-imovel.ts` e `lib/supabase/rota.ts`.
+**Referências de bons exemplos no código atual:** `lib/matching.ts`, `lib/distribuicao.ts`, `lib/tipos-imovel.ts`; e, no formato-alvo, `modules/core/pessoas/` (regras + serviços + testes) e `modules/eventos/` (regras, processador e consumidores).
 
 ---
 
@@ -47,8 +47,13 @@
 - **`select` com colunas explícitas** nas listagens e em tudo o que é público. `select('*')` só em telas de edição do próprio registro.
 - **Paginação obrigatória** em listagens que podem passar de 100 itens: `.range(de, ate)` com `count: 'exact'` no servidor. Não carregue tudo para filtrar no navegador.
 - **Consultas independentes** vão em `Promise.all`.
-- **Banco versionado:** todo SQL novo vai para um arquivo numerado (hoje na raiz, com o cabeçalho "Executado no Supabase em AAAA-MM-DD. Re-executável."; alvo: `supabase/migrations/`).
+- **Banco versionado:** todo SQL novo vai para `supabase/migrations/NNNN_nome.sql` (próximo número livre), com o script de reversão em `supabase/reversao/` e o cabeçalho explicando o quê e o porquê. Roteiro de cada migração:
+  1. backup lógico JSON local (fora do git) das tabelas públicas;
+  2. rodar a migração **e os testes** numa transação que termina em erro/rollback;
+  3. aplicar; conferir os advisors de segurança; regenerar `shared/supabase/database.types.ts`;
+  4. rodar `supabase/tests/isolamento_organizacoes.sql` se a mudança toca RLS.
   - Migrações **aditivas**. Nada destrutivo sem aprovação explícita.
+  - Funções auxiliares de permissão ficam no esquema `privado` (fora da API), com `search_path = ''`; funções de gatilho sem EXECUTE para `public/anon/authenticated`.
   - Toda tabela nova nasce com RLS ativo e política explícita, ou documenta por que é só da service role.
 
 ---
@@ -111,7 +116,7 @@
 
 - Rotas retornam `{ error: string }` com o status HTTP certo: 400 entrada, 401 sem login, 403 sem permissão, 404, 409 conflito, 422 validação, 500.
 - Nunca devolva para o cliente a mensagem crua do Postgres nem a stack. Registre com `console.error('[modulo] contexto:', erro)`.
-- Efeito colateral que pode falhar (WhatsApp, e-mail, matching) **não derruba** a operação principal: use `.catch` com log. No alvo, isso vira um evento com retentativa.
+- Efeito colateral que pode falhar (WhatsApp, e-mail, aviso) **não derruba** a operação principal. Caminho preferido: um **consumidor de evento** em `modules/eventos/consumidores/` (idempotente, com retentativa e monitor em Admin → Eventos). Enquanto o fluxo não migra, use `.catch` com log.
 - Ação sensível (financeiro, permissões, exclusão, acesso de admin a uma organização) grava `audit_log`.
 
 ---
@@ -131,10 +136,10 @@
 
 ## 9. Testes
 
-| Nível | O que | Ferramenta (a adotar na FASE 1) |
+| Nível | O que | Ferramenta |
 |---|---|---|
-| Unidade | Regras puras: matching, score, distribuição, tipos de imóvel, comissão, reajuste | Vitest |
-| Banco | Isolamento de RLS (simula `auth.uid()` de usuários diferentes), gatilhos | Scripts SQL em `supabase/tests/` |
+| Unidade | Regras puras: matching, score, distribuição, tipos de imóvel, comissão, reajuste, identidades, backoff de eventos | Vitest (`lib/**/*.test.ts`, `modules/**/*.test.ts`; roda no CI) |
+| Banco | Isolamento de RLS (simula `auth.uid()` de usuários diferentes), gatilhos | Scripts SQL em `supabase/tests/` (terminam sempre em rollback) |
 | Integração | Rotas críticas: lead, autorização, aceite, mover funil | Vitest + Supabase de homologação |
 | Ponta a ponta | Fluxos principais: cadastro de imóvel, pedido pela home, CRM | Playwright, poucos e estáveis |
 
