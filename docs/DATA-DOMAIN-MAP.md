@@ -153,7 +153,7 @@ As tabelas listadas por módulo são as tabelas-alvo. Ⓔ marca eventos publicad
 | Módulo | Funcionalidades | Telas | Regras (onde) | Tabelas | Permissões | Eventos |
 |---|---|---|---|---|---|---|
 | imoveis | Cadastro, fotos, autorização do proprietário, campos por tipo, publicação | Meus imóveis, cadastro, `/autorizar` | `tipos-imovel`, `autorizacao`, gatilho de autorização | imoveis, documentos | imovel.criar/editar (membro), publicar (corretor responsável) | Ⓔ imovel.criado/atualizado/autorizado/inativado |
-| demandas | Pedido do cliente, origem, opt-in | Solicitações, home pública | validação de origem | solicitacoes, pessoas_vinculos | demanda.* (membro) | Ⓔ demanda.criada/atualizada · Ⓒ lead.atribuido |
+| demandas | Pedido do cliente, origem, opt-in | Solicitações, home pública | validação de origem | solicitacoes, pessoas | demanda.* (membro) | Ⓔ demanda.criada/atualizada · Ⓒ lead.atribuido |
 | matching | Score, oportunidades, radar, mapa de demanda | Matches, Notificações > Oportunidades, Demanda | `matching` (**não alterar sem aprovação**) | matches | ver match: os dois lados | Ⓒ imovel.*, demanda.* · Ⓔ match.criado |
 | distribuicao | Lead orgânico, cota 2x, score, strikes | Admin > Distribuição | `distribuicao`, `score`, `areas` | corretores (score), corretor_strikes | admin plataforma | Ⓒ demanda.criada(orgânica) · Ⓔ lead.atribuido |
 | site | Site do corretor, link curto, hub | Meu site, Publicação, `/corretor/[slug]` | `site-url`, atribuição por cookie | corretores (perfil público), hub_canais | dono do perfil | Ⓔ lead.criado(slug) |
