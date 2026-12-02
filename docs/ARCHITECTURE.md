@@ -35,7 +35,7 @@ Os motivos:
 | UI de base | shadcn/ui (Radix) | **61 componentes instalados, só `button` e `input` usados** |
 | Banco | Supabase (Postgres 15) com RLS | 42 tabelas em `public` |
 | Auth | Supabase Auth (corretores) + JWT próprio (admin master) | Duas identidades de admin (ver §2.4) |
-| Hospedagem | Vercel (região gru1) | Crons no GitHub Actions |
+| Hospedagem | Vercel (região gru1) | Crons pelo Supabase (`pg_cron` + `pg_net`, migração 0011); GitHub Actions só para execução manual |
 | Pagamentos | Mercado Pago (assinaturas) | Webhook com assinatura verificada |
 | E-mail | Resend (`lib/email.ts`) | |
 | WhatsApp | Meta Cloud API (oficial) com Evolution como reserva | Meta ainda não configurada; o servidor Evolution está fora do ar |
@@ -101,7 +101,7 @@ Corretor (Supabase Auth) ─► painel (app/(dashboard)), RLS por corretor_id = 
                             + (Fase 1) políticas por organização em paralelo: membro ativo da org, com papel
                               (dono, gestor, corretor, financeiro, assistente) — funções em privado.*
 Admin master (admin_users + JWT próprio, cookie admin_token) ─► /admin/*, rotas usam service role
-Cron (GitHub Actions + CRON_SECRET) ─► /api/cron/*
+Cron (pg_cron + pg_net no Supabase, CRON_SECRET no Vault) ─► /api/cron/*
 Webhooks (Mercado Pago / Meta, assinatura HMAC) ─► /api/webhooks/*
 ```
 
@@ -276,7 +276,7 @@ A estratégia completa está em [DATA-DOMAIN-MAP §6](DATA-DOMAIN-MAP.md#6-event
 ✅ Implementado na Fase 1 (migração 0009, `modules/eventos/`):
 
 - **Publicação na mesma transação:** gatilhos AFTER nas tabelas gravam em `eventos_outbox` (chave de idempotência única `<tipo>:<id>`). Se a publicação falhar, o registro de negócio é salvo mesmo assim e o erro vai para `eventos_erros_publicacao`; a reconciliação (`eventos_reconciliar()`) republica depois.
-- **Processamento:** `/api/cron/eventos` a cada 5 min pelo GitHub Actions (o mínimo dele), reservando com `for update skip locked` (`eventos_reservar()`), mais o processamento imediato após o Instant Match. Backoff 1/5/15/60 min; na 5ª falha `status = 'falhou'` + alerta em `alertas_admin`.
+- **Processamento:** `/api/cron/eventos` a cada 5 min pelo `pg_cron` do Supabase (job `bid-eventos`), reservando com `for update skip locked` (`eventos_reservar()`), mais o processamento imediato após o Instant Match. Backoff 1/5/15/60 min; na 5ª falha `status = 'falhou'` + alerta em `alertas_admin`.
 - **Sem efeito duplicado:** `eventos_entregas` guarda o status por consumidor; reprocessar só repete quem falhou. Notificações têm `evento_id` com índice único por corretor.
 - **Monitor:** Admin → Eventos (contagens, falhas, erros de publicação, reprocessar/descartar).
 - **Eventos ativos:** `match.criado` → consumidor `notificar_corretores_match`. Próximos candidatos: `demanda.criada`, `imovel.autorizado`.

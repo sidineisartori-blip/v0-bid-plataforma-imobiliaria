@@ -2,6 +2,7 @@ import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import CRMTabs from '@/components/crm/CRMTabs'
 import type { ItemRevisao } from '@/components/crm/RevisaoContatos'
+import type { VisitaAgenda } from '@/components/crm/AgendaVisitas'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,7 +13,9 @@ export default async function CRMPage() {
   } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const [{ data: negociacoes }, { data: leads }, { data: revisoes }] = await Promise.all([
+  const desde = new Date(Date.now() - 30 * 86400000).toISOString()
+
+  const [{ data: negociacoes }, { data: leads }, { data: revisoes }, { data: visitas }] = await Promise.all([
     supabase
       .from('negociacoes')
       .select(
@@ -23,7 +26,7 @@ export default async function CRMPage() {
           corretor_proponente_id, corretor_receptor_id,
           match:matches(
             score, tipo,
-            imovel:imoveis(titulo, bairro, cidade, valor),
+            imovel:imoveis(id, titulo, bairro, cidade, valor),
             solicitacao:solicitacoes(cliente_nome, cidade)
           )
         )
@@ -48,6 +51,14 @@ export default async function CRMPage() {
       .eq('status', 'pendente')
       .order('created_at', { ascending: false })
       .limit(100),
+
+    // Agenda: a RLS mostra as visitas do corretor, da equipe (pelo papel) e de parcerias liberadas
+    supabase
+      .from('visitas')
+      .select('id, status, agendada_para, duracao_min, local_encontro, observacoes, feedback_cliente, interesse, motivo_cancelamento, corretor_id, parceria_id, imovel:imoveis(id, titulo, tipo_imovel, bairro, cidade), solicitacao:solicitacoes(id, cliente_nome)')
+      .or(`status.eq.agendada,agendada_para.gte.${desde}`)
+      .order('agendada_para', { ascending: true })
+      .limit(300),
   ])
 
   return (
@@ -56,6 +67,7 @@ export default async function CRMPage() {
       leads={leads || []}
       corretorId={user.id}
       revisoes={(revisoes || []) as unknown as ItemRevisao[]}
+      visitas={(visitas || []) as unknown as VisitaAgenda[]}
     />
   )
 }

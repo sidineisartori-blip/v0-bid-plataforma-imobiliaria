@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { ETAPAS, normalizarEtapa } from '@/lib/kanban'
+import AgendarVisita from './AgendarVisita'
 
 const COLUNAS = ETAPAS
 
@@ -32,7 +33,7 @@ interface Negociacao {
     match?: {
       score?: number
       tipo?: string
-      imovel?: { titulo?: string; bairro?: string; cidade?: string; valor?: number }
+      imovel?: { id?: string; titulo?: string; bairro?: string; cidade?: string; valor?: number }
       solicitacao?: { cliente_nome?: string; cidade?: string }
     }
   } | null
@@ -229,6 +230,15 @@ export default function ModalCard({ card, corretorId, onClose, onMovido }: Modal
             </button>
           </div>
         </div>
+
+        {/* Visita ao imovel do match (Fase 2): o parceiro ve na Agenda dele */}
+        {card.parceria?.match?.imovel?.id && (
+          <AgendarVisita
+            negociacaoId={card.id}
+            imovelFixo={{ id: card.parceria.match.imovel.id, titulo: card.parceria.match.imovel.titulo }}
+            onAgendada={() => router.refresh()}
+          />
+        )}
 
         {card.parceria?.id && (
           <a

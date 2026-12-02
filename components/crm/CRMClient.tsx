@@ -27,7 +27,7 @@ interface Negociacao {
     match?: {
       score?: number
       tipo?: string
-      imovel?: { titulo?: string; bairro?: string; cidade?: string; valor?: number }
+      imovel?: { id?: string; titulo?: string; bairro?: string; cidade?: string; valor?: number }
       solicitacao?: { cliente_nome?: string; cidade?: string }
     }
   } | null

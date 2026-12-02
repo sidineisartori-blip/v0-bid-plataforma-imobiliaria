@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Consumidor, Evento } from './tipos'
 import { decidirAposFalha, textoErro } from './regras'
 import { notificarCorretoresMatch } from './consumidores/notificar-corretores-match'
+import { notificarVisitaAgendada } from './consumidores/notificar-visita-agendada'
 
 /**
  * Processador do outbox (plano 13.3). Roda no servidor com o cliente admin:
@@ -11,6 +12,7 @@ import { notificarCorretoresMatch } from './consumidores/notificar-corretores-ma
 /** Consumidores registrados por tipo de evento. */
 export const CONSUMIDORES: Record<string, Consumidor[]> = {
   'match.criado': [notificarCorretoresMatch],
+  'visita.agendada': [notificarVisitaAgendada],
 }
 
 export interface ResultadoProcessamento {

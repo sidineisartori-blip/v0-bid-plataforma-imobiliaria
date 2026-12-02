@@ -5,6 +5,7 @@ import CRMClient from './CRMClient'
 import LeadKanbanClient from './LeadKanbanClient'
 import type { Lead } from './LeadKanbanClient'
 import RevisaoContatos, { type ItemRevisao } from './RevisaoContatos'
+import AgendaVisitas, { type VisitaAgenda } from './AgendaVisitas'
 
 interface Negociacao {
   id: string
@@ -22,7 +23,7 @@ interface Negociacao {
     match?: {
       score?: number
       tipo?: string
-      imovel?: { titulo?: string; bairro?: string; cidade?: string; valor?: number }
+      imovel?: { id?: string; titulo?: string; bairro?: string; cidade?: string; valor?: number }
       solicitacao?: { cliente_nome?: string; cidade?: string }
     }
   } | null
@@ -33,17 +34,19 @@ interface Props {
   leads: Lead[]
   corretorId: string
   revisoes: ItemRevisao[]
+  visitas: VisitaAgenda[]
 }
 
 const TABS = [
   { key: 'negociacoes', label: 'Negociações' },
   { key: 'leads',       label: 'Leads' },
+  { key: 'agenda',      label: 'Agenda' },
   { key: 'revisar',     label: 'Contatos para revisar' },
 ] as const
 
 type TabKey = typeof TABS[number]['key']
 
-export default function CRMTabs({ negociacoes, leads, corretorId, revisoes }: Props) {
+export default function CRMTabs({ negociacoes, leads, corretorId, revisoes, visitas }: Props) {
   const [aba, setAba] = useState<TabKey>('negociacoes')
 
   return (
@@ -53,7 +56,10 @@ export default function CRMTabs({ negociacoes, leads, corretorId, revisoes }: Pr
         <p className="mt-1 text-[14px] text-[var(--bid-muted)]">Acompanhe cada negócio do match ao fechamento e organize seus leads.</p>
         <div role="tablist" aria-label="Seções do CRM" className="mt-4 flex gap-1 overflow-x-auto">
           {TABS.map((tab) => {
-            const count = tab.key === 'negociacoes' ? negociacoes.length : tab.key === 'leads' ? leads.length : revisoes.length
+            const count = tab.key === 'negociacoes' ? negociacoes.length
+              : tab.key === 'leads' ? leads.length
+              : tab.key === 'agenda' ? visitas.filter((v) => v.status === 'agendada').length
+              : revisoes.length
             const ativo = aba === tab.key
             return (
               <button
@@ -78,6 +84,7 @@ export default function CRMTabs({ negociacoes, leads, corretorId, revisoes }: Pr
       {aba === 'leads' && (
         <LeadKanbanClient leads={leads} corretorId={corretorId} />
       )}
+      {aba === 'agenda' && <AgendaVisitas visitas={visitas} corretorId={corretorId} />}
       {aba === 'revisar' && <RevisaoContatos itens={revisoes} />}
     </div>
   )

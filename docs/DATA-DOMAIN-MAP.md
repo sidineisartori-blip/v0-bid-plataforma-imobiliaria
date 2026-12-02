@@ -88,6 +88,7 @@ Consequência: a mesma pessoa que pede um imóvel, depois vende o seu e depois a
 | Documento / anexo | `documentos` | documentos | todos | 🔴 |
 | Comissão | `comissoes` + `comissoes_partes` | comissoes | financeiro, relatórios | 🔴 |
 | Interação (contato, envio, visita, proposta) | `interacoes` (evolução de `solicitacao_eventos`) | crm | intelligence, analytics | 🟡 |
+| Visita | `visitas` (0012; parceiro lê com dados liberados) | crm | marketplace (parceria), analytics | 🟢 |
 
 **Usuário × membro × pessoa × relacionamento** (decisão detalhada em [FASE-1-PLANO §1](FASE-1-PLANO.md#1-modelo-proposto)):
 - **Usuário autenticado:** `auth.users` + `corretores`.

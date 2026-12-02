@@ -3,6 +3,7 @@
 import { useState, useOptimistic } from 'react'
 import { useRouter } from 'next/navigation'
 import { ToastContainer, useToastSimples } from '@/components/ui/ToastSimples'
+import AgendarVisita from './AgendarVisita'
 
 const COLUNAS = [
   { key: 'novo',            label: 'Novo Lead',      cor: '#0369A1', dica: 'Lead acabou de chegar' },
@@ -319,6 +320,9 @@ function ModalLead({
             </div>
           ))}
         </div>
+
+        {/* Visita (Fase 2): aparece na aba Agenda e no historico do lead */}
+        <AgendarVisita solicitacaoId={lead.id} />
 
         {/* Mover para coluna */}
         <div>
