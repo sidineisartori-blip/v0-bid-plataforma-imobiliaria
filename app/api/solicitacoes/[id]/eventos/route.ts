@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { paraEventoLegado, type Interacao } from '@/modules/crm/regras/interacoes'
 
 export async function GET(
   _req: NextRequest,
@@ -23,13 +24,19 @@ export async function GET(
     return NextResponse.json({ error: 'Solicitação não encontrada' }, { status: 404 })
   }
 
-  const { data: eventos, error } = await supabase
-    .from('solicitacao_eventos')
-    .select('*')
+  // Fase 2: a linha do tempo le de interacoes (copia de solicitacao_eventos e demais
+  // registros). Devolve no formato antigo para a tela atual.
+  const { data: interacoes, error } = await supabase
+    .from('interacoes')
+    .select('id, corretor_id, created_by, solicitacao_id, imovel_id, tipo, canal, resultado, detalhe, metadata, ocorreu_em')
     .eq('solicitacao_id', solicitacaoId)
-    .order('created_at', { ascending: false })
+    .order('ocorreu_em', { ascending: false })
+    .limit(200)
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) {
+    console.error('[solicitacoes/eventos]', error)
+    return NextResponse.json({ error: 'Erro ao carregar o histórico' }, { status: 500 })
+  }
 
-  return NextResponse.json(eventos ?? [])
+  return NextResponse.json((interacoes ?? []).map((i) => paraEventoLegado(i as Interacao)))
 }

@@ -15,7 +15,7 @@ declare
   t text; vazou_ab int; vazou_ba int; proprio int; anon int;
   saida text := '';
   privadas text[] := array['solicitacoes', 'contratos', 'contrato_parcelas', 'fichas_cadastrais',
-                           'vistorias', 'chamados', 'pessoas', 'pessoas_revisao', 'repasses', 'lancamentos'];
+                           'vistorias', 'chamados', 'pessoas', 'pessoas_revisao', 'repasses', 'lancamentos', 'interacoes'];
   restritas text[] := array['identidades', 'pessoas_identidades', 'eventos_outbox', 'eventos_entregas', 'eventos_erros_publicacao'];
   res text;
 begin

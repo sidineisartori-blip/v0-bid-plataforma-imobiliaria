@@ -1,6 +1,6 @@
 # BID — Plano técnico da Fase 2 (Marketplace + CRM)
 
-> Status: **proposta, aguardando aprovação.** Nada desta fase foi executado.
+> Status: **aprovado em 2026-12-02** com as recomendações D1–D5 (manter as 5 etapas do PRD; contraproposta de parceria incluída como etapa 8; recusados escondidos só na tela do pedido; abas separadas com detalhe comum; sem WhatsApp ao cliente na visita).
 > Base: [ARCHITECTURE §7](ARCHITECTURE.md#7-roadmap), [FASE-1-PLANO §9](FASE-1-PLANO.md#9-consolidação-de-duplicidades-só-plano-executa-na-fase-2-com-aprovação) (consolidação de duplicidades), [FASE-1-RELATORIO §6](FASE-1-RELATORIO.md) e os requisitos v2 (módulos 07 e 08).
 > Mesmo protocolo da Fase 1: cada etapa com backup lógico, migração aditiva testada em transação com rollback, script de reversão, relatório e **sua aprovação antes da próxima**.
 
@@ -201,7 +201,7 @@ Cada consumidor é idempotente, como o piloto `match.criado`, e todos aparecem e
 
 | Etapa | Conteúdo | Migração | Validação para seguir |
 |---|---|---|---|
-| 1 | `interacoes` + cópia dos dados antigos + gravação dupla nas rotas + linha do tempo no detalhe | 0010 | 16 + 2 linhas copiadas; contagens iguais; rotas antigas gravando |
+| 1 ✅ | `interacoes` + cópia dos dados antigos + gravação dupla nas rotas + linha do tempo no detalhe | 0010 | 16 + 2 linhas copiadas; contagens iguais; rotas antigas gravando |
 | 2 | Visitas + Agenda + `visita.agendada` | 0011 | Isolamento A×B, parceiro lê e não altera; aviso chega uma vez |
 | 3 | Propostas e contrapropostas + `proposta.criada` | 0012 | Cadeia de contraproposta; isolamento; aviso |
 | 4 | Imóveis recusados + perda e reativação | 0013 | Recusado some só daquele pedido; score igual (teste de regressão do matching) |
@@ -227,7 +227,7 @@ Ao fim de cada etapa: arquivos modificados, migrações, testes, resultados e ri
 
 ---
 
-## 6. Decisões que preciso de você
+## 6. Decisões (aprovadas em 2026-12-02: todas conforme a recomendação)
 
 | # | Pergunta | Recomendação |
 |---|---|---|
@@ -248,3 +248,11 @@ Ao fim de cada etapa: arquivos modificados, migrações, testes, resultados e ri
 | Sincronização sobrescrever pessoa compartilhada | Baixa | Médio | Pessoa compartilhada nunca é alterada sozinha: vai para revisão |
 | Regressão no CRM ao quebrar componentes | Média | Médio | Quebrar só o que a fase toca; smoke test em produção a cada etapa |
 | Mudança percebida no funil | Baixa | Médio | Etapas do PRD mantidas (D1); "perdido" é filtro, não coluna |
+
+---
+
+## 8. Registro de execução
+
+| Etapa | Migração | Observações |
+|---|---|---|
+| 1 | 0010 | `interacoes` com RLS própria (responsável lê e registra; dono/gestor/assistente leem a org; histórico só de acréscimo, só notas editáveis). Cópia: 9 de `solicitacao_eventos` + 2 de `negociacao_historico` (0 pedidos divergentes). **Ajuste ao plano:** a gravação dupla é feita por gatilhos AFTER INSERT nas tabelas antigas (mesma transação; falha na cópia não derruba a gravação antiga), então as rotas não mudaram; `follow_ups` não é copiada porque cada envio já vira `mensagem_auto`. A linha do tempo de Solicitações passou a ler `interacoes` (`modules/crm/regras/interacoes.ts`). **Correção:** `follow_ups` aceita status `falhou` (o cron gravava esse valor, o check recusava e o follow-up seria reenviado a cada rodada). Responsável na coluna `corretor_id` (e não `responsavel_id`), para reaproveitar o gatilho de `org_id` da Fase 1 |

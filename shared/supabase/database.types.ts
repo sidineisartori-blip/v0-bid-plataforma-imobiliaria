@@ -1,4 +1,4 @@
-// Tipos do banco do BID (schema public), gerados via MCP do Supabase em 2026-12-02 (apos a migracao 0009).
+// Tipos do banco do BID (schema public), gerados via MCP do Supabase em 2026-12-02 (apos a migracao 0010).
 // NAO editar a mao: regenerar quando o esquema mudar.
 
 export type Json =
@@ -1881,6 +1881,121 @@ export type Database = {
           percentual?: number
         }
         Relationships: []
+      }
+      interacoes: {
+        Row: {
+          canal: string | null
+          corretor_id: string | null
+          created_at: string
+          created_by: string | null
+          detalhe: string | null
+          id: string
+          imovel_id: string | null
+          metadata: NonNullable<Json>
+          negociacao_id: string | null
+          ocorreu_em: string
+          org_id: string | null
+          parceria_id: string | null
+          pessoa_id: string | null
+          resultado: string | null
+          solicitacao_id: string | null
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          canal?: string | null
+          corretor_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          detalhe?: string | null
+          id?: string
+          imovel_id?: string | null
+          metadata?: NonNullable<Json>
+          negociacao_id?: string | null
+          ocorreu_em?: string
+          org_id?: string | null
+          parceria_id?: string | null
+          pessoa_id?: string | null
+          resultado?: string | null
+          solicitacao_id?: string | null
+          tipo: string
+        }
+        Update: {
+          canal?: string | null
+          corretor_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          detalhe?: string | null
+          id?: string
+          imovel_id?: string | null
+          metadata?: NonNullable<Json>
+          negociacao_id?: string | null
+          ocorreu_em?: string
+          org_id?: string | null
+          parceria_id?: string | null
+          pessoa_id?: string | null
+          resultado?: string | null
+          solicitacao_id?: string | null
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interacoes_corretor_id_fkey"
+            columns: ["corretor_id"]
+            isOneToOne: false
+            referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interacoes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interacoes_imovel_id_fkey"
+            columns: ["imovel_id"]
+            isOneToOne: false
+            referencedRelation: "imoveis"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interacoes_negociacao_id_fkey"
+            columns: ["negociacao_id"]
+            isOneToOne: false
+            referencedRelation: "negociacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interacoes_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interacoes_parceria_id_fkey"
+            columns: ["parceria_id"]
+            isOneToOne: false
+            referencedRelation: "parcerias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interacoes_pessoa_id_fkey"
+            columns: ["pessoa_id"]
+            isOneToOne: false
+            referencedRelation: "pessoas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interacoes_solicitacao_id_fkey"
+            columns: ["solicitacao_id"]
+            isOneToOne: false
+            referencedRelation: "solicitacoes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       lancamentos: {
         Row: {
