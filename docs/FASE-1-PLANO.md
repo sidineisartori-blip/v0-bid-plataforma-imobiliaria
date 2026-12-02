@@ -349,7 +349,7 @@ Também se verifica que um usuário só autenticado, sem `membros` (por exemplo,
 | 1 ✅ | Homologação + migrações versionadas + baseline + tipos gerados + Vitest/CI + testes das regras atuais | CI verde; homologação igual à produção |
 | 2 ✅ | Cliente Supabase único (troca nos 37 arquivos; `shared/supabase/admin.ts` + trava no ESLint) | lint/tsc/testes; smoke test das rotas |
 | 3 ✅ | Organizações e membros (migrações 0003 + 0004; a 0002 foi a correção de segurança das funções) | Toda organização criada; cadastro novo cria organização |
-| 4 | `org_id` + gatilho + backfill (0005) | 100% preenchido; rotas antigas gravando normalmente |
+| 4 ✅ | `org_id` + gatilho + backfill (0005) | 100% preenchido; rotas antigas gravando normalmente |
 | 5 | Políticas por organização em paralelo (0004) | 5 cenários de isolamento + equivalência |
 | 6 | Pessoas + associação + fila de revisão (0005–0006) | Contagem 139 = associadas + em revisão; telas iguais |
 | 7 | Eventos + monitor + piloto `match.criado` (0007) | Notificações iguais às de hoje; falha simulada não quebra o lead |
@@ -415,5 +415,7 @@ Não mudam: comportamento do corretor autônomo, login de corretor e de admin, t
 | 2 | — | `clienteAdmin()` único em `shared/supabase/admin.ts` + trava no ESLint |
 | extra | 0002 | Funções de gatilho sem EXECUTE externo e com `search_path` fixo (advisors) |
 | 3 | 0003, 0004 | `organizacoes`/`membros` só com leitura via RLS (escrita só service role até existir a tela de membros); funções de tenancy no esquema `privado` (fora da API). **Correção:** `handle_new_user_onboarding` gravava colunas inexistentes e derrubava todo cadastro pela tela /cadastro |
+
+| 4 | 0005 | `org_id` em 21 tabelas + orgs dos dois lados em matches/parcerias; gatilho `privado.tg_org_responsavel`. **Ajuste ao 13.1:** a redistribuição de leads (plataforma/service role) troca o responsável entre organizações, então para a plataforma o `org_id` acompanha o novo responsável (ou fica nulo se o lead volta sem corretor); para o usuário logado o `org_id` é imutável. Trocar só o `org_id` é bloqueado para todos |
 
 A numeração das migrações seguintes passa a ser: 0005 `org_id`, 0006 políticas, 0007–0008 pessoas, 0009 eventos.

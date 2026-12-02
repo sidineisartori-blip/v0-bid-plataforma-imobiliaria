@@ -131,7 +131,7 @@ Cada passo é reversível e aplicado primeiro em homologação. Nenhum passo apa
 |---|---|---|---|
 | 1 | ✅ `0001_baseline.sql`: esquema atual congelado (gerado do banco) | Documental | 1 |
 | 2 | ✅ `0003`: `organizacoes`, `membros` (`papel`: dono, gestor, corretor, financeiro, assistente); **uma organização por corretor existente**, com ele como dono; gatilho `trg_corretores_cria_org` cria a organização de todo corretor novo | Aditiva | 1 |
-| 3 | `org_id` em toda tabela de negócio, populado a partir de `corretor_id`; índices | Aditiva | 1 |
+| 3 | ✅ `0005`: `org_id` em 21 tabelas de negócio (populado a partir de `corretor_id`, índice, check "com responsável, org obrigatória"); `matches.org_imovel_id/org_solicitacao_id`, `parcerias.org_proponente_id/org_receptor_id` | Aditiva | 1 |
 | 4 | ✅ `0003`/`0004`: `privado.minhas_orgs()` e `privado.meu_papel(org)` (security definer, estáveis, fora da API). `pode_ver_tudo` fica para as políticas da Etapa 5 | Aditiva | 1 |
 | 5 | Políticas novas por organização **em paralelo** às de `corretor_id`; testes de isolamento; remoção das antigas | Troca controlada | 1 |
 | 6 | `pessoas` (por organização), `identidades`, `pessoas_revisao`; associação dos registros antigos em níveis (só documento ou telefone+nome idênticos são automáticos; o resto vai para revisão humana); colunas `pessoa_id` / `proprietario_pessoa_id` — ver [FASE-1-PLANO §4](FASE-1-PLANO.md#4-preservação-e-associação-dos-registros-antigos) | Aditiva | 1 |
@@ -217,6 +217,7 @@ Representante Master ── papel de plataforma com escopo de região (cidades) 
 - **Dados privados do corretor** dentro da organização: na mesma política, `responsavel_id = auth.uid() or public.tenho_papel(org_id, 'gestor')`.
 - **Entre organizações** (parcerias): o acesso passa por `matches` e `parcerias` (os dois lados). Os dados de contato só aparecem depois do aceite mútuo, regra já implementada em `solicitacaoSigilosa` e `imovelSigiloso`.
 - **Service role** só em rotas de servidor que **antes** validam o usuário (`usuarioDaRequisicao`) e a permissão. Nunca em componente de cliente.
+- **`org_id`** é preenchido pelo banco (gatilho `privado.tg_org_responsavel`): código novo pode omitir. Usuário logado não troca `org_id`; responsável tem de ser membro ativo da organização; só a plataforma (service role) move registro entre organizações, trocando o responsável.
 - **Funções de gatilho** não podem ser chamadas por `anon`/`authenticated` (migração 0002). Função nova: `set search_path = ''` + `revoke execute ... from public, anon, authenticated`.
 - **Admin da plataforma:** unificar em `corretores.role = 'admin_plataforma'` com Supabase Auth, mais 2FA. `admin_users` e o JWT próprio saem no fim da FASE 1. Todo acesso de admin a dados de uma organização é registrado em `audit_log`.
 - **Teste de isolamento obrigatório** em cada migração de RLS: o script simula `auth.uid()` de dois usuários de organizações diferentes e confere que cada um vê 0 registros do outro. Rodado em 02/12 para corretores: aprovado.

@@ -1,4 +1,4 @@
-// Tipos do banco do BID (schema public), gerados via MCP do Supabase em 2026-12-02 (apos a migracao 0004).
+// Tipos do banco do BID (schema public), gerados via MCP do Supabase em 2026-12-02 (apos a migracao 0005).
 // NAO editar a mao: regenerar quando o esquema mudar.
 
 export type Json =
@@ -128,6 +128,7 @@ export type Database = {
           mp_checkout_url: string | null
           mp_status: string | null
           mp_subscription_id: string | null
+          org_id: string | null
           periodo_fim: string | null
           periodo_inicio: string | null
           plano: string
@@ -146,6 +147,7 @@ export type Database = {
           mp_checkout_url?: string | null
           mp_status?: string | null
           mp_subscription_id?: string | null
+          org_id?: string | null
           periodo_fim?: string | null
           periodo_inicio?: string | null
           plano?: string
@@ -163,6 +165,7 @@ export type Database = {
           mp_checkout_url?: string | null
           mp_status?: string | null
           mp_subscription_id?: string | null
+          org_id?: string | null
           periodo_fim?: string | null
           periodo_inicio?: string | null
           plano?: string
@@ -177,6 +180,13 @@ export type Database = {
             columns: ["corretor_id"]
             isOneToOne: true
             referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assinaturas_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
             referencedColumns: ["id"]
           },
         ]
@@ -297,6 +307,7 @@ export type Database = {
           id: string
           imovel_id: string | null
           nota: number | null
+          org_id: string | null
           origem: string
           parceria_id: string | null
           respondida_em: string | null
@@ -311,6 +322,7 @@ export type Database = {
           id?: string
           imovel_id?: string | null
           nota?: number | null
+          org_id?: string | null
           origem: string
           parceria_id?: string | null
           respondida_em?: string | null
@@ -324,6 +336,7 @@ export type Database = {
           id?: string
           imovel_id?: string | null
           nota?: number | null
+          org_id?: string | null
           origem?: string
           parceria_id?: string | null
           respondida_em?: string | null
@@ -343,6 +356,13 @@ export type Database = {
             columns: ["imovel_id"]
             isOneToOne: false
             referencedRelation: "imoveis"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "avaliacoes_cliente_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
             referencedColumns: ["id"]
           },
           {
@@ -370,6 +390,7 @@ export type Database = {
           id: string
           label: string
           ordem: number
+          org_id: string | null
           sistema: boolean
           valor: string
         }
@@ -382,6 +403,7 @@ export type Database = {
           id?: string
           label: string
           ordem?: number
+          org_id?: string | null
           sistema?: boolean
           valor: string
         }
@@ -393,6 +415,7 @@ export type Database = {
           id?: string
           label?: string
           ordem?: number
+          org_id?: string | null
           sistema?: boolean
           valor?: string
         }
@@ -402,6 +425,13 @@ export type Database = {
             columns: ["corretor_id"]
             isOneToOne: false
             referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bid_opcoes_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
             referencedColumns: ["id"]
           },
         ]
@@ -488,6 +518,7 @@ export type Database = {
           descricao: string
           id: string
           midia_urls: string[] | null
+          org_id: string | null
           proprietario_token: string | null
           status: string
           titulo: string
@@ -509,6 +540,7 @@ export type Database = {
           descricao: string
           id?: string
           midia_urls?: string[] | null
+          org_id?: string | null
           proprietario_token?: string | null
           status?: string
           titulo: string
@@ -529,6 +561,7 @@ export type Database = {
           descricao?: string
           id?: string
           midia_urls?: string[] | null
+          org_id?: string | null
           proprietario_token?: string | null
           status?: string
           titulo?: string
@@ -548,6 +581,13 @@ export type Database = {
             columns: ["corretor_id"]
             isOneToOne: false
             referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chamados_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
             referencedColumns: ["id"]
           },
         ]
@@ -594,6 +634,7 @@ export type Database = {
           created_at: string
           descricao: string | null
           id: string
+          org_id: string | null
           percentual: number | null
           reajustavel: boolean
           tipo: string
@@ -608,6 +649,7 @@ export type Database = {
           created_at?: string
           descricao?: string | null
           id?: string
+          org_id?: string | null
           percentual?: number | null
           reajustavel?: boolean
           tipo?: string
@@ -621,6 +663,7 @@ export type Database = {
           created_at?: string
           descricao?: string | null
           id?: string
+          org_id?: string | null
           percentual?: number | null
           reajustavel?: boolean
           tipo?: string
@@ -642,6 +685,13 @@ export type Database = {
             referencedRelation: "corretores"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "contrato_encargos_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
         ]
       }
       contrato_parcelas: {
@@ -655,6 +705,7 @@ export type Database = {
           id: string
           numero_parcela: number | null
           observacao: string | null
+          org_id: string | null
           saldo_devedor: number | null
           status: string
           tipo: string
@@ -677,6 +728,7 @@ export type Database = {
           id?: string
           numero_parcela?: number | null
           observacao?: string | null
+          org_id?: string | null
           saldo_devedor?: number | null
           status?: string
           tipo?: string
@@ -698,6 +750,7 @@ export type Database = {
           id?: string
           numero_parcela?: number | null
           observacao?: string | null
+          org_id?: string | null
           saldo_devedor?: number | null
           status?: string
           tipo?: string
@@ -724,6 +777,13 @@ export type Database = {
             referencedRelation: "corretores"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "contrato_parcelas_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
         ]
       }
       contrato_reajustes: {
@@ -736,6 +796,7 @@ export type Database = {
           id: string
           indice: string
           notificado_em: string | null
+          org_id: string | null
           percentual: number
           valor_anterior: number
           valor_novo: number
@@ -750,6 +811,7 @@ export type Database = {
           id?: string
           indice: string
           notificado_em?: string | null
+          org_id?: string | null
           percentual: number
           valor_anterior: number
           valor_novo: number
@@ -763,6 +825,7 @@ export type Database = {
           id?: string
           indice?: string
           notificado_em?: string | null
+          org_id?: string | null
           percentual?: number
           valor_anterior?: number
           valor_novo?: number
@@ -780,6 +843,13 @@ export type Database = {
             columns: ["corretor_id"]
             isOneToOne: false
             referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contrato_reajustes_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
             referencedColumns: ["id"]
           },
         ]
@@ -803,6 +873,7 @@ export type Database = {
           imovel_id: string | null
           indice_reajuste: string | null
           observacoes: string | null
+          org_id: string | null
           parceria_id: string | null
           percentual_comissao: number | null
           portal_token: string | null
@@ -835,6 +906,7 @@ export type Database = {
           imovel_id?: string | null
           indice_reajuste?: string | null
           observacoes?: string | null
+          org_id?: string | null
           parceria_id?: string | null
           percentual_comissao?: number | null
           portal_token?: string | null
@@ -866,6 +938,7 @@ export type Database = {
           imovel_id?: string | null
           indice_reajuste?: string | null
           observacoes?: string | null
+          org_id?: string | null
           parceria_id?: string | null
           percentual_comissao?: number | null
           portal_token?: string | null
@@ -895,6 +968,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "contratos_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "contratos_parceria_id_fkey"
             columns: ["parceria_id"]
             isOneToOne: false
@@ -910,6 +990,7 @@ export type Database = {
           id: string
           imovel_id: string | null
           motivo: string
+          org_id: string | null
           registrado_por: string | null
         }
         ComputedFields: never
@@ -919,6 +1000,7 @@ export type Database = {
           id?: string
           imovel_id?: string | null
           motivo: string
+          org_id?: string | null
           registrado_por?: string | null
         }
         Update: {
@@ -927,6 +1009,7 @@ export type Database = {
           id?: string
           imovel_id?: string | null
           motivo?: string
+          org_id?: string | null
           registrado_por?: string | null
         }
         Relationships: [
@@ -942,6 +1025,13 @@ export type Database = {
             columns: ["imovel_id"]
             isOneToOne: false
             referencedRelation: "imoveis"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "corretor_strikes_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
             referencedColumns: ["id"]
           },
         ]
@@ -1109,6 +1199,7 @@ export type Database = {
           nome: string | null
           nome_pre: string | null
           observacoes: string | null
+          org_id: string | null
           profissao: string | null
           referencia_1_fone: string | null
           referencia_1_nome: string | null
@@ -1139,6 +1230,7 @@ export type Database = {
           nome?: string | null
           nome_pre?: string | null
           observacoes?: string | null
+          org_id?: string | null
           profissao?: string | null
           referencia_1_fone?: string | null
           referencia_1_nome?: string | null
@@ -1168,6 +1260,7 @@ export type Database = {
           nome?: string | null
           nome_pre?: string | null
           observacoes?: string | null
+          org_id?: string | null
           profissao?: string | null
           referencia_1_fone?: string | null
           referencia_1_nome?: string | null
@@ -1202,6 +1295,13 @@ export type Database = {
             referencedRelation: "negociacoes"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "fichas_cadastrais_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
         ]
       }
       follow_ups: {
@@ -1214,6 +1314,7 @@ export type Database = {
           corretor_id: string
           created_at: string | null
           id: string
+          org_id: string | null
           solicitacao_id: string | null
           status: string | null
           tipo_negocio: string | null
@@ -1228,6 +1329,7 @@ export type Database = {
           corretor_id: string
           created_at?: string | null
           id?: string
+          org_id?: string | null
           solicitacao_id?: string | null
           status?: string | null
           tipo_negocio?: string | null
@@ -1241,6 +1343,7 @@ export type Database = {
           corretor_id?: string
           created_at?: string | null
           id?: string
+          org_id?: string | null
           solicitacao_id?: string | null
           status?: string | null
           tipo_negocio?: string | null
@@ -1251,6 +1354,13 @@ export type Database = {
             columns: ["corretor_id"]
             isOneToOne: false
             referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "follow_ups_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
             referencedColumns: ["id"]
           },
           {
@@ -1268,6 +1378,7 @@ export type Database = {
           canal_key: string
           corretor_id: string
           id: string
+          org_id: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -1276,6 +1387,7 @@ export type Database = {
           canal_key: string
           corretor_id: string
           id?: string
+          org_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -1283,6 +1395,7 @@ export type Database = {
           canal_key?: string
           corretor_id?: string
           id?: string
+          org_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -1291,6 +1404,13 @@ export type Database = {
             columns: ["corretor_id"]
             isOneToOne: false
             referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hub_canais_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
             referencedColumns: ["id"]
           },
         ]
@@ -1339,6 +1459,7 @@ export type Database = {
           neighborhood_id: string | null
           numero: string | null
           numero_complemento: string | null
+          org_id: string | null
           percentual_comissao: string | null
           piscina: boolean
           prop_conjuge_cpf: string | null
@@ -1414,6 +1535,7 @@ export type Database = {
           neighborhood_id?: string | null
           numero?: string | null
           numero_complemento?: string | null
+          org_id?: string | null
           percentual_comissao?: string | null
           piscina?: boolean
           prop_conjuge_cpf?: string | null
@@ -1488,6 +1610,7 @@ export type Database = {
           neighborhood_id?: string | null
           numero?: string | null
           numero_complemento?: string | null
+          org_id?: string | null
           percentual_comissao?: string | null
           piscina?: boolean
           prop_conjuge_cpf?: string | null
@@ -1534,6 +1657,13 @@ export type Database = {
             referencedRelation: "neighborhoods"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "imoveis_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
         ]
       }
       indices_economicos: {
@@ -1574,6 +1704,7 @@ export type Database = {
           descricao: string
           id: string
           imovel_id: string | null
+          org_id: string | null
           origem_id: string | null
           origem_tabela: string | null
           tipo: string
@@ -1589,6 +1720,7 @@ export type Database = {
           descricao: string
           id?: string
           imovel_id?: string | null
+          org_id?: string | null
           origem_id?: string | null
           origem_tabela?: string | null
           tipo: string
@@ -1603,6 +1735,7 @@ export type Database = {
           descricao?: string
           id?: string
           imovel_id?: string | null
+          org_id?: string | null
           origem_id?: string | null
           origem_tabela?: string | null
           tipo?: string
@@ -1630,6 +1763,13 @@ export type Database = {
             referencedRelation: "imoveis"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "lancamentos_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
         ]
       }
       matches: {
@@ -1643,6 +1783,8 @@ export type Database = {
           is_partnership: boolean
           kanban_stage: string
           obs_parceria: string | null
+          org_imovel_id: string | null
+          org_solicitacao_id: string | null
           partnership_status: string
           prazo_parceria_dias: number | null
           property_corretor_id: string | null
@@ -1667,6 +1809,8 @@ export type Database = {
           is_partnership?: boolean
           kanban_stage?: string
           obs_parceria?: string | null
+          org_imovel_id?: string | null
+          org_solicitacao_id?: string | null
           partnership_status?: string
           prazo_parceria_dias?: number | null
           property_corretor_id?: string | null
@@ -1690,6 +1834,8 @@ export type Database = {
           is_partnership?: boolean
           kanban_stage?: string
           obs_parceria?: string | null
+          org_imovel_id?: string | null
+          org_solicitacao_id?: string | null
           partnership_status?: string
           prazo_parceria_dias?: number | null
           property_corretor_id?: string | null
@@ -1709,6 +1855,20 @@ export type Database = {
             columns: ["imovel_id"]
             isOneToOne: false
             referencedRelation: "imoveis"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_org_imovel_id_fkey"
+            columns: ["org_imovel_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_org_solicitacao_id_fkey"
+            columns: ["org_solicitacao_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
             referencedColumns: ["id"]
           },
           {
@@ -1912,6 +2072,7 @@ export type Database = {
           created_at: string | null
           id: string
           notas: string | null
+          org_id: string | null
           parceria_id: string | null
           updated_at: string | null
           v0_deal_pipeline_id: string | null
@@ -1924,6 +2085,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           notas?: string | null
+          org_id?: string | null
           parceria_id?: string | null
           updated_at?: string | null
           v0_deal_pipeline_id?: string | null
@@ -1935,6 +2097,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           notas?: string | null
+          org_id?: string | null
           parceria_id?: string | null
           updated_at?: string | null
           v0_deal_pipeline_id?: string | null
@@ -1945,6 +2108,13 @@ export type Database = {
             columns: ["corretor_id"]
             isOneToOne: false
             referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "negociacoes_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
             referencedColumns: ["id"]
           },
           {
@@ -2009,6 +2179,7 @@ export type Database = {
           lida: boolean | null
           mensagem: string
           metadata: Json | null
+          org_id: string | null
           rota: string | null
           solicitacao_id: string | null
           template_type: string | null
@@ -2027,6 +2198,7 @@ export type Database = {
           lida?: boolean | null
           mensagem: string
           metadata?: Json | null
+          org_id?: string | null
           rota?: string | null
           solicitacao_id?: string | null
           template_type?: string | null
@@ -2044,6 +2216,7 @@ export type Database = {
           lida?: boolean | null
           mensagem?: string
           metadata?: Json | null
+          org_id?: string | null
           rota?: string | null
           solicitacao_id?: string | null
           template_type?: string | null
@@ -2064,6 +2237,13 @@ export type Database = {
             columns: ["imovel_id"]
             isOneToOne: false
             referencedRelation: "imoveis"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notificacoes_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
             referencedColumns: ["id"]
           },
           {
@@ -2128,6 +2308,7 @@ export type Database = {
           id: string
           mes_referencia: string
           observacao: string | null
+          org_id: string | null
           plano: string
           registrado_por: string | null
           status: string
@@ -2145,6 +2326,7 @@ export type Database = {
           id?: string
           mes_referencia: string
           observacao?: string | null
+          org_id?: string | null
           plano: string
           registrado_por?: string | null
           status?: string
@@ -2161,6 +2343,7 @@ export type Database = {
           id?: string
           mes_referencia?: string
           observacao?: string | null
+          org_id?: string | null
           plano?: string
           registrado_por?: string | null
           status?: string
@@ -2173,6 +2356,13 @@ export type Database = {
             columns: ["corretor_id"]
             isOneToOne: false
             referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pagamentos_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
             referencedColumns: ["id"]
           },
         ]
@@ -2228,6 +2418,8 @@ export type Database = {
           match_id: string | null
           motivo_encerramento: string | null
           observacoes: string | null
+          org_proponente_id: string | null
+          org_receptor_id: string | null
           prazo_dias: number | null
           proponente_assinou_em: string | null
           receptor_assinou_em: string | null
@@ -2256,6 +2448,8 @@ export type Database = {
           match_id?: string | null
           motivo_encerramento?: string | null
           observacoes?: string | null
+          org_proponente_id?: string | null
+          org_receptor_id?: string | null
           prazo_dias?: number | null
           proponente_assinou_em?: string | null
           receptor_assinou_em?: string | null
@@ -2283,6 +2477,8 @@ export type Database = {
           match_id?: string | null
           motivo_encerramento?: string | null
           observacoes?: string | null
+          org_proponente_id?: string | null
+          org_receptor_id?: string | null
           prazo_dias?: number | null
           proponente_assinou_em?: string | null
           receptor_assinou_em?: string | null
@@ -2323,6 +2519,20 @@ export type Database = {
             columns: ["match_id"]
             isOneToOne: false
             referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "parcerias_org_proponente_id_fkey"
+            columns: ["org_proponente_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "parcerias_org_receptor_id_fkey"
+            columns: ["org_receptor_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
             referencedColumns: ["id"]
           },
         ]
@@ -2380,6 +2590,7 @@ export type Database = {
           despesas_proprietario: number
           id: string
           observacao: string | null
+          org_id: string | null
           pix_chave: string | null
           status: string
           taxa_administracao: number
@@ -2400,6 +2611,7 @@ export type Database = {
           despesas_proprietario?: number
           id?: string
           observacao?: string | null
+          org_id?: string | null
           pix_chave?: string | null
           status?: string
           taxa_administracao?: number
@@ -2419,6 +2631,7 @@ export type Database = {
           despesas_proprietario?: number
           id?: string
           observacao?: string | null
+          org_id?: string | null
           pix_chave?: string | null
           status?: string
           taxa_administracao?: number
@@ -2439,6 +2652,13 @@ export type Database = {
             columns: ["corretor_id"]
             isOneToOne: false
             referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repasses_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
             referencedColumns: ["id"]
           },
         ]
@@ -2507,6 +2727,7 @@ export type Database = {
           kanban_coluna: string
           neighborhood_id: string | null
           observacoes: string | null
+          org_id: string | null
           prazo_fechar: string | null
           qtd_imoveis_enviados: number
           quartos: number | null
@@ -2544,6 +2765,7 @@ export type Database = {
           kanban_coluna?: string
           neighborhood_id?: string | null
           observacoes?: string | null
+          org_id?: string | null
           prazo_fechar?: string | null
           qtd_imoveis_enviados?: number
           quartos?: number | null
@@ -2580,6 +2802,7 @@ export type Database = {
           kanban_coluna?: string
           neighborhood_id?: string | null
           observacoes?: string | null
+          org_id?: string | null
           prazo_fechar?: string | null
           qtd_imoveis_enviados?: number
           quartos?: number | null
@@ -2614,6 +2837,13 @@ export type Database = {
             columns: ["neighborhood_id"]
             isOneToOne: false
             referencedRelation: "neighborhoods"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacoes_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
             referencedColumns: ["id"]
           },
         ]
@@ -2727,6 +2957,7 @@ export type Database = {
           indice_correcao: string | null
           num_parcelas: number
           observacoes: string | null
+          org_id: string | null
           sistema: string
           taxa_juros_mensal: number
           updated_at: string
@@ -2744,6 +2975,7 @@ export type Database = {
           indice_correcao?: string | null
           num_parcelas: number
           observacoes?: string | null
+          org_id?: string | null
           sistema?: string
           taxa_juros_mensal?: number
           updated_at?: string
@@ -2760,6 +2992,7 @@ export type Database = {
           indice_correcao?: string | null
           num_parcelas?: number
           observacoes?: string | null
+          org_id?: string | null
           sistema?: string
           taxa_juros_mensal?: number
           updated_at?: string
@@ -2779,6 +3012,13 @@ export type Database = {
             columns: ["corretor_id"]
             isOneToOne: false
             referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "venda_planos_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
             referencedColumns: ["id"]
           },
         ]
@@ -2838,6 +3078,7 @@ export type Database = {
           data_vistoria: string | null
           id: string
           observacoes_gerais: string | null
+          org_id: string | null
           status: string
           tipo: string
           updated_at: string
@@ -2852,6 +3093,7 @@ export type Database = {
           data_vistoria?: string | null
           id?: string
           observacoes_gerais?: string | null
+          org_id?: string | null
           status?: string
           tipo: string
           updated_at?: string
@@ -2865,6 +3107,7 @@ export type Database = {
           data_vistoria?: string | null
           id?: string
           observacoes_gerais?: string | null
+          org_id?: string | null
           status?: string
           tipo?: string
           updated_at?: string
@@ -2882,6 +3125,13 @@ export type Database = {
             columns: ["corretor_id"]
             isOneToOne: false
             referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vistorias_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
             referencedColumns: ["id"]
           },
         ]
