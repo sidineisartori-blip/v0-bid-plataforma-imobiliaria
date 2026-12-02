@@ -217,3 +217,9 @@
   [style*="position: fixed"][style*="inset: 0"]:has(> [style*="max-width"]) { padding: 0 !important; align-items: stretch !important; }
   [style*="position: fixed"][style*="inset: 0"] > [style*="max-width"] { height: 100dvh; }
 }
+
+/* Modais montados com classes (ERP): tela cheia no celular */
+@media (max-width: 640px) {
+  .bid-modal-overlay { padding: 0 !important; align-items: stretch !important; }
+  .bid-modal { max-width: 100% !important; max-height: 100dvh !important; height: 100dvh; border-radius: 0 !important; }
+}

@@ -13,11 +13,12 @@ interface Props {
 }
 
 const INPUT: React.CSSProperties = {
-  background: 'var(--color-dark-3, #F8FAFC)',
-  border: '1px solid var(--color-dark-4, #E2E8F0)',
+  background: '#FFFFFF',
+  border: '1px solid #CBD5E1',
   borderRadius: 8,
-  padding: '8px 12px',
-  fontSize: 13,
+  minHeight: 44,
+  padding: '10px 12px',
+  fontSize: 15,
   color: '#0F172A',
   width: '100%',
   outline: 'none',
@@ -25,11 +26,10 @@ const INPUT: React.CSSProperties = {
 
 const LABEL: React.CSSProperties = {
   display: 'block',
-  fontSize: 11,
-  color: '#64748B',
-  marginBottom: 5,
-  letterSpacing: '0.03em',
-  textTransform: 'uppercase',
+  fontSize: 13,
+  fontWeight: 500,
+  color: '#334155',
+  marginBottom: 6,
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -109,17 +109,18 @@ export default function ModalChamado({ chamado, contratos, onClose, onSucesso }:
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ backgroundColor: 'rgba(0,0,0,0.8)' }}
+      className="bid-modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4"
+      style={{ backgroundColor: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(2px)' }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div style={{
+      <div className="bid-modal" style={{
         background: '#FFFFFF',
-        border: '1px solid rgba(29,78,216,0.2)',
-        borderRadius: 8,
+        border: '1px solid #E2E8F0',
+        borderRadius: 16,
+        boxShadow: '0 24px 48px rgba(15,23,42,.18)',
         width: '100%',
-        maxWidth: 560,
-        maxHeight: '90vh',
+        maxWidth: 600,
+        maxHeight: '92vh',
         overflowY: 'auto',
         padding: '28px',
         display: 'flex',
@@ -128,9 +129,9 @@ export default function ModalChamado({ chamado, contratos, onClose, onSucesso }:
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700, color: '#0F172A' }}>
-            {isEdicao ? 'Editar Chamado' : 'Novo Chamado'}
+            {isEdicao ? 'Editar chamado' : 'Novo chamado'}
           </h2>
-          <button onClick={onClose} style={{ color: '#64748B', fontSize: 22, background: 'none', border: 'none', cursor: 'pointer', lineHeight: 1 }}>×</button>
+          <button type="button" aria-label="Fechar" onClick={onClose} style={{ width: 40, height: 40, borderRadius: 8, background: '#F1F5F9', border: 'none', color: '#334155', cursor: 'pointer', fontSize: 24, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>×</button>
         </div>
 
         {/* Contrato */}
@@ -219,7 +220,7 @@ export default function ModalChamado({ chamado, contratos, onClose, onSucesso }:
 
         {erro && <p style={{ fontSize: 12, color: '#DC2626' }}>{erro}</p>}
 
-        <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap', position: 'sticky', bottom: 0, zIndex: 1, backgroundColor: '#FFFFFF', borderTop: '1px solid #E2E8F0', margin: '4px -28px -28px', padding: '14px 28px' }}>
           <button onClick={onClose} style={{ background: 'none', border: '1px solid #E2E8F0', borderRadius: 8, padding: '9px 18px', fontSize: 13, color: '#64748B', cursor: 'pointer' }}>
             Cancelar
           </button>

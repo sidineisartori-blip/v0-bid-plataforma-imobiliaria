@@ -15,23 +15,23 @@ interface ModalContratoProps {
 }
 
 const INPUT = {
-  background: 'var(--color-dark-3)',
-  border: '1px solid var(--color-dark-4)',
+  background: '#FFFFFF',
+  border: '1px solid #CBD5E1',
   borderRadius: 8,
-  padding: '8px 12px',
-  fontSize: 13,
-  color: 'var(--color-text)',
+  minHeight: 44,
+  padding: '10px 12px',
+  fontSize: 15,
+  color: '#0F172A',
   width: '100%',
   outline: 'none',
 } as React.CSSProperties
 
 const LABEL = {
   display: 'block',
-  fontSize: 11,
-  color: 'var(--color-muted)',
-  marginBottom: 5,
-  letterSpacing: '0.03em',
-  textTransform: 'uppercase' as const,
+  fontSize: 13,
+  fontWeight: 500,
+  color: '#334155',
+  marginBottom: 6,
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -138,18 +138,20 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ backgroundColor: 'rgba(0,0,0,0.8)' }}
+      className="bid-modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4"
+      style={{ backgroundColor: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(2px)' }}
       onClick={(e: React.MouseEvent<HTMLDivElement>) => e.target === e.currentTarget && onClose()}
     >
       <div
+        className="bid-modal"
         style={{
-          background: 'var(--color-dark-2)',
-          border: '1px solid rgba(29,78,216,0.2)',
-          borderRadius: 8,
+          background: '#FFFFFF',
+          border: '1px solid #E2E8F0',
+          borderRadius: 16,
+          boxShadow: '0 24px 48px rgba(15,23,42,.18)',
           width: '100%',
-          maxWidth: 620,
-          maxHeight: '90vh',
+          maxWidth: 680,
+          maxHeight: '92vh',
           overflowY: 'auto',
           padding: '28px 28px',
           display: 'flex',
@@ -160,9 +162,9 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700, color: 'var(--color-text)' }}>
-            {isEdicao ? 'Editar Contrato' : 'Novo Contrato'}
+            {isEdicao ? 'Editar contrato' : 'Novo contrato'}
           </h2>
-          <button onClick={onClose} style={{ color: 'var(--color-muted)', fontSize: 20, background: 'none', border: 'none', cursor: 'pointer', lineHeight: 1 }}>×</button>
+          <button type="button" aria-label="Fechar" onClick={onClose} style={{ width: 40, height: 40, borderRadius: 8, background: '#F1F5F9', border: 'none', color: '#334155', cursor: 'pointer', fontSize: 24, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>×</button>
         </div>
 
         {/* Tipo + Status */}
@@ -198,7 +200,7 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
 
         {/* Divider */}
         <div style={{ borderTop: '1px solid rgba(29,78,216,0.1)', paddingTop: 4 }}>
-          <p style={{ fontSize: 11, color: 'var(--color-gold)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 12 }}>
+          <p style={{ fontSize: 15, fontWeight: 700, color: '#0F172A', marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid #E2E8F0' }}>
             Dados do Cliente
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
@@ -219,7 +221,7 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
 
         {/* Valores */}
         <div style={{ borderTop: '1px solid rgba(29,78,216,0.1)', paddingTop: 4 }}>
-          <p style={{ fontSize: 11, color: 'var(--color-gold)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 12 }}>
+          <p style={{ fontSize: 15, fontWeight: 700, color: '#0F172A', marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid #E2E8F0' }}>
             Valores & Comissão
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
@@ -263,7 +265,7 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
         {/* Locação: campos específicos */}
         {tipo === 'locacao' && (
           <div style={{ borderTop: '1px solid rgba(29,78,216,0.1)', paddingTop: 4 }}>
-            <p style={{ fontSize: 11, color: 'var(--color-gold)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 12 }}>
+            <p style={{ fontSize: 15, fontWeight: 700, color: '#0F172A', marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid #E2E8F0' }}>
               Dados da Locação
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 12 }}>
@@ -295,7 +297,7 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
         {/* Dados do Proprietário (para notificações de chamados de locação) */}
         {tipo === 'locacao' && (
           <div style={{ borderTop: '1px solid rgba(29,78,216,0.1)', paddingTop: 4 }}>
-            <p style={{ fontSize: 11, color: 'var(--color-gold)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 12 }}>
+            <p style={{ fontSize: 15, fontWeight: 700, color: '#0F172A', marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid #E2E8F0' }}>
               Proprietário <span style={{ fontSize: 11, color: 'var(--color-muted)', textTransform: 'none', letterSpacing: 0 }}>(para notificações de chamados)</span>
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
@@ -326,16 +328,18 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
         {error && <p style={{ fontSize: 12, color: '#DC2626' }}>{error}</p>}
 
         {/* Footer */}
-        <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', paddingTop: 4 }}>
+        <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap', position: 'sticky', bottom: 0, zIndex: 1, backgroundColor: '#FFFFFF', borderTop: '1px solid #E2E8F0', margin: '4px -28px -28px', padding: '14px 28px' }}>
           <button
             onClick={onClose}
             style={{
               background: 'none',
-              border: '1px solid var(--color-dark-4)',
+              border: '1px solid #CBD5E1',
               borderRadius: 8,
-              padding: '9px 18px',
-              fontSize: 13,
-              color: 'var(--color-muted)',
+              padding: '12px 22px',
+              minHeight: 46,
+              fontSize: 15,
+              fontWeight: 600,
+              color: '#334155',
               cursor: 'pointer',
             }}
           >
@@ -348,14 +352,15 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
               background: loading ? 'rgba(29,78,216,0.5)' : 'var(--color-gold)',
               border: 'none',
               borderRadius: 8,
-              padding: '9px 22px',
-              fontSize: 13,
+              padding: '12px 22px',
+              minHeight: 46,
+              fontSize: 15,
               fontWeight: 600,
-              color: 'var(--color-dark)',
+              color: '#FFFFFF',
               cursor: loading ? 'default' : 'pointer',
             }}
           >
-            {loading ? 'Salvando...' : isEdicao ? 'Salvar Alterações' : 'Criar Contrato'}
+            {loading ? 'Salvando...' : isEdicao ? 'Salvar alterações' : 'Criar contrato'}
           </button>
         </div>
       </div>

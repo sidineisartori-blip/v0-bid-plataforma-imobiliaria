@@ -31,10 +31,11 @@ const ESTADO_MAP: Record<string, { label: string; cor: string; bg: string }> = {
 
 const INPUT: React.CSSProperties = {
   background: '#FFFFFF',
-  border: '1px solid #E2E8F0',
+  border: '1px solid #CBD5E1',
   borderRadius: 8,
-  padding: '6px 10px',
-  fontSize: 12,
+  minHeight: 44,
+  padding: '10px 12px',
+  fontSize: 15,
   color: '#0F172A',
   width: '100%',
   outline: 'none',
@@ -139,16 +140,17 @@ export default function ModalVistoria({ vistoria, onClose, onSucesso }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ backgroundColor: 'rgba(0,0,0,0.85)' }}
+      className="bid-modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4"
+      style={{ backgroundColor: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(2px)' }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div style={{
+      <div className="bid-modal" style={{
         background: '#FFFFFF',
-        border: '1px solid rgba(29,78,216,0.2)',
-        borderRadius: 8,
+        border: '1px solid #E2E8F0',
+        borderRadius: 16,
+        boxShadow: '0 24px 48px rgba(15,23,42,.18)',
         width: '100%',
-        maxWidth: 720,
+        maxWidth: 760,
         maxHeight: '92vh',
         overflowY: 'auto',
         padding: '24px',
@@ -176,7 +178,7 @@ export default function ModalVistoria({ vistoria, onClose, onSucesso }: Props) {
               </p>
             )}
           </div>
-          <button onClick={onClose} style={{ color: '#64748B', fontSize: 22, background: 'none', border: 'none', cursor: 'pointer', lineHeight: 1 }}>×</button>
+          <button type="button" aria-label="Fechar" onClick={onClose} style={{ width: 40, height: 40, borderRadius: 8, background: '#F1F5F9', border: 'none', color: '#334155', cursor: 'pointer', fontSize: 24, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>×</button>
         </div>
 
         {/* Data + Obs Geral */}
@@ -298,7 +300,7 @@ export default function ModalVistoria({ vistoria, onClose, onSucesso }: Props) {
         )}
 
         {/* Footer */}
-        <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap', paddingTop: 4, borderTop: '1px solid #E2E8F0' }}>
+        <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap', position: 'sticky', bottom: 0, zIndex: 1, backgroundColor: '#FFFFFF', borderTop: '1px solid #E2E8F0', margin: '4px -24px -24px', padding: '14px 24px' }}>
           <button onClick={onClose} style={{ background: 'none', border: '1px solid #E2E8F0', borderRadius: 8, padding: '9px 18px', fontSize: 13, color: '#64748B', cursor: 'pointer' }}>
             Fechar
           </button>
