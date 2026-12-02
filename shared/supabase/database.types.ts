@@ -1,4 +1,4 @@
-// Tipos do banco do BID (schema public), gerados via MCP do Supabase em 2026-12-02 (apos as migracoes 0007-0008).
+// Tipos do banco do BID (schema public), gerados via MCP do Supabase em 2026-12-02 (apos a migracao 0009).
 // NAO editar a mao: regenerar quando o esquema mudar.
 
 export type Json =
@@ -1191,6 +1191,139 @@ export type Database = {
         }
         Relationships: []
       }
+      eventos_entregas: {
+        Row: {
+          consumidor: string
+          created_at: string
+          erro: string | null
+          evento_id: string
+          id: string
+          status: string
+          tentativas: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          consumidor: string
+          created_at?: string
+          erro?: string | null
+          evento_id: string
+          id?: string
+          status?: string
+          tentativas?: number
+          updated_at?: string
+        }
+        Update: {
+          consumidor?: string
+          created_at?: string
+          erro?: string | null
+          evento_id?: string
+          id?: string
+          status?: string
+          tentativas?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eventos_entregas_evento_id_fkey"
+            columns: ["evento_id"]
+            isOneToOne: false
+            referencedRelation: "eventos_outbox"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      eventos_erros_publicacao: {
+        Row: {
+          agregado: string | null
+          agregado_id: string | null
+          created_at: string
+          erro: string | null
+          id: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          agregado?: string | null
+          agregado_id?: string | null
+          created_at?: string
+          erro?: string | null
+          id?: string
+          tipo: string
+        }
+        Update: {
+          agregado?: string | null
+          agregado_id?: string | null
+          created_at?: string
+          erro?: string | null
+          id?: string
+          tipo?: string
+        }
+        Relationships: []
+      }
+      eventos_outbox: {
+        Row: {
+          agregado: string
+          agregado_id: string | null
+          chave_idempotencia: string
+          created_at: string
+          id: string
+          org_id: string | null
+          origem: string
+          payload: NonNullable<Json>
+          processado_em: string | null
+          proxima_tentativa_em: string
+          status: string
+          tentativas: number
+          tipo: string
+          ultimo_erro: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          agregado: string
+          agregado_id?: string | null
+          chave_idempotencia: string
+          created_at?: string
+          id?: string
+          org_id?: string | null
+          origem?: string
+          payload?: NonNullable<Json>
+          processado_em?: string | null
+          proxima_tentativa_em?: string
+          status?: string
+          tentativas?: number
+          tipo: string
+          ultimo_erro?: string | null
+          updated_at?: string
+        }
+        Update: {
+          agregado?: string
+          agregado_id?: string | null
+          chave_idempotencia?: string
+          created_at?: string
+          id?: string
+          org_id?: string | null
+          origem?: string
+          payload?: NonNullable<Json>
+          processado_em?: string | null
+          proxima_tentativa_em?: string
+          status?: string
+          tentativas?: number
+          tipo?: string
+          ultimo_erro?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eventos_outbox_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fichas_cadastrais: {
         Row: {
           cep: string | null
@@ -2229,6 +2362,7 @@ export type Database = {
           created_at: string | null
           enviada_em: string | null
           enviada_whatsapp: boolean | null
+          evento_id: string | null
           id: string
           imovel_id: string | null
           lida: boolean | null
@@ -2248,6 +2382,7 @@ export type Database = {
           created_at?: string | null
           enviada_em?: string | null
           enviada_whatsapp?: boolean | null
+          evento_id?: string | null
           id?: string
           imovel_id?: string | null
           lida?: boolean | null
@@ -2266,6 +2401,7 @@ export type Database = {
           created_at?: string | null
           enviada_em?: string | null
           enviada_whatsapp?: boolean | null
+          evento_id?: string | null
           id?: string
           imovel_id?: string | null
           lida?: boolean | null
@@ -2285,6 +2421,13 @@ export type Database = {
             columns: ["corretor_id"]
             isOneToOne: false
             referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notificacoes_evento_id_fkey"
+            columns: ["evento_id"]
+            isOneToOne: false
+            referencedRelation: "eventos_outbox"
             referencedColumns: ["id"]
           },
           {
@@ -3479,7 +3622,33 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      eventos_reconciliar: { Args: Record<PropertyKey, never>; Returns: number }
+      eventos_reservar: {
+        Args: { p_limite?: number }
+        Returns: {
+          agregado: string
+          agregado_id: string | null
+          chave_idempotencia: string
+          created_at: string
+          id: string
+          org_id: string | null
+          origem: string
+          payload: NonNullable<Json>
+          processado_em: string | null
+          proxima_tentativa_em: string
+          status: string
+          tentativas: number
+          tipo: string
+          ultimo_erro: string | null
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "eventos_outbox"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
     }
     Enums: {
       [_ in never]: never

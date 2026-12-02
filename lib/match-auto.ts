@@ -1,13 +1,14 @@
 import type { clienteAdmin } from '@/lib/supabase/rota'
 import { calcularMatch, LIMIAR_NOTIFICAR_CLIENTE, type ImovelMatch, type SolicitacaoMatch } from '@/lib/matching'
 import { notificarWhatsApp } from '@/lib/whatsapp-envio'
+import { processarEventos } from '@/modules/eventos/processador'
 
 type Admin = ReturnType<typeof clienteAdmin>
 
 /**
  * Instant Match (PRD 4 / 5.3 / 5.4): cruza pedidos e imoveis novos com o
  * inventario ativo, grava os matches a partir de LIMIAR_GRAVAR, avisa os
- * corretores no app e, acima de 70%, avisa proprietario e solicitante por
+ * corretores no app (via evento match.criado) e, acima de 70%, avisa proprietario e solicitante por
  * WhatsApp (so quem deu consentimento e nao respondeu SAIR).
  *
  * Os dados pessoais continuam em sigilo: o aviso ao cliente fala do corretor
@@ -82,26 +83,10 @@ export async function gerarMatchesAutomaticos(
     .select('id, imovel_id, solicitacao_id')
   const idDe = new Map((inseridos || []).map((m) => [`${m.imovel_id}:${m.solicitacao_id}`, m.id]))
 
-  // Corretores no app (os dois lados; interno = um aviso so)
-  const notifs = []
-  for (const p of novos) {
-    for (const cid of new Set([p.im.corretor_id, p.sol.corretor_id])) {
-      notifs.push({
-        corretor_id: cid,
-        tipo: p.im.corretor_id === p.sol.corretor_id ? 'match_interno' : 'match_externo',
-        titulo: `Novo match de ${p.score}%`,
-        mensagem: cid === p.im.corretor_id
-          ? `Seu imóvel "${p.im.titulo || p.im.tipo_imovel}" combina com um pedido em ${p.sol.cidade}.`
-          : `Um imóvel em ${p.im.bairro || p.im.cidade || ''} combina com o pedido do seu cliente.`,
-        imovel_id: p.im.id,
-        solicitacao_id: p.sol.id,
-        rota: '/matches',
-        lida: false,
-        metadata: { score: p.score, matchId: idDe.get(`${p.im.id}:${p.sol.id}`) },
-      })
-    }
-  }
-  if (notifs.length) await admin.from('notificacoes').insert(notifs)
+  // Aviso no app aos corretores (os dois lados): agora sai pelo evento match.criado,
+  // gravado pelo gatilho junto com o match (Fase 1, piloto do outbox). Processa ja,
+  // para o aviso nao esperar o cron; se falhar, o cron de eventos tenta de novo.
+  await processarEventos(admin)
 
   // PRD 5.4: WhatsApp ao proprietario e ao solicitante acima de 70%
   const corretores = new Map<string, string>()

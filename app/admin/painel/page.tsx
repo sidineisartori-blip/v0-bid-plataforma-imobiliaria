@@ -753,6 +753,9 @@ export default function AdminPainelPage() {
           <button style={{ ...btnAba('relatorios'), marginLeft: '8px', border: '1px solid #C9A84C40', borderRadius: '8px', padding: '8px 16px' }} onClick={() => router.push('/admin/whatsapp')}>
             WhatsApp
           </button>
+          <button style={{ ...btnAba('relatorios'), marginLeft: '8px', border: '1px solid #C9A84C40', borderRadius: '8px', padding: '8px 16px' }} onClick={() => router.push('/admin/eventos')}>
+            Eventos
+          </button>
         </div>
 
         {/* ── DASHBOARD ── */}
