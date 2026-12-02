@@ -217,6 +217,7 @@ Representante Master ── papel de plataforma com escopo de região (cidades) 
 - **Dados privados do corretor** dentro da organização: na mesma política, `responsavel_id = auth.uid() or public.tenho_papel(org_id, 'gestor')`.
 - **Entre organizações** (parcerias): o acesso passa por `matches` e `parcerias` (os dois lados). Os dados de contato só aparecem depois do aceite mútuo, regra já implementada em `solicitacaoSigilosa` e `imovelSigiloso`.
 - **Service role** só em rotas de servidor que **antes** validam o usuário (`usuarioDaRequisicao`) e a permissão. Nunca em componente de cliente.
+- **Funções de gatilho** não podem ser chamadas por `anon`/`authenticated` (migração 0002). Função nova: `set search_path = ''` + `revoke execute ... from public, anon, authenticated`.
 - **Admin da plataforma:** unificar em `corretores.role = 'admin_plataforma'` com Supabase Auth, mais 2FA. `admin_users` e o JWT próprio saem no fim da FASE 1. Todo acesso de admin a dados de uma organização é registrado em `audit_log`.
 - **Teste de isolamento obrigatório** em cada migração de RLS: o script simula `auth.uid()` de dois usuários de organizações diferentes e confere que cada um vê 0 registros do outro. Rodado em 02/12 para corretores: aprovado.
 
