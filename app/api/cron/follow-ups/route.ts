@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { cronAutorizado } from '@/lib/cron-auth'
-import { createClient } from '@supabase/supabase-js'
 import { sendEmail, emailFollowUpAlerta } from '@/lib/email'
 import { notificarWhatsApp } from '@/lib/whatsapp-envio'
 import { SITE_URL } from '@/lib/site-url'
+import { clienteAdmin } from '@/shared/supabase/admin'
 
 // Vercel Cron chama com Authorization: Bearer CRON_SECRET
 export async function GET(req: NextRequest) {
@@ -11,11 +11,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const admin = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false } }
-  )
+  const admin = clienteAdmin()
 
   const { data: vencidos, error } = await admin
     .from('follow_ups')

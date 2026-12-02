@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { createClient as createAdmin } from '@supabase/supabase-js'
 import { SITE_URL } from '@/lib/site-url'
+import { clienteAdmin } from '@/shared/supabase/admin'
 
 // POST /api/erp/portal/gerar
 // Body: { contrato_id }
@@ -28,11 +28,7 @@ export async function POST(req: NextRequest) {
 
   // Gerar token se ainda não existir
   if (!token) {
-    const admin = createAdmin(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
-      { auth: { persistSession: false } }
-    )
+    const admin = clienteAdmin()
     const { data: updated } = await admin
       .from('contratos')
       .update({ portal_token: undefined }) // força gen_random_uuid()

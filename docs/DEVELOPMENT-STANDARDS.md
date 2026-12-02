@@ -39,8 +39,8 @@
 - **Um lugar para cada cliente:**
   - navegador: `lib/supabase/client.ts`;
   - servidor com o usuário: `lib/supabase/server.ts`;
-  - servidor com a service role: `clienteAdmin()` em `lib/supabase/rota.ts`.
-- **Proibido** criar `createClient(url, SERVICE_ROLE_KEY)` inline. Há 37 arquivos legados fazendo isso; ao mexer num deles, troque por `clienteAdmin()`.
+  - servidor com a service role: `clienteAdmin()` em `shared/supabase/admin.ts` (também reexportado por `lib/supabase/rota.ts`).
+- **Proibido** ler `SUPABASE_SERVICE_ROLE_KEY` fora de `shared/supabase/admin.ts`. O ESLint barra (regra `no-restricted-syntax`) e o CI falha.
 - **Service role só depois de validar quem chama.** `usuarioDaRequisicao()`, `sessaoAdmin()`, `cronAutorizado()` ou a assinatura do webhook vêm **antes** de qualquer consulta privilegiada.
 - **Leitura do usuário usa o cliente do usuário**, para que o RLS faça o isolamento. Não use a service role "para facilitar".
 - **Escrita com efeito colateral** (mover funil, aceitar match, fechar negócio, financeiro) acontece **em rota ou serviço de servidor**, nunca direto do componente.

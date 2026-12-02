@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next'
-import { createClient } from '@supabase/supabase-js'
 import { SITE_URL } from '@/lib/site-url'
+import { clienteAdmin } from '@/shared/supabase/admin'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = SITE_URL
@@ -11,10 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]
 
   try {
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
-    )
+    const supabase = clienteAdmin()
     const { data: corretores } = await supabase
       .from('corretores')
       .select('slug, updated_at')

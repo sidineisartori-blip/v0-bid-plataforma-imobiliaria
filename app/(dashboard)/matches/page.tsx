@@ -1,8 +1,8 @@
 ﻿import { createServerSupabaseClient } from '@/lib/supabase/server'
-import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { redirect } from 'next/navigation'
 import MatchesClient from '@/components/matches/MatchesClient'
 import type { MatchComRelacoes } from '@/types/bid'
+import { clienteAdmin } from '@/shared/supabase/admin'
 
 export const dynamic = 'force-dynamic'
 
@@ -59,10 +59,7 @@ export default async function MatchesPage() {
 
   // Busca corretor_id das solicitacoes cujo join foi bloqueado por RLS
   if (missingSolicitacaoIds.length > 0) {
-    const admin = createAdminClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
-    )
+    const admin = clienteAdmin()
     const { data: sols } = await admin
       .from('solicitacoes')
       .select('id, corretor_id')

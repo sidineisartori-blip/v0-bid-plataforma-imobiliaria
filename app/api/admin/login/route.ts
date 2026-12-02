@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
 import bcrypt from 'bcryptjs'
 import { createAdminToken } from '@/lib/admin-session'
+import { clienteAdmin } from '@/shared/supabase/admin'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,10 +14,7 @@ export async function POST(request: Request) {
     }
 
     // Usa service_role para ignorar RLS
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
-    )
+    const supabase = clienteAdmin()
 
     const { data: adminUser, error } = await supabase
       .from('admin_users')

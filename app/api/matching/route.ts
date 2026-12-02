@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
 import { createServerClient } from '@supabase/ssr'
 import { calcularMatch } from '@/lib/matching'
+import { clienteAdmin } from '@/shared/supabase/admin'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,10 +16,7 @@ export async function POST(request: NextRequest) {
   const { data: { user } } = await supabaseAuth.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
 
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  )
+  const supabase = clienteAdmin()
 
   try {
     const { imovelId, solicitacaoId } = await request.json()

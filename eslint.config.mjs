@@ -23,6 +23,17 @@ const config = [
     },
   },
   {
+    // A chave service role so pode ser lida em shared/supabase/admin.ts (clienteAdmin).
+    files: ['**/*.ts', '**/*.tsx'],
+    ignores: ['shared/supabase/admin.ts'],
+    rules: {
+      'no-restricted-syntax': ['error', {
+        selector: "MemberExpression[property.name='SUPABASE_SERVICE_ROLE_KEY']",
+        message: 'Use clienteAdmin() de @/shared/supabase/admin em vez de ler a service role diretamente.',
+      }],
+    },
+  },
+  {
     ignores: ['.next/**', 'node_modules/**', 'components/ui/**', 'next-env.d.ts', '*.config.*'],
   },
 ]

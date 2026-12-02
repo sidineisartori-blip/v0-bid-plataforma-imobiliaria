@@ -1,16 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { verifyAdminToken } from '@/lib/admin-session'
-import { createClient } from '@supabase/supabase-js'
+import { clienteAdmin } from '@/shared/supabase/admin'
 
 export const dynamic = 'force-dynamic'
 
 function adminSupabase() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false } }
-  )
+  return clienteAdmin()
 }
 
 async function autenticar() {

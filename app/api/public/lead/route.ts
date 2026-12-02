@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { randomUUID } from 'crypto'
 import { candidatosParaLead, alertarRedirecionamento } from '@/lib/distribuicao'
@@ -7,6 +6,7 @@ import { notificarWhatsApp } from '@/lib/whatsapp-envio'
 import { gerarMatchesAutomaticos } from '@/lib/match-auto'
 import { sendEmail, emailNovoLead, emailConfirmacaoLead, emailNovaCapitacao, emailConfirmacaoProprietario } from '@/lib/email'
 import { SITE_URL } from '@/lib/site-url'
+import { clienteAdmin } from '@/shared/supabase/admin'
 
 // Rate limit em memoria (5 envios por IP por hora)
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>()
@@ -95,10 +95,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Cliente Supabase com service role para ignorar RLS
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  )
+  const supabase = clienteAdmin()
 
   try {
     const body = await request.json()

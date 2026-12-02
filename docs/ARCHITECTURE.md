@@ -59,7 +59,7 @@ Os motivos:
    - `kanban.ts`, `vencimento.ts` e `autorizacao.ts`.
 
    São o embrião dos módulos.
-2. **Escritas sensíveis passam por rotas de servidor** (`lib/supabase/rota.ts`: `usuarioDaRequisicao`, `clienteAdmin`, `matchComLados`). Exemplos: aceite de match, mover o kanban, concluir negócio.
+2. **Escritas sensíveis passam por rotas de servidor** (`lib/supabase/rota.ts`: `usuarioDaRequisicao`, `matchComLados`; `clienteAdmin` em `shared/supabase/admin.ts`). Exemplos: aceite de match, mover o kanban, concluir negócio.
 3. **RLS em todas as tabelas.** As tabelas sem política estão fechadas de propósito e são acessadas só pela service role.
 4. **Design system com tokens** (`--bid-*`) e componentes em `components/bid/`.
 5. **SQL versionado na raiz do repositório** (`prd-*.sql`, `seguranca-*.sql`, `migracao/`), com o cabeçalho "executado em". Hoje é a forma de migração do projeto.
@@ -69,7 +69,7 @@ Os motivos:
 | # | Problema | Evidência | Efeito |
 |---|---|---|---|
 | P1 | Consultas ao banco espalhadas | 315 chamadas `.from()` em `app/` e 32 em componentes de cliente | A mesma consulta escrita várias vezes; RLS conferido "na mão" em cada lugar |
-| P2 | Cliente administrativo recriado à mão | 37 arquivos fazem `createClient(..., SERVICE_ROLE_KEY)` inline; 23 usam `clienteAdmin()` | Risco de vazar a chave e configurações divergentes |
+| P2 | ~~Cliente administrativo recriado à mão~~ **Resolvido (Fase 1, Etapa 2)** | Todos usam `clienteAdmin()` de `shared/supabase/admin.ts`; o ESLint impede leitura da chave em outro lugar | — |
 | P3 | Pessoas duplicadas dentro de outras entidades | O cliente mora em `solicitacoes.cliente_*`, o proprietário em `imoveis.prop_*` e o locatário em `contratos.cliente_*` e `fichas_cadastrais` | A mesma pessoa vira 3 ou 4 registros, sem histórico unificado |
 | P4 | Tenancy de um nível só (`corretor_id`) | Não existe organização, filial nem equipe. "Imobiliária" é só um plano e o texto `imobiliaria_nome` | Imobiliária com vários corretores não é suportada |
 | P5 | Duas identidades de admin | `admin_users` + JWT próprio (`sessaoAdmin`, 17 arquivos) e `corretores.role = 'admin'` (6 arquivos) | Duas regras de permissão para manter |

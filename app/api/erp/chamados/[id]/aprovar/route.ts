@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { createClient as createAdmin } from '@supabase/supabase-js'
 import { sendEmail } from '@/lib/email'
 import { emailChamadoProprietario, emailChamadoResolvido } from '@/lib/email'
 import { SITE_URL } from '@/lib/site-url'
+import { clienteAdmin } from '@/shared/supabase/admin'
 
 // Notifica via Evolution API (WhatsApp)
 async function notificarWA(phone: string, mensagem: string) {
@@ -48,11 +48,7 @@ export async function POST(
 
   if (!chamado) return NextResponse.json({ error: 'Não encontrado' }, { status: 404 })
 
-  const admin = createAdmin(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false } }
-  )
+  const admin = clienteAdmin()
 
   const baseUrl = SITE_URL
 

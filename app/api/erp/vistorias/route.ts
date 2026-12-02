@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { createClient as createAdmin } from '@supabase/supabase-js'
+import { clienteAdmin } from '@/shared/supabase/admin'
 
 const TEMPLATE_ITENS = [
   { ambiente: 'Sala', item: 'Paredes' },
@@ -86,11 +86,7 @@ export async function POST(req: NextRequest) {
 
   if (!contrato) return NextResponse.json({ error: 'Contrato não encontrado' }, { status: 404 })
 
-  const admin = createAdmin(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false } }
-  )
+  const admin = clienteAdmin()
 
   const { data: vistoria, error } = await admin
     .from('vistorias')

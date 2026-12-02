@@ -346,8 +346,8 @@ Também se verifica que um usuário só autenticado, sem `membros` (por exemplo,
 
 | Etapa | Conteúdo | Validação para seguir |
 |---|---|---|
-| 1 | Homologação + migrações versionadas + baseline + tipos gerados + Vitest/CI + testes das regras atuais | CI verde; homologação igual à produção |
-| 2 | Cliente Supabase único (troca nos 37 arquivos) | lint/tsc/testes; smoke test das rotas |
+| 1 ✅ | Homologação + migrações versionadas + baseline + tipos gerados + Vitest/CI + testes das regras atuais | CI verde; homologação igual à produção |
+| 2 ✅ | Cliente Supabase único (troca nos 37 arquivos; `shared/supabase/admin.ts` + trava no ESLint) | lint/tsc/testes; smoke test das rotas |
 | 3 | Organizações e membros (0002) | Toda organização criada; cadastro novo cria organização |
 | 4 | `org_id` + gatilho + backfill (0003) | 100% preenchido; rotas antigas gravando normalmente |
 | 5 | Políticas por organização em paralelo (0004) | 5 cenários de isolamento + equivalência |

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { createClient as createServerClient } from '@supabase/supabase-js'
+import { clienteAdmin } from '@/shared/supabase/admin'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,10 +35,7 @@ export async function POST(request: Request) {
                       )
       }
 
-      const supabaseAdmin = createServerClient(
-              process.env.NEXT_PUBLIC_SUPABASE_URL!,
-              process.env.SUPABASE_SERVICE_ROLE_KEY!
-            )
+      const supabaseAdmin = clienteAdmin()
 
       // Verificar que o user_id realmente existe em auth.users via admin API
       const { data: authData, error: authError } = await supabaseAdmin.auth.admin.getUserById(user_id)
