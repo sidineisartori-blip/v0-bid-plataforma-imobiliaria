@@ -26,7 +26,7 @@ export async function GET() {
     { data: assinaturas },
     { data: contratos },
   ] = await Promise.all([
-    supabase.from('corretores').select('id, plano, created_at, is_active, cidade'),
+    supabase.from('corretores').select('id, plano, created_at, is_active, city'),
     supabase.from('imoveis').select('id, tipo_negocio, tipo_imovel, cidade, valor, status, created_at'),
     supabase.from('solicitacoes').select('id, tipo_negocio, tipo_imovel, cidade, status, created_at'),
     supabase.from('matches').select('id, tipo, status, score, created_at'),
