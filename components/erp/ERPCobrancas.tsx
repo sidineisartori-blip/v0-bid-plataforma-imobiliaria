@@ -2,9 +2,10 @@
 
 import { useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+
 import { createClient } from '@/lib/supabase/client'
-import { calcVencimento, formatarMes, mesAnterior, mesSeguinte, mesAtual, fmtBRLFull } from '@/lib/vencimento'
+import { calcVencimento, formatarMes, fmtBRLFull } from '@/lib/vencimento'
+import NavegadorMes from './NavegadorMes'
 import { cn } from '@/lib/utils'
 import ModalConfirm from '@/components/ui/ModalConfirm'
 import { Button } from '@/components/ui/button'
@@ -92,23 +93,7 @@ export default function ERPCobrancas({ cobrancas, corretorId, mesInicial }: Prop
         />
       )}
 
-      {/* Navegação temporal */}
-      <div className="mb-5 flex items-center gap-3">
-        <Button variant="outline" size="icon-sm" aria-label="Mês anterior" onClick={() => setMes(mesAnterior(mes))}>
-          <ChevronLeft />
-        </Button>
-        <span className="min-w-[130px] text-center text-[15px] font-semibold capitalize text-foreground">
-          {formatarMes(mes)}
-        </span>
-        <Button variant="outline" size="icon-sm" aria-label="Mês seguinte" onClick={() => setMes(mesSeguinte(mes))}>
-          <ChevronRight />
-        </Button>
-        {mes !== mesAtual() && (
-          <Button variant="link" size="sm" onClick={() => setMes(mesAtual())}>
-            Mês atual
-          </Button>
-        )}
-      </div>
+      <NavegadorMes mes={mes} onChange={setMes} />
 
       {/* KPIs */}
       <div className="mb-5 grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">

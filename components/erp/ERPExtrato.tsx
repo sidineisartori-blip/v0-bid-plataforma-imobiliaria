@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { formatarMes, mesAnterior, mesSeguinte, fmtBRLFull } from '@/lib/vencimento'
+import { formatarMes, fmtBRLFull } from '@/lib/vencimento'
+import NavegadorMes from './NavegadorMes'
+import { StatCard } from '@/components/cockpit/StatCard'
 
 export interface MovimentacaoExtrato {
   id: string
@@ -64,25 +66,17 @@ export default function ERPExtrato({ movimentacoes, saldoAnterior, mesInicial }:
 
   return (
     <div>
-      {/* Navegação */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
-        <button onClick={() => setMes(mesAnterior(mes))} style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 8, padding: '6px 14px', fontSize: 13, color: '#64748B', cursor: 'pointer' }}>← Anterior</button>
-        <span style={{ fontSize: 15, fontWeight: 600, color: '#0F172A', minWidth: 100, textAlign: 'center' }}>{formatarMes(mes)}</span>
-        <button onClick={() => setMes(mesSeguinte(mes))} style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 8, padding: '6px 14px', fontSize: 13, color: '#64748B', cursor: 'pointer' }}>Seguinte →</button>
-      </div>
+      <NavegadorMes mes={mes} onChange={setMes} />
 
       {/* KPIs */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 12, marginBottom: 20 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 20 }}>
         {[
           { label: 'Saldo anterior',  val: fmtBRLFull(saldoAnterior), cor: '#64748B' },
           { label: 'Entradas',        val: fmtBRLFull(totalEntradas), cor: '#15803D' },
           { label: 'Saídas',          val: fmtBRLFull(totalSaidas),   cor: '#DC2626' },
           { label: 'Saldo final',     val: fmtBRLFull(saldoFinal),    cor: saldoFinal >= 0 ? '#15803D' : '#DC2626' },
         ].map((k) => (
-          <div key={k.label} style={{ background: '#FFFFFF', border: '1px solid rgba(29,78,216,0.1)', borderRadius: 8, padding: '12px 16px' }}>
-            <p style={{ fontSize: 11, color: '#64748B', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{k.label}</p>
-            <p style={{ fontSize: 17, fontWeight: 700, color: k.cor }}>{k.val}</p>
-          </div>
+          <StatCard key={k.label} rotulo={k.label} valor={<span style={{ color: k.cor }}>{k.val}</span>} />
         ))}
       </div>
 

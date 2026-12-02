@@ -1,4 +1,5 @@
 'use client'
+import { ListaCarregando } from './NavegadorMes'
 
 import { useState, useEffect, useCallback } from 'react'
 import ModalVistoria from './ModalVistoria'
@@ -106,7 +107,7 @@ export default function ERPVistorias({ contratos }: Props) {
 
       {/* Criar nova vistoria */}
       <div style={{ background: '#FFFFFF', border: '1px solid rgba(29,78,216,0.15)', borderRadius: 8, padding: '16px', marginBottom: 20 }}>
-        <p style={{ fontSize: 11, color: '#1D4ED8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 14 }}>Nova Vistoria</p>
+        <p style={{ fontSize: 15, fontWeight: 600, color: '#0F172A', marginBottom: 14 }}>Nova vistoria</p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
           <div style={{ flex: '2 1 200px' }}>
             <label style={{ display: 'block', fontSize: 11, color: '#64748B', marginBottom: 5 }}>CONTRATO</label>
@@ -157,7 +158,7 @@ export default function ERPVistorias({ contratos }: Props) {
 
       {/* Lista */}
       {carregando ? (
-        <p style={{ color: '#64748B', fontSize: 13 }}>Carregando...</p>
+        <ListaCarregando />
       ) : filtradas.length === 0 ? (
         <div style={{ background: '#FFFFFF', border: '1px solid rgba(29,78,216,0.1)', borderRadius: 8, padding: '50px 20px', textAlign: 'center' }}>
           <p style={{ color: '#64748B', fontSize: 14 }}>Nenhuma vistoria registrada. Crie a primeira acima.</p>

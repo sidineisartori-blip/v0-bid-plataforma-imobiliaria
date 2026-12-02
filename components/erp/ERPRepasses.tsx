@@ -3,7 +3,9 @@
 import { useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { formatarMes, mesAnterior, mesSeguinte, mesAtual, fmtBRLFull } from '@/lib/vencimento'
+import { formatarMes, fmtBRLFull } from '@/lib/vencimento'
+import NavegadorMes from './NavegadorMes'
+import { StatCard } from '@/components/cockpit/StatCard'
 import ModalConfirm from '@/components/ui/ModalConfirm'
 
 export interface Repasse {
@@ -93,35 +95,23 @@ export default function ERPRepasses({ repasses, corretorId, mesInicial }: Props)
           carregando={realizandoId === confirmarRealizar}
         />
       )}
-      {/* Navegação temporal */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
-        <button onClick={() => setMes(mesAnterior(mes))} style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 8, padding: '6px 14px', fontSize: 13, color: '#64748B', cursor: 'pointer' }}>← Anterior</button>
-        <span style={{ fontSize: 15, fontWeight: 600, color: '#0F172A', minWidth: 100, textAlign: 'center' }}>{formatarMes(mes)}</span>
-        <button onClick={() => setMes(mesSeguinte(mes))} style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 8, padding: '6px 14px', fontSize: 13, color: '#64748B', cursor: 'pointer' }}>Seguinte →</button>
-        {mes !== mesAtual() && (
-          <button onClick={() => setMes(mesAtual())} style={{ background: 'none', border: 'none', fontSize: 12, color: '#1D4ED8', cursor: 'pointer' }}>Mês atual</button>
-        )}
-      </div>
+      <NavegadorMes mes={mes} onChange={setMes} />
 
       {/* KPIs */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 20 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 20 }}>
         {[
           { label: 'A repassar',      val: fmtBRLFull(kpis.totalPendente),  sub: `${kpis.qtdPendente} proprietários`,  cor: '#1D4ED8' },
           { label: 'Repassado',       val: fmtBRLFull(kpis.totalRealizado), sub: `${kpis.qtdRealizado} realizados`,    cor: '#15803D' },
           { label: 'Taxa de adm.',    val: fmtBRLFull(kpis.totalTaxa),      sub: 'receita da imobiliária',              cor: '#64748B' },
         ].map((k) => (
-          <div key={k.label} style={{ background: '#FFFFFF', border: '1px solid rgba(29,78,216,0.1)', borderRadius: 8, padding: '14px 18px' }}>
-            <p style={{ fontSize: 11, color: '#64748B', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{k.label}</p>
-            <p style={{ fontSize: 20, fontWeight: 700, color: k.cor, marginBottom: 2 }}>{k.val}</p>
-            <p style={{ fontSize: 12, color: '#64748B' }}>{k.sub}</p>
-          </div>
+          <StatCard key={k.label} rotulo={k.label} valor={<span style={{ color: k.cor }}>{k.val}</span>} apoio={k.sub} />
         ))}
       </div>
 
       {/* Lista */}
       {filtrados.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '40px 0', color: '#64748B', fontSize: 14 }}>
-          Nenhum repasse em {formatarMes(mes)}.
+        <div className="rounded-xl border border-[var(--bid-border)] bg-[var(--bid-surface)] px-5 py-14 text-center text-[14px] text-[var(--bid-muted)]">
+          Nenhum repasse em <span className="capitalize">{formatarMes(mes)}</span>.
         </div>
       ) : (
         <div style={{ background: '#FFFFFF', border: '1px solid rgba(29,78,216,0.1)', borderRadius: 8 }}>

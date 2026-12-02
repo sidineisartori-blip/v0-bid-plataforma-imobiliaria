@@ -1,4 +1,5 @@
 'use client'
+import { ListaCarregando } from './NavegadorMes'
 
 import { useState, useEffect, useCallback } from 'react'
 import ModalChamado from './ModalChamado'
@@ -203,7 +204,7 @@ export default function ERPChamados({ contratos }: Props) {
 
       {/* Lista */}
       {carregando ? (
-        <p style={{ color: '#64748B', fontSize: 13 }}>Carregando...</p>
+        <ListaCarregando />
       ) : filtrados.length === 0 ? (
         <div style={{ background: '#FFFFFF', border: '1px solid rgba(29,78,216,0.1)', borderRadius: 8, padding: '50px 20px', textAlign: 'center' }}>
           <p style={{ color: '#64748B', fontSize: 14, marginBottom: 14 }}>
