@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { jwtVerify } from 'jose'
-import { createClient } from '@/lib/supabase/server'
+import { clienteAdmin } from '@/lib/supabase/rota'
 import bcrypt from 'bcryptjs'
 
 export const dynamic = 'force-dynamic'
 
 function getSecret() {
-  return new TextEncoder().encode(process.env.ADMIN_JWT_SECRET || 'bid-secret-fallback')
+  // Sem segredo reserva: um valor fixo no codigo permitiria forjar links de reset
+  const key = process.env.ADMIN_JWT_SECRET
+  if (!key) throw new Error('ADMIN_JWT_SECRET não definido')
+  return new TextEncoder().encode(key)
 }
 
 export async function POST(req: NextRequest) {
@@ -28,7 +31,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Token inválido' }, { status: 400 })
   }
 
-  const supabase = await createClient()
+  // admin_users tem RLS sem politicas: so a service role le/grava
+  const supabase = clienteAdmin()
   const hash = await bcrypt.hash(senha, 12)
 
   const { error } = await supabase

@@ -143,6 +143,17 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
     setModalAberto(true)
   }
 
+  // Atalho "?novo=1" (botoes da visao geral): abre o formulario de cadastro direto
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const url = new URL(window.location.href)
+    if (url.searchParams.get('novo') === '1') {
+      abrirNovo()
+      url.searchParams.delete('novo')
+      window.history.replaceState(null, '', url.pathname + url.search)
+    }
+  }, [])
+
   function abrirEdicao(imovel: Imovel) {
     setImovelEditando(imovel)
     setModalAberto(true)

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useMemo, useCallback } from 'react'
+import React, { useState, useMemo, useCallback, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import type { Solicitacao, Cidade, SolicitacaoEvento } from '@/types/bid'
@@ -214,6 +214,17 @@ export default function SolicitacoesClient({ solicitacoes, cidades, corretorId }
   const [editando, setEditando]           = useState<Solicitacao | null>(null)
   const [deletandoId, setDeletandoId]     = useState<string | null>(null)
   const [confirmarExcluir, setConfirmarExcluir] = useState<string | null>(null)
+
+  // Atalho "?novo=1" (botoes da visao geral): abre o formulario de cadastro direto
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const url = new URL(window.location.href)
+    if (url.searchParams.get('novo') === '1') {
+      setEditando(null); setModalAberto(true)
+      url.searchParams.delete('novo')
+      window.history.replaceState(null, '', url.pathname + url.search)
+    }
+  }, [])
   const [matchingId, setMatchingId]       = useState<string | null>(null)
   const [expandido, setExpandido]         = useState<string | null>(null)
 
