@@ -1,3 +1,4 @@
+import { categoriaDoTipo } from '@/lib/tipos-imovel'
 /**
  * Motor de match do BID — PRD v1.0, secao 4.1.1.
  *
@@ -19,6 +20,7 @@
 export type BandaMatch = 'forte' | 'medio' | 'fraco'
 
 export interface ImovelMatch {
+  tipo_imovel?: string | null
   cidade: string | null
   bairro: string | null
   tipo_negocio?: string | null
@@ -33,6 +35,7 @@ export interface ImovelMatch {
 }
 
 export interface SolicitacaoMatch {
+  tipo_imovel?: string | null
   cidade: string | null
   bairro_desejado?: string | null
   bairros_desejados?: string[] | null
@@ -64,6 +67,13 @@ export function normalizar(s: string | null | undefined): string {
     .trim()
 }
 
+/** Categoria comparavel; null quando o tipo e vago ('Outro', vazio) e nao deve eliminar. */
+function categoriaComparavel(t: string | null | undefined) {
+  const n = normalizar(t)
+  if (!n || n === 'outro' || n === 'outros') return null
+  return categoriaDoTipo(n)
+}
+
 const VENDA = new Set(['venda', 'comprar', 'compra'])
 const LOCACAO = new Set(['locacao', 'alugar', 'aluguel', 'temporada'])
 
@@ -92,6 +102,12 @@ export function calcularMatch(imovel: ImovelMatch, sol: SolicitacaoMatch): { sco
   const fi = familiaNegocio(imovel.tipo_negocio)
   const fs = familiaNegocio(sol.tipo_negocio)
   if (fi && fs && fi !== fs) return { score: 0, detalhe: { ...zero, cidade: true } }
+
+  // Categoria eliminatoria: terreno nao casa com quem procura casa, nem
+  // comercial com residencial (sem isso um terreno sem quartos fazia 100%)
+  const ci = categoriaComparavel(imovel.tipo_imovel)
+  const cs = categoriaComparavel(sol.tipo_imovel)
+  if (ci && cs && ci !== cs) return { score: 0, detalhe: { ...zero, cidade: true } }
 
   const d: ScoreDetalhado = { ...zero, cidade: true }
 

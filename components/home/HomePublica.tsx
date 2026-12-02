@@ -1,4 +1,5 @@
 'use client'
+import { regrasDoTipo } from '@/lib/tipos-imovel'
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -41,6 +42,8 @@ export default function HomePublica() {
   })
   const set = (k: string, v: string | boolean) => setF((p) => ({ ...p, [k]: v }))
   const t = (k: string) => (f[k] as string) || ''
+  // Campos que existem no tipo escolhido (terreno nao tem quartos etc.)
+  const regras = regrasDoTipo(t('tipo'))
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault()
@@ -57,8 +60,8 @@ export default function HomePublica() {
           bairro: t('bairro') || undefined,
           endereco: t('endereco') || undefined,
           valor: numero(t('valor')),
-          quartos: inteiro(t('quartos')), banheiros: inteiro(t('banheiros')), vagas: inteiro(t('vagas')),
-          piscina: !!f.piscina, mobiliado: !!f.mobiliado, quintal: !!f.quintal,
+          quartos: regras.quartos ? inteiro(t('quartos')) : null, banheiros: regras.banheiros ? inteiro(t('banheiros')) : null, vagas: regras.vagas ? inteiro(t('vagas')) : null,
+          piscina: regras.piscina && !!f.piscina, mobiliado: regras.mobiliado && !!f.mobiliado, quintal: regras.quintal && !!f.quintal,
         }
       : {
           ...base,
@@ -67,9 +70,9 @@ export default function HomePublica() {
           bairros_desejados: t('bairros').split(',').map((b) => b.trim()).filter(Boolean),
           bairro_desejado: t('bairros') || undefined,
           valor_max: numero(t('valor')),
-          quartos: inteiro(t('quartos')), banheiros: inteiro(t('banheiros')), vagas: inteiro(t('vagas')),
+          quartos: regras.quartos ? inteiro(t('quartos')) : null, banheiros: regras.banheiros ? inteiro(t('banheiros')) : null, vagas: regras.vagas ? inteiro(t('vagas')) : null,
           prazo: t('prazo'),
-          quer_piscina: !!f.piscina, quer_mobiliado: !!f.mobiliado, quer_quintal: !!f.quintal,
+          quer_piscina: regras.piscina && !!f.piscina, quer_mobiliado: regras.mobiliado && !!f.mobiliado, quer_quintal: regras.quintal && !!f.quintal,
         }
 
     try {
@@ -186,7 +189,7 @@ export default function HomePublica() {
             )}
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 12 }}>
-              {[['quartos', 'Quartos'], ['banheiros', 'Banheiros'], ['vagas', 'Vagas']].map(([k, txt]) => (
+              {([['quartos', 'Quartos'], ['banheiros', 'Banheiros'], ['vagas', 'Vagas']] as const).filter(([k]) => regras[k]).map(([k, txt]) => (
                 <div key={k}>
                   <label style={label} htmlFor={k}>{txt}</label>
                   <input id={k} inputMode="numeric" style={input} value={t(k)} onChange={(e) => set(k, e.target.value.replace(/\D/g, ''))} />
@@ -199,7 +202,7 @@ export default function HomePublica() {
             </div>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18 }}>
-              {chk('mobiliado', 'Mobiliado')}{chk('piscina', 'Piscina')}{chk('quintal', 'Quintal')}
+              {regras.mobiliado && chk('mobiliado', 'Mobiliado')}{regras.piscina && chk('piscina', 'Piscina')}{regras.quintal && chk('quintal', 'Quintal')}
             </div>
 
             {aba === 'busca' && (

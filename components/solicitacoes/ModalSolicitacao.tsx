@@ -1,4 +1,5 @@
 'use client'
+import { regrasDoTipo, limparPorTipo } from '@/lib/tipos-imovel'
 
 import React, { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -108,7 +109,14 @@ export default function ModalSolicitacao({
   })
 
   const set = (field: keyof FormData, value: unknown) =>
-    setForm((prev) => ({ ...prev, [field]: value }))
+    setForm((prev) => {
+      const novo = { ...prev, [field]: value }
+      // Trocou o tipo: limpa exigencias que nao existem nele (ex.: quartos de terreno)
+      return field === 'tipo_imovel'
+        ? limparPorTipo(String(value), novo, { quartos: 'quartos', banheiros: 'banheiros', vagas: 'vagas', piscina: 'quer_piscina', quintal: 'quer_quintal', mobiliado: 'quer_mobiliado', animal: 'tem_animal' }, { numero: '', booleano: false })
+        : novo
+    })
+  const regras = regrasDoTipo(form.tipo_imovel)
 
   // city_id da cidade selecionada (igualdade exata pelo nome canônico)
   const cityId = cidadesList.find((c) => c.name === form.cidade)?.id ?? null
@@ -184,15 +192,16 @@ export default function ModalSolicitacao({
       // Varios bairros (PRD 4.1); o texto antigo guarda a lista para exibicao
       bairros_desejados: form.bairros.length ? form.bairros : null,
       bairro_desejado: form.bairros.length ? form.bairros.join(', ') : null,
-      quer_piscina: form.quer_piscina,
-      quer_mobiliado: form.quer_mobiliado,
-      quer_quintal: form.quer_quintal,
+      quer_piscina: regras.piscina && form.quer_piscina,
+      quer_mobiliado: regras.mobiliado && form.quer_mobiliado,
+      quer_quintal: regras.quintal && form.quer_quintal,
       valor_min: form.valor_min ? parseFloat(form.valor_min) : null,
       valor_max: form.valor_max ? parseFloat(form.valor_max) : null,
-      quartos: form.quartos ? parseInt(form.quartos) : null,
-      banheiros: form.banheiros ? parseInt(form.banheiros) : null,
-      vagas: parseInt(form.vagas || '0'),
-      tem_animal: form.tem_animal,
+      // Exigencias que nao existem no tipo (ex.: quartos em terreno) nao vao para o match
+      quartos: regras.quartos && form.quartos ? parseInt(form.quartos) : null,
+      banheiros: regras.banheiros && form.banheiros ? parseInt(form.banheiros) : null,
+      vagas: regras.vagas ? parseInt(form.vagas || '0') : 0,
+      tem_animal: regras.animal && form.tem_animal,
       prazo_fechar: form.prazo_fechar,
       observacoes: form.observacoes || null,
       status: 'ativa',
@@ -479,30 +488,37 @@ export default function ModalSolicitacao({
             </div>
           </div>
 
+          {regras.aviso && (
+            <p style={{ fontSize: 13, color: '#0369A1', backgroundColor: '#F0F9FF', border: '1px solid rgba(3,105,161,.2)', borderRadius: 8, padding: '8px 12px' }}>
+              {regras.aviso}
+            </p>
+          )}
           {/* Extras usados no match (PRD 4.1): +5 cada quando atendido */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
-            <div>
+          {(regras.piscina || regras.mobiliado || regras.quintal) && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px' }}>
+            {regras.piscina && <div>
               <label style={labelStyle}>Piscina</label>
               <select style={inputStyle} value={form.quer_piscina ? 'true' : 'false'} onChange={(e) => set('quer_piscina', e.target.value === 'true')}>
                 <option value="false">Indiferente</option>
                 <option value="true">Exige</option>
               </select>
-            </div>
-            <div>
+            </div>}
+            {regras.mobiliado && <div>
               <label style={labelStyle}>Mobiliado</label>
               <select style={inputStyle} value={form.quer_mobiliado ? 'true' : 'false'} onChange={(e) => set('quer_mobiliado', e.target.value === 'true')}>
                 <option value="false">Indiferente</option>
                 <option value="true">Exige</option>
               </select>
-            </div>
-            <div>
+            </div>}
+            {regras.quintal && <div>
               <label style={labelStyle}>Quintal</label>
               <select style={inputStyle} value={form.quer_quintal ? 'true' : 'false'} onChange={(e) => set('quer_quintal', e.target.value === 'true')}>
                 <option value="false">Indiferente</option>
                 <option value="true">Exige</option>
               </select>
-            </div>
+            </div>}
           </div>
+          )}
 
           {/* Faixa de valor */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
@@ -530,9 +546,10 @@ export default function ModalSolicitacao({
             </div>
           </div>
 
-          {/* Quartos / Banheiros / Vagas */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
-            <div>
+          {/* Quartos / Banheiros / Vagas: so os que existem no tipo */}
+          {regras.comodos && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px' }}>
+            {regras.quartos && <div>
               <label style={labelStyle}>Quartos</label>
               <select style={inputStyle} value={form.quartos} onChange={(e) => set('quartos', e.target.value)}>
                 <option value="">Qualquer</option>
@@ -540,8 +557,8 @@ export default function ModalSolicitacao({
                   <option key={n} value={n}>{n === 6 ? '6+' : n}</option>
                 ))}
               </select>
-            </div>
-            <div>
+            </div>}
+            {regras.banheiros && <div>
               <label style={labelStyle}>Banheiros</label>
               <select style={inputStyle} value={form.banheiros} onChange={(e) => set('banheiros', e.target.value)}>
                 <option value="">Qualquer</option>
@@ -549,20 +566,21 @@ export default function ModalSolicitacao({
                   <option key={n} value={n}>{n}</option>
                 ))}
               </select>
-            </div>
-            <div>
+            </div>}
+            {regras.vagas && <div>
               <label style={labelStyle}>Vagas</label>
               <select style={inputStyle} value={form.vagas} onChange={(e) => set('vagas', e.target.value)}>
                 {[0, 1, 2, 3, 4].map((n) => (
                   <option key={n} value={n}>{n}</option>
                 ))}
               </select>
-            </div>
+            </div>}
           </div>
+          )}
 
           {/* Animal + Prazo */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-            <div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px' }}>
+            {regras.animal && <div>
               <label style={labelStyle}>
                 Tem Animal?
               </label>
@@ -570,7 +588,7 @@ export default function ModalSolicitacao({
                 <option value="false">Não</option>
                 <option value="true">Sim</option>
               </select>
-            </div>
+            </div>}
             <div>
               <label style={labelStyle}>Prazo para fechar</label>
               <select style={inputStyle} value={form.prazo_fechar} onChange={(e) => set('prazo_fechar', e.target.value)}>

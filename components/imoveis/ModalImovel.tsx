@@ -1,4 +1,5 @@
 'use client'
+import { regrasDoTipo, limparPorTipo } from '@/lib/tipos-imovel'
 
 import React, { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -249,7 +250,14 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
   }
 
   const set = (field: keyof FormData, value: unknown) =>
-    setForm((prev) => ({ ...prev, [field]: value }))
+    setForm((prev) => {
+      const novo = { ...prev, [field]: value }
+      // Trocou o tipo: zera o que nao existe nele (ex.: quartos de um terreno)
+      return field === 'tipo_imovel'
+        ? limparPorTipo(String(value), novo, { quartos: 'quartos', banheiros: 'banheiros', vagas: 'vagas', piscina: 'piscina', quintal: 'tem_quintal', mobiliado: 'mobiliado', animal: 'aceita_animal' })
+        : novo
+    })
+  const regras = regrasDoTipo(form.tipo_imovel)
 
   // city_id — comparação case-insensitive para suportar variações do ViaCEP
   const cityId = cidades.find(
@@ -319,15 +327,16 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
       logradouro: form.logradouro || null,
       numero: form.numero || null,
       complemento: form.complemento || null,
-      quartos: form.quartos,
-      banheiros: form.banheiros,
-      vagas: form.vagas,
+      // Campos que nao existem no tipo (ex.: quartos de terreno) vao zerados
+      quartos: regras.quartos ? form.quartos : 0,
+      banheiros: regras.banheiros ? form.banheiros : 0,
+      vagas: regras.vagas ? form.vagas : 0,
       area_total: form.area_total ? parseFloat(form.area_total) : null,
       valor: parseFloat(form.valor || '0'),
-      aceita_animal: form.aceita_animal,
-      piscina: form.piscina,
-      mobiliado: form.mobiliado,
-      tem_quintal: form.tem_quintal,
+      aceita_animal: regras.animal && form.aceita_animal,
+      piscina: regras.piscina && form.piscina,
+      mobiliado: regras.mobiliado && form.mobiliado,
+      tem_quintal: regras.quintal && form.tem_quintal,
       lancamento: form.lancamento,
       publico_no_site: form.publico_no_site,
       matching_ativo: imovel?.matching_ativo ?? false,
@@ -966,9 +975,15 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
             </div>
           </div>
 
-          {/* Quartos / Banheiros / Vagas */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
-            {(['quartos', 'banheiros', 'vagas'] as const).map((field) => (
+          {regras.aviso && (
+            <p style={{ fontSize: 13, color: '#0369A1', backgroundColor: '#F0F9FF', border: '1px solid rgba(3,105,161,.2)', borderRadius: 8, padding: '8px 12px' }}>
+              {regras.aviso}
+            </p>
+          )}
+          {/* Quartos / Banheiros / Vagas: so os que existem no tipo */}
+          {regras.comodos && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px' }}>
+            {(['quartos', 'banheiros', 'vagas'] as const).filter((f) => regras[f]).map((field) => (
               <div key={field}>
                 <label style={labelStyle}>{field.charAt(0).toUpperCase() + field.slice(1)}</label>
                 <select style={inputStyle} value={form[field]} onChange={(e) => set(field, parseInt(e.target.value))}>
@@ -979,11 +994,12 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
               </div>
             ))}
           </div>
+          )}
 
           {/* Area + Valor */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
-              <label style={labelStyle}>Área Total (m²)</label>
+              <label style={labelStyle}>{regras.rotuloArea}</label>
               <input
                 type="number"
                 style={inputStyle}
@@ -1008,14 +1024,14 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
           </div>
 
           {/* Flags */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
-            <div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px' }}>
+            {regras.animal && <div>
               <label style={labelStyle}>Aceita Animal?</label>
               <select style={inputStyle} value={form.aceita_animal ? 'true' : 'false'} onChange={(e) => set('aceita_animal', e.target.value === 'true')}>
                 <option value="false">Não</option>
                 <option value="true">Sim</option>
               </select>
-            </div>
+            </div>}
             <div>
               <label style={labelStyle}>Lançamento?</label>
               <select style={inputStyle} value={form.lancamento ? 'true' : 'false'} onChange={(e) => set('lancamento', e.target.value === 'true')}>
@@ -1032,30 +1048,32 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
             </div>
           </div>
 
-          {/* Extras usados no match (PRD 4.1) */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
-            <div>
+          {/* Extras usados no match (PRD 4.1): so os que existem no tipo */}
+          {(regras.piscina || regras.mobiliado || regras.quintal) && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px' }}>
+            {regras.piscina && <div>
               <label style={labelStyle}>Piscina?</label>
               <select style={inputStyle} value={form.piscina ? 'true' : 'false'} onChange={(e) => set('piscina', e.target.value === 'true')}>
                 <option value="false">Não</option>
                 <option value="true">Sim</option>
               </select>
-            </div>
-            <div>
+            </div>}
+            {regras.mobiliado && <div>
               <label style={labelStyle}>Mobiliado?</label>
               <select style={inputStyle} value={form.mobiliado ? 'true' : 'false'} onChange={(e) => set('mobiliado', e.target.value === 'true')}>
                 <option value="false">Não</option>
                 <option value="true">Sim</option>
               </select>
-            </div>
-            <div>
+            </div>}
+            {regras.quintal && <div>
               <label style={labelStyle}>Quintal?</label>
               <select style={inputStyle} value={form.tem_quintal ? 'true' : 'false'} onChange={(e) => set('tem_quintal', e.target.value === 'true')}>
                 <option value="false">Não</option>
                 <option value="true">Sim</option>
               </select>
-            </div>
+            </div>}
           </div>
+          )}
 
           {/* ── BLOCO: DADOS DO PROPRIETÁRIO ─────────────────── */}
           <div>
