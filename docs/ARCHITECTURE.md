@@ -1,0 +1,324 @@
+# BID — Arquitetura
+
+> Documento vivo. Atualize sempre que um módulo, fluxo ou fronteira mudar.
+> Última revisão: 2026-12-02 (auditoria arquitetural, antes da fase de implementação).
+> Documentos irmãos: [DATA-DOMAIN-MAP.md](DATA-DOMAIN-MAP.md) e [DEVELOPMENT-STANDARDS.md](DEVELOPMENT-STANDARDS.md).
+
+**Legenda de status:** ✅ já implementado · 🟡 parcial · 🔴 necessário · 🔵 evolução futura
+
+---
+
+## 1. Decisão fundamental
+
+**Um único aplicativo Next.js, organizado como monólito modular**, com um núcleo compartilhado de autenticação, dados, permissões e serviços.
+
+Não criamos quatro aplicações separadas (Marketplace, CRM, ERP e Intelligence). Os quatro ambientes são **áreas de navegação e conjuntos de módulos** dentro do mesmo app, com o mesmo banco e o mesmo login.
+
+Os motivos:
+
+- Um imóvel, um cliente e um corretor precisam ser os mesmos registros no Marketplace, no CRM, no ERP e na IA. Com aplicações separadas, viriam a sincronização e a duplicação.
+- Hoje a equipe é pequena e há um só ambiente. Microsserviços multiplicariam deploy, observabilidade e custo sem resolver nenhum problema real.
+- As fronteiras entre módulos (pastas, serviços e eventos) permitem extrair um serviço no futuro, quando houver motivo de escala comprovado. O primeiro candidato seria o processamento de mensagens e IA.
+
+---
+
+## 2. Diagnóstico da arquitetura atual
+
+### 2.1 Stack confirmada no repositório
+
+| Camada | Tecnologia | Observação |
+|---|---|---|
+| Framework | **Next.js 16.2** (App Router) e React 19.2 | Não é a 15. Usa `proxy`/middleware, route handlers e Server Components |
+| Linguagem | TypeScript 5.7 (`strict`) | `tsc` sem erros |
+| Estilo | Tailwind CSS 4 + tokens `--bid-*` (`app/globals.css`) | Design system próprio em `components/bid/ui.tsx` |
+| UI de base | shadcn/ui (Radix) | **61 componentes instalados, só `button` e `input` usados** |
+| Banco | Supabase (Postgres 15) com RLS | 42 tabelas em `public` |
+| Auth | Supabase Auth (corretores) + JWT próprio (admin master) | Duas identidades de admin (ver §2.4) |
+| Hospedagem | Vercel (região gru1) | Crons no GitHub Actions |
+| Pagamentos | Mercado Pago (assinaturas) | Webhook com assinatura verificada |
+| E-mail | Resend (`lib/email.ts`) | |
+| WhatsApp | Meta Cloud API (oficial) com Evolution como reserva | Meta ainda não configurada; o servidor Evolution está fora do ar |
+| Validação | Ad hoc | `zod` e `react-hook-form` instalados, com 1 uso cada |
+| Testes | **Nenhum** | ESLint (Next 16 flat config): 0 erros |
+
+### 2.2 Tamanho e forma do código
+
+| Pasta | Arquivos | Linhas | Papel |
+|---|---|---|---|
+| `app/` | 160 | 14,4 mil | Páginas, layouts e 74 rotas de API |
+| `components/` | 113 | 23,0 mil | UI por funcionalidade (`imoveis/`, `crm/`, `erp/`...) |
+| `lib/` | 34 | 2,7 mil | Regras de negócio puras e serviços (matching, score, distribuição, WhatsApp...) |
+| `hooks/` | 3 | 354 | `useChat`, `use-toast`, `use-mobile` |
+| `types/` | 1 | 285 | `types/bid.ts` (tipos manuais, não gerados do banco) |
+
+**O que funciona bem e deve ser preservado:**
+
+1. **Regras de negócio puras em `lib/`**, sem React e sem acesso direto ao banco quando possível. Exemplos:
+   - `matching.ts`, `score.ts`, `distribuicao.ts`, `areas.ts` e `tipos-imovel.ts`;
+   - `kanban.ts`, `vencimento.ts` e `autorizacao.ts`.
+
+   São o embrião dos módulos.
+2. **Escritas sensíveis passam por rotas de servidor** (`lib/supabase/rota.ts`: `usuarioDaRequisicao`, `clienteAdmin`, `matchComLados`). Exemplos: aceite de match, mover o kanban, concluir negócio.
+3. **RLS em todas as tabelas.** As tabelas sem política estão fechadas de propósito e são acessadas só pela service role.
+4. **Design system com tokens** (`--bid-*`) e componentes em `components/bid/`.
+5. **SQL versionado na raiz do repositório** (`prd-*.sql`, `seguranca-*.sql`, `migracao/`), com o cabeçalho "executado em". Hoje é a forma de migração do projeto.
+
+**Os problemas estruturais:**
+
+| # | Problema | Evidência | Efeito |
+|---|---|---|---|
+| P1 | Consultas ao banco espalhadas | 315 chamadas `.from()` em `app/` e 32 em componentes de cliente | A mesma consulta escrita várias vezes; RLS conferido "na mão" em cada lugar |
+| P2 | Cliente administrativo recriado à mão | 37 arquivos fazem `createClient(..., SERVICE_ROLE_KEY)` inline; 23 usam `clienteAdmin()` | Risco de vazar a chave e configurações divergentes |
+| P3 | Pessoas duplicadas dentro de outras entidades | O cliente mora em `solicitacoes.cliente_*`, o proprietário em `imoveis.prop_*` e o locatário em `contratos.cliente_*` e `fichas_cadastrais` | A mesma pessoa vira 3 ou 4 registros, sem histórico unificado |
+| P4 | Tenancy de um nível só (`corretor_id`) | Não existe organização, filial nem equipe. "Imobiliária" é só um plano e o texto `imobiliaria_nome` | Imobiliária com vários corretores não é suportada |
+| P5 | Duas identidades de admin | `admin_users` + JWT próprio (`sessaoAdmin`, 17 arquivos) e `corretores.role = 'admin'` (6 arquivos) | Duas regras de permissão para manter |
+| P6 | Componentes gigantes | `SiteCorretorPublico` (1.691 linhas), `ModalImovel` (1.352), `admin/painel` (1.101) e mais 10 acima de 450 | Difícil de manter e testar |
+| P7 | Eventos implícitos | Efeitos colaterais chamados direto nas rotas, por exemplo `gerarMatchesAutomaticos` e `notificarWhatsApp`. Gatilhos de banco duplicavam avisos (removidos em 02/12) | Não há lugar único para saber "o que acontece quando X" |
+| P8 | Tipos manuais | `types/bid.ts` escrito à mão; vários `as unknown as` | Divergência silenciosa entre tipos e banco |
+| P9 | IA não integrada | O Hub monta um prompt e abre o claude.ai; `ANTHROPIC_API_KEY` existe mas não é usada | Nada de IA no produto ainda |
+| P10 | Dependências mortas | 59 componentes shadcn e vários pacotes Radix sem uso | Bundle e manutenção |
+
+### 2.3 Funcionalidades duplicadas ou sobrepostas
+
+| Sobreposição | Situação | Proposta |
+|---|---|---|
+| `follow_ups` (2 usos) × `solicitacao_eventos` (4 usos) | Os dois registram contato com o cliente | Unificar no **histórico de atendimento** (`solicitacao_eventos`, a ser generalizado em `interacoes`) |
+| `avaliacoes` (corretor avalia corretor) × `avaliacoes_cliente` | Propósitos diferentes, mas o nome confunde | Manter as duas e documentar; renomear a primeira para `avaliacoes_parceria` numa evolução |
+| `contrato_parcelas` × `lancamentos` (0 usos) × `pagamentos` (mensalidade BID) | `lancamentos` não é usada; `pagamentos` é a cobrança da plataforma, não do ERP | ERP financeiro: `lancamentos` vira o livro-razão único (FASE 4); `pagamentos` passa a `cobrancas_plataforma` |
+| Kanban de leads (`solicitacoes.kanban_coluna`) × Kanban de negociações (`negociacoes.coluna`) | Dois funis em dois lugares | Um **pipeline comercial** com estágios configuráveis e dois tipos de cartão (lead e negócio) |
+| `mensagens.negociacao_id` × `mensagens.parceria_id` | Chat com duas chaves | Canal de conversa único, `conversas` com participantes |
+| `corretores.full_name/phone` × `nome/whatsapp` | Colunas legadas em paralelo | Ficam `full_name` e `phone`; as outras são marcadas como obsoletas e migradas |
+| `notificacoes.metadata.redirect` (26) × `notificacoes.rota` (8) | Dois campos de destino | Padronizar `rota`; `redirect` fica só como leitura legada |
+| WhatsApp Meta × Evolution | Dois provedores | Meta como único canal para clientes; Evolution sai (decisão do usuário: API oficial) |
+| `lib/utils.ts#calcularScore` → `lib/matching.ts` | Wrapper antigo | Remover depois de migrar as chamadas |
+
+### 2.4 Autenticação e autorização hoje
+
+```
+Visitante (anon) ─► páginas públicas, /corretor/[slug], links por token (autorizar, avaliar, portal, ficha)
+Corretor (Supabase Auth) ─► painel (app/(dashboard)), RLS por corretor_id = auth.uid()
+Admin master (admin_users + JWT próprio, cookie admin_token) ─► /admin/*, rotas usam service role
+Cron (GitHub Actions + CRON_SECRET) ─► /api/cron/*
+Webhooks (Mercado Pago / Meta, assinatura HMAC) ─► /api/webhooks/*
+```
+
+---
+
+## 3. Arquitetura-alvo: módulos
+
+### 3.1 Estrutura de diretórios recomendada
+
+A migração é **gradual**: cada módulo nasce quando uma funcionalidade for mexida, e não se reescreve o projeto inteiro de uma vez. As rotas do App Router continuam em `app/` (exigência do Next); a lógica vai para `modules/`.
+
+```
+app/                          # SÓ rotas: page.tsx/route.ts finos que chamam o módulo
+  (publico)/ (painel)/ admin/ api/
+modules/
+  core/                       # núcleo compartilhado (identidade, tenancy, pessoas)
+    auth/        tenancy/     pessoas/     permissoes/
+  imoveis/                    # cadastro, autorização do proprietário, fotos
+  demandas/                   # solicitações / pedidos de compradores e locatários
+  matching/                   # motor de match, oportunidades, radar
+  distribuicao/               # lead orgânico, cota 2x, score do corretor
+  crm/                        # pipeline, interações, visitas, propostas
+  parcerias/                  # aceite mútuo, termo, chat entre corretores
+  locacoes/                   # contratos, reajustes, vistorias, chamados, portal
+  financeiro/                 # parcelas, repasses, lançamentos, conciliação
+  comissoes/                  # cálculo e divisão (parceria/equipe)
+  documentos/                 # fichas, termos, anexos, assinatura
+  site/                       # site público do corretor, hub de publicação
+  notificacoes/               # in-app, WhatsApp, e-mail (canal único)
+  eventos/                    # barramento interno + outbox
+  intelligence/               # gateway de IA e casos de uso
+  integracoes/                # Mercado Pago, Meta, Resend, BCB, portais
+  plataforma/                 # planos, assinaturas BID, admin master, auditoria
+shared/
+  ui/                         # = components/bid (design system) + primitivos usados
+  lib/                        # formatação, datas, dinheiro, normalização de texto
+  supabase/                   # clientes (browser, server, admin) — único lugar
+```
+
+Cada módulo segue o mesmo esqueleto, e só cria a pasta quando ela for necessária:
+
+```
+modules/<modulo>/
+  index.ts          # API pública do módulo (o que os outros podem importar)
+  regras/           # funções puras (sem banco, sem React) — testáveis
+  servicos/         # acesso a dados + regras (rodam no servidor)
+  componentes/      # UI do módulo
+  hooks/            # hooks de cliente do módulo
+  tipos.ts          # tipos do domínio
+  eventos.ts        # eventos que publica / consome
+```
+
+**Regra de dependência:** um módulo só importa outro pelo `index.ts`. `core`, `shared` e `eventos` não importam nenhum módulo de negócio. Ver §3.3.
+
+### 3.2 Responsabilidade de cada módulo
+
+Status e local atual entre parênteses. A tabela completa (funcionalidades, telas, regras, tabelas, permissões, eventos) está no [DATA-DOMAIN-MAP](DATA-DOMAIN-MAP.md#4-módulos-em-detalhe).
+
+| Ambiente | Módulo | Responsabilidade | Hoje |
+|---|---|---|---|
+| **Marketplace** | imoveis | Cadastro do imóvel, fotos, autorização do proprietário, regras por tipo | 🟡 `components/imoveis`, `lib/autorizacao`, `lib/tipos-imovel` |
+| | demandas | Pedidos de compra e locação, origem do lead | 🟡 `components/solicitacoes`, `api/public/lead` |
+| | matching | Score imóvel × pedido, oportunidades, radar, mapa de demanda | ✅ `lib/matching`, `lib/match-auto`, `lib/oportunidades` |
+| | site | Site público do corretor, link curto, hub de publicação | 🟡 `components/site`, `app/corretor`, `components/hub` |
+| | distribuicao | Distribuição de lead orgânico, cota 2x, score e strikes | ✅ `lib/distribuicao`, `lib/score`, `lib/areas` |
+| **CRM** | crm | Pipeline, interações, visitas, propostas, reativação | 🟡 `components/crm`, `solicitacao_eventos`, `follow_ups` |
+| | parcerias | Aceite mútuo, termo de parceria, chat, avaliação entre corretores | ✅ `api/matches/*`, `lib/termo`, `lib/negociacao`, `hooks/useChat` |
+| | comissoes | Divisão de honorários (parceria, equipe, captador) | 🔴 só o texto `comissao_split` em `parcerias` |
+| **ERP** | locacoes | Contratos, reajustes, vistorias, chamados, portais de inquilino e proprietário | 🟡 `components/erp`, `api/erp/*` |
+| | financeiro | Parcelas, repasses, extrato, contas a pagar e receber, conciliação | 🟡 parcelas e repasses; `lancamentos` sem uso |
+| | documentos | Ficha cadastral, termos, anexos, assinatura | 🟡 `fichas_cadastrais`, `app/imprimir` |
+| | equipe | Membros, papéis e permissões dentro da organização | 🔴 não existe |
+| **Intelligence** | intelligence | Gateway de IA, descrição de anúncio, assistente, análise | 🔴 nada integrado (o Hub abre o claude.ai) |
+| | analytics | Indicadores, relatórios, previsões | 🟡 `api/relatorios/*`, `ScoreBID` |
+| | integracoes | Meta WhatsApp, Mercado Pago, Resend, BCB, portais, API pública | 🟡 Meta pronta mas não configurada; sem API pública |
+| **Núcleo** | core/pessoas | Cadastro único de pessoa (cliente, proprietário, locatário) | 🔴 hoje são colunas soltas em 4 tabelas |
+| | core/tenancy | Organização, filial, equipe, membro | 🔴 só `corretor_id` |
+| | notificacoes | Notificação in-app, WhatsApp e e-mail, preferências, opt-in/opt-out | 🟡 `notificacoes`, `lib/whatsapp-*`, `lib/email` |
+| | eventos | Publicação e consumo de eventos, outbox, retentativas | 🔴 implícito nas rotas |
+| | plataforma | Planos, assinatura BID, admin master, auditoria | 🟡 `planos`, `assinaturas`, `admin_users`, `audit_log` |
+
+### 3.3 Mapa de dependências (alvo)
+
+```mermaid
+flowchart TD
+  subgraph Núcleo
+    core[core: auth · tenancy · pessoas · permissoes]
+    eventos[eventos]
+    notif[notificacoes]
+    shared[shared: ui · lib · supabase]
+  end
+  subgraph Marketplace
+    imoveis --> core
+    demandas --> core
+    matching --> imoveis
+    matching --> demandas
+    distribuicao --> demandas
+    site --> imoveis
+  end
+  subgraph CRM
+    crm --> demandas
+    crm --> imoveis
+    parcerias --> matching
+    comissoes --> parcerias
+  end
+  subgraph ERP
+    locacoes --> imoveis
+    locacoes --> core
+    financeiro --> locacoes
+    financeiro --> comissoes
+    documentos --> core
+  end
+  subgraph Intelligence
+    intelligence --> core
+    analytics --> core
+    integracoes
+  end
+  imoveis -. publica .-> eventos
+  demandas -. publica .-> eventos
+  matching -. publica .-> eventos
+  eventos -. dispara .-> notif
+  eventos -. dispara .-> crm
+  eventos -. dispara .-> intelligence
+  notif --> integracoes
+  core --> shared
+```
+
+Para evitar ciclos: **as setas sólidas (importação) só descem**, e a comunicação "para cima" ou entre ambientes acontece **por evento** (setas pontilhadas). Exemplo: o matching publica `match.criado`, e o CRM e as notificações consomem. O matching nunca importa o CRM.
+
+### 3.4 Diagrama de componentes (por camada)
+
+```mermaid
+flowchart LR
+  UI[Página app/... — Server Component] -->|chama| SVC[Serviço do módulo — servidor]
+  CLI[Componente cliente] -->|Server Action / fetch rota| SVC
+  SVC --> REG[Regras puras do módulo]
+  SVC --> DB[(Supabase — RLS)]
+  SVC -->|publica| EVT[eventos.publicar]
+  EVT --> OUT[(eventos_outbox)]
+  OUT --> PROC[Processador — cron/route]
+  PROC --> NOT[notificacoes]
+  PROC --> IA[intelligence]
+  PROC --> INT[integracoes: WhatsApp · e-mail · webhooks]
+```
+
+---
+
+## 4. Fluxo de dados (exemplos reais)
+
+**Lead orgânico pela home:**
+
+`HomePublica` → `POST /api/public/lead` (service role)
+→ `distribuicao.candidatosParaLead` (proximidade, score, cota 2x)
+→ grava a demanda com `source = 'organico'` e `corretor_id`
+→ *hoje:* chama `gerarMatchesAutomaticos` e `notificarWhatsApp` direto
+→ *alvo:* publica `lead.criado`, e o processador cuida de matching, notificação e WhatsApp.
+
+**Imóvel autorizado pelo proprietário:**
+
+`/autorizar/[token]` → `POST /api/public/autorizar/[token]`
+→ confere o nome, grava o hash e o IP
+→ ativa o imóvel (o gatilho `imoveis_exige_autorizacao` garante que não há ativação sem autorização)
+→ *hoje:* chama o matching direto
+→ *alvo:* publica `imovel.autorizado`.
+
+---
+
+## 5. Eventos e automações
+
+A estratégia completa está em [DATA-DOMAIN-MAP §6](DATA-DOMAIN-MAP.md#6-eventos-e-notificações). Em resumo:
+
+- **Simples primeiro:** uma tabela `eventos_outbox` (com evento, payload, `org_id`, status, tentativas e chave de idempotência) e uma função `publicar(evento)` que grava na mesma transação da mudança de negócio.
+- **Processamento:** uma rota `/api/cron/eventos`, acionada a cada minuto pelo GitHub Actions ou pelo Vercel Cron, processa os pendentes com retentativa e backoff. Falhas definitivas ficam com `status = 'falhou'`, e há uma tela no admin para reprocessar.
+- **Sem fila externa** (Inngest, QStash, SQS) até o volume justificar. A troca futura é local: só o processador muda.
+
+---
+
+## 6. Escalabilidade e operação
+
+| Tema | Hoje | Recomendação | Status |
+|---|---|---|---|
+| Ambientes | Só produção (o BID novo) e o site antigo | Branch do Supabase (ou projeto de homologação) + Preview da Vercel apontando para ele | 🔴 |
+| Migrações | SQL avulso na raiz, executado à mão | Pasta `supabase/migrations/` numerada + Supabase CLI; os arquivos atuais viram a "baseline" | 🔴 |
+| Backups | Plano gratuito sem backup automático | Plano Pro (PITR) antes da virada, ou dump diário agendado | 🔴 |
+| Monitoramento de erros | Logs da Vercel | Sentry (gratuito no início) | 🔴 |
+| Auditoria | `audit_log` usado só no admin de corretores | Auditar toda ação sensível (financeiro, permissões, exclusões) via serviço `auditar()` | 🟡 |
+| API pública e webhooks | Não há | `/api/v1/*` com chave por organização + webhooks assinados (FASE 6) | 🔵 |
+| Versionamento | Commits na `main` | Tags semânticas por release + CHANGELOG | 🔵 |
+| Tipos do banco | Manuais | `supabase gen types` em `shared/supabase/database.types.ts` | 🔴 |
+
+---
+
+## 7. Roadmap
+
+A sequência foi ajustada em relação à proposta original. Os motivos:
+
+- **A FASE 1 inclui o núcleo de pessoas e organizações**, porque o CRM, o ERP e as comissões dependem dele. Fazer o CRM antes obrigaria a refazê-lo depois.
+- **A virada do domínio e a migração de dados do site antigo** (já planejadas em `migracao/`) acontecem **antes** da FASE 1: o núcleo de pessoas absorve os dados migrados de uma vez.
+
+| Fase | Conteúdo | Depende de | Complexidade | Riscos | Pronto quando |
+|---|---|---|---|---|---|
+| **0. Lançamento** | Ajustes de configuração, backup, migração do site antigo, virada do domínio | — | Média | Perder fotos ou registros; tempo fora do ar | Domínio no BID novo; validação 07 com 100% |
+| **1. Fundação** | `shared/supabase` único (acaba com os 37 clientes inline); tipos gerados; `supabase/migrations`; `core/pessoas`; `core/tenancy` (organização + membro, com cada corretor atual virando uma organização unipessoal); permissões por papel; `eventos` + outbox; homologação; Sentry; primeiros testes (regras puras) | 0 | Alta | Regressão em RLS ao introduzir `org_id` | Toda tabela com `org_id` e RLS por organização; 0 clientes admin inline; testes de isolamento passando |
+| **2. Marketplace + CRM** | Pipeline único (lead + negócio); interações unificadas (`follow_ups` → histórico); visitas; propostas e contrapropostas; imóveis enviados e rejeitados; reativação; quebrar os componentes gigantes do Marketplace | 1 | Média | Mudar o funil que o corretor já usa | Corretor opera do lead ao fechamento numa tela só |
+| **3. Gestão empresarial** | Equipes e filiais; papéis (gestor, corretor, financeiro); comissões (regras por organização); documentos e anexos; assinatura eletrônica | 1, 2 | Alta | Regras de comissão variam muito | Imobiliária com 5+ corretores operando com permissões corretas |
+| **4. ERP financeiro** | Livro-razão (`lancamentos`); contas a pagar e receber; repasses automáticos; conciliação (OFX/API bancária); relatórios | 3 | Alta | Erro financeiro é crítico | Fechamento mensal conciliado sem planilha |
+| **5. Intelligence** | Gateway de IA (`modules/intelligence`); geração de anúncio; assistente do corretor; sugestão de próximos passos; análise de mercado e preço | 1 (eventos e permissões) | Média | Custo, privacidade, alucinação | Cada uso de IA auditado, com limite por plano e só dados autorizados |
+| **6. Ecossistema** | API pública v1; webhooks; portais (ZAP/VivaReal/OLX); módulos por plano; redes, representantes master | 3, 4 | Alta | Contratos de integração | Primeira rede com várias organizações integrada |
+
+**Pode ser antecipado, por ser barato e de alto valor:** a FASE 5 "geração de descrição de anúncio" depende só do gateway de IA, e o Hub já monta o prompt.
+
+---
+
+## 8. Riscos técnicos e recomendações
+
+| Risco | Prob. | Impacto | Recomendação |
+|---|---|---|---|
+| Introduzir `org_id` quebrar o isolamento | Média | Crítico | Fazer em migração aditiva: adicionar a coluna, popular, criar política nova em paralelo, testar isolamento (script de simulação de papel) e só depois remover a política antiga |
+| Sem testes, regressão silenciosa | Alta | Alto | Testes unitários nas regras puras (matching, score, distribuição, comissão) **antes** de mexer nelas; teste de RLS por SQL |
+| Sem backup automático | Alta | Crítico | Plano Pro do Supabase ou dump agendado antes da virada |
+| Componentes gigantes | Alta | Médio | Quebrar só quando o módulo for tocado (regra dos escoteiros) |
+| Custo de IA sem controle | Média | Médio | Gateway único com cota por organização e plano + registro de uso |
+| Envio de WhatsApp indevido | Baixa | Alto | Só pelo canal oficial, com opt-in, opt-out e confirmação humana em mensagens de negociação |

@@ -1,0 +1,260 @@
+# BID — Mapa de Domínio e Dados
+
+> Entidades, relacionamentos, responsabilidade de cada domínio, regras multi-tenant e permissões.
+> Última revisão: 2026-12-02. Banco de referência: Supabase `glybcgawwsmztrkrnajx` (BID novo).
+> Legenda: ✅ implementado · 🟡 parcial · 🔴 necessário · 🔵 futuro
+
+---
+
+## 1. Inventário atual (42 tabelas)
+
+Formato: `tabela` (linhas em 02/12, políticas RLS). Nenhuma tabela está sem RLS. As que têm 0 políticas ficam fechadas e são acessadas só pela service role.
+
+| Domínio | Tabelas |
+|---|---|
+| Identidade / plataforma | `corretores` (5, 4p) · `admin_users` (1, 0p) · `planos` (4, 2p) · `assinaturas` (0, 2p) · `pagamentos` (0, 2p) · `audit_log` (10, 0p) · `terms_acceptance` (0, 0p) · `blocked_users` (0, 0p) · `user_reputation` (0, 0p) · `corretor_strikes` (0, 1p) |
+| Localidades | `cities` (5, 2p) · `neighborhoods` (37, 2p) · `bid_opcoes` (27, 4p) |
+| Marketplace | `imoveis` (56, 1p; 72 colunas) · `solicitacoes` (85, 1p) · `matches` (12, 1p) · `alertas_admin` (0, 0p) |
+| CRM / parcerias | `parcerias` (1, 1p) · `negociacoes` (3, 3p) · `negociacao_historico` (2, 0p) · `mensagens` (0, 4p) · `solicitacao_eventos` (9, 2p) · `follow_ups` (7, 1p) · `avaliacoes` (0, 0p) · `avaliacoes_cliente` (0, 1p) · `notificacoes` (120, 1p) |
+| ERP / locação | `contratos` (1, 1p) · `contrato_parcelas` · `parcela_itens` · `contrato_encargos` · `contrato_reajustes` · `venda_planos` · `repasses` · `lancamentos` (sem uso) · `chamados` · `chamado_historico` · `vistorias` · `vistoria_itens` · `fichas_cadastrais` · `indices_economicos` (93) |
+| Canais | `hub_canais` · `whatsapp_mensagens` (4, 0p) · `whatsapp_optout` (0, 0p) |
+
+**Funções e gatilhos que existem hoje:**
+- `handle_new_user` / `handle_new_user_onboarding`: criam o corretor no cadastro.
+- `matches_preenche_corretores`: preenche os dois corretores do match.
+- `imoveis_exige_autorizacao`: bloqueia a ativação sem autorização do proprietário.
+- `notificar_creci_status` e `notificar_nova_parceria`.
+- `set_updated_at` / `update_updated_at`.
+
+Os gatilhos `notificar_novo_match` e `notificar_nova_solicitacao_publica` foram desligados em 02/12 porque duplicavam avisos. As funções continuam no banco, sem uso.
+
+---
+
+## 2. Diagrama de entidades — hoje
+
+```mermaid
+erDiagram
+  corretores ||--o{ imoveis : "corretor_id"
+  corretores ||--o{ solicitacoes : "corretor_id"
+  imoveis ||--o{ matches : ""
+  solicitacoes ||--o{ matches : ""
+  matches ||--o| parcerias : "match_id"
+  parcerias ||--o{ negociacoes : "1 por lado"
+  negociacoes ||--o{ negociacao_historico : ""
+  parcerias ||--o{ mensagens : ""
+  solicitacoes ||--o{ solicitacao_eventos : ""
+  solicitacoes ||--o{ follow_ups : ""
+  corretores ||--o{ contratos : ""
+  imoveis ||--o{ contratos : ""
+  contratos ||--o{ contrato_parcelas : ""
+  contratos ||--o{ repasses : ""
+  contratos ||--o{ vistorias : ""
+  contratos ||--o{ chamados : ""
+  corretores ||--o{ notificacoes : ""
+  cities ||--o{ neighborhoods : ""
+```
+
+**A lacuna central:** não existe entidade **Pessoa**. O cliente, o proprietário e o locatário estão como texto dentro de outras tabelas:
+
+| Papel | Onde está hoje |
+|---|---|
+| Cliente comprador ou locatário | `solicitacoes.cliente_nome/phone/email` |
+| Proprietário | `imoveis.prop_nome/cpf_cnpj/whatsapp/email/rg/...` (13 colunas) |
+| Locatário ou comprador no contrato | `contratos.cliente_nome/cpf_cnpj/email/whatsapp` |
+| Candidato a locação | `fichas_cadastrais.nome/cpf/...` |
+
+Consequência: a mesma pessoa que pede um imóvel, depois vende o seu e depois aluga vira 3 registros sem ligação. Não há histórico de relacionamento.
+
+---
+
+## 3. Modelo-alvo
+
+### 3.1 Núcleo compartilhado
+
+| Entidade | Tabela-alvo | Dono (módulo) | Usada por | Status |
+|---|---|---|---|---|
+| Organização (corretor autônomo = organização de 1) | `organizacoes` | core/tenancy | todos | 🔴 |
+| Filial | `filiais` | core/tenancy | equipe, relatórios | 🔵 |
+| Equipe | `equipes` | core/tenancy | crm, comissões | 🔵 |
+| Membro (vínculo usuário ↔ organização, com papel) | `membros` | core/tenancy | todos | 🔴 |
+| Usuário / corretor (perfil profissional) | `corretores` (mantida) | core/auth | todos | ✅ |
+| Pessoa (identidade única: nome, documento, contatos) | `pessoas` | core/pessoas | todos | 🔴 |
+| Relacionamento pessoa ↔ organização (papéis, origem, consentimentos) | `pessoas_vinculos` | core/pessoas | crm, marketplace, erp | 🔴 |
+| Imóvel | `imoveis` (mantida; `prop_*` → `proprietario_id`) | imoveis | todos | 🟡 |
+| Demanda (pedido) | `solicitacoes` (mantida; `cliente_*` → `pessoa_id`) | demandas | matching, crm | 🟡 |
+| Negócio (oportunidade no pipeline) | `negociacoes` (generalizada) | crm | parcerias, comissões, financeiro | 🟡 |
+| Contrato | `contratos` (`cliente_*` → `pessoa_id`) | locacoes | financeiro, documentos | 🟡 |
+| Documento / anexo | `documentos` | documentos | todos | 🔴 |
+| Comissão | `comissoes` + `comissoes_partes` | comissoes | financeiro, relatórios | 🔴 |
+| Interação (contato, envio, visita, proposta) | `interacoes` (evolução de `solicitacao_eventos`) | crm | intelligence, analytics | 🟡 |
+
+**Identidade × relacionamento × origem × vínculo.** São quatro coisas diferentes:
+- **Identidade:** `pessoas`. Uma por ser humano ou empresa, deduplicada por CPF/CNPJ ou, na falta, por telefone normalizado.
+- **Vínculo com a organização:** `pessoas_vinculos (pessoa_id, org_id, papeis[], responsavel_id, consentimentos, criado_em)`. A mesma pessoa pode ser cliente de duas imobiliárias, cada uma com o seu vínculo e **sem ver os dados privados da outra**.
+- **Origem do lead:** fica na demanda ou no imóvel (`source`: `organico`, `slug`, `website`, `manual`, `importado`, `portal:*`) e no vínculo (`origem_primeiro_contato`).
+- **Relacionamento comercial:** são as demandas, os negócios, os contratos e as interações ligados ao vínculo.
+
+### 3.2 Diagrama de entidades — alvo
+
+```mermaid
+erDiagram
+  organizacoes ||--o{ membros : ""
+  corretores ||--o{ membros : "usuario"
+  organizacoes ||--o{ filiais : ""
+  filiais ||--o{ equipes : ""
+  equipes ||--o{ membros : ""
+  pessoas ||--o{ pessoas_vinculos : ""
+  organizacoes ||--o{ pessoas_vinculos : ""
+  pessoas ||--o{ imoveis : "proprietario"
+  pessoas ||--o{ solicitacoes : "cliente"
+  organizacoes ||--o{ imoveis : "org_id"
+  organizacoes ||--o{ solicitacoes : "org_id"
+  imoveis ||--o{ matches : ""
+  solicitacoes ||--o{ matches : ""
+  matches ||--o| negociacoes : "origem"
+  negociacoes ||--o{ interacoes : ""
+  negociacoes ||--o| contratos : "fechamento"
+  negociacoes ||--o{ comissoes : ""
+  comissoes ||--o{ comissoes_partes : "corretor/org"
+  contratos ||--o{ lancamentos : "parcelas, repasses"
+  pessoas ||--o{ contratos : "locatario/comprador"
+  documentos }o--|| organizacoes : ""
+```
+
+### 3.3 Plano de evolução do banco (só migrações aditivas)
+
+Cada passo é reversível e aplicado primeiro em homologação. Nenhum passo apaga coluna antes da etapa de limpeza, e a limpeza só acontece com a validação feita.
+
+| # | Migração | Tipo | Fase |
+|---|---|---|---|
+| 1 | `supabase/migrations/0000_baseline.sql`: esquema atual congelado (gerado do banco) | Documental | 1 |
+| 2 | `organizacoes`, `membros` (`papel`: dono, gestor, corretor, financeiro, assistente); popular **uma organização por corretor existente**, com ele como dono | Aditiva | 1 |
+| 3 | `org_id` em toda tabela de negócio, populado a partir de `corretor_id`; índices | Aditiva | 1 |
+| 4 | Funções `public.minhas_orgs()` e `public.tenho_papel(org, papel)` (security definer, estáveis) | Aditiva | 1 |
+| 5 | Políticas novas por organização **em paralelo** às de `corretor_id`; testes de isolamento; remoção das antigas | Troca controlada | 1 |
+| 6 | `pessoas`, `pessoas_vinculos`; popular a partir de `solicitacoes.cliente_*`, `imoveis.prop_*` e `contratos.cliente_*`, com deduplicação por documento ou telefone; colunas `pessoa_id` / `proprietario_id` | Aditiva | 1 |
+| 7 | `eventos_outbox` | Aditiva | 1 |
+| 8 | `interacoes` (absorve `follow_ups` e `solicitacao_eventos`) | Aditiva + backfill | 2 |
+| 9 | `comissoes`, `comissoes_partes`, `regras_comissao` | Aditiva | 3 |
+| 10 | `documentos` (Storage + metadados) | Aditiva | 3 |
+| 11 | `lancamentos` como livro-razão; contas | Reuso | 4 |
+| 12 | `ia_uso` (log de uso e custo) | Aditiva | 5 |
+| 13 | Limpeza: colunas `prop_*`, `cliente_*`, `nome/whatsapp` de corretores, `follow_ups` | Destrutiva, **só com aprovação** | depois de 2 |
+
+---
+
+## 4. Módulos em detalhe
+
+As tabelas listadas por módulo são as tabelas-alvo. Ⓔ marca eventos publicados, Ⓒ eventos consumidos.
+
+### Marketplace
+| Módulo | Funcionalidades | Telas | Regras (onde) | Tabelas | Permissões | Eventos |
+|---|---|---|---|---|---|---|
+| imoveis | Cadastro, fotos, autorização do proprietário, campos por tipo, publicação | Meus imóveis, cadastro, `/autorizar` | `tipos-imovel`, `autorizacao`, gatilho de autorização | imoveis, documentos | imovel.criar/editar (membro), publicar (corretor responsável) | Ⓔ imovel.criado/atualizado/autorizado/inativado |
+| demandas | Pedido do cliente, origem, opt-in | Solicitações, home pública | validação de origem | solicitacoes, pessoas_vinculos | demanda.* (membro) | Ⓔ demanda.criada/atualizada · Ⓒ lead.atribuido |
+| matching | Score, oportunidades, radar, mapa de demanda | Matches, Notificações > Oportunidades, Demanda | `matching` (**não alterar sem aprovação**) | matches | ver match: os dois lados | Ⓒ imovel.*, demanda.* · Ⓔ match.criado |
+| distribuicao | Lead orgânico, cota 2x, score, strikes | Admin > Distribuição | `distribuicao`, `score`, `areas` | corretores (score), corretor_strikes | admin plataforma | Ⓒ demanda.criada(orgânica) · Ⓔ lead.atribuido |
+| site | Site do corretor, link curto, hub | Meu site, Publicação, `/corretor/[slug]` | `site-url`, atribuição por cookie | corretores (perfil público), hub_canais | dono do perfil | Ⓔ lead.criado(slug) |
+
+### CRM e gestão comercial
+| Módulo | Funcionalidades | Telas | Tabelas | Permissões | Eventos |
+|---|---|---|---|---|---|
+| crm | Pipeline único, interações, visitas, propostas e contrapropostas, imóveis enviados e rejeitados, reativação | CRM | negociacoes, interacoes | negocio.ver (responsável, gestor da equipe), negocio.mover | Ⓒ match.criado, lead.atribuido · Ⓔ visita.agendada, proposta.criada, negocio.fechado |
+| parcerias | Aceite mútuo, termo, chat, avaliação entre corretores | Matches, Conversas | parcerias, mensagens, avaliacoes | só as duas partes | Ⓔ parceria.aceita |
+| comissoes | Regras por organização, divisão captador/vendedor/parceiro/equipe | ERP > Comissões | comissoes, comissoes_partes, regras_comissao | financeiro, gestor | Ⓒ negocio.fechado · Ⓔ comissao.gerada |
+
+### ERP e gestão empresarial
+| Módulo | Funcionalidades | Tabelas | Permissões | Eventos |
+|---|---|---|---|---|
+| locacoes | Contratos, reajustes (índices BCB), vistorias, chamados, garantias, portais | contratos, contrato_*, vistorias, chamados | contrato.* (responsável, financeiro) | Ⓔ contrato.vencendo, reajuste.devido |
+| financeiro | Parcelas, repasses, contas a pagar e receber, conciliação, extrato | lancamentos, contrato_parcelas, repasses | financeiro.* (papel financeiro, dono) | Ⓒ comissao.gerada · Ⓔ pagamento.recebido, repasse.realizado |
+| documentos | Fichas, termos, anexos, assinatura eletrônica | documentos, fichas_cadastrais | conforme a entidade dona | Ⓔ documento.assinado |
+| equipe | Membros, papéis, filiais, convites | membros, equipes, filiais | org.gerenciar_membros (dono, gestor) | Ⓔ membro.adicionado |
+
+### Intelligence
+| Módulo | Funcionalidades | Tabelas | Regras de acesso |
+|---|---|---|---|
+| intelligence | Gateway único de IA; descrição de anúncio; assistente do corretor; próximos passos; análise de preço | ia_uso | A IA recebe só o que o serviço chamador já leu **com o cliente do usuário** (RLS); nunca a service role |
+| analytics | Indicadores, produtividade, funil, previsão | (consultas e visões) | por papel |
+| integracoes | WhatsApp Meta, Mercado Pago, Resend, BCB, portais, API v1, webhooks | whatsapp_mensagens, webhooks_saida | chaves por organização |
+
+---
+
+## 5. Multi-tenant e permissões
+
+### 5.1 Hierarquia
+
+```
+Plataforma (BID) ── admin_plataforma
+ └─ Organização (imobiliária ou corretor autônomo)
+     ├─ Filial (opcional)
+     │   └─ Equipe (opcional)
+     └─ Membro (usuário + papel)
+Representante Master ── papel de plataforma com escopo de região (cidades) — 🔵
+```
+
+**Decisão:** o corretor autônomo é uma organização com um único membro. Assim existe uma só regra de RLS para todos os perfis, e a migração mantém o comportamento atual ("só eu vejo os meus dados").
+
+### 5.2 Matriz de permissões (alvo)
+
+| Recurso \ Papel | Admin plataforma | Dono da org | Gestor | Corretor | Financeiro | Parceiro (outra org) | Visitante |
+|---|---|---|---|---|---|---|---|
+| Imóveis da org | ver tudo (suporte, auditado) | CRUD | CRUD | CRUD dos seus; ver os da org | ver | ver dados públicos | site público |
+| Proprietário (pessoa) | ver (auditado) | CRUD | CRUD | dos seus imóveis | ver | **nunca** antes do aceite mútuo | — |
+| Demandas / clientes | ver (auditado) | CRUD | CRUD | CRUD dos seus | — | sigiloso até o aceite | — |
+| Matches | ver | ver | ver | os seus lados | — | o seu lado | — |
+| Negócios / pipeline | ver | tudo | equipe | os seus | ver fechados | os compartilhados | — |
+| Contratos / financeiro | ver | tudo | ver | os seus | CRUD | — | portal por token |
+| Comissões | ver | definir regras | ver equipe | ver as suas | CRUD | ver a sua parte | — |
+| Membros e papéis | gerenciar | gerenciar | convidar corretor | — | — | — | — |
+| Distribuição e score | gerenciar | ver | ver | ver o próprio | — | — | — |
+
+### 5.3 Como aplicar (banco e backend)
+
+- **RLS por organização**, nunca só na interface: `using (org_id in (select public.minhas_orgs()))`, com refinamento por papel em `public.tenho_papel(org_id, 'financeiro')`.
+- **Dados privados do corretor** dentro da organização: na mesma política, `responsavel_id = auth.uid() or public.tenho_papel(org_id, 'gestor')`.
+- **Entre organizações** (parcerias): o acesso passa por `matches` e `parcerias` (os dois lados). Os dados de contato só aparecem depois do aceite mútuo, regra já implementada em `solicitacaoSigilosa` e `imovelSigiloso`.
+- **Service role** só em rotas de servidor que **antes** validam o usuário (`usuarioDaRequisicao`) e a permissão. Nunca em componente de cliente.
+- **Admin da plataforma:** unificar em `corretores.role = 'admin_plataforma'` com Supabase Auth, mais 2FA. `admin_users` e o JWT próprio saem no fim da FASE 1. Todo acesso de admin a dados de uma organização é registrado em `audit_log`.
+- **Teste de isolamento obrigatório** em cada migração de RLS: o script simula `auth.uid()` de dois usuários de organizações diferentes e confere que cada um vê 0 registros do outro. Rodado em 02/12 para corretores: aprovado.
+
+---
+
+## 6. Eventos e notificações
+
+### 6.1 Catálogo inicial
+
+| Evento | Publicado por | Consumidores |
+|---|---|---|
+| `imovel.criado` / `imovel.autorizado` | imoveis | matching, intelligence (anúncio) |
+| `demanda.criada` | demandas | distribuicao (se orgânica), matching |
+| `lead.atribuido` | distribuicao | notificacoes (corretor), crm |
+| `match.criado` | matching | notificacoes (in-app; WhatsApp ao cliente só com opt-in), crm |
+| `parceria.aceita` | parcerias | crm (cria negócio nos dois lados), documentos (termo) |
+| `visita.agendada` / `proposta.criada` | crm | notificacoes |
+| `negocio.fechado` | crm | imoveis (inativa), comissoes, avaliacoes_cliente, analytics |
+| `contrato.vencendo` / `reajuste.devido` | locacoes (cron) | notificacoes |
+| `pagamento.recebido` | financeiro / integrações | financeiro (repasse), notificacoes |
+| `comissao.gerada` | comissoes | financeiro, notificacoes |
+
+### 6.2 Mecânica
+
+- **`eventos_outbox`:** `id`, `tipo`, `org_id`, `payload jsonb`, `chave_idempotencia` (única), `status` (`pendente`, `processado`, `falhou`), `tentativas`, `proxima_tentativa`, `erro`.
+- **`publicar()`:** grava na mesma transação ou rota da mudança de negócio. Com a chave de idempotência, o mesmo evento nunca é processado duas vezes.
+- **Processador:** `/api/cron/eventos`, a cada minuto, em lotes, com backoff exponencial e no máximo 5 tentativas. Falha definitiva gera um alerta no admin.
+- **Notificações:** um único serviço, `notificacoes.enviar(destinatario, tipo, dados, canais)`, que respeita preferências, opt-in e opt-out e registra tudo. Os gatilhos de banco não criam notificações; os duplicados foram removidos em 02/12.
+
+---
+
+## 7. Regras de negócio que não mudam sem aprovação
+
+- **Matching:**
+  - cidade é eliminatória;
+  - preço -20% a +10% vale 25 pontos; quartos, banheiros e bairro valem 20 cada; extras valem 5 cada;
+  - faixas: 80 forte, 51 a 79 médio;
+  - venda × locação e categoria do imóvel diferente zeram o score.
+- **Score do corretor:** A×0,5 + V×0,25 + Q×0,25, com strikes e a regra da segunda chance.
+- **Distribuição:** cota 2x por inventário atualizado, trava por tipo de lead, proximidade antes do score.
+- **Sigilo:** os dados de contato só são liberados com o aceite mútuo.
+- **Autorização do proprietário:** obrigatória para ativar o imóvel.
+- **Atribuição por slug:** o cookie `bid_ref` vale 90 dias.
