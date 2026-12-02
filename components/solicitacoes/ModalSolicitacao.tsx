@@ -1,4 +1,5 @@
 'use client'
+import CampoReais from '@/components/bid/CampoReais'
 import { regrasDoTipo, limparPorTipo } from '@/lib/tipos-imovel'
 
 import React, { useEffect, useState } from 'react'
@@ -524,25 +525,11 @@ export default function ModalSolicitacao({
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
               <label style={labelStyle}>Valor mínimo (R$)</label>
-              <input
-                type="number"
-                style={inputStyle}
-                value={form.valor_min}
-                onChange={(e) => set('valor_min', e.target.value)}
-                placeholder="0"
-                min="0"
-              />
+              <CampoReais style={inputStyle} value={form.valor_min} onChange={(v) => set('valor_min', v)} placeholder="Ex.: 200.000" />
             </div>
             <div>
               <label style={labelStyle}>Valor máximo (R$)</label>
-              <input
-                type="number"
-                style={inputStyle}
-                value={form.valor_max}
-                onChange={(e) => set('valor_max', e.target.value)}
-                placeholder="0"
-                min="0"
-              />
+              <CampoReais style={inputStyle} value={form.valor_max} onChange={(v) => set('valor_max', v)} placeholder="Ex.: 350.000" />
             </div>
           </div>
 

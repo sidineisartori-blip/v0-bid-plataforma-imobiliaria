@@ -1,4 +1,5 @@
 'use client'
+import CampoReais from '@/components/bid/CampoReais'
 import { regrasDoTipo, limparPorTipo } from '@/lib/tipos-imovel'
 
 import React, { useEffect, useState } from 'react'
@@ -1011,15 +1012,7 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
             </div>
             <div>
               <label style={labelStyle}>Valor (R$) *</label>
-              <input
-                required
-                type="number"
-                style={inputStyle}
-                value={form.valor}
-                onChange={(e) => set('valor', e.target.value)}
-                placeholder="0"
-                min="0"
-              />
+              <CampoReais required style={inputStyle} value={form.valor} onChange={(v) => set('valor', v)} placeholder="Ex.: 290.000" />
             </div>
           </div>
 
@@ -1084,8 +1077,11 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
                   <label style={labelStyle}>Nome Completo *</label>
+                  {/* Nome e sobrenome: e o que o proprietario digita para assinar a autorizacao */}
                   <input required type="text" style={inputStyle} value={form.prop_nome}
-                    onChange={(e) => set('prop_nome', e.target.value)} placeholder="Nome do proprietário" />
+                    pattern="\s*\S+(\s+\S+)+\s*" title="Informe nome e sobrenome do proprietário"
+                    onChange={(e) => set('prop_nome', e.target.value)} placeholder="Ex.: Cláudio Ferreira da Silva" />
+                  <p style={{ fontSize: 12, color: '#64748B', marginTop: 4 }}>O proprietário vai digitar este nome para confirmar a autorização.</p>
                 </div>
                 <div>
                   <label style={labelStyle}>CPF / CNPJ *</label>

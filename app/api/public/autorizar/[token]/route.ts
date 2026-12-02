@@ -47,7 +47,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
   const partes = (s: string) => normalizar(s).split(' ').filter(Boolean)
   const cad = partes(im.prop_nome || '')
   const dig = partes(nomeDigitado)
-  const confere = dig.length >= 2 && cad.length >= 1 && dig[0] === cad[0] && dig[dig.length - 1] === cad[cad.length - 1]
+  // Nome e sobrenome; se o cadastro tiver um nome so, basta ele (antes nada passava)
+  const minimo = Math.min(2, cad.length)
+  const confere = cad.length >= 1 && dig.length >= minimo && dig[0] === cad[0] && dig[dig.length - 1] === cad[cad.length - 1]
   if (!confere) {
     return NextResponse.json({ error: 'Digite seu nome completo, igual ao do cadastro do imóvel.' }, { status: 422 })
   }
