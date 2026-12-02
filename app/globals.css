@@ -200,7 +200,20 @@
   main [style*="min-width: 600px"], main [style*="min-width: 700px"] { min-width: 0 !important; }
   main table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   /* Modais ocupam a tela inteira no celular */
-  [role="dialog"][style*="max-width"], [style*="position: fixed"] > [style*="max-width"] {
+  [role="dialog"][style*="max-width"], [style*="position: fixed"][style*="inset: 0"] > [style*="max-width"] {
     max-width: 100% !important; width: 100% !important; max-height: 100dvh !important; border-radius: 0 !important;
   }
+}
+
+/* ── Campos de formulario ───────────────────────────────────────────── */
+:where(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus {
+  border-color: var(--bid-primary) !important;
+  box-shadow: var(--bid-focus);
+}
+@media (max-width: 640px) {
+  /* 16px evita o zoom automatico do iPhone ao tocar no campo */
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+  /* Modais em tela cheia: o overlay nao deixa margem */
+  [style*="position: fixed"][style*="inset: 0"]:has(> [style*="max-width"]) { padding: 0 !important; align-items: stretch !important; }
+  [style*="position: fixed"][style*="inset: 0"] > [style*="max-width"] { height: 100dvh; }
 }

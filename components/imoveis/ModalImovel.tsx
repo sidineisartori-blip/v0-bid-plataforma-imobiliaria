@@ -27,28 +27,31 @@ interface ViaCepResponse {
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
-  backgroundColor: '#F8FAFC',
-  border: '1px solid #E2E8F0',
+  minHeight: '44px',
+  backgroundColor: '#FFFFFF',
+  border: '1px solid #CBD5E1',
   borderRadius: '8px',
-  padding: '9px 12px',
-  fontSize: '13px',
+  padding: '10px 12px',
+  fontSize: '15px',
   color: '#0F172A',
   outline: 'none',
 }
 
 const labelStyle: React.CSSProperties = {
-  fontSize: '11px',
-  color: '#64748B',
-  marginBottom: '4px',
+  fontSize: '13px',
+  fontWeight: 500,
+  color: '#334155',
+  marginBottom: '6px',
   display: 'block',
 }
 
 const sectionTitleStyle: React.CSSProperties = {
   fontFamily: 'var(--font-display)',
-  fontSize: '13px',
-  color: '#1D4ED8',
-  marginBottom: '12px',
-  paddingBottom: '8px',
+  fontSize: '16px',
+  fontWeight: 700,
+  color: '#0F172A',
+  marginBottom: '14px',
+  paddingBottom: '10px',
   borderBottom: '1px solid #E2E8F0',
 }
 
@@ -449,7 +452,8 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(0,0,0,0.75)',
+        backgroundColor: 'rgba(15,23,42,0.55)',
+        backdropFilter: 'blur(2px)',
         zIndex: 50,
         display: 'flex',
         alignItems: 'center',
@@ -462,10 +466,11 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
         style={{
           backgroundColor: '#FFFFFF',
           border: '1px solid #E2E8F0',
-          borderRadius: '8px',
+          borderRadius: '16px',
+          boxShadow: '0 24px 48px rgba(15,23,42,.18)',
           width: '100%',
-          maxWidth: '640px',
-          maxHeight: '90vh',
+          maxWidth: '760px',
+          maxHeight: '92vh',
           overflowY: 'auto',
           display: 'flex',
           flexDirection: 'column',
@@ -474,7 +479,7 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
         {/* Header */}
         <div
           style={{
-            padding: '20px 24px',
+            padding: '16px 24px',
             borderBottom: '1px solid #E2E8F0',
             display: 'flex',
             alignItems: 'center',
@@ -485,12 +490,14 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
             zIndex: 1,
           }}
         >
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '18px', color: '#0F172A' }}>
-            {imovel ? 'Editar Imóvel' : 'Cadastrar Imóvel'}
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 700, color: '#0F172A' }}>
+            {imovel ? 'Editar imóvel' : 'Cadastrar imóvel'}
           </h2>
           <button
+            type="button"
             onClick={() => onClose()}
-            style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', fontSize: '20px', lineHeight: 1 }}
+            aria-label="Fechar"
+            style={{ width: 40, height: 40, borderRadius: 8, background: '#F1F5F9', border: 'none', color: '#334155', cursor: 'pointer', fontSize: '24px', lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
           >
             &times;
           </button>
@@ -498,7 +505,7 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
 
         {/* Tabs — só exibe quando editando um imóvel existente */}
         {imovel?.id && (
-          <div style={{ display: 'flex', borderBottom: '1px solid #E2E8F0', backgroundColor: '#FFFFFF', position: 'sticky', top: '61px', zIndex: 1 }}>
+          <div style={{ display: 'flex', borderBottom: '1px solid #E2E8F0', backgroundColor: '#FFFFFF', position: 'sticky', top: '73px', zIndex: 1 }}>
             {(['dados', 'compativeis'] as const).map((tab) => (
               <button
                 key={tab}
@@ -508,8 +515,8 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
                   if (tab === 'compativeis' && compativeis.length === 0) fetchCompativeis()
                 }}
                 style={{
-                  padding: '10px 20px',
-                  fontSize: '13px',
+                  padding: '12px 20px',
+                  fontSize: '14px',
                   fontWeight: 600,
                   border: 'none',
                   borderBottom: activeTab === tab ? '2px solid #1D4ED8' : '2px solid transparent',
@@ -1276,21 +1283,23 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
               borderLeft: '2px solid #1D4ED8',
             }}
           >
-            Após salvar, o termo de autorização será enviado ao proprietário via Certisign para assinatura digital.
+            Ao salvar, o BID gera o link de autorização e abre o WhatsApp para você enviar ao proprietário. O imóvel entra no matching assim que ele confirmar.
           </p>
 
-          {/* Botoes */}
-          <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
+          {/* Botoes: rodape fixo, sempre visivel enquanto o formulario rola */}
+          <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', flexWrap: 'wrap', position: 'sticky', bottom: 0, zIndex: 1, backgroundColor: '#FFFFFF', borderTop: '1px solid #E2E8F0', margin: '8px -24px -24px', padding: '14px 24px' }}>
             <button
               type="button"
               onClick={() => onClose()}
               style={{
-                padding: '9px 20px',
+                padding: '12px 22px',
+                minHeight: '46px',
                 borderRadius: '8px',
-                border: '1px solid rgba(29,78,216,0.2)',
-                backgroundColor: 'transparent',
-                color: '#64748B',
-                fontSize: '13px',
+                border: '1px solid #CBD5E1',
+                backgroundColor: '#FFFFFF',
+                color: '#334155',
+                fontSize: '15px',
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
@@ -1300,12 +1309,13 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
               type="submit"
               disabled={loadingGeral}
               style={{
-                padding: '9px 20px',
+                padding: '12px 22px',
+                minHeight: '46px',
                 borderRadius: '8px',
                 border: 'none',
                 backgroundColor: loadingGeral ? '#1E40AF' : '#1D4ED8',
                 color: '#FFFFFF',
-                fontSize: '13px',
+                fontSize: '15px',
                 fontWeight: 600,
                 cursor: loadingGeral ? 'not-allowed' : 'pointer',
               }}
@@ -1314,7 +1324,7 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
                 ? `Enviando fotos...`
                 : loading
                 ? 'Salvando...'
-                : 'Salvar e Enviar Termo'}
+                : 'Salvar e enviar autorização'}
             </button>
           </div>
         </form>
