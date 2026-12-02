@@ -61,7 +61,7 @@ export default async function ERPPage() {
         id: `cob-${c.id}`,
         data: c.data_pagamento,
         tipo: 'entrada',
-        descricao: `Cobrança — ${(c.contrato as any)?.cliente_nome || ''}`,
+        descricao: `Cobrança — ${(c.contrato as unknown as { cliente_nome?: string } | null)?.cliente_nome || ''}`,
         valor: c.valor,
         origem: 'cobranca',
         referencia: c.id,
@@ -75,7 +75,7 @@ export default async function ERPPage() {
         id: `rep-${r.id}`,
         data: r.data_repasse,
         tipo: 'saida',
-        descricao: `Repasse — ${(r.contrato as any)?.cliente_nome || ''}`,
+        descricao: `Repasse — ${(r.contrato as unknown as { cliente_nome?: string } | null)?.cliente_nome || ''}`,
         valor: r.valor_liquido,
         origem: 'repasse',
         referencia: r.id,
@@ -86,8 +86,8 @@ export default async function ERPPage() {
   return (
     <ERPClient
       contratos={contratos || []}
-      cobrancas={(cobrancas || []) as any}
-      repasses={(repasses || []) as any}
+      cobrancas={(cobrancas || []) as unknown as React.ComponentProps<typeof ERPClient>['cobrancas']}
+      repasses={(repasses || []) as unknown as React.ComponentProps<typeof ERPClient>['repasses']}
       movimentacoes={movimentacoes}
       saldoAnterior={0}
       imoveis={imoveis || []}

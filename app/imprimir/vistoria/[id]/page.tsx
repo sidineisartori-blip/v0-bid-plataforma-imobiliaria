@@ -312,7 +312,7 @@ export default async function VistoriaImprimirPage({
                 .map((it: Item) =>
                   it.foto_urls.map((url, idx) => (
                     <div key={`${it.id}-${idx}`} style={{ textAlign: 'center', width: 130 }}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      { }
                       <img src={url} alt={it.item} style={{ width: 130, height: 100, objectFit: 'cover', border: '1px solid #ccc', borderRadius: 2 }} />
                       <p style={{ fontSize: '8pt', color: '#555', marginTop: 3 }}>{it.ambiente} · {it.item}</p>
                     </div>

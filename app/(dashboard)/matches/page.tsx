@@ -50,9 +50,9 @@ export default async function MatchesPage() {
     if (m.imovel?.corretor_id) corretorIds.add(m.imovel.corretor_id)
     if (m.solicitacao?.corretor_id) {
       corretorIds.add(m.solicitacao.corretor_id)
-    } else if ((m as any).solicitacao_id) {
+    } else if ((m as { solicitacao_id?: string }).solicitacao_id) {
       // solicitacao retornou null por RLS — busca corretor_id via admin
-      missingSolicitacaoIds.push((m as any).solicitacao_id)
+      missingSolicitacaoIds.push((m as { solicitacao_id: string }).solicitacao_id)
     }
   }
   corretorIds.add(user.id)
@@ -79,7 +79,7 @@ export default async function MatchesPage() {
 
   return (
     <MatchesClient
-      matches={matches as any}
+      matches={matches as unknown as React.ComponentProps<typeof MatchesClient>['matches']}
       corretores={corretores || []}
       corretorId={user.id}
     />

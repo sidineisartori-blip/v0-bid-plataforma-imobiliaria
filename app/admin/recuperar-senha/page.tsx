@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
 
 export default function AdminRecuperarSenhaPage() {
@@ -40,7 +41,7 @@ export default function AdminRecuperarSenhaPage() {
           <div style={{ textAlign: 'center' }}>
             <div style={{ fontSize: 40, marginBottom: 16 }}>✉️</div>
             <p style={{ fontSize: 15, color: '#15803D' }}>{msg}</p>
-            <a href="/admin/login" style={{ display: 'inline-block', marginTop: 24, fontSize: 14, color: '#1D4ED8', textDecoration: 'none' }}>← Voltar ao login</a>
+            <Link href="/admin/login" style={{ display: 'inline-block', marginTop: 24, fontSize: 14, color: '#1D4ED8', textDecoration: 'none' }}>← Voltar ao login</Link>
           </div>
         ) : (
           <form onSubmit={enviar} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -68,7 +69,7 @@ export default function AdminRecuperarSenhaPage() {
               {status === 'loading' ? 'Enviando...' : 'Enviar link de acesso'}
             </button>
 
-            <a href="/admin/login" style={{ fontSize: 13, color: '#64748B', textAlign: 'center', textDecoration: 'none', marginTop: 4 }}>← Voltar ao login</a>
+            <Link href="/admin/login" style={{ fontSize: 13, color: '#64748B', textAlign: 'center', textDecoration: 'none', marginTop: 4 }}>← Voltar ao login</Link>
           </form>
         )}
       </div>

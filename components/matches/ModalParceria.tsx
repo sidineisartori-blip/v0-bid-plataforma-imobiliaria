@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
 
 interface MatchItem {
   id: string
@@ -38,7 +37,6 @@ const SELOS: Record<string, string> = {
 
 export default function ModalParceria({ match, parceiro, corretorId, onClose }: ModalParceiraProps) {
   const router = useRouter()
-  const supabase = createClient()
 
   const [comissao, setComissao] = useState('50/50')
   const [responsavel, setResponsavel] = useState('Proponente (eu)')

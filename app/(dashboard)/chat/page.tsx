@@ -1,7 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import ChatClient from '@/components/chat/ChatClient'
-import type { ChatNegociacao } from '@/types/bid'
 
 export const dynamic = 'force-dynamic'
 
@@ -51,7 +50,7 @@ export default async function ChatPage() {
 
   return (
     <ChatClient
-      negociacoes={(negociacoes as any) || []}
+      negociacoes={(negociacoes || []) as unknown as React.ComponentProps<typeof ChatClient>['negociacoes']}
       naoLidas={naoLidas || []}
       corretorId={user.id}
     />

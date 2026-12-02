@@ -1,3 +1,4 @@
+import Link from 'next/link'
 export const metadata = {
   title: 'Política de Privacidade — BID Plataforma Imobiliária',
 }
@@ -16,7 +17,7 @@ export default function PrivacidadePage() {
       <div style={{ maxWidth: '800px', margin: '0 auto' }}>
         {/* Cabeçalho */}
         <div style={{ marginBottom: '48px' }}>
-          <a
+          <Link
             href="/cadastro"
             style={{
               fontSize: '13px',
@@ -30,7 +31,7 @@ export default function PrivacidadePage() {
             }}
           >
             ← Voltar ao cadastro
-          </a>
+          </Link>
           <h1
             style={{
               fontFamily: 'var(--font-display)',
@@ -189,12 +190,12 @@ export default function PrivacidadePage() {
           <p style={{ fontSize: '13px', color: '#64748B', margin: 0 }}>
             © 2025 BID Plataforma Imobiliária. Todos os direitos reservados.
           </p>
-          <a
+          <Link
             href="/termos"
             style={{ fontSize: '13px', color: '#1D4ED8', textDecoration: 'none' }}
           >
             ← Termos de Uso
-          </a>
+          </Link>
         </div>
       </div>
     </div>

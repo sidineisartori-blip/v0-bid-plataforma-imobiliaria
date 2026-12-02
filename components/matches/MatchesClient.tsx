@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
 import ModalParceria from './ModalParceria'
 import { ToastContainer, useToastSimples } from '@/components/ui/ToastSimples'
 import ModalConfirm from '@/components/ui/ModalConfirm'
@@ -66,7 +65,6 @@ const STATUS_BADGE: Record<string, { label: string; color: string }> = {
 
 export default function MatchesClient({ matches, corretores, corretorId }: MatchesClientProps) {
   const router = useRouter()
-  const supabase = createClient()
   const [toasts, addToast, removerToast] = useToastSimples()
 
   const [modalMatch, setModalMatch] = useState<MatchItem | null>(null)

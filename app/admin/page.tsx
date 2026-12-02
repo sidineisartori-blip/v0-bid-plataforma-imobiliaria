@@ -48,8 +48,8 @@ export default async function AdminPage() {
   return (
     <AdminClient
       adminId={user.id}
-      corretores={(corretores as any[]) || []}
-      denuncias={(denuncias as any[]) || []}
+      corretores={(corretores || []) as unknown as React.ComponentProps<typeof AdminClient>['corretores']}
+      denuncias={(denuncias || []) as unknown as React.ComponentProps<typeof AdminClient>['denuncias']}
       metricas={{
         corretoresAtivos: corretoresAtivos || 0,
         corretoresPendentes: corretoresPendentes || 0,

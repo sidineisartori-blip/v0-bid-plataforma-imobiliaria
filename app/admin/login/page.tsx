@@ -1,6 +1,7 @@
 'use client'
 
 
+import Link from 'next/link'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
@@ -251,12 +252,12 @@ export default function AdminLoginPage() {
           </form>
 
           <div style={{ textAlign: 'center', marginTop: '24px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            <a
+            <Link
               href="/admin/recuperar-senha"
               style={{ fontSize: '13px', color: '#64748B', textDecoration: 'none' }}
             >
               Esqueci minha senha
-            </a>
+            </Link>
             <p style={{ fontSize: '12px', color: '#64748B', margin: 0 }}>
               Acesso restrito a administradores
             </p>

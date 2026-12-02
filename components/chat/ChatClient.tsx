@@ -109,7 +109,7 @@ export default function ChatClient({ negociacoes, naoLidas, corretorId }: ChatCl
     return `Negociação #${neg.id.slice(0, 6)}`
   }
 
-  const mensagemFixada = mensagens.find((m: any) => m.fixada) || null
+  const mensagemFixada = mensagens.find((m) => m.fixada) || null
 
   async function handleEnviar() {
     if (!texto.trim() || !parceriaId || enviando) return
@@ -350,7 +350,7 @@ export default function ChatClient({ negociacoes, naoLidas, corretorId }: ChatCl
                 </p>
               </div>
             ) : (
-              mensagens.map((msg: any) => {
+              mensagens.map((msg) => {
                 const isEnviada = msg.remetente_id === corretorId
                 return (
                   <div

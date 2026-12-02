@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import React, { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
@@ -194,7 +195,7 @@ function PainelDetalhe({
       <div style={card}>
         <div style={{ padding: '16px', color: '#64748B', fontSize: 12 }}>
           Detalhes não disponíveis para notificações antigas.{' '}
-          <a href="/solicitacoes" style={{ color: '#1D4ED8' }}>Ver solicitações →</a>
+          <Link href="/solicitacoes" style={{ color: '#1D4ED8' }}>Ver solicitações →</Link>
         </div>
       </div>
     )
@@ -274,7 +275,7 @@ function PainelDetalhe({
                 }}
               >
                 {im.image_urls?.[0] ? (
-                  // eslint-disable-next-line @next/next/no-img-element
+                   
                   <img src={im.image_urls[0]} alt="" style={{ width: 44, height: 36, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }} />
                 ) : (
                   <div style={{ width: 44, height: 36, background: '#F8FAFC', borderRadius: 8, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>🏠</div>
@@ -294,9 +295,9 @@ function PainelDetalhe({
             ))}
           </div>
         ) : (
-          <a href="/imoveis" style={{ fontSize: 12, color: '#1D4ED8', textDecoration: 'none' }}>
+          <Link href="/imoveis" style={{ fontSize: 12, color: '#1D4ED8', textDecoration: 'none' }}>
             Cadastrar imóvel para este perfil →
-          </a>
+          </Link>
         )}
       </div>
 
@@ -312,9 +313,9 @@ function PainelDetalhe({
           <span>📱</span> WhatsApp
         </a>
 
-        <a href="/solicitacoes" style={btnStyle('#0F172A', '#F8FAFC')}>
+        <Link href="/solicitacoes" style={btnStyle('#0F172A', '#F8FAFC')}>
           <span>📋</span> Ver Solicitação
-        </a>
+        </Link>
 
         <button
           onClick={registrarContato}

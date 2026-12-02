@@ -1056,7 +1056,7 @@ export default function AdminPainelPage() {
                 {pagamentos.length === 0 && (
                   <div style={{ padding: '40px', textAlign: 'center' }}>
                     <p style={{ color: '#64748B', fontSize: 14, margin: 0 }}>
-                      Nenhuma cobrança para {mesPagamento}. Clique em "Gerar Cobranças" para criar.
+                      Nenhuma cobrança para {mesPagamento}. Clique em &ldquo;Gerar Cobranças&rdquo; para criar.
                     </p>
                   </div>
                 )}

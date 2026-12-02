@@ -604,7 +604,7 @@ export default function SiteConfigClient({
               placeholder="https://exemplo.com/sua-foto.jpg"
             />
             {avatarUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
+               
               <img
                 src={avatarUrl}
                 alt="Preview"

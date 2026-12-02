@@ -45,7 +45,7 @@ export default function EscolhaCorretorClient({ token, status, imovel, corretor 
         <p style={{ color: cor.mudo, fontSize: 14, marginTop: 0 }}>Este é o corretor credenciado mais próximo e melhor avaliado para o seu imóvel.</p>
         <div style={{ display: 'flex', gap: 16, alignItems: 'center', padding: 16, border: `1px solid ${cor.borda}`, borderRadius: 8, background: '#202022' }}>
           {corretor.avatar_url
-            // eslint-disable-next-line @next/next/no-img-element
+             
             ? <img src={corretor.avatar_url} alt="" width={64} height={64} style={{ borderRadius: '50%', objectFit: 'cover' }} />
             : <div aria-hidden style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(29,78,216,0.15)', color: cor.ouro, display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 20 }}>{iniciais}</div>}
           <div style={{ minWidth: 0 }}>

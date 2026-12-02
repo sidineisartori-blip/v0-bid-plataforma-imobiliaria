@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { formatarMes, mesAnterior, mesSeguinte, mesAtual, fmtBRLFull } from '@/lib/vencimento'
+import { formatarMes, mesAnterior, mesSeguinte, fmtBRLFull } from '@/lib/vencimento'
 
 export interface MovimentacaoExtrato {
   id: string

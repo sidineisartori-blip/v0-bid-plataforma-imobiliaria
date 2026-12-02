@@ -345,7 +345,7 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                   {/* Thumbnail */}
                   <div style={{ position: 'relative', height: '160px', backgroundColor: '#F8FAFC', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
                     {temImagem ? (
-                      // eslint-disable-next-line @next/next/no-img-element
+                       
                       <img
                         src={imovel.image_urls[0] || "/placeholder.svg"}
                         alt={imovel.titulo}
@@ -450,7 +450,7 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                     }}
                   >
                     {imovel.image_urls && imovel.image_urls.length > 0 ? (
-                      // eslint-disable-next-line @next/next/no-img-element
+                       
                       <img
                         src={imovel.image_urls[0] || "/placeholder.svg"}
                         alt={imovel.titulo}

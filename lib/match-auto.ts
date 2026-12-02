@@ -17,7 +17,20 @@ export const LIMIAR_GRAVAR = 70
 
 const ATIVO_IMOVEL = ['disponivel', 'ativo']
 
-interface Par { im: Record<string, any>; sol: Record<string, any>; score: number; detalhe: object }
+// Linhas cruas (select *) de imoveis/solicitacoes: tipa so o que este modulo le
+type Linha = Record<string, unknown> & {
+  id: string
+  corretor_id: string
+  cidade: string | null
+  bairro?: string | null
+  whatsapp_optin?: boolean | null
+  cliente_nome?: string | null
+  cliente_phone?: string | null
+  prop_nome?: string | null
+  prop_whatsapp?: string | null
+}
+
+interface Par { im: Linha; sol: Linha; score: number; detalhe: object }
 
 export async function gerarMatchesAutomaticos(
   admin: Admin,
@@ -31,12 +44,12 @@ export async function gerarMatchesAutomaticos(
     admin.from('imoveis').select('*').in('status', ATIVO_IMOVEL).eq('matching_ativo', true),
     admin.from('solicitacoes').select('*').eq('status', 'ativa'),
   ])
-  const ims = imoveis || []
-  const ss = sols || []
+  const ims = (imoveis || []) as Linha[]
+  const ss = (sols || []) as Linha[]
 
   const pares: Par[] = []
   const visto = new Set<string>()
-  const cruzar = (im: Record<string, any>, sol: Record<string, any>) => {
+  const cruzar = (im: Linha, sol: Linha) => {
     const k = `${im.id}:${sol.id}`
     if (visto.has(k) || !im.corretor_id || !sol.corretor_id) return
     visto.add(k)
@@ -79,7 +92,7 @@ export async function gerarMatchesAutomaticos(
         titulo: `Novo match de ${p.score}%`,
         mensagem: cid === p.im.corretor_id
           ? `Seu imóvel "${p.im.titulo || p.im.tipo_imovel}" combina com um pedido em ${p.sol.cidade}.`
-          : `Um imóvel em ${p.im.bairro || p.im.cidade} combina com o pedido do seu cliente.`,
+          : `Um imóvel em ${p.im.bairro || p.im.cidade || ''} combina com o pedido do seu cliente.`,
         imovel_id: p.im.id,
         solicitacao_id: p.sol.id,
         rota: '/matches',
@@ -104,14 +117,14 @@ export async function gerarMatchesAutomaticos(
     if (p.sol.whatsapp_optin && p.sol.cliente_phone && !avisados.has(`s:${p.sol.id}`)) {
       avisados.add(`s:${p.sol.id}`)
       const r = await notificarWhatsApp(admin, p.sol.cliente_phone, 'match_cliente',
-        [primeiroNome(p.sol.cliente_nome), String(p.score), p.im.bairro || p.im.cidade, corretores.get(p.sol.corretor_id) || 'seu corretor'],
+        [primeiroNome(p.sol.cliente_nome), String(p.score), p.im.bairro || p.im.cidade || '', corretores.get(p.sol.corretor_id) || 'seu corretor'],
         { solicitacao_id: p.sol.id, imovel_id: p.im.id, match_id: matchId })
       if (r.ok) avisos++
     }
     if (p.im.whatsapp_optin && p.im.prop_whatsapp && !avisados.has(`i:${p.im.id}`)) {
       avisados.add(`i:${p.im.id}`)
       const r = await notificarWhatsApp(admin, p.im.prop_whatsapp, 'match_proprietario',
-        [primeiroNome(p.im.prop_nome), p.im.bairro || p.im.cidade, String(p.score), corretores.get(p.im.corretor_id) || 'seu corretor'],
+        [primeiroNome(p.im.prop_nome), p.im.bairro || p.im.cidade || '', String(p.score), corretores.get(p.im.corretor_id) || 'seu corretor'],
         { solicitacao_id: p.sol.id, imovel_id: p.im.id, match_id: matchId })
       if (r.ok) avisos++
     }

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
 import type { Bairro } from '@/types/bid'
 
 interface BairroComboboxProps {
@@ -40,6 +40,7 @@ export default function BairroCombobox({
 }: BairroComboboxProps) {
   const [bairros, setBairros] = useState<Bairro[]>([])
   const [open, setOpen] = useState(false)
+  const listaId = useId()
   const [adding, setAdding] = useState(false)
   const wrapperRef = useRef<HTMLDivElement>(null)
   const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -135,6 +136,7 @@ export default function BairroCombobox({
         type="text"
         role="combobox"
         aria-expanded={open}
+        aria-controls={listaId}
         aria-autocomplete="list"
         style={inputStyle}
         value={value}
@@ -157,6 +159,8 @@ export default function BairroCombobox({
       />
       {open && (filtrados.length > 0 || podeAdicionar) && (
         <div
+          id={listaId}
+          role="listbox"
           style={{
             position: 'absolute',
             top: 'calc(100% + 2px)',

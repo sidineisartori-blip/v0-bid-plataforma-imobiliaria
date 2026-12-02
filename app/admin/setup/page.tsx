@@ -1,6 +1,7 @@
 'use client'
 
 
+import Link from 'next/link'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
@@ -343,9 +344,9 @@ export default function AdminSetupPage() {
           >
             <p style={{ fontSize: '13px', color: '#64748B', textAlign: 'center', margin: 0 }}>
               Ja tem uma conta?{' '}
-              <a href="/admin/login" style={{ color: '#1D4ED8', textDecoration: 'none' }}>
+              <Link href="/admin/login" style={{ color: '#1D4ED8', textDecoration: 'none' }}>
                 Fazer Login
-              </a>
+              </Link>
             </p>
           </div>
         </div>
