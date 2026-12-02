@@ -394,7 +394,7 @@ export default function ModalSolicitacao({
           {/* Tipo negocio + tipo imovel */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
-              <label style={labelStyle}>Tipo de Negocio</label>
+              <label style={labelStyle}>Tipo de negócio</label>
               <select style={inputStyle} value={form.tipo_negocio} onChange={(e) => set('tipo_negocio', e.target.value)}>
                 {tiposNegocioBusca.map((t) => (
                   <option key={t.valor} value={t.valor}>{t.label}</option>
@@ -507,7 +507,7 @@ export default function ModalSolicitacao({
           {/* Faixa de valor */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
-              <label style={labelStyle}>Valor Minimo (R$)</label>
+              <label style={labelStyle}>Valor mínimo (R$)</label>
               <input
                 type="number"
                 style={inputStyle}
@@ -518,7 +518,7 @@ export default function ModalSolicitacao({
               />
             </div>
             <div>
-              <label style={labelStyle}>Valor Maximo (R$)</label>
+              <label style={labelStyle}>Valor máximo (R$)</label>
               <input
                 type="number"
                 style={inputStyle}
@@ -611,6 +611,8 @@ export default function ModalSolicitacao({
               style={{
                 padding: '12px 22px',
                 minHeight: '46px',
+                flex: '1 1 140px',
+                maxWidth: '280px',
                 borderRadius: '8px',
                 border: '1px solid #CBD5E1',
                 backgroundColor: '#FFFFFF',
@@ -628,6 +630,8 @@ export default function ModalSolicitacao({
               style={{
                 padding: '12px 22px',
                 minHeight: '46px',
+                flex: '1 1 140px',
+                maxWidth: '280px',
                 borderRadius: '8px',
                 border: 'none',
                 backgroundColor: loading ? '#1E40AF' : '#1D4ED8',

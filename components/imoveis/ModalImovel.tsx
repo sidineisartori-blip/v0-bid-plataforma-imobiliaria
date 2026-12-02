@@ -1294,6 +1294,8 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
               style={{
                 padding: '12px 22px',
                 minHeight: '46px',
+                flex: '1 1 140px',
+                maxWidth: '280px',
                 borderRadius: '8px',
                 border: '1px solid #CBD5E1',
                 backgroundColor: '#FFFFFF',
@@ -1311,6 +1313,8 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
               style={{
                 padding: '12px 22px',
                 minHeight: '46px',
+                flex: '1 1 140px',
+                maxWidth: '280px',
                 borderRadius: '8px',
                 border: 'none',
                 backgroundColor: loadingGeral ? '#1E40AF' : '#1D4ED8',
