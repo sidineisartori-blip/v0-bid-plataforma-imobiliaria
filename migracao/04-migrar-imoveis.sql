@@ -3,8 +3,8 @@
 --   legado.property_listings (anuncios de proprietarios/corretor) -> public.imoveis
 --   legado.properties        (catalogo antigo do admin)           -> public.imoveis
 --
--- Regras: mesmo ID e datas da origem; so insere o que nao existe; sem
--- corretor na origem = sem corretor no destino (nao inventa vinculo);
+-- Regras: mesmo ID e datas da origem; so insere o que nao existe; o
+-- catalogo antigo (Sartori Imoveis) e assumido pelo Sidinei (decisao 2026-12-02);
 -- fotos ficam com a URL de origem e sao copiadas para o Storage no passo 05.
 -- Gatilho de autorizacao desligado SO nesta transacao: o anuncio ja era
 -- publico e aprovado no BID antigo (authorization_status = 'legado').
@@ -55,12 +55,12 @@ on conflict (origem_tabela, origem_id) do nothing;
 -- 4.2 Catalogo antigo (fotos em base64 dentro do banco; convertidas no passo 05)
 with ins as (
   insert into public.imoveis (
-    id, v0_id, titulo, descricao, tipo_negocio, tipo_imovel, cidade, endereco,
+    id, v0_id, corretor_id, titulo, descricao, tipo_negocio, tipo_imovel, cidade, endereco,
     quartos, banheiros, area_total, valor, image_urls, status, matching_ativo, publico_no_site,
     authorization_status, source, created_at, updated_at, legado
   )
   select
-    p.id, p.id, initcap(p.title), p.description,
+    p.id, p.id, (select m.id_novo from legado.mapa_corretores m join legado.corretores c on c.id = m.id_antigo where c.slug = 'sidinei-sartori'), initcap(p.title), p.description,
     case when p.type ilike '%loca%' or p.type ilike '%alug%' or p.title ilike '%loca%' then 'Locacao' else 'Venda' end,
     case when p.title ilike '%sobrado%' or p.title ilike '%casa%' then 'Casa' else initcap(coalesce(p.type, 'Outro')) end,
     coalesce(nullif(regexp_replace(trim(p.city), '\s*/\s*[A-Z]{2}$', ''), ''), 'Jacarezinho'),

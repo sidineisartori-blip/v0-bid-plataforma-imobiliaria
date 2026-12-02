@@ -6,9 +6,10 @@
 --  * So INSERE o que ainda nao existe (on conflict do nothing): nunca
 --    sobrescreve registro do BID novo (as 79 ja importadas foram editadas
 --    depois e ficam como estao).
---  * Corretor: so quando a origem tinha corretor (link exclusivo), traduzido
+--  * Corretor: quando a origem tinha corretor (link exclusivo), traduzido
 --    pelo e-mail. Sem corretor na origem = cadastro direto da plataforma
---    (corretor_id null, source 'website'). Nada e atribuido por suposicao.
+--    (source 'website'), ASSUMIDO PELO SIDINEI por decisao do usuario
+--    em 2026-12-02. O valor original fica em legado.corretor_id_antigo.
 --  * Campos sem coluna equivalente vao para solicitacoes.legado (jsonb).
 --  * Gatilhos desligados SO nesta transacao, para nao disparar 91 avisos
 --    de "lead novo" para registros antigos.
@@ -20,7 +21,7 @@ set local session_replication_role = replica;   -- sem trigger_notificar_lead
 
 with origem as (
   select r.*,
-         mc.id_novo as corretor_novo,
+         coalesce(mc.id_novo, (select m.id_novo from legado.mapa_corretores m join legado.corretores c on c.id = m.id_antigo where c.slug = 'sidinei-sartori')) as corretor_novo,
          -- 'Jacarezinho/PR' e 'Jacarezinho ' -> 'Jacarezinho'
          nullif(regexp_replace(trim(r.city), '\s*/\s*[A-Z]{2}$', ''), '') as cidade_limpa
   from legado.property_requests r
@@ -50,7 +51,7 @@ ins as (
       case when o.trade_property then 'Aceita imóvel na troca: ' || coalesce(o.trade_description, '(sem descrição)') end),
     'ativa', 'novo',
     case when o.source = 'corretor_landing' then 'slug' else 'website' end,
-    case when o.corretor_novo is not null then o.created_at end,
+    o.created_at,
     o.created_at, coalesce(o.updated_at, o.created_at),
     jsonb_strip_nulls(jsonb_build_object(
       'origem', 'bid.app.br', 'tabela', 'property_requests',

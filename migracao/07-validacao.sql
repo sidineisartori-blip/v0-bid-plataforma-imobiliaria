@@ -32,9 +32,9 @@ select count(*) as imoveis_com_foto_externa
 from public.imoveis, unnest(image_urls) u
 where u not like '%.supabase.co/storage/%';
 
--- 7.5 Vinculo com corretor: criadas sem corretor so podem ser as sem corretor na origem
-select count(*) as vinculos_inventados
+-- 7.5 Vinculo com corretor: toda solicitacao criada pela migracao tem corretor
+--     (origem ou Sidinei, por decisao do usuario); zero sem corretor
+select count(*) as sem_corretor
 from legado.mapa m
-join legado.property_requests r on r.id = m.origem_id
 join public.solicitacoes s on s.id = m.destino_id
-where m.acao = 'criado' and r.corretor_id is null and s.corretor_id is not null;
+where m.acao = 'criado' and m.destino_tabela = 'solicitacoes' and s.corretor_id is null;
