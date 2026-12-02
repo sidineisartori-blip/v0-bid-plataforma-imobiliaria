@@ -92,7 +92,7 @@ function BadgeFollowup({ status }: { status: string | null | undefined }) {
   const map = {
     enviado:     { text: '✓ Follow-up', bg: 'rgba(21,128,61,0.15)', color: '#15803D' },
     falhou:      { text: '✗ Falhou',    bg: 'rgba(220,38,38,0.15)',  color: '#DC2626' },
-    sem_followup:{ text: '— Nenhum',    bg: 'rgba(15,23,42,0.5)',    color: '#64748B'    },
+    sem_followup:{ text: '— Nenhum',    bg: '#EEF2F6',    color: '#64748B'    },
   }
   const s = map[label]
   return (

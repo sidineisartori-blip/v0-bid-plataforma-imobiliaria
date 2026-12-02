@@ -1289,7 +1289,7 @@ function CardImovel({
           )}
           <span style={{
             fontSize: '11px', padding: '4px 10px', borderRadius: '8px',
-            backgroundColor: 'rgba(15,23,42,0.85)', color: '#0F172A',
+            backgroundColor: 'rgba(255,255,255,0.94)', color: '#0F172A', boxShadow: '0 1px 2px rgba(15,23,42,.15)',
             fontWeight: 500, letterSpacing: '0.03em',
           }}>
             {imovel.tipo_negocio}
@@ -1299,7 +1299,7 @@ function CardImovel({
         {/* Preço overlay */}
         <div style={{
           position: 'absolute', bottom: '12px', left: '12px',
-          backgroundColor: 'rgba(15,23,42,0.9)', padding: '8px 14px', borderRadius: '8px',
+          backgroundColor: 'rgba(255,255,255,0.96)', padding: '8px 14px', borderRadius: '8px', boxShadow: '0 2px 8px rgba(15,23,42,.18)',
         }}>
           <span style={{ fontSize: '16px', fontWeight: 700, color: '#1D4ED8' }}>
             {formatCurrency(imovel.valor)}
@@ -1523,7 +1523,7 @@ function ModalImovelDetalhe({
             )}
             <span style={{
               fontSize: '11px', padding: '6px 12px', borderRadius: '8px',
-              backgroundColor: 'rgba(15,23,42,0.85)', color: '#0F172A',
+              backgroundColor: 'rgba(255,255,255,0.94)', color: '#0F172A', boxShadow: '0 1px 2px rgba(15,23,42,.15)',
               fontWeight: 500,
             }}>
               {imovel.tipo_negocio}
