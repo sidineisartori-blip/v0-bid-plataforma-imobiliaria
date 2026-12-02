@@ -179,3 +179,28 @@
 /* Telas pequenas: tabelas e linhas de cards rolam na horizontal, nunca a página */
 .bid-scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ── Responsividade das telas antigas (estilos inline) ─────────────────
+   Muitas telas ainda montam grade e espaçamento com style={{...}}. Estas
+   regras adaptam esses blocos no tablet/celular sem reescrever cada tela;
+   telas novas usam os componentes de components/bid/ui.tsx. */
+@media (max-width: 1023px) {
+  main [style*="padding: 40px"],
+  main [style*="padding: 32px 40px"],
+  main [style*="padding: 40px 48px"] { padding: 24px !important; }
+}
+@media (max-width: 640px) {
+  main [style*="grid-template-columns"]:not([style*="auto-fit"]):not([style*="auto-fill"]):not([data-grade-fixa]) {
+    grid-template-columns: 1fr !important;
+  }
+  main [style*="padding: 40px"],
+  main [style*="padding: 32px"],
+  main [style*="padding: 48px"],
+  main [style*="padding: 24px 28px"] { padding: 16px !important; }
+  main [style*="min-width: 600px"], main [style*="min-width: 700px"] { min-width: 0 !important; }
+  main table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  /* Modais ocupam a tela inteira no celular */
+  [role="dialog"][style*="max-width"], [style*="position: fixed"] > [style*="max-width"] {
+    max-width: 100% !important; width: 100% !important; max-height: 100dvh !important; border-radius: 0 !important;
+  }
+}
