@@ -204,10 +204,10 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
             >
               <option value="">Todos os status</option>
               <option value="ativo">Ativo</option>
-              <option value="negociacao">Em Negociacao</option>
+              <option value="negociacao">Em negociação</option>
               <option value="aguardando_assinatura">Aguardando Assinatura</option>
               <option value="pausado">Pausado</option>
-              <option value="concluido">Concluido</option>
+              <option value="concluido">Concluído</option>
             </select>
             <select
               style={selectStyle}
@@ -307,9 +307,9 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
             }}
           >
             <div style={{ padding: '64px', textAlign: 'center' }}>
-              <p style={{ fontSize: '16px', color: '#64748B' }}>Nenhum imovel encontrado.</p>
+              <p style={{ fontSize: '16px', color: '#64748B' }}>Nenhum imóvel encontrado.</p>
               <p style={{ fontSize: '14px', color: '#64748B', marginTop: '10px' }}>
-                Clique em &ldquo;+ Cadastrar Imovel&rdquo; para adicionar.
+                Clique em &ldquo;+ Cadastrar Imóvel&rdquo; para adicionar.
               </p>
             </div>
           </div>

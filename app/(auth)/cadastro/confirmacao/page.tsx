@@ -85,7 +85,7 @@ function ConfirmacaoContent() {
             color: '#64748B',
             width: '100%',
           }}>
-            Nao recebeu? Verifique a pasta de spam.
+            Não recebeu? Verifique a pasta de spam.
           </div>
 
           <button

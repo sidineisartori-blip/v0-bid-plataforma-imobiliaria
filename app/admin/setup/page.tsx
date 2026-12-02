@@ -141,7 +141,7 @@ export default function AdminSetupPage() {
               lineHeight: 1.5,
             }}
           >
-            <strong>Atencao:</strong> Esta pagina so pode ser usada uma vez para criar o admin inicial. 
+            <strong>Atenção:</strong> Esta página só pode ser usada uma vez para criar o admin inicial. 
             Apos o primeiro uso, remova a variavel ADMIN_SETUP_KEY do ambiente para desabilitar esta rota.
           </div>
 

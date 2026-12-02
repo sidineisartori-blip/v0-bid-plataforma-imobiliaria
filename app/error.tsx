@@ -131,7 +131,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
               display: 'inline-block',
             }}
           >
-            Voltar ao inicio
+            Voltar ao início
           </Link>
         </div>
       </div>

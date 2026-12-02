@@ -232,7 +232,7 @@ export default function CadastroPage() {
             BID
           </h1>
           <p style={{ fontSize: '13px', letterSpacing: '0.25em', textTransform: 'uppercase', color: '#64748B', marginTop: '12px' }}>
-            Plataforma Imobiliaria
+            Plataforma Imobiliária
           </p>
         </div>
 
@@ -408,7 +408,7 @@ export default function CadastroPage() {
 
                 {tipo === 'PJ' && (
                   <div>
-                    <label style={labelStyle}>Nome da Imobiliaria</label>
+                    <label style={labelStyle}>Nome da Imobiliária</label>
                     <input type="text" value={nomeImobiliaria} onChange={e => setNomeImob(e.target.value)} onFocus={aplicarFocus} onBlur={removerFocus} placeholder="Imobiliaria ABC" style={inputStyle} />
                   </div>
                 )}

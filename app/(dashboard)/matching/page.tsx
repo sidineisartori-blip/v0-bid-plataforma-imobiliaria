@@ -81,7 +81,7 @@ export default function MatchingPage() {
           Motor de Matching — Como o Score e Calculado
         </h1>
         <p style={{ fontSize: 13, color: '#64748B', lineHeight: 1.6 }}>
-          Entenda como o algoritmo calcula a compatibilidade entre imoveis e solicitacoes.
+          Entenda como o algoritmo calcula a compatibilidade entre imóveis e solicitações.
           Ajuste os pesos abaixo para simular diferentes cenarios.
         </p>
       </div>
@@ -251,8 +251,8 @@ export default function MatchingPage() {
             Cidade e filtro eliminatorio absoluto
           </div>
           <div style={{ fontSize: 12, color: '#64748B', lineHeight: 1.6 }}>
-            Imoveis de cidades diferentes <strong style={{ color: '#0F172A' }}>NUNCA aparecem no matching</strong>,
-            independentemente do score calculado acima. O algoritmo so avalia variaveis de imoveis na mesma cidade da solicitacao.
+            Imóveis de cidades diferentes <strong style={{ color: '#0F172A' }}>NUNCA aparecem no matching</strong>,
+            independentemente do score calculado acima. O algoritmo só avalia variáveis de imóveis na mesma cidade da solicitação.
           </div>
         </div>
       </div>

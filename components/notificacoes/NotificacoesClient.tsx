@@ -61,6 +61,8 @@ interface ToastData { tipo: string; titulo: string; mensagem: string }
 interface Props {
   notificacoes: Notificacao[]
   corretorId: string
+  /** Bloco exibido entre o titulo e as abas (ex.: oportunidades de match) */
+  destaque?: React.ReactNode
 }
 
 const rotulos: Record<string, string> = {
@@ -339,7 +341,7 @@ function PainelDetalhe({
 // ─────────────────────────────────────────────────────────────
 // Componente principal
 // ─────────────────────────────────────────────────────────────
-export default function NotificacoesClient({ notificacoes: inicial, corretorId }: Props) {
+export default function NotificacoesClient({ notificacoes: inicial, corretorId, destaque }: Props) {
   const supabase = createClient()
 
   const [lista, setLista]         = useState<Notificacao[]>(inicial)
@@ -394,7 +396,7 @@ export default function NotificacoesClient({ notificacoes: inicial, corretorId }
   })
 
   return (
-    <div style={{ padding: '32px 40px', maxWidth: 820, minHeight: '100vh' }}>
+    <div style={{ padding: '32px 40px', maxWidth: 1040, margin: '0 auto', minHeight: '100vh' }}>
 
       {/* Toast */}
       {toast && (
@@ -420,7 +422,7 @@ export default function NotificacoesClient({ notificacoes: inicial, corretorId }
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 26, color: '#0F172A', fontWeight: 700 }}>
-            Notificacoes
+            Notificações
           </h1>
           {naoLidas > 0 && (
             <span style={{ background: '#DC2626', color: '#fff', fontSize: 11, fontWeight: 700, borderRadius: 999, padding: '2px 8px' }}>
@@ -437,6 +439,8 @@ export default function NotificacoesClient({ notificacoes: inicial, corretorId }
           </button>
         )}
       </div>
+
+      {destaque && <div style={{ marginBottom: 24 }}>{destaque}</div>}
 
       {/* Tabs */}
       <div style={{ display: 'flex', gap: 4, marginBottom: 24, borderBottom: '1px solid #E2E8F0' }}>
@@ -464,7 +468,7 @@ export default function NotificacoesClient({ notificacoes: inicial, corretorId }
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         {filtradas.length === 0 && (
           <div style={{ textAlign: 'center', color: '#64748B', fontSize: 13, padding: '48px 0' }}>
-            Nenhuma notificacao encontrada.
+            Nenhuma notificação encontrada.
           </div>
         )}
 

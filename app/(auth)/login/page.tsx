@@ -128,7 +128,7 @@ function LoginForm() {
             BID
           </h1>
           <p style={{ fontSize: '13px', letterSpacing: '0.25em', textTransform: 'uppercase', color: '#64748B', marginTop: '12px' }}>
-            Plataforma Imobiliaria
+            Plataforma Imobiliária
           </p>
         </div>
 
@@ -261,7 +261,7 @@ function LoginForm() {
               Esqueci minha senha
             </Link>
             <p style={{ fontSize: '15px', color: '#64748B', margin: 0 }}>
-              Nao tem conta?{' '}
+              Não tem conta?{' '}
               <Link href="/cadastro" style={{ color: '#1D4ED8', textDecoration: 'none', fontWeight: 500 }}>
                 Cadastre-se
               </Link>

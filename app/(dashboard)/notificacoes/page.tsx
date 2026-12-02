@@ -22,12 +22,10 @@ export default async function NotificacoesPage() {
   const oportunidades = await oportunidadesDoCorretor(clienteAdmin(), user.id).catch(() => [])
 
   return (
-    <>
-    <PainelOportunidades oportunidades={oportunidades} />
     <NotificacoesClient
       notificacoes={notificacoes || []}
       corretorId={user.id}
+      destaque={<PainelOportunidades oportunidades={oportunidades} />}
     />
-    </>
   )
 }

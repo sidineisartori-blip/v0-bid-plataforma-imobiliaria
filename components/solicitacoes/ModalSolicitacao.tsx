@@ -396,7 +396,7 @@ export default function ModalSolicitacao({
               </select>
             </div>
             <div>
-              <label style={labelStyle}>Tipo de Imovel</label>
+              <label style={labelStyle}>Tipo de Imóvel</label>
               <select style={inputStyle} value={form.tipo_imovel} onChange={(e) => set('tipo_imovel', e.target.value)}>
                 {tiposImovel.map((t) => (
                   <option key={t.valor} value={t.valor}>{t.label}</option>
@@ -561,7 +561,7 @@ export default function ModalSolicitacao({
                 Tem Animal?
               </label>
               <select style={inputStyle} value={form.tem_animal ? 'true' : 'false'} onChange={(e) => set('tem_animal', e.target.value === 'true')}>
-                <option value="false">Nao</option>
+                <option value="false">Não</option>
                 <option value="true">Sim</option>
               </select>
             </div>

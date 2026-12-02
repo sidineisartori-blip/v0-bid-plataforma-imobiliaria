@@ -61,7 +61,7 @@ export default function ModalCard({ card, corretorId, onClose, onMovido }: Modal
   const imovelTitulo =
     card.parceria?.match?.imovel?.titulo ||
     (card.parceria?.match?.solicitacao?.cliente_nome
-      ? `Solicitacao de ${card.parceria.match.solicitacao.cliente_nome}`
+      ? `Solicitação de ${card.parceria.match.solicitacao.cliente_nome}`
       : card.titulo || 'Card sem titulo')
 
   const detalhe =
@@ -174,7 +174,7 @@ export default function ModalCard({ card, corretorId, onClose, onMovido }: Modal
         >
           {card.parceria?.comissao_split && (
             <div className="flex justify-between">
-              <span style={{ color: 'var(--color-muted)' }}>Comissao</span>
+              <span style={{ color: 'var(--color-muted)' }}>Comissão</span>
               <span style={{ color: 'var(--color-text)' }}>{card.parceria.comissao_split}</span>
             </div>
           )}
@@ -274,7 +274,7 @@ export default function ModalCard({ card, corretorId, onClose, onMovido }: Modal
                 color: todosMarcados ? 'var(--color-dark)' : 'var(--color-muted)',
               }}
             >
-              Concluir Negociacao
+              Concluir Negociação
             </button>
           </div>
         )}

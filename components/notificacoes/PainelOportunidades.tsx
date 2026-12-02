@@ -33,7 +33,7 @@ export default function PainelOportunidades({ oportunidades }: { oportunidades: 
   }
 
   return (
-    <section aria-labelledby="oport-titulo" style={{ margin: '24px 32px 0', border: '1px solid var(--color-dark-4, #E2E8F0)', borderRadius: 8, background: 'var(--color-dark-2, #FFFFFF)' }}>
+    <section aria-labelledby="oport-titulo" style={{ border: '1px solid var(--color-dark-4, #E2E8F0)', borderRadius: 8, background: 'var(--color-dark-2, #FFFFFF)' }}>
       <div style={{ padding: '16px 18px 0' }}>
         <h2 id="oport-titulo" style={{ fontFamily: 'var(--font-display)', fontSize: 18, margin: 0, color: 'var(--color-text, #0F172A)' }}>Oportunidades de match</h2>
         <p style={{ fontSize: 12, color: 'var(--color-muted, #64748B)', margin: '4px 0 12px' }}>

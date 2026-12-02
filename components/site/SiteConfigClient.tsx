@@ -215,7 +215,7 @@ export default function SiteConfigClient({
           Meu Site
         </h1>
         <p style={{ fontSize: '13px', color: '#64748B', margin: 0, lineHeight: 1.5 }}>
-          Configure e compartilhe sua pagina publica de corretor.
+          Configure e compartilhe sua página publica de corretor.
         </p>
       </div>
 
@@ -263,7 +263,7 @@ export default function SiteConfigClient({
         marginBottom: '20px',
       }}>
         <button style={tabStyle(abaAtiva === 'config')} onClick={() => setAbaAtiva('config')}>
-          Configuracoes
+          Configurações
         </button>
         <button style={tabStyle(abaAtiva === 'share')} onClick={() => setAbaAtiva('share')}>
           Compartilhar
@@ -341,7 +341,7 @@ export default function SiteConfigClient({
 
           {/* Status */}
           <div>
-            <label style={labelStyle}>Status da pagina</label>
+            <label style={labelStyle}>Status da página</label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
@@ -499,7 +499,7 @@ export default function SiteConfigClient({
               Incorpore seu catalogo em outros sites
             </p>
             <p style={{ fontSize: '12px', color: '#64748B', margin: 0, lineHeight: 1.5 }}>
-              Cole o codigo abaixo no HTML de qualquer pagina para exibir seu catalogo de imoveis.
+              Cole o código abaixo no HTML de qualquer página para exibir seu catalogo de imóveis.
             </p>
           </div>
 
@@ -582,7 +582,7 @@ export default function SiteConfigClient({
               paddingLeft: '18px',
               lineHeight: 1.7
             }}>
-              <li>Copie o codigo HTML acima</li>
+              <li>Copie o código HTML acima</li>
               <li>Cole no editor HTML do seu site ou landing page</li>
               <li>Ajuste width e height conforme necessario</li>
               <li>Publique e pronto!</li>
@@ -708,9 +708,9 @@ export default function SiteConfigClient({
           O que os visitantes podem fazer?
         </p>
         <ul style={{ fontSize: '12px', color: '#64748B', margin: 0, paddingLeft: '16px', lineHeight: 1.7 }}>
-          <li>Ver seu catalogo completo de imoveis</li>
-          <li>Enviar solicitacoes de busca personalizadas</li>
-          <li>Proprietarios podem cadastrar imoveis para voce vender</li>
+          <li>Ver seu catalogo completo de imóveis</li>
+          <li>Enviar solicitações de busca personalizadas</li>
+          <li>Proprietarios podem cadastrar imóveis para você vender</li>
           <li>Contato direto via WhatsApp</li>
         </ul>
       </div>

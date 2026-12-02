@@ -155,7 +155,7 @@ export default function AvaliacoesClient({
             {avaliacoesRecebidas.length === 0 ? (
               <div style={{ padding: '32px', textAlign: 'center' }}>
                 <p style={{ fontSize: '13px', color: '#64748B', margin: '0 0 6px' }}>Nenhuma avaliacao ainda.</p>
-                <p style={{ fontSize: '12px', color: '#64748B', margin: 0 }}>Complete negociacoes para receber avaliacoes.</p>
+                <p style={{ fontSize: '12px', color: '#64748B', margin: 0 }}>Complete negociações para receber avaliações.</p>
               </div>
             ) : (
               avaliacoesRecebidas.map((av, i) => (
