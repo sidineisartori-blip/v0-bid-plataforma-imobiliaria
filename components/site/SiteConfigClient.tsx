@@ -94,7 +94,6 @@ export default function SiteConfigClient({
   const baseUrl =
     origin ||
     process.env.NEXT_PUBLIC_SITE_URL ||
-    process.env.NEXT_PUBLIC_APP_URL ||
     ''
   const linkPublico = `${baseUrl}/corretor/${slug}`
   const embedCode = `<iframe src="${linkPublico}?embed=true" width="100%" height="600" frameborder="0" style="border-radius:8px;"></iframe>`

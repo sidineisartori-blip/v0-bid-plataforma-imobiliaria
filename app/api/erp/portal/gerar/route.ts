@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdmin } from '@supabase/supabase-js'
+import { SITE_URL } from '@/lib/site-url'
 
 // POST /api/erp/portal/gerar
 // Body: { contrato_id }
@@ -41,7 +42,7 @@ export async function POST(req: NextRequest) {
     token = updated?.portal_token
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` || 'http://localhost:3000'
+  const baseUrl = SITE_URL
   const link = `${baseUrl}/portal/inquilino/${token}`
 
   return NextResponse.json({ link, portal_token: token })

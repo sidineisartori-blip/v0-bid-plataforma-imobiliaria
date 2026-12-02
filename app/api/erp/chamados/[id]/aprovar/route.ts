@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdmin } from '@supabase/supabase-js'
 import { sendEmail } from '@/lib/email'
 import { emailChamadoProprietario, emailChamadoResolvido } from '@/lib/email'
+import { SITE_URL } from '@/lib/site-url'
 
 // Notifica via Evolution API (WhatsApp)
 async function notificarWA(phone: string, mensagem: string) {
@@ -53,7 +54,7 @@ export async function POST(
     { auth: { persistSession: false } }
   )
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` || 'http://localhost:3000'
+  const baseUrl = SITE_URL
 
   let novoStatus: string | null = null
   let historico = ''

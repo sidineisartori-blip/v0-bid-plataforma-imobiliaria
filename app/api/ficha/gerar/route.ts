@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
+import { SITE_URL } from '@/lib/site-url'
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient()
@@ -29,7 +30,7 @@ export async function POST(req: NextRequest) {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` || 'http://localhost:3000'
+  const baseUrl = SITE_URL
   const link = `${baseUrl}/ficha/${data.token}`
 
   return NextResponse.json({ token: data.token, link })
