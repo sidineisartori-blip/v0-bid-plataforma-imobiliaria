@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
-import { ChevronLeft, ChevronRight, Plus, TriangleAlert, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock, FileText, Plus, TriangleAlert, Wallet, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { formatCurrency } from '@/lib/format'
 import { calcVencimento, calcReajuste, mesAtual } from '@/lib/vencimento'
@@ -164,7 +164,7 @@ export default function ERPClient({
   }
 
   const selectClasse =
-    'h-9 rounded-md border border-input bg-card px-3 text-sm text-foreground shadow-xs outline-none ' +
+    'h-[42px] rounded-lg border border-input bg-card px-3 text-[14px] text-foreground shadow-xs outline-none ' +
     'transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50'
 
   const chipClasse =
@@ -173,7 +173,7 @@ export default function ERPClient({
     'focus-visible:ring-2 focus-visible:ring-ring'
 
   return (
-    <div className="mx-auto max-w-[1100px] px-6 py-8">
+    <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <ToastContainer toasts={toasts} onRemover={removerToast} />
       {confirmarExcluir && (
         <ModalConfirm
@@ -199,12 +199,12 @@ export default function ERPClient({
       />
 
       {/* KPIs */}
-      <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-3">
-        <StatCard rotulo="Contratos ativos"  valor={kpis.locacoes + kpis.vendas} />
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
+        <StatCard rotulo="Contratos ativos"  valor={kpis.locacoes + kpis.vendas} icone={<FileText className="size-[18px]" />} />
         <StatCard rotulo="Locações"          valor={kpis.locacoes} />
         <StatCard rotulo="Vendas"            valor={kpis.vendas} />
-        <StatCard rotulo="Receita do mês"    valor={formatCurrency(kpis.receitaMes)} tom="positivo" />
-        <StatCard rotulo="Comissão pendente" valor={formatCurrency(kpis.comissaoPendente)} tom="atencao" />
+        <StatCard rotulo="Receita do mês"    valor={formatCurrency(kpis.receitaMes)} tom="positivo" icone={<Wallet className="size-[18px]" />} />
+        <StatCard rotulo="Comissão pendente" valor={formatCurrency(kpis.comissaoPendente)} tom="atencao" icone={<Clock className="size-[18px]" />} />
         <StatCard
           rotulo="A reajustar"
           valor={kpis.aReajustar}
@@ -221,16 +221,16 @@ export default function ERPClient({
             aria-selected={aba === a.key}
             onClick={() => setAba(a.key)}
             className={cn(
-              '-mb-px flex items-center gap-1.5 whitespace-nowrap border-b-2 px-5 py-2.5 text-sm transition-colors',
+              '-mb-px flex min-h-[44px] items-center gap-2 whitespace-nowrap border-b-2 px-4 text-[14px] transition-colors',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
               aba === a.key
                 ? 'border-primary font-semibold text-primary'
-                : 'border-transparent text-muted-foreground hover:text-foreground',
+                : 'border-transparent font-medium text-muted-foreground hover:text-foreground',
             )}
           >
             {a.label}
             {badges[a.key] > 0 && (
-              <span className="rounded-full bg-destructive px-1.5 py-px text-[10px] font-bold text-white tabular-nums">
+              <span className="rounded-full bg-destructive px-2 py-0.5 text-[11px] font-bold text-white tabular-nums">
                 {badges[a.key]}
               </span>
             )}
@@ -258,7 +258,7 @@ export default function ERPClient({
               placeholder="Buscar cliente, imóvel..."
               value={busca}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setBusca(e.target.value); setPagina(1) }}
-              className="min-w-[200px] flex-1 bg-card"
+              className="h-[42px] min-w-[200px] flex-1 bg-card text-[14px]"
             />
             <select
               aria-label="Filtrar por tipo"
@@ -306,7 +306,7 @@ export default function ERPClient({
             </div>
           )}
 
-          <p className="mb-2.5 text-xs text-muted-foreground">
+          <p className="mb-2.5 text-[13px] text-muted-foreground">
             {filtrados.length} {filtrados.length === 1 ? 'contrato' : 'contratos'}
             {filtrados.length > 0 && ` · Total: ${formatCurrency(filtrados.reduce((s: number, c: Contrato) => s + c.valor_contrato, 0))}`}
           </p>
@@ -323,7 +323,7 @@ export default function ERPClient({
               )}
             </div>
           ) : (
-            <div className="overflow-hidden rounded-lg border border-border bg-card">
+            <div className="overflow-hidden rounded-xl border border-border bg-card shadow-[var(--bid-shadow-sm)]">
               {visiveis.map((c: Contrato, i: number) => {
                 const vencFim = c.tipo === 'locacao' ? calcVencimento(c.data_fim) : null
                 const reajuste = c.tipo === 'locacao' && c.status === 'ativo'
@@ -341,14 +341,14 @@ export default function ERPClient({
                   <div
                     key={c.id}
                     className={cn(
-                      'grid grid-cols-[1fr_auto] items-center gap-3 border-l-[3px] px-4 py-3.5',
+                      'grid grid-cols-1 items-center gap-3 border-l-[3px] px-4 py-4 sm:grid-cols-[1fr_auto]',
                       i < visiveis.length - 1 && 'border-b border-b-border',
                       faixa,
                     )}
                   >
                     <div className="flex min-w-0 flex-col gap-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-foreground">{c.cliente_nome}</span>
+                        <span className="text-[15px] font-semibold text-foreground">{c.cliente_nome}</span>
                         <StatusBadge
                           label={TIPO_LABEL[c.tipo]}
                           tom={c.tipo === 'locacao' ? 'info' : 'atencao'}
@@ -364,7 +364,7 @@ export default function ERPClient({
                           <StatusBadge label={reajuste.label} tom="critico" />
                         )}
                       </div>
-                      <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-xs text-muted-foreground">
+                      <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-[13px] text-muted-foreground">
                         {c.imovel && (
                           <span>{c.imovel.titulo} · {[c.imovel.bairro, c.imovel.cidade].filter(Boolean).join(', ')}</span>
                         )}

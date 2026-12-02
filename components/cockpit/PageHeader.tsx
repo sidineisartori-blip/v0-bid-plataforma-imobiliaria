@@ -21,16 +21,16 @@ export function PageHeader({
     <div
       data-slot="page-header"
       className={cn(
-        'flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5',
+        'flex flex-wrap items-end justify-between gap-4',
         className,
       )}
     >
       <div className="min-w-0 space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground text-balance">
+        <h1 className="text-[24px] font-bold leading-tight tracking-tight text-foreground text-balance sm:text-[28px]">
           {titulo}
         </h1>
         {descricao && (
-          <p className="max-w-prose text-sm text-muted-foreground text-pretty">
+          <p className="max-w-prose text-[14px] text-muted-foreground text-pretty">
             {descricao}
           </p>
         )}

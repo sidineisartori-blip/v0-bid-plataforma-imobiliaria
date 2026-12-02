@@ -33,25 +33,25 @@ export function StatCard({
     <div
       data-slot="stat-card"
       className={cn(
-        'rounded-lg border border-border bg-card p-4 transition-colors',
+        'rounded-xl border border-[var(--bid-border)] bg-[var(--bid-surface)] p-4 shadow-[var(--bid-shadow-sm)] transition-colors sm:p-5',
         className,
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <p className="text-[13px] font-medium text-[var(--bid-muted)]">
           {rotulo}
         </p>
         {icone && <span className="shrink-0 text-muted-foreground">{icone}</span>}
       </div>
       <p
         className={cn(
-          'mt-2 text-2xl font-semibold tabular-nums tracking-tight',
+          'mt-2 text-[26px] font-bold leading-none tabular-nums tracking-tight',
           COR_VALOR[tom],
         )}
       >
         {valor}
       </p>
-      {apoio && <p className="mt-1 text-xs text-muted-foreground">{apoio}</p>}
+      {apoio && <p className="mt-2 text-[12px] text-[var(--bid-muted)]">{apoio}</p>}
     </div>
   )
 }
