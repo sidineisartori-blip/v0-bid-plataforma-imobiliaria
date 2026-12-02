@@ -348,8 +348,8 @@ Também se verifica que um usuário só autenticado, sem `membros` (por exemplo,
 |---|---|---|
 | 1 ✅ | Homologação + migrações versionadas + baseline + tipos gerados + Vitest/CI + testes das regras atuais | CI verde; homologação igual à produção |
 | 2 ✅ | Cliente Supabase único (troca nos 37 arquivos; `shared/supabase/admin.ts` + trava no ESLint) | lint/tsc/testes; smoke test das rotas |
-| 3 | Organizações e membros (0002) | Toda organização criada; cadastro novo cria organização |
-| 4 | `org_id` + gatilho + backfill (0003) | 100% preenchido; rotas antigas gravando normalmente |
+| 3 ✅ | Organizações e membros (migrações 0003 + 0004; a 0002 foi a correção de segurança das funções) | Toda organização criada; cadastro novo cria organização |
+| 4 | `org_id` + gatilho + backfill (0005) | 100% preenchido; rotas antigas gravando normalmente |
 | 5 | Políticas por organização em paralelo (0004) | 5 cenários de isolamento + equivalência |
 | 6 | Pessoas + associação + fila de revisão (0005–0006) | Contagem 139 = associadas + em revisão; telas iguais |
 | 7 | Eventos + monitor + piloto `match.criado` (0007) | Notificações iguais às de hoje; falha simulada não quebra o lead |
@@ -406,3 +406,14 @@ Apresentadas em documentos próprios, **não executadas**:
 ### 13.5 Compatibilidade (reafirmada)
 
 Não mudam: comportamento do corretor autônomo, login de corretor e de admin, telas, matching, score, distribuição e demais regras de negócio. Cada etapa termina com verificação de equivalência (contagens visíveis por usuário antes = depois, rotas principais respondendo igual).
+
+### 13.6 Registro de execução
+
+| Etapa | Migrações | Observações |
+|---|---|---|
+| 1 | 0001 (documental) | Baseline e tipos gerados pelo MCP do Supabase |
+| 2 | — | `clienteAdmin()` único em `shared/supabase/admin.ts` + trava no ESLint |
+| extra | 0002 | Funções de gatilho sem EXECUTE externo e com `search_path` fixo (advisors) |
+| 3 | 0003, 0004 | `organizacoes`/`membros` só com leitura via RLS (escrita só service role até existir a tela de membros); funções de tenancy no esquema `privado` (fora da API). **Correção:** `handle_new_user_onboarding` gravava colunas inexistentes e derrubava todo cadastro pela tela /cadastro |
+
+A numeração das migrações seguintes passa a ser: 0005 `org_id`, 0006 políticas, 0007–0008 pessoas, 0009 eventos.

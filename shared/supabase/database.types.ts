@@ -1,4 +1,4 @@
-// Tipos do banco do BID (schema public), gerados via MCP do Supabase em 2026-12-02.
+// Tipos do banco do BID (schema public), gerados via MCP do Supabase em 2026-12-02 (apos a migracao 0004).
 // NAO editar a mao: regenerar quando o esquema mudar.
 
 export type Json =
@@ -1734,6 +1734,52 @@ export type Database = {
           },
         ]
       }
+      membros: {
+        Row: {
+          created_at: string
+          id: string
+          org_id: string
+          papel: string
+          status: string
+          unidade_id: string | null
+          usuario_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          org_id: string
+          papel: string
+          status?: string
+          unidade_id?: string | null
+          usuario_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          org_id?: string
+          papel?: string
+          status?: string
+          unidade_id?: string | null
+          usuario_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "membros_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "membros_usuario_id_fkey"
+            columns: ["usuario_id"]
+            isOneToOne: false
+            referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mensagens: {
         Row: {
           arquivo_url: string | null
@@ -2025,6 +2071,48 @@ export type Database = {
             columns: ["solicitacao_id"]
             isOneToOne: false
             referencedRelation: "solicitacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizacoes: {
+        Row: {
+          created_at: string
+          criada_por: string | null
+          documento: string | null
+          id: string
+          nome: string
+          slug: string | null
+          tipo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          criada_por?: string | null
+          documento?: string | null
+          id?: string
+          nome: string
+          slug?: string | null
+          tipo?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          criada_por?: string | null
+          documento?: string | null
+          id?: string
+          nome?: string
+          slug?: string | null
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organizacoes_criada_por_fkey"
+            columns: ["criada_por"]
+            isOneToOne: false
+            referencedRelation: "corretores"
             referencedColumns: ["id"]
           },
         ]

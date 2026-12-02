@@ -73,10 +73,10 @@ Consequência: a mesma pessoa que pede um imóvel, depois vende o seu e depois a
 
 | Entidade | Tabela-alvo | Dono (módulo) | Usada por | Status |
 |---|---|---|---|---|
-| Organização (corretor autônomo = organização de 1) | `organizacoes` | core/tenancy | todos | 🔴 |
+| Organização (corretor autônomo = organização de 1) | `organizacoes` | core/tenancy | todos | ✅ (0003) |
 | Filial | `filiais` | core/tenancy | equipe, relatórios | 🔵 |
 | Equipe | `equipes` | core/tenancy | crm, comissões | 🔵 |
-| Membro (vínculo usuário ↔ organização, com papel) | `membros` | core/tenancy | todos | 🔴 |
+| Membro (vínculo usuário ↔ organização, com papel) | `membros` | core/tenancy | todos | ✅ (0003) |
 | Usuário / corretor (perfil profissional) | `corretores` (mantida) | core/auth | todos | ✅ |
 | Pessoa **da organização** (contato: nome, documento, telefone, observações privadas, consentimentos) — é também o relacionamento comercial com aquela org | `pessoas` (com `org_id`) | core/pessoas | todos | 🔴 |
 | Identidade técnica (hash de documento/telefone) que liga registros `pessoas` de orgs diferentes da mesma pessoa real — só service role | `identidades` | core/pessoas | plataforma (antifraude, estatística) | 🔴 |
@@ -129,10 +129,10 @@ Cada passo é reversível e aplicado primeiro em homologação. Nenhum passo apa
 
 | # | Migração | Tipo | Fase |
 |---|---|---|---|
-| 1 | `supabase/migrations/0000_baseline.sql`: esquema atual congelado (gerado do banco) | Documental | 1 |
-| 2 | `organizacoes`, `membros` (`papel`: dono, gestor, corretor, financeiro, assistente); popular **uma organização por corretor existente**, com ele como dono | Aditiva | 1 |
+| 1 | ✅ `0001_baseline.sql`: esquema atual congelado (gerado do banco) | Documental | 1 |
+| 2 | ✅ `0003`: `organizacoes`, `membros` (`papel`: dono, gestor, corretor, financeiro, assistente); **uma organização por corretor existente**, com ele como dono; gatilho `trg_corretores_cria_org` cria a organização de todo corretor novo | Aditiva | 1 |
 | 3 | `org_id` em toda tabela de negócio, populado a partir de `corretor_id`; índices | Aditiva | 1 |
-| 4 | Funções `public.minhas_orgs()` e `public.tenho_papel(org, papel)` (security definer, estáveis) | Aditiva | 1 |
+| 4 | ✅ `0003`/`0004`: `privado.minhas_orgs()` e `privado.meu_papel(org)` (security definer, estáveis, fora da API). `pode_ver_tudo` fica para as políticas da Etapa 5 | Aditiva | 1 |
 | 5 | Políticas novas por organização **em paralelo** às de `corretor_id`; testes de isolamento; remoção das antigas | Troca controlada | 1 |
 | 6 | `pessoas` (por organização), `identidades`, `pessoas_revisao`; associação dos registros antigos em níveis (só documento ou telefone+nome idênticos são automáticos; o resto vai para revisão humana); colunas `pessoa_id` / `proprietario_pessoa_id` — ver [FASE-1-PLANO §4](FASE-1-PLANO.md#4-preservação-e-associação-dos-registros-antigos) | Aditiva | 1 |
 | 7 | `eventos_outbox` | Aditiva | 1 |
