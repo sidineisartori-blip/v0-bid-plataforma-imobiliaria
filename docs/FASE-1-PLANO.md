@@ -356,3 +356,53 @@ Também se verifica que um usuário só autenticado, sem `membros` (por exemplo,
 | 8 | Atualização dos 3 documentos + relatório da fase | Sua revisão |
 
 Cada etapa vai para produção só depois da validação em homologação **e da sua autorização** para alterar produção.
+
+---
+
+## 13. Ajustes exigidos na aprovação (2026-12-02) — prevalecem sobre as seções anteriores
+
+> Aprovação do usuário em 2026-12-02 com 5 ajustes. Decisão posterior do mesmo dia: **usar o banco atual (glybcgawwsmztrkrnajx) como ambiente de aplicação**, sem projeto de homologação separado. Para manter a segurança: (1) cada migração roda antes **no próprio banco dentro de `begin … rollback`** (DDL do Postgres é transacional), com todos os testes de isolamento — nada persiste até passar; o PGlite foi descartado porque exigiria uma cópia fiel do esquema que não dá para exportar com segurança pelo navegador; (2) **backup lógico** de todas as tabelas (JSON local, fora do git) antes de cada migração; (3) migrações só aditivas, com script de reversão; (4) relatório ao fim de cada etapa antes de seguir.
+
+### 13.1 RLS de escrita por papel (substitui o exemplo de §5)
+
+Regras gerais, garantidas **no banco** (não só em política):
+- **`org_id` é imutável** depois de criado (gatilho `bloquear_troca_org`), e o **responsável (`corretor_id`) precisa ser membro ativo da mesma organização** (gatilho `validar_responsavel_org`, em INSERT e UPDATE). Isso impede inserir registros "em nome de" outra org ou de alguém de fora — mesmo pelas políticas antigas, que só conferem `corretor_id = auth.uid()`.
+- Trocar o responsável de um registro (`corretor_id`) só é permitido a **dono** e **gestor**.
+
+Matriz por operação (tabelas do grupo A; ERP = contratos, parcelas, encargos, reajustes, venda_planos, repasses, lancamentos):
+
+| Papel | SELECT | INSERT (WITH CHECK) | UPDATE (USING / WITH CHECK) | DELETE |
+|---|---|---|---|---|
+| dono | toda a org | `org_id ∈ minhas_orgs` e responsável membro da org | toda a org / responsável membro da org | toda a org |
+| gestor | toda a org | idem dono | toda a org / idem | registros dos corretores (não do dono) |
+| corretor | só onde `corretor_id = auth.uid()` | **só com `corretor_id = auth.uid()`** | só os seus / continua `corretor_id = auth.uid()` | só os seus |
+| financeiro | ERP da org (leitura do resto: não) | só tabelas ERP, com responsável membro da org | só tabelas ERP | não |
+| assistente | toda a org (leitura) | só com `corretor_id = auth.uid()` | só os seus | não |
+
+Para o corretor autônomo (org de 1, papel dono), as linhas "dono" e "corretor" coincidem: comportamento idêntico ao atual.
+
+**Testes de isolamento apresentados ANTES de aplicar as políticas** (rodados no banco atual dentro de transação com `rollback`, antes de qualquer aplicação definitiva): org A × org B (ler/inserir/alterar/apagar: 0 linhas e erro de política), corretor da mesma org lendo/alterando registro de outro corretor (bloqueado), corretor inserindo com `corretor_id` de outro (bloqueado), gestor dentro da org (permitido) e fora (bloqueado), financeiro fora do ERP (bloqueado), assistente tentando alterar (bloqueado), troca de `org_id` (bloqueada para todos), responsável de fora da org (bloqueado), equivalência do autônomo (contagens antes = depois), anônimo (nada).
+
+### 13.2 Identidades com HMAC (substitui §1.3/`identidades`)
+
+- Chave = **HMAC-SHA256(valor normalizado, segredo do servidor)**, não hash simples: telefone e CPF têm espaço pequeno e um hash puro seria revertido por força bruta se o banco vazasse. O segredo (`IDENTIDADE_HMAC_KEY`) fica só em variável de ambiente do servidor — **nunca no banco**, nunca `NEXT_PUBLIC_`. O cálculo acontece no Node (serviço), não em SQL.
+- Coluna `versao_chave` para permitir rotação (recalcular com a chave nova, manter as duas durante a troca).
+- **Sem coluna `identidade_id` em `pessoas`.** O elo fica numa tabela à parte, `pessoas_identidades (pessoa_id, identidade_id)`, também só service role — assim nenhuma org enxerga um identificador comum que permitiria correlacionar registros de outra org.
+- Uso restrito: antifraude e deduplicação de lead entre orgs pela plataforma. Nenhuma tela de organização lê isso.
+
+### 13.3 Eventos: consistência transacional (substitui §7)
+
+- **Publicação na mesma transação do negócio:** os eventos de domínio nascem de **gatilhos AFTER** nas tabelas (ex.: `matches` INSERT → `match.criado`; `imoveis` autorização → `imovel.autorizado`; `solicitacoes` INSERT → `demanda.criada`). O registro de negócio e o evento são gravados juntos ou nenhum dos dois. Para eventos que não correspondem a uma única escrita, a operação vira uma **função SQL (RPC)** que grava o negócio e o evento na mesma transação.
+- **Falha de publicação não derruba o negócio:** o gatilho envolve a inserção no outbox em `begin … exception when others` — se falhar, grava em `eventos_erros_publicacao` (tabela mínima) e deixa a operação seguir. Um **job de reconciliação** (no mesmo cron) varre os registros recentes sem evento correspondente e republica; a chave de idempotência (`<tipo>:<id do registro>`) impede duplicata.
+- **Sem duplicar efeitos:** cada consumidor tem sua linha em `eventos_entregas (evento_id, consumidor, status, tentativas, erro, unique(evento_id, consumidor))`. Reprocessar só repete os consumidores que falharam. Efeitos externos carregam a origem: notificações ganham `evento_id` com índice único `(evento_id, corretor_id)`; envios de WhatsApp usam o `evento_id` como referência e conferem antes de reenviar.
+- **Rastreável e recuperável:** status por evento e por consumidor, número de tentativas, último erro, próxima tentativa; tela Admin → Eventos com reprocessar/descartar e contagem de erros de publicação e reconciliações.
+
+### 13.4 Decisões que dependem de autorização específica
+
+Apresentadas em documentos próprios, **não executadas**:
+- [DECISAO-SUPABASE-PRO.md](DECISAO-SUPABASE-PRO.md) — custos e impactos.
+- [DECISAO-LOGIN-ADMIN.md](DECISAO-LOGIN-ADMIN.md) — migração do login administrativo.
+
+### 13.5 Compatibilidade (reafirmada)
+
+Não mudam: comportamento do corretor autônomo, login de corretor e de admin, telas, matching, score, distribuição e demais regras de negócio. Cada etapa termina com verificação de equivalência (contagens visíveis por usuário antes = depois, rotas principais respondendo igual).

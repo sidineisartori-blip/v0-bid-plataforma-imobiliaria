@@ -32,6 +32,14 @@ export function calcVencimento(dataISO: string | null | undefined): VencimentoIn
   data.setHours(0, 0, 0, 0)
   const diff = Math.round((data.getTime() - hoje.getTime()) / 86400000)
 
+  // Vencido primeiro: antes, um diff negativo caia em 'diff <= 7' ("Vence em -3d")
+  // e os estados de atraso nunca apareciam (bug achado pelos testes em 2026-12-02)
+  if (diff < 0) {
+    const atraso = -diff
+    if (atraso <= 3)  return { status: 'atrasado_leve', label: `Venceu há ${atraso}d`, dias: diff, cor: '#DC2626', bgCor: 'rgba(220,38,38,0.1)'  }
+    if (atraso <= 15) return { status: 'atrasado',      label: `Atrasado ${atraso}d`,  dias: diff, cor: '#DC2626', bgCor: 'rgba(220,38,38,0.12)' }
+    return              { status: 'atrasado_grave', label: `Atrasado ${atraso}d`,  dias: diff, cor: '#DC2626', bgCor: 'rgba(220,38,38,0.16)' }
+  }
   if (diff === 0)  return { status: 'vence_hoje',    label: 'Vence hoje',          dias: 0,    cor: '#DC2626', bgCor: 'rgba(220,38,38,0.12)' }
   if (diff === 1)  return { status: 'vence_amanha',  label: 'Vence amanhã',        dias: 1,    cor: '#1D4ED8', bgCor: 'rgba(29,78,216,0.12)' }
   if (diff <= 7)   return { status: 'vence_em_breve',label: `Vence em ${diff}d`,   dias: diff, cor: '#1D4ED8', bgCor: 'rgba(29,78,216,0.1)'  }
