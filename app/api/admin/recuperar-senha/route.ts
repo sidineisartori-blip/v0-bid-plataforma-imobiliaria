@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { clienteAdmin } from '@/lib/supabase/rota'
 import { SignJWT } from 'jose'
 import { sendEmail } from '@/lib/email'
+import { SITE_URL } from '@/lib/site-url'
 
 export const dynamic = 'force-dynamic'
 
@@ -39,7 +40,7 @@ export async function POST(req: NextRequest) {
     .setExpirationTime('1h')
     .sign(getSecret())
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://v0-bid-plataforma-imobiliaria.vercel.app'
+  const appUrl = SITE_URL
   const resetUrl = `${appUrl}/admin/nova-senha?token=${token}`
 
   await sendEmail({

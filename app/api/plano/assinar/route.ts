@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { MercadoPagoConfig, PreApproval } from 'mercadopago'
 import { createClient } from '@/lib/supabase/server'
+import { SITE_URL } from '@/lib/site-url'
 
 const PLANOS_MP = {
   pro:         { nome: 'BID Pro',         valor: 97  },
@@ -21,7 +22,7 @@ export async function POST(req: NextRequest) {
   if (!token) return NextResponse.json({ error: 'MP não configurado' }, { status: 500 })
 
   const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || 'https://v0-bid-plataforma-imobiliaria.vercel.app'
+    SITE_URL
 
   try {
     const client = new MercadoPagoConfig({ accessToken: token })

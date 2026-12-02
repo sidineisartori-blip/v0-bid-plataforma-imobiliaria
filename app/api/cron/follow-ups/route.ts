@@ -3,6 +3,7 @@ import { cronAutorizado } from '@/lib/cron-auth'
 import { createClient } from '@supabase/supabase-js'
 import { sendEmail, emailFollowUpAlerta } from '@/lib/email'
 import { notificarWhatsApp } from '@/lib/whatsapp-envio'
+import { SITE_URL } from '@/lib/site-url'
 
 // Vercel Cron chama com Authorization: Bearer CRON_SECRET
 export async function GET(req: NextRequest) {
@@ -42,7 +43,7 @@ export async function GET(req: NextRequest) {
     }
 
     const diasContador = fu.contador * 2
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://v0-bid-plataforma-imobiliaria.vercel.app'
+    const appUrl = SITE_URL
     const corretor = fu.corretor as { nome?: string; email?: string; whatsapp?: string } | null
     const nomeCorretor = corretor?.nome ?? 'seu corretor'
 

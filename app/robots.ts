@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next'
+import { SITE_URL } from '@/lib/site-url'
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -6,9 +7,9 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: ['/', '/corretor/'],
-        disallow: ['/dashboard', '/api/', '/admin'],
+        disallow: ['/dashboard', '/api/', '/admin', '/imprimir', '/portal', '/autorizar', '/avaliar', '/escolha-corretor', '/ficha'],
       },
     ],
-    sitemap: 'https://v0-bid-plataforma-imobiliaria.vercel.app/sitemap.xml',
+    sitemap: `${SITE_URL}/sitemap.xml`,
   }
 }

@@ -6,6 +6,7 @@ import { candidatosParaLead, alertarRedirecionamento } from '@/lib/distribuicao'
 import { notificarWhatsApp } from '@/lib/whatsapp-envio'
 import { gerarMatchesAutomaticos } from '@/lib/match-auto'
 import { sendEmail, emailNovoLead, emailConfirmacaoLead, emailNovaCapitacao, emailConfirmacaoProprietario } from '@/lib/email'
+import { SITE_URL } from '@/lib/site-url'
 
 // Rate limit em memoria (5 envios por IP por hora)
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>()
@@ -195,7 +196,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Erro ao salvar dados' }, { status: 500 })
       }
 
-      const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://v0-bid-plataforma-imobiliaria.vercel.app'
+      const appUrl = SITE_URL
 
       if (!corretorId) {
         await alertarRedirecionamento(supabase, { tipo: 'imovel', id: imovelCriado.id, cidade: d.cidade, bairro: d.bairro })
@@ -323,7 +324,7 @@ export async function POST(request: NextRequest) {
         })
 
         // Notifica o corretor por email + WhatsApp
-        const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://v0-bid-plataforma-imobiliaria.vercel.app'
+        const appUrl = SITE_URL
         if (corretor.email) {
           sendEmail({
             to: corretor.email,

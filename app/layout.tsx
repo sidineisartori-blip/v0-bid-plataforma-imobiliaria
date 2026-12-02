@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { DM_Sans } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
+import { SITE_URL } from '@/lib/site-url'
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
@@ -10,12 +11,7 @@ const dmSans = DM_Sans({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ||
-      (process.env.VERCEL_PROJECT_PRODUCTION_URL
-        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-        : 'https://v0-bid-plataforma-imobiliaria.vercel.app')
-  ),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'BID — Balcão Imobiliário Digital',
     template: '%s | BID',

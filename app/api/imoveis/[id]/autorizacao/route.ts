@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
 import { usuarioDaRequisicao, clienteAdmin } from '@/lib/supabase/rota'
 import { camposFaltando, gerarTextoAutorizacao } from '@/lib/autorizacao'
+import { SITE_URL } from '@/lib/site-url'
 
 export const dynamic = 'force-dynamic'
 
@@ -41,7 +42,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   }).eq('id', id)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? 'https://v0-bid-plataforma-imobiliaria.vercel.app'
+  const base = SITE_URL
   const link = `${base}/autorizar/${token}`
   const fone = (im.prop_whatsapp || '').replace(/\D/g, '')
   const msg = `Olá, ${String(im.prop_nome).split(' ')[0]}! Para eu divulgar seu imóvel no BID, preciso da sua autorização. ` +

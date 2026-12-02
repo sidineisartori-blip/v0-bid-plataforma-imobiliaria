@@ -73,7 +73,8 @@ export async function middleware(request: NextRequest) {
     '/demanda',
   ]
 
-  const isProtected = protectedRoutes.some((route) => pathname.startsWith(route))
+  // Caminho exato ou subpagina: '/site' nao pode capturar '/sitemap.xml'
+  const isProtected = protectedRoutes.some((route) => pathname === route || pathname.startsWith(route + '/'))
 
   if (!user && isProtected) {
     const loginUrl = new URL('/login', request.url)

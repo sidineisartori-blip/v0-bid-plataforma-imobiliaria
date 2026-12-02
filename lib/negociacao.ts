@@ -1,6 +1,7 @@
 import type { clienteAdmin } from '@/lib/supabase/rota'
 import { ETAPA_FINAL, chaveEtapa, normalizarEtapa, type Etapa } from '@/lib/kanban'
 import { recalcularScores } from '@/lib/score'
+import { SITE_URL } from '@/lib/site-url'
 
 type Admin = ReturnType<typeof clienteAdmin>
 
@@ -96,7 +97,7 @@ async function pedirAvaliacoesClientes(admin: Admin, ctx: NegCtx) {
   const { data: m } = await admin
     .from('matches').select('property_corretor_id, request_corretor_id').eq('id', ctx.match.id).maybeSingle()
   if (!m) return
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? 'https://v0-bid-plataforma-imobiliaria.vercel.app'
+  const base = SITE_URL
   const pedidos = [
     { corretor_id: m.property_corretor_id, origem: 'proprietario', quem: 'o proprietário' },
     { corretor_id: m.request_corretor_id, origem: 'solicitante', quem: 'o cliente comprador/locatário' },
