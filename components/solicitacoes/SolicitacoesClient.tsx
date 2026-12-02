@@ -1,5 +1,7 @@
 'use client'
 
+import { Sparkles, Pencil, Trash2 } from 'lucide-react'
+
 import React, { useState, useMemo, useCallback, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -17,13 +19,18 @@ interface SolicitacoesClientProps {
 }
 
 const btnIconStyle: React.CSSProperties = {
-  background: 'none',
+  background: '#FFFFFF',
   border: '1px solid #E2E8F0',
   borderRadius: '8px',
   color: '#64748B',
   cursor: 'pointer',
-  fontSize: '13px',
-  padding: '4px 8px',
+  width: 36,
+  height: 36,
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  padding: 0,
+  transition: 'color 0.15s, background-color 0.15s',
 }
 
 const selectStyle: React.CSSProperties = {
@@ -456,11 +463,11 @@ export default function SolicitacoesClient({ solicitacoes, cidades, corretorId }
                     {/* Botões (stopPropagation p/ não expandir) */}
                     <div style={{ display: 'flex', gap: '4px', flexShrink: 0 }} onClick={(e) => e.stopPropagation()}>
                       <button title="Rodar Matching" style={btnIconStyle} disabled={matchingId === sol.id} onClick={() => handleRodarMatching(sol.id)}>
-                        {matchingId === sol.id ? '...' : '⚙'}
+                        {matchingId === sol.id ? '...' : <Sparkles size={16} aria-hidden />}
                       </button>
-                      <button title="Editar" style={btnIconStyle} onClick={() => { setEditando(sol); setModalAberto(true) }}>✏</button>
+                      <button title="Editar" style={btnIconStyle} onClick={() => { setEditando(sol); setModalAberto(true) }}><Pencil size={16} aria-hidden /></button>
                       <button title="Excluir" style={{ ...btnIconStyle, color: deletandoId === sol.id ? '#DC2626' : '#64748B' }} disabled={deletandoId === sol.id} onClick={() => setConfirmarExcluir(sol.id)}>
-                        {deletandoId === sol.id ? '...' : '✕'}
+                        {deletandoId === sol.id ? '...' : <Trash2 size={16} aria-hidden />}
                       </button>
                     </div>
                   </div>

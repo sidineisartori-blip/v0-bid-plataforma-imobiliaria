@@ -1,5 +1,7 @@
 'use client'
 
+import { Sparkles, Pencil, Trash2 } from 'lucide-react'
+
 import React, { useState, useMemo, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -20,14 +22,18 @@ interface ImoveisClientProps {
 }
 
 const btnIconStyle: React.CSSProperties = {
-  background: 'none',
+  background: '#FFFFFF',
   border: '1px solid #E2E8F0',
   borderRadius: '8px',
   color: '#64748B',
   cursor: 'pointer',
-  fontSize: '16px',
-  padding: '6px 10px',
-  transition: 'color 0.15s',
+  width: 36,
+  height: 36,
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  padding: 0,
+  transition: 'color 0.15s, background-color 0.15s',
 }
 
 export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNome = '', corretorCreci = '' }: ImoveisClientProps) {
@@ -382,14 +388,14 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                         style={btnIconStyle}
                         onClick={() => setImovelCompat(imovel)}
                       >
-                        ⚙
+                        <Sparkles size={16} aria-hidden />
                       </button>
                       <button
                         title="Editar"
                         style={btnIconStyle}
                         onClick={() => abrirEdicao(imovel)}
                       >
-                        ✏
+                        <Pencil size={16} aria-hidden />
                       </button>
                       <button
                         title="Excluir"
@@ -397,7 +403,7 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                         disabled={deletandoId === imovel.id}
                         onClick={() => setConfirmarExcluir(imovel.id)}
                       >
-                        {deletandoId === imovel.id ? '...' : '✕'}
+                        {deletandoId === imovel.id ? '...' : <Trash2 size={16} aria-hidden />}
                       </button>
                     </div>
                   </div>
@@ -550,14 +556,14 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                       style={btnIconStyle}
                       onClick={() => setImovelCompat(imovel)}
                     >
-                      ⚙
+                      <Sparkles size={16} aria-hidden />
                     </button>
                     <button
                       title="Editar"
                       style={btnIconStyle}
                       onClick={() => abrirEdicao(imovel)}
                     >
-                      ✏
+                      <Pencil size={16} aria-hidden />
                     </button>
                     <button
                       title="Excluir"
@@ -565,7 +571,7 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                       disabled={deletandoId === imovel.id}
                       onClick={() => setConfirmarExcluir(imovel.id)}
                     >
-                      {deletandoId === imovel.id ? '...' : '✕'}
+                      {deletandoId === imovel.id ? '...' : <Trash2 size={16} aria-hidden />}
                     </button>
                   </div>
                 </div>

@@ -5,6 +5,9 @@ import { useRouter } from 'next/navigation'
 import ModalParceria from './ModalParceria'
 import { ToastContainer, useToastSimples } from '@/components/ui/ToastSimples'
 import ModalConfirm from '@/components/ui/ModalConfirm'
+import { Sparkles, MapPin, User, Handshake, X, Check } from 'lucide-react'
+import { Pagina, CabecalhoPagina, Card, Badge, Botao, BotaoLink, Alerta, EstadoVazio, type Tom } from '@/components/bid/ui'
+import { formatCurrency } from '@/lib/format'
 
 interface Corretor {
   id: string
@@ -50,18 +53,15 @@ interface MatchesClientProps {
   corretorId: string
 }
 
-const SELOS: Record<string, { label: string; color: string }> = {
-  platinum: { label: 'Platinum', color: '#1D4ED8' },
-  premium:  { label: 'Gold',     color: '#1D4ED8' },
-  pro:      { label: 'Silver',   color: '#64748B' },
-  basico:   { label: 'Standard', color: '#64748B' },
+const SELOS: Record<string, string> = { platinum: 'Platinum', premium: 'Gold', pro: 'Silver', basico: 'Standard' }
+
+const STATUS_BADGE: Record<string, { label: string; tom: Tom }> = {
+  pendente: { label: 'Pendente', tom: 'aviso' },
+  aceito: { label: 'Aceito', tom: 'sucesso' },
+  recusado: { label: 'Recusado', tom: 'perigo' },
 }
 
-const STATUS_BADGE: Record<string, { label: string; color: string }> = {
-  pendente:  { label: 'Pendente',  color: 'var(--color-gold)' },
-  aceito:    { label: 'Aceito',    color: 'var(--color-green)' },
-  recusado:  { label: 'Recusado', color: 'var(--color-red)' },
-}
+const selectCls = 'h-[42px] rounded-lg border border-[var(--bid-border-strong)] bg-[var(--bid-surface)] px-3 text-[14px] text-[var(--bid-text)]'
 
 export default function MatchesClient({ matches, corretores, corretorId }: MatchesClientProps) {
   const router = useRouter()
@@ -130,8 +130,10 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
     }
   }
 
+  const pendentes = matches.filter((m) => m.status === 'pendente').length
+
   return (
-    <div className="p-8" style={{ color: 'var(--color-text)' }}>
+    <Pagina>
       <ToastContainer toasts={toasts} onRemover={removerToast} />
       {confirmarRecusar && (
         <ModalConfirm
@@ -143,231 +145,117 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
           carregando={loading === confirmarRecusar}
         />
       )}
-      {/* Alertas */}
-      <div className="flex flex-col gap-3 mb-8">
-        {externos.length > 0 && (
-          <div
-            className="rounded-sm border px-4 py-3 text-sm"
-            style={{
-              backgroundColor: 'rgba(29,78,216,0.07)',
-              borderColor: 'rgba(29,78,216,0.25)',
-              color: 'var(--color-gold)',
-            }}
-          >
-            Voce tem {externos.length} interessado(s) em imoveis compativeis.
-          </div>
-        )}
-        {internos.length > 0 && (
-          <div
-            className="rounded-sm border px-4 py-3 text-sm"
-            style={{
-              backgroundColor: 'rgba(3,105,161,0.07)',
-              borderColor: 'rgba(3,105,161,0.25)',
-              color: 'var(--color-blue)',
-            }}
-          >
-            Voce tem {internos.length} compatibilidade(s) interna(s) na sua carteira.
-          </div>
-        )}
-      </div>
 
-      {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <h1 className="font-serif text-2xl font-bold" style={{ color: 'var(--color-text)' }}>
-            Todos os Matches
-          </h1>
-          <p className="text-sm mt-0.5" style={{ color: 'var(--color-muted)' }}>
-            {matches.length} total &middot;{' '}
-            {matches.filter((m) => m.status === 'pendente').length} pendentes
-          </p>
+      <CabecalhoPagina
+        titulo="Matches"
+        descricao={<>{matches.length} no total · <strong className="text-[var(--bid-text)]">{pendentes}</strong> aguardando sua resposta</>}
+        acoes={<BotaoLink href="/matching" variante="secundario"><Sparkles className="h-4 w-4" /> Motor de matching</BotaoLink>}
+      />
+
+      {(externos.length > 0 || internos.length > 0) && (
+        <div className="flex flex-col gap-2">
+          {externos.length > 0 && <Alerta tom="primario">Você tem <strong>{externos.length}</strong> interessado(s) em imóveis compatíveis com outros corretores.</Alerta>}
+          {internos.length > 0 && <Alerta tom="info">Você tem <strong>{internos.length}</strong> compatibilidade(s) dentro da sua própria carteira.</Alerta>}
         </div>
-      </div>
+      )}
 
       {/* Filtros */}
-      <div style={{ display: 'flex', gap: '10px', marginBottom: '20px', flexWrap: 'wrap', alignItems: 'center' }}>
-        <select
-          value={filtroStatus}
-          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setFiltroStatus(e.target.value)}
-          style={{ background: '#F8FAFC', border: '1px solid rgba(29,78,216,0.14)', borderRadius: '8px', padding: '8px 12px', color: '#0F172A', fontSize: '13px', cursor: 'pointer', outline: 'none' }}
-        >
+      <div className="flex flex-wrap items-center gap-2">
+        <select aria-label="Filtrar por status" value={filtroStatus} onChange={(e) => setFiltroStatus(e.target.value)} className={selectCls}>
           <option value="todos">Todos os status</option>
           <option value="pendente">Pendentes</option>
           <option value="aceito">Aceitos</option>
           <option value="recusado">Recusados</option>
         </select>
-        <select
-          value={filtroTipo}
-          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setFiltroTipo(e.target.value)}
-          style={{ background: '#F8FAFC', border: '1px solid rgba(29,78,216,0.14)', borderRadius: '8px', padding: '8px 12px', color: '#0F172A', fontSize: '13px', cursor: 'pointer', outline: 'none' }}
-        >
-          <option value="todos">Todos os tipos</option>
-          <option value="externo">Externos</option>
-          <option value="interno">Internos</option>
+        <select aria-label="Filtrar por tipo" value={filtroTipo} onChange={(e) => setFiltroTipo(e.target.value)} className={selectCls}>
+          <option value="todos">Parcerias e carteira</option>
+          <option value="externo">Parcerias (outros corretores)</option>
+          <option value="interno">Minha carteira</option>
         </select>
-        <select
-          value={filtroScore}
-          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setFiltroScore(Number(e.target.value))}
-          style={{ background: '#F8FAFC', border: '1px solid rgba(29,78,216,0.14)', borderRadius: '8px', padding: '8px 12px', color: '#0F172A', fontSize: '13px', cursor: 'pointer', outline: 'none' }}
-        >
-          <option value={0}>Qualquer score</option>
+        <select aria-label="Filtrar por compatibilidade" value={filtroScore} onChange={(e) => setFiltroScore(Number(e.target.value))} className={selectCls}>
+          <option value={0}>Qualquer compatibilidade</option>
           <option value={70}>Acima de 70%</option>
           <option value={80}>Acima de 80%</option>
           <option value={90}>Acima de 90%</option>
           <option value={100}>100% (perfeito)</option>
         </select>
-        <span style={{ fontSize: '12px', color: '#64748B' }}>
-          {matchesFiltrados.length} resultado(s)
-        </span>
+        <span className="text-[13px] text-[var(--bid-muted)]">{matchesFiltrados.length} resultado(s)</span>
       </div>
 
-      {/* Lista */}
       {matchesFiltrados.length === 0 ? (
-        <div
-          className="rounded-sm border flex items-center justify-center py-20 text-sm"
-          style={{
-            backgroundColor: 'var(--color-dark-2)',
-            borderColor: 'rgba(29,78,216,0.1)',
-            color: 'var(--color-muted)',
-          }}
-        >
-          {matches.length === 0
-            ? 'Nenhum match ainda. Cadastre imóveis e clique em Motor de Matching para rodar o algoritmo.'
-            : 'Nenhum resultado para os filtros selecionados.'}
-        </div>
+        <Card>
+          <EstadoVazio
+            icone={<Sparkles className="h-6 w-6" />}
+            titulo={matches.length === 0 ? 'Nenhum match ainda' : 'Nenhum resultado para estes filtros'}
+            descricao={matches.length === 0
+              ? 'Cadastre imóveis e solicitações: o BID cruza tudo automaticamente e avisa quando houver compatibilidade.'
+              : 'Ajuste os filtros acima para ver mais matches.'}
+          />
+        </Card>
       ) : (
-        <div className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-3">
           {matchesFiltrados.map((match) => {
             const parceiro = getParceiro(match)
-            const selo = parceiro ? SELOS[parceiro.plano] || SELOS.basico : SELOS.basico
-            const statusBadge = STATUS_BADGE[match.status] || STATUS_BADGE.pendente
-            const titulo =
-              match.imovel?.titulo ||
-              `Solicitacao de ${match.solicitacao?.cliente_nome || '—'}`
-            const detalhe = match.imovel
-              ? `${match.imovel.bairro || ''}, ${match.imovel.cidade || ''}`
-              : match.solicitacao?.cidade || '—'
-
+            const interno = match.tipo === 'interno'
+            const st = STATUS_BADGE[match.status] || STATUS_BADGE.pendente
+            const titulo = match.imovel?.titulo || `Solicitação de ${match.solicitacao?.cliente_nome || '—'}`
+            const local = match.imovel ? [match.imovel.bairro, match.imovel.cidade].filter(Boolean).join(', ') : match.solicitacao?.cidade || ''
+            const carregando = loading === match.id
             return (
-              <div
-                key={match.id}
-                className="rounded-sm border p-5 flex items-start gap-5"
-                style={{
-                  backgroundColor: 'var(--color-dark-2)',
-                  borderColor: 'rgba(29,78,216,0.12)',
-                }}
-              >
-                {/* Score */}
-                <div className="w-14 flex-shrink-0 text-center">
-                  <p
-                    className="font-serif text-2xl font-bold leading-none"
-                    style={{
-                      color: match.tipo === 'interno' ? 'var(--color-blue)' : 'var(--color-gold)',
-                    }}
-                  >
-                    {match.score}%
-                  </p>
-                  <p className="text-[9px] mt-1" style={{ color: 'var(--color-muted)' }}>
-                    {match.tipo === 'interno' ? 'INTERNO' : 'EXTERNO'}
-                  </p>
-                </div>
+              <li key={match.id}>
+                <Card className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
+                  {/* Compatibilidade */}
+                  <div className="flex items-center gap-3 sm:w-[92px] sm:flex-col sm:items-center sm:gap-1">
+                    <span className={`text-[28px] font-bold leading-none tabular-nums ${match.score >= 80 ? 'text-[var(--bid-success)]' : 'text-[var(--bid-primary)]'}`}>{match.score}%</span>
+                    <span className="text-[12px] text-[var(--bid-muted)]">compatível</span>
+                  </div>
 
-                {/* Info */}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[13px] font-semibold" style={{ color: 'var(--color-text)' }}>
-                      {parceiro?.full_name || 'Parceiro desconhecido'}
-                    </span>
-                    <span
-                      className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-sm font-semibold"
-                      style={{ color: selo.color, backgroundColor: 'rgba(29,78,216,0.1)' }}
-                    >
-                      {selo.label}
-                    </span>
-                    {parceiro?.creci && (
-                      <span className="text-[10px]" style={{ color: 'var(--color-muted)' }}>
-                        CRECI {parceiro.creci}
-                      </span>
+                  {/* Dados */}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-[16px] font-semibold text-[var(--bid-text)]">{titulo}</p>
+                      <Badge tom={interno ? 'info' : 'roxo'}>{interno ? 'Minha carteira' : 'Parceria'}</Badge>
+                      <Badge tom={st.tom}>{st.label}</Badge>
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-[var(--bid-muted)]">
+                      {local && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{local}</span>}
+                      {match.imovel?.valor ? <span className="font-semibold text-[var(--bid-text-2)]">{formatCurrency(match.imovel.valor)}</span> : null}
+                      {match.solicitacao?.cliente_nome && <span className="inline-flex items-center gap-1"><User className="h-3.5 w-3.5" />{match.solicitacao.cliente_nome}</span>}
+                    </div>
+                    {!interno && (
+                      <p className="mt-1.5 text-[13px] text-[var(--bid-text-2)]">
+                        <Handshake className="mr-1 inline h-3.5 w-3.5 text-[var(--bid-muted)]" />
+                        {parceiro?.full_name || 'Corretor parceiro'}
+                        {parceiro?.creci && <span className="text-[var(--bid-muted)]"> · CRECI {parceiro.creci}</span>}
+                        {parceiro && <span className="text-[var(--bid-muted)]"> · {SELOS[parceiro.plano] || SELOS.basico}</span>}
+                      </p>
                     )}
                   </div>
-                  <p className="text-[12px]" style={{ color: 'var(--color-muted)' }}>
-                    {titulo}
-                  </p>
-                  <p className="text-[11px] mt-0.5" style={{ color: 'var(--color-muted)' }}>
-                    {detalhe}
-                  </p>
-                </div>
 
-                {/* Status + Ações */}
-                <div className="flex flex-col items-end gap-3 flex-shrink-0">
-                  <span
-                    className="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-sm"
-                    style={{
-                      color: statusBadge.color,
-                      backgroundColor: `${statusBadge.color}18`,
-                    }}
-                  >
-                    {statusBadge.label}
-                  </span>
-
+                  {/* Acoes: aceite mutuo (PRD 4.2) */}
                   {match.status === 'pendente' && (
-                    <div className="flex items-center gap-2">
-                      {match.tipo === 'externo' && meuAceite(match) ? (
-                        <span className="text-[12px] px-3 py-1.5" style={{ color: 'var(--color-muted)' }}>
-                          Aguardando o parceiro aceitar
-                        </span>
-                      ) : match.tipo === 'externo' && outroAceitou(match) ? (
-                        <button
-                          onClick={() => handleIniciarAtendimento(match)}
-                          disabled={loading === match.id}
-                          className="text-[12px] px-3 py-1.5 rounded-sm font-medium transition-colors"
-                          style={{ backgroundColor: 'var(--color-green)', color: '#fff' }}
-                        >
-                          {loading === match.id ? 'Aguarde...' : 'Aceitar parceria'}
-                        </button>
-                      ) : match.tipo === 'externo' ? (
-                        <button
-                          onClick={() => setModalMatch(match)}
-                          disabled={loading === match.id}
-                          className="text-[12px] px-3 py-1.5 rounded-sm font-medium transition-colors"
-                          style={{
-                            backgroundColor: 'var(--color-gold)',
-                            color: 'var(--color-dark)',
-                          }}
-                        >
-                          Propor Parceria
-                        </button>
+                    <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                      {!interno && meuAceite(match) ? (
+                        <span className="text-[13px] text-[var(--bid-muted)]">Aguardando o parceiro aceitar</span>
+                      ) : !interno && outroAceitou(match) ? (
+                        <Botao onClick={() => handleIniciarAtendimento(match)} disabled={carregando} className="bg-[var(--bid-success)] hover:bg-[var(--bid-success)] hover:brightness-95">
+                          <Check className="h-4 w-4" /> {carregando ? 'Aguarde...' : 'Aceitar parceria'}
+                        </Botao>
+                      ) : !interno ? (
+                        <Botao onClick={() => setModalMatch(match)} disabled={carregando}><Handshake className="h-4 w-4" /> Propor parceria</Botao>
                       ) : (
-                        <button
-                          onClick={() => handleIniciarAtendimento(match)}
-                          disabled={loading === match.id}
-                          className="text-[12px] px-3 py-1.5 rounded-sm font-medium transition-colors"
-                          style={{
-                            backgroundColor: 'var(--color-blue)',
-                            color: '#fff',
-                          }}
-                        >
-                          {loading === match.id ? 'Aguarde...' : 'Iniciar Atendimento'}
-                        </button>
+                        <Botao onClick={() => handleIniciarAtendimento(match)} disabled={carregando}>{carregando ? 'Aguarde...' : 'Iniciar atendimento'}</Botao>
                       )}
-                      <button
-                        onClick={() => setConfirmarRecusar(match.id)}
-                        disabled={loading === match.id}
-                        className="text-[12px] px-3 py-1.5 rounded-sm border transition-colors"
-                        style={{
-                          borderColor: 'var(--color-red)',
-                          color: 'var(--color-red)',
-                        }}
-                      >
-                        Recusar
-                      </button>
+                      <Botao variante="secundario" onClick={() => setConfirmarRecusar(match.id)} disabled={carregando} className="text-[var(--bid-danger)]">
+                        <X className="h-4 w-4" /> Recusar
+                      </Botao>
                     </div>
                   )}
-                </div>
-              </div>
+                </Card>
+              </li>
             )
           })}
-        </div>
+        </ul>
       )}
 
       {/* Modal Parceria */}
@@ -387,6 +275,6 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
           onClose={() => setModalMatch(null)}
         />
       )}
-    </div>
+    </Pagina>
   )
 }
