@@ -42,7 +42,7 @@ export default async function CredenciamentoPage() {
   const etapaAtual = getEtapaAtual(status)
 
   return (
-    <div style={{ padding: '32px', maxWidth: '600px' }}>
+    <div className="bid-pagina" style={{ padding: '32px', maxWidth: '720px' }}>
 
       {/* Titulo */}
       <div style={{ marginBottom: '28px' }}>

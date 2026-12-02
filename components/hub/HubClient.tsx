@@ -159,7 +159,7 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
   })).filter((g) => g.items.length > 0)
 
   return (
-    <div className="p-8" style={{ color: 'var(--color-text)' }}>
+    <div className="bid-pagina p-8" style={{ color: 'var(--color-text)' }}>
       {/* Header */}
       <div className="mb-6">
         <h1 className="font-serif text-2xl font-bold" style={{ color: 'var(--color-text)' }}>

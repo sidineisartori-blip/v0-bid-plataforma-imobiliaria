@@ -197,10 +197,10 @@ export default function SiteConfigClient({
   })
 
   return (
-    <div style={{
+    <div className="bid-pagina" style={{
       padding: '16px',
       minHeight: '100%',
-      maxWidth: '600px',
+      maxWidth: '760px',
       margin: '0 auto',
     }}>
       {/* Header */}

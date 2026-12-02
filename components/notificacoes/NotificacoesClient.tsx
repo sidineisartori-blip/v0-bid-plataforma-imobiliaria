@@ -396,7 +396,7 @@ export default function NotificacoesClient({ notificacoes: inicial, corretorId, 
   })
 
   return (
-    <div style={{ padding: '32px 40px', maxWidth: 1040, margin: '0 auto', minHeight: '100vh' }}>
+    <div className="bid-pagina" style={{ padding: '32px 40px', maxWidth: 1040, margin: '0 auto', minHeight: '100vh' }}>
 
       {/* Toast */}
       {toast && (

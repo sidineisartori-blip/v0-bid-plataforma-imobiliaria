@@ -74,7 +74,7 @@ export default function AvaliacoesClient({
   }
 
   return (
-    <div style={{ padding: '32px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+    <div className="bid-pagina" style={{ padding: '32px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
 
       {/* Titulo */}
       <div>

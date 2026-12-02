@@ -209,7 +209,7 @@ export default function RelatoriosCorretorClient({
   const coresSecundarias = [CORES.azul, CORES.roxo, CORES.verde, CORES.coral, CORES.ouro, CORES.cinza]
 
   return (
-    <div style={{ padding: '32px 40px' }}>
+    <div className="bid-pagina" style={{ padding: '32px 40px' }}>
       {/* Cabeçalho */}
       <div style={{ marginBottom: 32, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
         <div>

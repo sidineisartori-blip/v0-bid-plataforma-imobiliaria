@@ -223,3 +223,14 @@
   .bid-modal-overlay { padding: 0 !important; align-items: stretch !important; }
   .bid-modal { max-width: 100% !important; max-height: 100dvh !important; height: 100dvh; border-radius: 0 !important; }
 }
+
+/* ── Paginas antigas do painel: mesma moldura das telas novas ──────────
+   Centraliza, padroniza margens e o titulo principal (28px / 24px no celular). */
+.bid-pagina { width: 100%; margin-left: auto !important; margin-right: auto !important; padding: 32px !important; }
+.bid-pagina:not([style*="max-width"]) { max-width: 1400px; }
+.bid-pagina h1 { font-size: 28px !important; font-weight: 700 !important; letter-spacing: -0.015em; line-height: 1.2; color: var(--bid-text) !important; }
+@media (max-width: 1023px) { .bid-pagina { padding: 24px !important; } }
+@media (max-width: 640px) {
+  .bid-pagina { padding: 20px 16px !important; }
+  .bid-pagina h1 { font-size: 24px !important; }
+}

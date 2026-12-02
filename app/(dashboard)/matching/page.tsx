@@ -74,7 +74,7 @@ export default function MatchingPage() {
     v === 20 ? '#15803D' : v > 0 ? '#1D4ED8' : '#64748B'
 
   return (
-    <div style={{ padding: '32px 40px', maxWidth: 900, minHeight: '100vh' }}>
+    <div className="bid-pagina" style={{ padding: '32px 40px', maxWidth: 960, minHeight: '100vh' }}>
       {/* Header */}
       <div style={{ marginBottom: 32 }}>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 26, color: '#0F172A', fontWeight: 700, marginBottom: 6 }}>

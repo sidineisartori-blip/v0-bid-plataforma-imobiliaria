@@ -180,7 +180,7 @@ export default function PlanoClient({ corretor, assinatura, imoveisUsados, solic
   const assinaturaAtiva = assinatura?.mp_status === 'authorized' || assinatura?.status === 'ativo'
 
   return (
-    <div style={{ padding: '32px 40px', maxWidth: 1060, minHeight: '100vh' }}>
+    <div className="bid-pagina" style={{ padding: '32px 40px', maxWidth: 1200, minHeight: '100vh' }}>
       <style>{`
         .bid-planos-grid {
           display: grid;

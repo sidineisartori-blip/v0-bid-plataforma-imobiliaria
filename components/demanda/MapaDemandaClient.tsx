@@ -36,7 +36,7 @@ export default function MapaDemandaClient({ celulas, cidadeInicial }: { celulas:
   const reprimida = [...daCidade].sort((a, b) => (b.pedidos - b.ofertas) - (a.pedidos - a.ofertas)).filter((c) => c.pedidos > c.ofertas).slice(0, 5)
 
   return (
-    <div style={{ padding: 32, display: 'grid', gap: 20, color: 'var(--color-text)' }}>
+    <div className="bid-pagina" style={{ padding: 32, display: 'grid', gap: 20, color: 'var(--color-text)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 24, margin: 0 }}>Mapa de Demanda</h1>
