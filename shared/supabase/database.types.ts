@@ -1,4 +1,4 @@
-// Tipos do banco do BID (schema public), gerados via MCP do Supabase em 2026-12-02 (apos a migracao 0005).
+// Tipos do banco do BID (schema public), gerados via MCP do Supabase em 2026-12-02 (apos as migracoes 0007-0008).
 // NAO editar a mao: regenerar quando o esquema mudar.
 
 export type Json =
@@ -876,6 +876,7 @@ export type Database = {
           org_id: string | null
           parceria_id: string | null
           percentual_comissao: number | null
+          pessoa_id: string | null
           portal_token: string | null
           proprietario_email: string | null
           proprietario_nome: string | null
@@ -909,6 +910,7 @@ export type Database = {
           org_id?: string | null
           parceria_id?: string | null
           percentual_comissao?: number | null
+          pessoa_id?: string | null
           portal_token?: string | null
           proprietario_email?: string | null
           proprietario_nome?: string | null
@@ -941,6 +943,7 @@ export type Database = {
           org_id?: string | null
           parceria_id?: string | null
           percentual_comissao?: number | null
+          pessoa_id?: string | null
           portal_token?: string | null
           proprietario_email?: string | null
           proprietario_nome?: string | null
@@ -979,6 +982,13 @@ export type Database = {
             columns: ["parceria_id"]
             isOneToOne: false
             referencedRelation: "parcerias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contratos_pessoa_id_fkey"
+            columns: ["pessoa_id"]
+            isOneToOne: false
+            referencedRelation: "pessoas"
             referencedColumns: ["id"]
           },
         ]
@@ -1200,6 +1210,7 @@ export type Database = {
           nome_pre: string | null
           observacoes: string | null
           org_id: string | null
+          pessoa_id: string | null
           profissao: string | null
           referencia_1_fone: string | null
           referencia_1_nome: string | null
@@ -1231,6 +1242,7 @@ export type Database = {
           nome_pre?: string | null
           observacoes?: string | null
           org_id?: string | null
+          pessoa_id?: string | null
           profissao?: string | null
           referencia_1_fone?: string | null
           referencia_1_nome?: string | null
@@ -1261,6 +1273,7 @@ export type Database = {
           nome_pre?: string | null
           observacoes?: string | null
           org_id?: string | null
+          pessoa_id?: string | null
           profissao?: string | null
           referencia_1_fone?: string | null
           referencia_1_nome?: string | null
@@ -1300,6 +1313,13 @@ export type Database = {
             columns: ["org_id"]
             isOneToOne: false
             referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fichas_cadastrais_pessoa_id_fkey"
+            columns: ["pessoa_id"]
+            isOneToOne: false
+            referencedRelation: "pessoas"
             referencedColumns: ["id"]
           },
         ]
@@ -1415,6 +1435,31 @@ export type Database = {
           },
         ]
       }
+      identidades: {
+        Row: {
+          chave_hash: string
+          created_at: string
+          id: string
+          tipo_chave: string
+          versao_chave: number
+        }
+        ComputedFields: never
+        Insert: {
+          chave_hash: string
+          created_at?: string
+          id?: string
+          tipo_chave: string
+          versao_chave?: number
+        }
+        Update: {
+          chave_hash?: string
+          created_at?: string
+          id?: string
+          tipo_chave?: string
+          versao_chave?: number
+        }
+        Relationships: []
+      }
       imoveis: {
         Row: {
           aceita_animal: boolean | null
@@ -1474,6 +1519,7 @@ export type Database = {
           prop_profissao: string | null
           prop_rg: string | null
           prop_whatsapp: string | null
+          proprietario_pessoa_id: string | null
           publico_no_site: boolean | null
           quartos: number
           source: string | null
@@ -1550,6 +1596,7 @@ export type Database = {
           prop_profissao?: string | null
           prop_rg?: string | null
           prop_whatsapp?: string | null
+          proprietario_pessoa_id?: string | null
           publico_no_site?: boolean | null
           quartos?: number
           source?: string | null
@@ -1625,6 +1672,7 @@ export type Database = {
           prop_profissao?: string | null
           prop_rg?: string | null
           prop_whatsapp?: string | null
+          proprietario_pessoa_id?: string | null
           publico_no_site?: boolean | null
           quartos?: number
           source?: string | null
@@ -1662,6 +1710,13 @@ export type Database = {
             columns: ["org_id"]
             isOneToOne: false
             referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "imoveis_proprietario_pessoa_id_fkey"
+            columns: ["proprietario_pessoa_id"]
+            isOneToOne: false
+            referencedRelation: "pessoas"
             referencedColumns: ["id"]
           },
         ]
@@ -2537,6 +2592,185 @@ export type Database = {
           },
         ]
       }
+      pessoas: {
+        Row: {
+          consentimento_whatsapp: boolean
+          created_at: string
+          documento: string | null
+          documento_norm: string | null
+          email: string | null
+          id: string
+          legado: Json | null
+          nome: string
+          nome_norm: string | null
+          observacoes: string | null
+          org_id: string
+          origem: string
+          responsavel_id: string | null
+          telefone: string | null
+          telefone_norm: string | null
+          tipo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          consentimento_whatsapp?: boolean
+          created_at?: string
+          documento?: string | null
+          documento_norm?: never
+          email?: string | null
+          id?: string
+          legado?: Json | null
+          nome: string
+          nome_norm?: never
+          observacoes?: string | null
+          org_id: string
+          origem?: string
+          responsavel_id?: string | null
+          telefone?: string | null
+          telefone_norm?: never
+          tipo?: string
+          updated_at?: string
+        }
+        Update: {
+          consentimento_whatsapp?: boolean
+          created_at?: string
+          documento?: string | null
+          documento_norm?: never
+          email?: string | null
+          id?: string
+          legado?: Json | null
+          nome?: string
+          nome_norm?: never
+          observacoes?: string | null
+          org_id?: string
+          origem?: string
+          responsavel_id?: string | null
+          telefone?: string | null
+          telefone_norm?: never
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pessoas_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pessoas_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pessoas_identidades: {
+        Row: {
+          created_at: string
+          identidade_id: string
+          pessoa_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          identidade_id: string
+          pessoa_id: string
+        }
+        Update: {
+          created_at?: string
+          identidade_id?: string
+          pessoa_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pessoas_identidades_identidade_id_fkey"
+            columns: ["identidade_id"]
+            isOneToOne: false
+            referencedRelation: "identidades"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pessoas_identidades_pessoa_id_fkey"
+            columns: ["pessoa_id"]
+            isOneToOne: false
+            referencedRelation: "pessoas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pessoas_revisao: {
+        Row: {
+          candidatos: NonNullable<Json>
+          created_at: string
+          id: string
+          motivo: string
+          org_id: string
+          pessoa_id: string | null
+          resolvido_em: string | null
+          resolvido_por: string | null
+          responsavel_id: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          candidatos?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          motivo: string
+          org_id: string
+          pessoa_id?: string | null
+          resolvido_em?: string | null
+          resolvido_por?: string | null
+          responsavel_id?: string | null
+          status?: string
+        }
+        Update: {
+          candidatos?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          motivo?: string
+          org_id?: string
+          pessoa_id?: string | null
+          resolvido_em?: string | null
+          resolvido_por?: string | null
+          responsavel_id?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pessoas_revisao_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pessoas_revisao_pessoa_id_fkey"
+            columns: ["pessoa_id"]
+            isOneToOne: false
+            referencedRelation: "pessoas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pessoas_revisao_resolvido_por_fkey"
+            columns: ["resolvido_por"]
+            isOneToOne: false
+            referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pessoas_revisao_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       planos: {
         Row: {
           ativo: boolean
@@ -2728,6 +2962,7 @@ export type Database = {
           neighborhood_id: string | null
           observacoes: string | null
           org_id: string | null
+          pessoa_id: string | null
           prazo_fechar: string | null
           qtd_imoveis_enviados: number
           quartos: number | null
@@ -2766,6 +3001,7 @@ export type Database = {
           neighborhood_id?: string | null
           observacoes?: string | null
           org_id?: string | null
+          pessoa_id?: string | null
           prazo_fechar?: string | null
           qtd_imoveis_enviados?: number
           quartos?: number | null
@@ -2803,6 +3039,7 @@ export type Database = {
           neighborhood_id?: string | null
           observacoes?: string | null
           org_id?: string | null
+          pessoa_id?: string | null
           prazo_fechar?: string | null
           qtd_imoveis_enviados?: number
           quartos?: number | null
@@ -2844,6 +3081,13 @@ export type Database = {
             columns: ["org_id"]
             isOneToOne: false
             referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacoes_pessoa_id_fkey"
+            columns: ["pessoa_id"]
+            isOneToOne: false
+            referencedRelation: "pessoas"
             referencedColumns: ["id"]
           },
         ]
@@ -3222,7 +3466,17 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      pessoas_papeis: {
+        Row: {
+          org_id: string | null
+          origem: string | null
+          papel: string | null
+          pessoa_id: string | null
+          registro_id: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never

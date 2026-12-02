@@ -1,6 +1,7 @@
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import CRMTabs from '@/components/crm/CRMTabs'
+import type { ItemRevisao } from '@/components/crm/RevisaoContatos'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,7 +12,7 @@ export default async function CRMPage() {
   } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const [{ data: negociacoes }, { data: leads }] = await Promise.all([
+  const [{ data: negociacoes }, { data: leads }, { data: revisoes }] = await Promise.all([
     supabase
       .from('negociacoes')
       .select(
@@ -39,6 +40,14 @@ export default async function CRMPage() {
       .eq('corretor_id', user.id)
       .neq('status', 'cancelada')
       .order('created_at', { ascending: false }),
+
+    // Contatos para revisar: a RLS ja limita ao responsavel, dono ou gestor.
+    supabase
+      .from('pessoas_revisao')
+      .select('id, motivo, created_at, candidatos, pessoa:pessoas(id, nome, telefone, email)')
+      .eq('status', 'pendente')
+      .order('created_at', { ascending: false })
+      .limit(100),
   ])
 
   return (
@@ -46,6 +55,7 @@ export default async function CRMPage() {
       negociacoes={negociacoes || []}
       leads={leads || []}
       corretorId={user.id}
+      revisoes={(revisoes || []) as unknown as ItemRevisao[]}
     />
   )
 }

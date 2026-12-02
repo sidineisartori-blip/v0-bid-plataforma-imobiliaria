@@ -1,0 +1,20 @@
+-- Reverte 0007 (rodar depois da reversao da 0008). Apaga pessoas e a fila de revisao.
+drop trigger if exists trg_solicitacoes_pessoa on public.solicitacoes;
+drop trigger if exists trg_imoveis_pessoa on public.imoveis;
+drop trigger if exists trg_contratos_pessoa on public.contratos;
+drop trigger if exists trg_fichas_cadastrais_pessoa on public.fichas_cadastrais;
+drop view if exists public.pessoas_papeis;
+alter table public.solicitacoes drop column if exists pessoa_id;
+alter table public.imoveis drop column if exists proprietario_pessoa_id;
+alter table public.contratos drop column if exists pessoa_id;
+alter table public.fichas_cadastrais drop column if exists pessoa_id;
+drop table if exists public.pessoas_identidades;
+drop table if exists public.identidades;
+drop table if exists public.pessoas_revisao;
+drop table if exists public.pessoas;
+drop function if exists privado.tg_vincular_pessoa();
+drop function if exists privado.pessoa_vincular(uuid, uuid, text, text, text, text, text, jsonb);
+drop function if exists privado.tg_pessoa_org();
+drop function if exists privado.normalizar_nome(text);
+drop function if exists privado.normalizar_telefone(text);
+drop function if exists privado.normalizar_documento(text);

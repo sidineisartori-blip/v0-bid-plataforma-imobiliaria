@@ -7,7 +7,7 @@ on:
     - cron: '0 10 * * *'   # indices economicos (07h BRT)
     - cron: '0 12 * * *'   # follow-ups (09h BRT)
     - cron: '0 6 * * *'    # score dos corretores (03h BRT)
-    - cron: '20 * * * *'   # instant match (de hora em hora)
+    - cron: '20 * * * *'   # instant match + identidades de pessoas (de hora em hora)
     - cron: '0 14 * * *'   # engajamento "varrendo o mercado" (11h BRT)
   workflow_dispatch:
 jobs:
@@ -23,7 +23,7 @@ jobs:
           if [ "${{ github.event.schedule }}" = "0 10 * * *" ]; then ROTAS="indices"
           elif [ "${{ github.event.schedule }}" = "0 12 * * *" ]; then ROTAS="follow-ups"
           elif [ "${{ github.event.schedule }}" = "0 6 * * *" ]; then ROTAS="score"
-          elif [ "${{ github.event.schedule }}" = "20 * * * *" ]; then ROTAS="matching"
+          elif [ "${{ github.event.schedule }}" = "20 * * * *" ]; then ROTAS="matching identidades"
           elif [ "${{ github.event.schedule }}" = "0 14 * * *" ]; then ROTAS="engajamento"
           else ROTAS="indices score matching"; fi
           FALHOU=0

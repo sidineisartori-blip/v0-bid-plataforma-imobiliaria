@@ -4,6 +4,7 @@ import { useState } from 'react'
 import CRMClient from './CRMClient'
 import LeadKanbanClient from './LeadKanbanClient'
 import type { Lead } from './LeadKanbanClient'
+import RevisaoContatos, { type ItemRevisao } from './RevisaoContatos'
 
 interface Negociacao {
   id: string
@@ -31,16 +32,18 @@ interface Props {
   negociacoes: Negociacao[]
   leads: Lead[]
   corretorId: string
+  revisoes: ItemRevisao[]
 }
 
 const TABS = [
   { key: 'negociacoes', label: 'Negociações' },
   { key: 'leads',       label: 'Leads' },
+  { key: 'revisar',     label: 'Contatos para revisar' },
 ] as const
 
 type TabKey = typeof TABS[number]['key']
 
-export default function CRMTabs({ negociacoes, leads, corretorId }: Props) {
+export default function CRMTabs({ negociacoes, leads, corretorId, revisoes }: Props) {
   const [aba, setAba] = useState<TabKey>('negociacoes')
 
   return (
@@ -48,9 +51,9 @@ export default function CRMTabs({ negociacoes, leads, corretorId }: Props) {
       <header className="border-b border-[var(--bid-border)] bg-[var(--bid-surface)] px-4 pt-6 sm:px-6 lg:px-8">
         <h1 className="text-[24px] font-bold tracking-tight text-[var(--bid-text)] sm:text-[28px]">CRM</h1>
         <p className="mt-1 text-[14px] text-[var(--bid-muted)]">Acompanhe cada negócio do match ao fechamento e organize seus leads.</p>
-        <div role="tablist" aria-label="Seções do CRM" className="mt-4 flex gap-1">
+        <div role="tablist" aria-label="Seções do CRM" className="mt-4 flex gap-1 overflow-x-auto">
           {TABS.map((tab) => {
-            const count = tab.key === 'negociacoes' ? negociacoes.length : leads.length
+            const count = tab.key === 'negociacoes' ? negociacoes.length : tab.key === 'leads' ? leads.length : revisoes.length
             const ativo = aba === tab.key
             return (
               <button
@@ -75,6 +78,7 @@ export default function CRMTabs({ negociacoes, leads, corretorId }: Props) {
       {aba === 'leads' && (
         <LeadKanbanClient leads={leads} corretorId={corretorId} />
       )}
+      {aba === 'revisar' && <RevisaoContatos itens={revisoes} />}
     </div>
   )
 }

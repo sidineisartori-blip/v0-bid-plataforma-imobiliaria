@@ -133,9 +133,9 @@ Cada passo é reversível e aplicado primeiro em homologação. Nenhum passo apa
 | 2 | ✅ `0003`: `organizacoes`, `membros` (`papel`: dono, gestor, corretor, financeiro, assistente); **uma organização por corretor existente**, com ele como dono; gatilho `trg_corretores_cria_org` cria a organização de todo corretor novo | Aditiva | 1 |
 | 3 | ✅ `0005`: `org_id` em 21 tabelas de negócio (populado a partir de `corretor_id`, índice, check "com responsável, org obrigatória"); `matches.org_imovel_id/org_solicitacao_id`, `parcerias.org_proponente_id/org_receptor_id` | Aditiva | 1 |
 | 4 | ✅ `0003`/`0004`: `privado.minhas_orgs()` e `privado.meu_papel(org)` (security definer, estáveis, fora da API). `pode_ver_tudo` fica para as políticas da Etapa 5 | Aditiva | 1 |
-| 5 | Políticas novas por organização **em paralelo** às de `corretor_id`; testes de isolamento; remoção das antigas | Troca controlada | 1 |
-| 6 | `pessoas` (por organização), `identidades`, `pessoas_revisao`; associação dos registros antigos em níveis (só documento ou telefone+nome idênticos são automáticos; o resto vai para revisão humana); colunas `pessoa_id` / `proprietario_pessoa_id` — ver [FASE-1-PLANO §4](FASE-1-PLANO.md#4-preservação-e-associação-dos-registros-antigos) | Aditiva | 1 |
-| 7 | `eventos_outbox` | Aditiva | 1 |
+| 5 | ✅ `0006`: políticas novas por organização **em paralelo** às de `corretor_id`; testes de isolamento. Remoção das antigas: depois | Troca controlada | 1 |
+| 6 | ✅ `0007`–`0008`: `pessoas` (por organização), `identidades`, `pessoas_revisao`; associação dos registros antigos em níveis (só documento ou telefone+nome idênticos são automáticos; o resto vai para revisão humana); colunas `pessoa_id` / `proprietario_pessoa_id` — ver [FASE-1-PLANO §4](FASE-1-PLANO.md#4-preservação-e-associação-dos-registros-antigos) | Aditiva | 1 |
+| 7 | `eventos_outbox` (`0009`) | Aditiva | 1 |
 | 8 | `interacoes` (absorve `follow_ups` e `solicitacao_eventos`) | Aditiva + backfill | 2 |
 | 9 | `comissoes`, `comissoes_partes`, `regras_comissao` | Aditiva | 3 |
 | 10 | `documentos` (Storage + metadados) | Aditiva | 3 |
