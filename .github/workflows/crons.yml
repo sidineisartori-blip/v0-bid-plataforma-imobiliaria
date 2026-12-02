@@ -25,7 +25,7 @@ jobs:
           elif [ "${{ github.event.schedule }}" = "0 6 * * *" ]; then ROTAS="score"
           elif [ "${{ github.event.schedule }}" = "20 * * * *" ]; then ROTAS="matching identidades"
           elif [ "${{ github.event.schedule }}" = "0 14 * * *" ]; then ROTAS="engajamento"
-          else ROTAS="indices score matching"; fi
+          else ROTAS="indices score matching identidades"; fi
           FALHOU=0
           for r in $ROTAS; do
             echo "== $r"
