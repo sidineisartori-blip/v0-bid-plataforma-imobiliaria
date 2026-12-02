@@ -78,8 +78,9 @@ Consequência: a mesma pessoa que pede um imóvel, depois vende o seu e depois a
 | Equipe | `equipes` | core/tenancy | crm, comissões | 🔵 |
 | Membro (vínculo usuário ↔ organização, com papel) | `membros` | core/tenancy | todos | 🔴 |
 | Usuário / corretor (perfil profissional) | `corretores` (mantida) | core/auth | todos | ✅ |
-| Pessoa (identidade única: nome, documento, contatos) | `pessoas` | core/pessoas | todos | 🔴 |
-| Relacionamento pessoa ↔ organização (papéis, origem, consentimentos) | `pessoas_vinculos` | core/pessoas | crm, marketplace, erp | 🔴 |
+| Pessoa **da organização** (contato: nome, documento, telefone, observações privadas, consentimentos) — é também o relacionamento comercial com aquela org | `pessoas` (com `org_id`) | core/pessoas | todos | 🔴 |
+| Identidade técnica (hash de documento/telefone) que liga registros `pessoas` de orgs diferentes da mesma pessoa real — só service role | `identidades` | core/pessoas | plataforma (antifraude, estatística) | 🔴 |
+| Papéis da pessoa (comprador, locatário, proprietário, interessado) — derivados dos vínculos | view `pessoas_papeis` | core/pessoas | crm, erp | 🔴 |
 | Imóvel | `imoveis` (mantida; `prop_*` → `proprietario_id`) | imoveis | todos | 🟡 |
 | Demanda (pedido) | `solicitacoes` (mantida; `cliente_*` → `pessoa_id`) | demandas | matching, crm | 🟡 |
 | Negócio (oportunidade no pipeline) | `negociacoes` (generalizada) | crm | parcerias, comissões, financeiro | 🟡 |
@@ -88,11 +89,12 @@ Consequência: a mesma pessoa que pede um imóvel, depois vende o seu e depois a
 | Comissão | `comissoes` + `comissoes_partes` | comissoes | financeiro, relatórios | 🔴 |
 | Interação (contato, envio, visita, proposta) | `interacoes` (evolução de `solicitacao_eventos`) | crm | intelligence, analytics | 🟡 |
 
-**Identidade × relacionamento × origem × vínculo.** São quatro coisas diferentes:
-- **Identidade:** `pessoas`. Uma por ser humano ou empresa, deduplicada por CPF/CNPJ ou, na falta, por telefone normalizado.
-- **Vínculo com a organização:** `pessoas_vinculos (pessoa_id, org_id, papeis[], responsavel_id, consentimentos, criado_em)`. A mesma pessoa pode ser cliente de duas imobiliárias, cada uma com o seu vínculo e **sem ver os dados privados da outra**.
-- **Origem do lead:** fica na demanda ou no imóvel (`source`: `organico`, `slug`, `website`, `manual`, `importado`, `portal:*`) e no vínculo (`origem_primeiro_contato`).
-- **Relacionamento comercial:** são as demandas, os negócios, os contratos e as interações ligados ao vínculo.
+**Usuário × membro × pessoa × relacionamento** (decisão detalhada em [FASE-1-PLANO §1](FASE-1-PLANO.md#1-modelo-proposto)):
+- **Usuário autenticado:** `auth.users` + `corretores`.
+- **Membro:** `membros` (usuário + organização + papel).
+- **Pessoa:** `pessoas`, sempre **de uma organização**, pode não ter login. A mesma pessoa real em duas organizações são dois registros, sem compartilhar observações, histórico nem dados privados; o elo entre eles é `identidades`, oculto das organizações.
+- **Relacionamento comercial:** o próprio registro `pessoas` da organização mais os pedidos, imóveis, contratos e interações ligados a ele. Os papéis derivam desses vínculos.
+- **Origem do lead:** `source` na demanda e no imóvel, e `pessoas.origem`.
 
 ### 3.2 Diagrama de entidades — alvo
 
@@ -103,8 +105,8 @@ erDiagram
   organizacoes ||--o{ filiais : ""
   filiais ||--o{ equipes : ""
   equipes ||--o{ membros : ""
-  pessoas ||--o{ pessoas_vinculos : ""
-  organizacoes ||--o{ pessoas_vinculos : ""
+  organizacoes ||--o{ pessoas : "dona"
+  identidades ||--o{ pessoas : "mesma pessoa real (oculto)"
   pessoas ||--o{ imoveis : "proprietario"
   pessoas ||--o{ solicitacoes : "cliente"
   organizacoes ||--o{ imoveis : "org_id"
@@ -132,7 +134,7 @@ Cada passo é reversível e aplicado primeiro em homologação. Nenhum passo apa
 | 3 | `org_id` em toda tabela de negócio, populado a partir de `corretor_id`; índices | Aditiva | 1 |
 | 4 | Funções `public.minhas_orgs()` e `public.tenho_papel(org, papel)` (security definer, estáveis) | Aditiva | 1 |
 | 5 | Políticas novas por organização **em paralelo** às de `corretor_id`; testes de isolamento; remoção das antigas | Troca controlada | 1 |
-| 6 | `pessoas`, `pessoas_vinculos`; popular a partir de `solicitacoes.cliente_*`, `imoveis.prop_*` e `contratos.cliente_*`, com deduplicação por documento ou telefone; colunas `pessoa_id` / `proprietario_id` | Aditiva | 1 |
+| 6 | `pessoas` (por organização), `identidades`, `pessoas_revisao`; associação dos registros antigos em níveis (só documento ou telefone+nome idênticos são automáticos; o resto vai para revisão humana); colunas `pessoa_id` / `proprietario_pessoa_id` — ver [FASE-1-PLANO §4](FASE-1-PLANO.md#4-preservação-e-associação-dos-registros-antigos) | Aditiva | 1 |
 | 7 | `eventos_outbox` | Aditiva | 1 |
 | 8 | `interacoes` (absorve `follow_ups` e `solicitacao_eventos`) | Aditiva + backfill | 2 |
 | 9 | `comissoes`, `comissoes_partes`, `regras_comissao` | Aditiva | 3 |
@@ -201,7 +203,7 @@ Representante Master ── papel de plataforma com escopo de região (cidades) 
 |---|---|---|---|---|---|---|---|
 | Imóveis da org | ver tudo (suporte, auditado) | CRUD | CRUD | CRUD dos seus; ver os da org | ver | ver dados públicos | site público |
 | Proprietário (pessoa) | ver (auditado) | CRUD | CRUD | dos seus imóveis | ver | **nunca** antes do aceite mútuo | — |
-| Demandas / clientes | ver (auditado) | CRUD | CRUD | CRUD dos seus | — | sigiloso até o aceite | — |
+| Demandas / pessoas | ver (auditado) | CRUD | CRUD | CRUD dos seus | — | sigiloso até o aceite | — |
 | Matches | ver | ver | ver | os seus lados | — | o seu lado | — |
 | Negócios / pipeline | ver | tudo | equipe | os seus | ver fechados | os compartilhados | — |
 | Contratos / financeiro | ver | tudo | ver | os seus | CRUD | — | portal por token |

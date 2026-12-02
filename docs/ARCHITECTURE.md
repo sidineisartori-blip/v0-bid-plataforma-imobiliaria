@@ -2,7 +2,8 @@
 
 > Documento vivo. Atualize sempre que um módulo, fluxo ou fronteira mudar.
 > Última revisão: 2026-12-02 (auditoria arquitetural, antes da fase de implementação).
-> Documentos irmãos: [DATA-DOMAIN-MAP.md](DATA-DOMAIN-MAP.md) e [DEVELOPMENT-STANDARDS.md](DEVELOPMENT-STANDARDS.md).
+> Documentos irmãos: [DATA-DOMAIN-MAP.md](DATA-DOMAIN-MAP.md), [DEVELOPMENT-STANDARDS.md](DEVELOPMENT-STANDARDS.md) e o plano técnico da Fase 1 [FASE-1-PLANO.md](FASE-1-PLANO.md).
+> Direção aprovada conceitualmente pelo usuário em 2026-12-02. A execução da Fase 1 aguarda aprovação do plano técnico.
 
 **Legenda de status:** ✅ já implementado · 🟡 parcial · 🔴 necessário · 🔵 evolução futura
 
@@ -174,7 +175,7 @@ Status e local atual entre parênteses. A tabela completa (funcionalidades, tela
 | **Intelligence** | intelligence | Gateway de IA, descrição de anúncio, assistente, análise | 🔴 nada integrado (o Hub abre o claude.ai) |
 | | analytics | Indicadores, relatórios, previsões | 🟡 `api/relatorios/*`, `ScoreBID` |
 | | integracoes | Meta WhatsApp, Mercado Pago, Resend, BCB, portais, API pública | 🟡 Meta pronta mas não configurada; sem API pública |
-| **Núcleo** | core/pessoas | Cadastro único de pessoa (cliente, proprietário, locatário) | 🔴 hoje são colunas soltas em 4 tabelas |
+| **Núcleo** | core/pessoas | Pessoa por organização (cliente, proprietário, locatário) + identidade técnica entre organizações | 🔴 hoje são colunas soltas em 4 tabelas |
 | | core/tenancy | Organização, filial, equipe, membro | 🔴 só `corretor_id` |
 | | notificacoes | Notificação in-app, WhatsApp e e-mail, preferências, opt-in/opt-out | 🟡 `notificacoes`, `lib/whatsapp-*`, `lib/email` |
 | | eventos | Publicação e consumo de eventos, outbox, retentativas | 🔴 implícito nas rotas |

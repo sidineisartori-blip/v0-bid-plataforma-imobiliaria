@@ -8,6 +8,8 @@
 
 ## 0. Antes de escrever código
 
+> Multi-tenant: a partir da Fase 1, todo registro de negócio tem `org_id`. Consultas novas filtram pela organização ativa (`organizacaoAtual()`), e políticas novas seguem o padrão de [FASE-1-PLANO §5](FASE-1-PLANO.md#5-impactos-nas-políticas-rls). Estar autenticado **não** é autorização suficiente: confira o papel do membro.
+
 1. Leia [ARCHITECTURE.md](ARCHITECTURE.md) e [DATA-DOMAIN-MAP.md](DATA-DOMAIN-MAP.md).
 2. **Já existe um módulo, serviço ou componente que faz isso?** Procure em `lib/` (e, no futuro, `modules/`) e em `components/bid/`. Reutilize antes de criar.
 3. Identifique o impacto em outros módulos e nas permissões (RLS).
