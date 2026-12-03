@@ -1,5 +1,6 @@
 # BID — Relatório da Fase 2 (Marketplace + CRM)
 
+> **Aprovada pelo usuário em 2026-12-03.**
 > Período: 2026-12-02 a 2026-12-03. Plano: [FASE-2-PLANO.md](FASE-2-PLANO.md) (decisões D1–D5 conforme a recomendação; registro de execução na §8).
 > Ambiente: banco atual `glybcgawwsmztrkrnajx` (decisão do usuário), app em produção na Vercel.
 > O site antigo (www.bid.app.br / `zdlbgciogphjsbmjudze`) **não foi tocado**.
