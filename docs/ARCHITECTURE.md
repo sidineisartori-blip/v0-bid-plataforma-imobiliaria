@@ -1,7 +1,7 @@
 # BID — Arquitetura
 
 > Documento vivo. Atualize sempre que um módulo, fluxo ou fronteira mudar.
-> Última revisão: 2026-12-02 (fim da Fase 1 — Fundação; ver [FASE-1-RELATORIO.md](FASE-1-RELATORIO.md)).
+> Última revisão: 2026-12-02 (fim da Fase 1 — Fundação; ver [FASE-1-RELATORIO.md](FASE-1-RELATORIO.md)). Fase 2 em andamento: [FASE-2-PLANO.md](FASE-2-PLANO.md) §8. Riscos, pendências e itens a validar: [FINAL-RELEASE-READINESS.md](FINAL-RELEASE-READINESS.md).
 > Documentos irmãos: [DATA-DOMAIN-MAP.md](DATA-DOMAIN-MAP.md), [DEVELOPMENT-STANDARDS.md](DEVELOPMENT-STANDARDS.md) e o plano técnico da Fase 1 [FASE-1-PLANO.md](FASE-1-PLANO.md).
 > Direção aprovada pelo usuário em 2026-12-02. Fase 1 executada no mesmo dia (etapas 1–8, migrações 0001–0009).
 

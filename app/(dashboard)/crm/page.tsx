@@ -2,7 +2,8 @@ import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import CRMTabs from '@/components/crm/CRMTabs'
 import type { ItemRevisao } from '@/components/crm/RevisaoContatos'
-import type { VisitaAgenda } from '@/components/crm/AgendaVisitas'
+import type { VisitaAgenda, PropostaVencendo } from '@/components/crm/AgendaVisitas'
+import { hojeSP } from '@/modules/crm/regras/propostas'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,7 +16,7 @@ export default async function CRMPage() {
 
   const desde = new Date(Date.now() - 30 * 86400000).toISOString()
 
-  const [{ data: negociacoes }, { data: leads }, { data: revisoes }, { data: visitas }] = await Promise.all([
+  const [{ data: negociacoes }, { data: leads }, { data: revisoes }, { data: visitas }, { data: propostas }] = await Promise.all([
     supabase
       .from('negociacoes')
       .select(
@@ -59,6 +60,16 @@ export default async function CRMPage() {
       .or(`status.eq.agendada,agendada_para.gte.${desde}`)
       .order('agendada_para', { ascending: true })
       .limit(300),
+
+    // Agenda: propostas em aberto que vencem nos proximos 3 dias
+    supabase
+      .from('propostas')
+      .select('id, valor, autor, validade, imovel:imoveis(titulo, tipo_imovel, bairro, cidade)')
+      .eq('status', 'enviada')
+      .gte('validade', hojeSP())
+      .lte('validade', hojeSP(new Date(Date.now() + 3 * 86400000)))
+      .order('validade', { ascending: true })
+      .limit(50),
   ])
 
   return (
@@ -68,6 +79,7 @@ export default async function CRMPage() {
       corretorId={user.id}
       revisoes={(revisoes || []) as unknown as ItemRevisao[]}
       visitas={(visitas || []) as unknown as VisitaAgenda[]}
+      propostas={(propostas || []) as unknown as PropostaVencendo[]}
     />
   )
 }

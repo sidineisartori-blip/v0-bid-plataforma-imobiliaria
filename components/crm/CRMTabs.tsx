@@ -5,7 +5,7 @@ import CRMClient from './CRMClient'
 import LeadKanbanClient from './LeadKanbanClient'
 import type { Lead } from './LeadKanbanClient'
 import RevisaoContatos, { type ItemRevisao } from './RevisaoContatos'
-import AgendaVisitas, { type VisitaAgenda } from './AgendaVisitas'
+import AgendaVisitas, { type PropostaVencendo, type VisitaAgenda } from './AgendaVisitas'
 
 interface Negociacao {
   id: string
@@ -35,6 +35,7 @@ interface Props {
   corretorId: string
   revisoes: ItemRevisao[]
   visitas: VisitaAgenda[]
+  propostas: PropostaVencendo[]
 }
 
 const TABS = [
@@ -46,7 +47,7 @@ const TABS = [
 
 type TabKey = typeof TABS[number]['key']
 
-export default function CRMTabs({ negociacoes, leads, corretorId, revisoes, visitas }: Props) {
+export default function CRMTabs({ negociacoes, leads, corretorId, revisoes, visitas, propostas }: Props) {
   const [aba, setAba] = useState<TabKey>('negociacoes')
 
   return (
@@ -58,7 +59,7 @@ export default function CRMTabs({ negociacoes, leads, corretorId, revisoes, visi
           {TABS.map((tab) => {
             const count = tab.key === 'negociacoes' ? negociacoes.length
               : tab.key === 'leads' ? leads.length
-              : tab.key === 'agenda' ? visitas.filter((v) => v.status === 'agendada').length
+              : tab.key === 'agenda' ? visitas.filter((v) => v.status === 'agendada').length + propostas.length
               : revisoes.length
             const ativo = aba === tab.key
             return (
@@ -84,7 +85,7 @@ export default function CRMTabs({ negociacoes, leads, corretorId, revisoes, visi
       {aba === 'leads' && (
         <LeadKanbanClient leads={leads} corretorId={corretorId} />
       )}
-      {aba === 'agenda' && <AgendaVisitas visitas={visitas} corretorId={corretorId} />}
+      {aba === 'agenda' && <AgendaVisitas visitas={visitas} propostas={propostas} corretorId={corretorId} />}
       {aba === 'revisar' && <RevisaoContatos itens={revisoes} />}
     </div>
   )

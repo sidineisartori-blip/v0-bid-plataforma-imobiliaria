@@ -72,24 +72,8 @@ export function situacaoNaAgenda(v: { status: string; agendada_para: string }, a
   return new Date(v.agendada_para).getTime() >= agora.getTime() ? 'proxima' : 'aguardando_resultado'
 }
 
-/**
- * Quem recebe o aviso de visita agendada: o responsavel (se outra pessoa
- * agendou por ele) e o outro lado da parceria. Nunca quem agendou.
- */
-export function destinatariosAvisoVisita(v: {
-  corretor_id: string | null
-  created_by: string | null
-  parceria?: { corretor_proponente_id: string | null; corretor_receptor_id: string | null; dados_liberados: boolean | null } | null
-}): string[] {
-  const ids = new Set<string>()
-  if (v.corretor_id) ids.add(v.corretor_id)
-  if (v.parceria?.dados_liberados) {
-    if (v.parceria.corretor_proponente_id) ids.add(v.parceria.corretor_proponente_id)
-    if (v.parceria.corretor_receptor_id) ids.add(v.parceria.corretor_receptor_id)
-  }
-  if (v.created_by) ids.delete(v.created_by)
-  return [...ids]
-}
+/** Quem recebe o aviso: regra comum a visitas e propostas (./avisos). */
+export { destinatariosAviso as destinatariosAvisoVisita } from './avisos'
 
 /** "qui., 03/12 às 14:30" no fuso de Sao Paulo. */
 export function formatarQuando(iso: string): string {

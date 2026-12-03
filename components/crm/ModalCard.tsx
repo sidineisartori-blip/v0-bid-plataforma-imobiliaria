@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { ETAPAS, normalizarEtapa } from '@/lib/kanban'
 import AgendarVisita from './AgendarVisita'
+import PropostasNegocio from './PropostasNegocio'
 
 const COLUNAS = ETAPAS
 
@@ -239,6 +240,14 @@ export default function ModalCard({ card, corretorId, onClose, onMovido }: Modal
             onAgendada={() => router.refresh()}
           />
         )}
+
+        {/* Propostas do cliente (Fase 2): aceitar sugere Fechamento, nao move sozinho */}
+        <PropostasNegocio
+          negociacaoId={card.id}
+          parceriaId={card.parceria?.id}
+          imovelFixo={card.parceria?.match?.imovel?.id ? { id: card.parceria.match.imovel.id, titulo: card.parceria.match.imovel.titulo } : null}
+          onAceita={() => setNovaColuna('Fechamento')}
+        />
 
         {card.parceria?.id && (
           <a

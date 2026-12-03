@@ -87,7 +87,9 @@ describe('autorizacao do proprietario', () => {
 })
 
 describe('vencimentos e reajuste (ERP)', () => {
-  const emDias = (d: number) => { const x = new Date(); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10) }
+  // Data local (AAAA-MM-DD), como a regra: toISOString() usa UTC e quebrava o teste das 21h a meia-noite em Brasilia
+  const local = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
+  const emDias = (d: number) => { const x = new Date(); x.setDate(x.getDate() + d); return local(x) }
   it('estados de vencimento', () => {
     expect(calcVencimento(emDias(0)).status).toBe('vence_hoje')
     expect(calcVencimento(emDias(1)).status).toBe('vence_amanha')
@@ -102,7 +104,7 @@ describe('vencimentos e reajuste (ERP)', () => {
   })
   it('reajuste quando o aniversario do contrato esta a ate 30 dias', () => {
     const inicio = new Date(); inicio.setFullYear(inicio.getFullYear() - 1); inicio.setDate(inicio.getDate() + 10)
-    expect(calcReajuste(inicio.toISOString().slice(0, 10), 'IPCA')).toMatchObject({ precisaReajuste: true, diasParaAniversario: 10 })
+    expect(calcReajuste(local(inicio), 'IPCA')).toMatchObject({ precisaReajuste: true, diasParaAniversario: 10 })
   })
 })
 

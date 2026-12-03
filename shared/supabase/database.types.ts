@@ -3066,6 +3066,140 @@ export type Database = {
         }
         Relationships: []
       }
+      propostas: {
+        Row: {
+          autor: string
+          condicoes: string | null
+          corretor_id: string | null
+          created_at: string
+          created_by: string | null
+          forma_pagamento: string | null
+          id: string
+          imovel_id: string
+          motivo_resposta: string | null
+          negociacao_id: string | null
+          org_id: string | null
+          parceria_id: string | null
+          pessoa_id: string | null
+          proposta_anterior_id: string | null
+          respondida_em: string | null
+          solicitacao_id: string | null
+          status: string
+          updated_at: string
+          validade: string | null
+          valor: number
+        }
+        ComputedFields: never
+        Insert: {
+          autor?: string
+          condicoes?: string | null
+          corretor_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          forma_pagamento?: string | null
+          id?: string
+          imovel_id: string
+          motivo_resposta?: string | null
+          negociacao_id?: string | null
+          org_id?: string | null
+          parceria_id?: string | null
+          pessoa_id?: string | null
+          proposta_anterior_id?: string | null
+          respondida_em?: string | null
+          solicitacao_id?: string | null
+          status?: string
+          updated_at?: string
+          validade?: string | null
+          valor: number
+        }
+        Update: {
+          autor?: string
+          condicoes?: string | null
+          corretor_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          forma_pagamento?: string | null
+          id?: string
+          imovel_id?: string
+          motivo_resposta?: string | null
+          negociacao_id?: string | null
+          org_id?: string | null
+          parceria_id?: string | null
+          pessoa_id?: string | null
+          proposta_anterior_id?: string | null
+          respondida_em?: string | null
+          solicitacao_id?: string | null
+          status?: string
+          updated_at?: string
+          validade?: string | null
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "propostas_corretor_id_fkey"
+            columns: ["corretor_id"]
+            isOneToOne: false
+            referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "propostas_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "propostas_imovel_id_fkey"
+            columns: ["imovel_id"]
+            isOneToOne: false
+            referencedRelation: "imoveis"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "propostas_negociacao_id_fkey"
+            columns: ["negociacao_id"]
+            isOneToOne: false
+            referencedRelation: "negociacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "propostas_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "propostas_parceria_id_fkey"
+            columns: ["parceria_id"]
+            isOneToOne: false
+            referencedRelation: "parcerias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "propostas_pessoa_id_fkey"
+            columns: ["pessoa_id"]
+            isOneToOne: false
+            referencedRelation: "pessoas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "propostas_proposta_anterior_id_fkey"
+            columns: ["proposta_anterior_id"]
+            isOneToOne: false
+            referencedRelation: "propostas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "propostas_solicitacao_id_fkey"
+            columns: ["solicitacao_id"]
+            isOneToOne: false
+            referencedRelation: "solicitacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       repasses: {
         Row: {
           agencia: string | null

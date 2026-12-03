@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ROTULO_STATUS, formatarQuando, situacaoNaAgenda, type StatusVisita } from '@/modules/crm/regras/visitas'
+import { ROTULO_AUTOR, formatarValor, type AutorProposta } from '@/modules/crm/regras/propostas'
 
 export interface VisitaAgenda {
   id: string
@@ -20,8 +21,18 @@ export interface VisitaAgenda {
   solicitacao: { id: string; cliente_nome: string | null } | null
 }
 
+/** Proposta em aberto que vence nos proximos dias */
+export interface PropostaVencendo {
+  id: string
+  valor: number
+  autor: AutorProposta
+  validade: string
+  imovel: { titulo: string | null; tipo_imovel: string | null; bairro: string | null; cidade: string | null } | null
+}
+
 interface Props {
   visitas: VisitaAgenda[]
+  propostas?: PropostaVencendo[]
   corretorId: string
 }
 
@@ -37,13 +48,13 @@ const CORES: Record<string, string> = {
   nao_compareceu: 'bg-amber-50 text-amber-800',
 }
 
-export default function AgendaVisitas({ visitas, corretorId }: Props) {
+export default function AgendaVisitas({ visitas, propostas = [], corretorId }: Props) {
   const agora = new Date()
   const aguardando = visitas.filter((v) => situacaoNaAgenda(v, agora) === 'aguardando_resultado')
   const proximas = visitas.filter((v) => situacaoNaAgenda(v, agora) === 'proxima')
   const concluidas = visitas.filter((v) => situacaoNaAgenda(v, agora) === 'concluida').reverse().slice(0, 30)
 
-  if (!visitas.length) {
+  if (!visitas.length && !propostas.length) {
     return (
       <div className="px-4 py-12 text-center sm:px-6 lg:px-8">
         <p className="text-[15px] font-semibold text-[var(--bid-text)]">Nenhuma visita na agenda</p>
@@ -54,6 +65,17 @@ export default function AgendaVisitas({ visitas, corretorId }: Props) {
 
   return (
     <div className="flex flex-col gap-8 px-4 py-6 sm:px-6 lg:px-8">
+      {propostas.length > 0 && (
+        <Secao titulo="Propostas vencendo" dica="Em aberto, com validade nos próximos 3 dias. Responda pelo card do lead ou da negociação.">
+          {propostas.map((p) => (
+            <article key={p.id} className="flex flex-col gap-1 rounded-lg border border-amber-200 bg-[var(--bid-surface)] p-4">
+              <p className="text-[14px] font-semibold text-[var(--bid-text)]">{formatarValor(Number(p.valor))}</p>
+              <p className="text-[13px] text-[var(--bid-muted)]">{ROTULO_AUTOR[p.autor]} · vence em {p.validade.split('-').reverse().join('/')}</p>
+              <p className="text-[13px] text-[var(--bid-text)]">{p.imovel?.titulo || [p.imovel?.tipo_imovel, p.imovel?.bairro || p.imovel?.cidade].filter(Boolean).join(' · ') || 'Imóvel'}</p>
+            </article>
+          ))}
+        </Secao>
+      )}
       {aguardando.length > 0 && (
         <Secao titulo="Aguardando resultado" dica="Visitas que já passaram: registre como foram.">
           {aguardando.map((v) => <CartaoVisita key={v.id} v={v} corretorId={corretorId} />)}

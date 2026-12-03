@@ -35,6 +35,10 @@ const LIGACOES: { tabela: string; coluna: string }[] = [
   { tabela: 'imoveis', coluna: 'proprietario_pessoa_id' },
   { tabela: 'contratos', coluna: 'pessoa_id' },
   { tabela: 'fichas_cadastrais', coluna: 'pessoa_id' },
+  // Fase 2: historico, visitas e propostas do CRM
+  { tabela: 'interacoes', coluna: 'pessoa_id' },
+  { tabela: 'visitas', coluna: 'pessoa_id' },
+  { tabela: 'propostas', coluna: 'pessoa_id' },
 ]
 
 export async function resolverRevisao(

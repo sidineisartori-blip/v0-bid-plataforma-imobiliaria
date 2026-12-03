@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { clienteAdmin } from '@/shared/supabase/admin'
 import { processarEventos } from '@/modules/eventos/processador'
 import { validarNovaVisita } from '@/modules/crm/regras/visitas'
+import { resolverVinculos } from '@/modules/crm/servicos/vinculos'
 
 const CAMPOS = `id, status, agendada_para, duracao_min, local_encontro, observacoes, feedback_cliente, interesse,
   motivo_cancelamento, concluida_em, corretor_id, created_by, solicitacao_id, negociacao_id, parceria_id,
@@ -58,25 +59,9 @@ export async function POST(req: NextRequest) {
   if (erro) return NextResponse.json({ error: erro }, { status: 400 })
 
   // Vinculos lidos com o cliente do usuario: so o que a RLS deixa ver
-  let pessoaId: string | null = null
-  let solicitacaoId = entrada.solicitacao_id
-  let parceriaId: string | null = null
-  if (entrada.negociacao_id) {
-    const { data: n } = await supabase.from('negociacoes')
-      .select('id, parceria_id, parceria:parcerias(dados_liberados, match:matches(solicitacao_id))')
-      .eq('id', entrada.negociacao_id).maybeSingle()
-    if (!n) return NextResponse.json({ error: 'Negociação não encontrada' }, { status: 404 })
-    const par = n.parceria as unknown as { dados_liberados: boolean | null; match: { solicitacao_id: string | null } | null } | null
-    // Parceiro so passa a ver a visita depois que os dados foram liberados
-    if (n.parceria_id && par?.dados_liberados) parceriaId = n.parceria_id
-    solicitacaoId = solicitacaoId || par?.match?.solicitacao_id || null
-  }
-  if (solicitacaoId) {
-    const { data: s } = await supabase.from('solicitacoes').select('id, pessoa_id').eq('id', solicitacaoId).maybeSingle()
-    if (s) pessoaId = s.pessoa_id
-    else if (entrada.solicitacao_id) return NextResponse.json({ error: 'Lead não encontrado' }, { status: 404 })
-    else solicitacaoId = null // pedido do parceiro: fica so o vinculo com a negociacao
-  }
+  const r = await resolverVinculos(supabase, entrada)
+  if (!r.ok) return NextResponse.json({ error: r.erro }, { status: r.status })
+  const { solicitacao_id: solicitacaoId, parceria_id: parceriaId, pessoa_id: pessoaId } = r.vinculos
 
   const { data: visita, error: e } = await supabase.from('visitas').insert({
     corretor_id: user.id,

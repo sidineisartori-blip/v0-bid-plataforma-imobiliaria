@@ -4,6 +4,7 @@ import { useState, useOptimistic } from 'react'
 import { useRouter } from 'next/navigation'
 import { ToastContainer, useToastSimples } from '@/components/ui/ToastSimples'
 import AgendarVisita from './AgendarVisita'
+import PropostasNegocio from './PropostasNegocio'
 
 const COLUNAS = [
   { key: 'novo',            label: 'Novo Lead',      cor: '#0369A1', dica: 'Lead acabou de chegar' },
@@ -293,6 +294,7 @@ function ModalLead({
       <div style={{
         background: '#FFFFFF', border: '1px solid rgba(3,105,161,0.2)',
         borderRadius: 8, padding: '24px', width: '100%', maxWidth: 440,
+        maxHeight: '90vh', overflowY: 'auto',
         display: 'flex', flexDirection: 'column', gap: 16,
       }}>
         {/* Header */}
@@ -323,6 +325,7 @@ function ModalLead({
 
         {/* Visita (Fase 2): aparece na aba Agenda e no historico do lead */}
         <AgendarVisita solicitacaoId={lead.id} />
+        <PropostasNegocio solicitacaoId={lead.id} />
 
         {/* Mover para coluna */}
         <div>
