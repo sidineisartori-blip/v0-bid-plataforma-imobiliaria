@@ -265,3 +265,4 @@ Ao fim de cada etapa: arquivos modificados, migrações, testes, resultados e ri
 | — | 0016 | **Fora do plano, achado no smoke test de 03/12:** card manual do CRM (colunas `titulo`/`detalhe` + política de INSERT). A contraproposta de parceria prevista como "0016" (§1.8) passa a usar o próximo número livre |
 | — | 0017 | **Fora do plano, regra do usuário de 03/12 (RSK-14):** limite do plano nos matches — leads por imóvel e tentativas de parceria por lead, na tabela `planos`, com gatilho no aceite. Teste em transação 15/15 |
 | — | 0018 | **Fora do plano, pedido em 03/12 ("resolver antes"):** limite de cadastro do plano (imóveis e pedidos ativos) com gatilhos; quem já passou mantém o que tem. Teste em transação 16/16 |
+| — | 0019 | **Correção da 0017 (achado no smoke test de 03/12):** EXECUTE para o service role nas funções da trava do plano; sem isso os avisos de match novo falhavam |
