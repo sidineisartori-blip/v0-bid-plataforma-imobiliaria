@@ -80,8 +80,10 @@ export async function gerarMatchesAutomaticos(
       tipo: p.im.corretor_id === p.sol.corretor_id ? 'interno' : 'externo',
       status: 'pendente',
     })))
-    .select('id, imovel_id, solicitacao_id')
+    .select('id, imovel_id, solicitacao_id, lead_bloqueado_plano')
   const idDe = new Map((inseridos || []).map((m) => [`${m.imovel_id}:${m.solicitacao_id}`, m.id]))
+  // Limite do plano (0017): lead alem do limite do imovel nao gera aviso ao proprietario
+  const bloqueados = new Set((inseridos || []).filter((m) => m.lead_bloqueado_plano).map((m) => `${m.imovel_id}:${m.solicitacao_id}`))
 
   // Aviso no app aos corretores (os dois lados): agora sai pelo evento match.criado,
   // gravado pelo gatilho junto com o match (Fase 1, piloto do outbox). Processa ja,
@@ -106,7 +108,7 @@ export async function gerarMatchesAutomaticos(
         { solicitacao_id: p.sol.id, imovel_id: p.im.id, match_id: matchId })
       if (r.ok) avisos++
     }
-    if (p.im.whatsapp_optin && p.im.prop_whatsapp && !avisados.has(`i:${p.im.id}`)) {
+    if (p.im.whatsapp_optin && p.im.prop_whatsapp && !avisados.has(`i:${p.im.id}`) && !bloqueados.has(`${p.im.id}:${p.sol.id}`)) {
       avisados.add(`i:${p.im.id}`)
       const r = await notificarWhatsApp(admin, p.im.prop_whatsapp, 'match_proprietario',
         [primeiroNome(p.im.prop_nome), p.im.bairro || p.im.cidade || '', String(p.score), corretores.get(p.im.corretor_id) || 'seu corretor'],

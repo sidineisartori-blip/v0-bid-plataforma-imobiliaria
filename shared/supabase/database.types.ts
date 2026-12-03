@@ -2097,8 +2097,10 @@ export type Database = {
           tipo: string | null
           updated_at: string | null
           v0_agency_match_id: string | null
+          lead_bloqueado_plano: boolean | null
+          tentativas_esgotadas_plano: boolean | null
         }
-        ComputedFields: never
+        ComputedFields: "lead_bloqueado_plano" | "tentativas_esgotadas_plano"
         Insert: {
           aceite_imovel_em?: string | null
           aceite_solicitacao_em?: string | null
@@ -3039,6 +3041,8 @@ export type Database = {
           created_at: string
           id: string
           limite_imoveis: number
+          limite_leads_por_imovel: number
+          limite_parcerias_por_lead: number
           limite_solicitacoes: number
           nome: string
           ordem: number
@@ -3052,6 +3056,8 @@ export type Database = {
           created_at?: string
           id: string
           limite_imoveis?: number
+          limite_leads_por_imovel?: number
+          limite_parcerias_por_lead?: number
           limite_solicitacoes?: number
           nome: string
           ordem?: number
@@ -3064,6 +3070,8 @@ export type Database = {
           created_at?: string
           id?: string
           limite_imoveis?: number
+          limite_leads_por_imovel?: number
+          limite_parcerias_por_lead?: number
           limite_solicitacoes?: number
           nome?: string
           ordem?: number
@@ -4042,6 +4050,24 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      lead_bloqueado_plano: {
+        Args: {
+          m: Omit<
+            Database["public"]["Tables"]["matches"]["Row"],
+            Database["public"]["Tables"]["matches"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
+      tentativas_esgotadas_plano: {
+        Args: {
+          m: Omit<
+            Database["public"]["Tables"]["matches"]["Row"],
+            Database["public"]["Tables"]["matches"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
       }
     }
     Enums: {

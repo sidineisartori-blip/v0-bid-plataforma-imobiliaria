@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
     const { data: novoMatch, error: matchErr } = await supabase
       .from('matches')
       .insert({ imovel_id: imovelId, solicitacao_id: solicitacaoId, score, tipo, status: 'pendente', score_detalhado: detalhe })
-      .select('id')
+      .select('id, lead_bloqueado_plano')
       .single()
 
     if (matchErr || !novoMatch) {
@@ -68,11 +68,19 @@ export async function POST(request: NextRequest) {
 
     // Notifica o outro corretor se parceria externa
     if (tipo === 'externo') {
+      // Limite do plano (0017): avisar o dono do imovel que o lead esta travado
+      const paraDonoImovel = imovel.corretor_id !== user.id
+      const travado = paraDonoImovel && !!novoMatch.lead_bloqueado_plano
       await supabase.from('notificacoes').insert({
-        corretor_id: imovel.corretor_id === user.id ? sol.corretor_id : imovel.corretor_id,
+        corretor_id: paraDonoImovel ? imovel.corretor_id : sol.corretor_id,
         tipo: 'match_externo',
-        titulo: 'Proposta de parceria recebida!',
-        mensagem: `Um corretor tem um imóvel compatível com sua solicitação. Score: ${score}%`,
+        titulo: travado ? 'Novo lead bloqueado pelo plano' : 'Proposta de parceria recebida!',
+        mensagem: travado
+          ? `Um corretor tem interesse no seu imóvel (score ${score}%), mas ele já atingiu o limite de leads do seu plano. Evolua o plano para ver e aceitar.`
+          : paraDonoImovel
+          ? `Um corretor tem interesse no seu imóvel. Score: ${score}%`
+          : `Um corretor tem um imóvel compatível com sua solicitação. Score: ${score}%`,
+        ...(travado ? { rota: '/plano' } : {}),
         imovel_id: imovelId,
         solicitacao_id: solicitacaoId,
         metadata: { score, matchId: novoMatch.id },
@@ -87,7 +95,7 @@ export async function POST(request: NextRequest) {
 
     await supabase.from('imoveis').update({ match_count: count ?? 0 }).eq('id', imovelId)
 
-    return NextResponse.json({ ok: true, matchId: novoMatch.id, score, tipo })
+    return NextResponse.json({ ok: true, matchId: novoMatch.id, score, tipo, leadBloqueadoPlano: !!novoMatch.lead_bloqueado_plano })
   } catch (err) {
     console.error('[matching] erro:', err)
     return NextResponse.json({ error: 'Erro interno' }, { status: 500 })

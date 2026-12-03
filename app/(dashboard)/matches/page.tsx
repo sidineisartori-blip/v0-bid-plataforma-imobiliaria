@@ -32,6 +32,8 @@ export default async function MatchesPage() {
       .select(
         `
         *,
+        lead_bloqueado_plano,
+        tentativas_esgotadas_plano,
         imovel:imoveis(id, titulo, bairro, cidade, valor, quartos, banheiros, vagas, tipo_imovel, corretor_id),
         solicitacao:solicitacoes(id, cliente_nome, cidade, bairro_desejado, valor_min, valor_max, quartos, corretor_id)
       `

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { usuarioDaRequisicao, clienteAdmin, matchComLados } from '@/lib/supabase/rota'
 import { ETAPA_INICIAL, chaveEtapa } from '@/lib/kanban'
 import { salvarTermoParceria } from '@/lib/termo-db'
+import { codigoLimitePlano, MENSAGEM_LIMITE_PLANO } from '@/modules/core/planos/regras/limite-matches'
 
 export const dynamic = 'force-dynamic'
 
@@ -58,7 +59,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   // .eq('status','pendente') evita criar parceria duas vezes em cliques simultaneos
   const { data: atualizado, error: updErr } = await admin
     .from('matches').update(upd).eq('id', id).eq('status', 'pendente').select('id')
-  if (updErr) return NextResponse.json({ error: updErr.message }, { status: 500 })
+  if (updErr) {
+    // Limite do plano (0017): o gatilho do banco recusa o aceite
+    const limite = codigoLimitePlano(updErr.message)
+    if (limite) return NextResponse.json({ error: MENSAGEM_LIMITE_PLANO[limite], limitePlano: limite }, { status: 403 })
+    return NextResponse.json({ error: updErr.message }, { status: 500 })
+  }
   if (!atualizado?.length) return NextResponse.json({ error: 'Match já foi atualizado' }, { status: 409 })
 
   const outroId = ladoImovel && ladoSolicitacao ? null : ladoImovel ? sol.corretor_id : im.corretor_id

@@ -17,7 +17,7 @@ export const notificarCorretoresMatch: Consumidor = {
 
     const { data: m, error } = await admin
       .from('matches')
-      .select('id, score, imovel:imoveis(id, corretor_id, titulo, tipo_imovel, bairro, cidade), solicitacao:solicitacoes(id, corretor_id, cidade)')
+      .select('id, score, lead_bloqueado_plano, imovel:imoveis(id, corretor_id, titulo, tipo_imovel, bairro, cidade), solicitacao:solicitacoes(id, corretor_id, cidade)')
       .eq('id', matchId)
       .maybeSingle()
     if (error) throw new Error(`match: ${error.message}`)
@@ -42,18 +42,22 @@ export const notificarCorretoresMatch: Consumidor = {
     const avisados = new Set((ja || []).map((n) => n.corretor_id as string))
 
     const interno = im.corretor_id === sol.corretor_id
+    // Limite do plano (0017): o dono do imovel sabe que chegou um lead, mas so ve e aceita evoluindo o plano
+    const bloqueado = !interno && !!(m as { lead_bloqueado_plano?: boolean | null }).lead_bloqueado_plano
     const novas = lados.filter((cid) => !avisados.has(cid)).map((cid) => ({
       corretor_id: cid,
       tipo: interno ? 'match_interno' : 'match_externo',
-      titulo: `Novo match de ${m.score}%`,
-      mensagem: cid === im.corretor_id
+      titulo: bloqueado && cid === im.corretor_id ? 'Novo lead bloqueado pelo plano' : `Novo match de ${m.score}%`,
+      mensagem: bloqueado && cid === im.corretor_id
+        ? `Seu imóvel "${im.titulo || im.tipo_imovel}" recebeu mais um lead (${m.score}%), mas já atingiu o limite de leads do seu plano. Evolua o plano para ver e aceitar.`
+        : cid === im.corretor_id
         ? `Seu imóvel "${im.titulo || im.tipo_imovel}" combina com um pedido em ${sol.cidade}.`
         : `Um imóvel em ${im.bairro || im.cidade || ''} combina com o pedido do seu cliente.`,
       imovel_id: im.id,
       solicitacao_id: sol.id,
-      rota: '/matches',
+      rota: bloqueado && cid === im.corretor_id ? '/plano' : '/matches',
       lida: false,
-      metadata: { score: m.score, matchId: m.id },
+      metadata: { score: m.score, matchId: m.id, ...(bloqueado && cid === im.corretor_id ? { limitePlano: true } : {}) },
       evento_id: evento.id,
     }))
     if (!novas.length) return

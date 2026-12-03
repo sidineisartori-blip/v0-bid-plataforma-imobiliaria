@@ -2,12 +2,14 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import ModalParceria from './ModalParceria'
 import { ToastContainer, useToastSimples } from '@/components/ui/ToastSimples'
 import ModalConfirm from '@/components/ui/ModalConfirm'
-import { Sparkles, MapPin, User, Handshake, X, Check } from 'lucide-react'
+import { Sparkles, MapPin, User, Handshake, X, Check, Lock } from 'lucide-react'
 import { Pagina, CabecalhoPagina, Card, Badge, Botao, BotaoLink, Alerta, EstadoVazio, type Tom } from '@/components/bid/ui'
 import { formatCurrency } from '@/lib/format'
+import { bloqueioDoPlano, MENSAGEM_LIMITE_PLANO } from '@/modules/core/planos/regras/limite-matches'
 
 interface Corretor {
   id: string
@@ -27,6 +29,8 @@ interface MatchItem {
   status: 'pendente' | 'aceito' | 'recusado'
   aceite_imovel_em?: string | null
   aceite_solicitacao_em?: string | null
+  lead_bloqueado_plano?: boolean | null
+  tentativas_esgotadas_plano?: boolean | null
   imovel?: {
     id?: string
     titulo?: string
@@ -131,6 +135,7 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
   }
 
   const pendentes = matches.filter((m) => m.status === 'pendente').length
+  const travados = matches.filter((m) => bloqueioDoPlano(m, corretorId)).length
 
   return (
     <Pagina>
@@ -151,6 +156,13 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
         descricao={<>{matches.length} no total · <strong className="text-[var(--bid-text)]">{pendentes}</strong> aguardando sua resposta</>}
         acoes={<BotaoLink href="/matching" variante="secundario"><Sparkles className="h-4 w-4" /> Motor de matching</BotaoLink>}
       />
+
+      {travados > 0 && (
+        <Alerta tom="aviso">
+          <strong>{travados}</strong> match(es) travado(s) pelo limite do seu plano.{' '}
+          <Link href="/plano" className="font-semibold underline">Evoluir plano</Link>
+        </Alerta>
+      )}
 
       {(externos.length > 0 || internos.length > 0) && (
         <div className="flex flex-col gap-2">
@@ -201,6 +213,7 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
             const titulo = match.imovel?.titulo || `Solicitação de ${match.solicitacao?.cliente_nome || '—'}`
             const local = match.imovel ? [match.imovel.bairro, match.imovel.cidade].filter(Boolean).join(', ') : match.solicitacao?.cidade || ''
             const carregando = loading === match.id
+            const travado = bloqueioDoPlano(match, corretorId)
             return (
               <li key={match.id}>
                 <Card className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
@@ -235,7 +248,12 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
                   {/* Acoes: aceite mutuo (PRD 4.2) */}
                   {match.status === 'pendente' && (
                     <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                      {!interno && meuAceite(match) ? (
+                      {travado ? (
+                        <div className="flex max-w-[340px] flex-col gap-2 sm:items-end">
+                          <span className="inline-flex items-start gap-1.5 text-[13px] text-[var(--bid-text-2)]"><Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--bid-warning)]" />{MENSAGEM_LIMITE_PLANO[travado]}</span>
+                          <BotaoLink href="/plano">Evoluir plano</BotaoLink>
+                        </div>
+                      ) : !interno && meuAceite(match) ? (
                         <span className="text-[13px] text-[var(--bid-muted)]">Aguardando o parceiro aceitar</span>
                       ) : !interno && outroAceitou(match) ? (
                         <Botao onClick={() => handleIniciarAtendimento(match)} disabled={carregando} className="bg-[var(--bid-success)] hover:bg-[var(--bid-success)] hover:brightness-95">

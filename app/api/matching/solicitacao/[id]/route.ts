@@ -51,7 +51,7 @@ export async function POST(
     const imoveisComMatch = new Set(matchesExistentes?.map((m) => m.imovel_id) || [])
 
     const novosMatches: { imovel_id: string; solicitacao_id: string; score: number; tipo: string; status: string; score_detalhado: object }[] = []
-    const novasNotificacoes: { corretor_id: string; tipo: string; titulo: string; mensagem: string; imovel_id: string; solicitacao_id: string }[] = []
+    const novasNotificacoes: { corretor_id: string; tipo: string; titulo: string; mensagem: string; imovel_id: string; solicitacao_id: string; rota?: string }[] = []
 
     for (const imovel of imoveis || []) {
       if (imoveisComMatch.has(imovel.id)) continue
@@ -82,8 +82,17 @@ export async function POST(
       }
     }
 
+    let travados = new Set<string>()
     if (novosMatches.length > 0) {
-      await supabase.from('matches').insert(novosMatches)
+      const { data: ins } = await supabase.from('matches').insert(novosMatches).select('imovel_id, lead_bloqueado_plano')
+      travados = new Set((ins || []).filter((m) => m.lead_bloqueado_plano).map((m) => m.imovel_id as string))
+    }
+    // Limite do plano (0017): lead alem do limite do imovel chega ao dono como bloqueado
+    for (const n of novasNotificacoes) {
+      if (!travados.has(n.imovel_id)) continue
+      n.titulo = 'Novo lead bloqueado pelo plano'
+      n.mensagem = 'Seu imóvel recebeu mais um lead, mas já atingiu o limite de leads do seu plano. Evolua o plano para ver e aceitar.'
+      n.rota = '/plano'
     }
     if (novasNotificacoes.length > 0) {
       await supabase.from('notificacoes').insert(novasNotificacoes)

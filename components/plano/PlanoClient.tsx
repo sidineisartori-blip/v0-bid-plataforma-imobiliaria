@@ -40,6 +40,8 @@ const planos = [
     features: [
       '2 imóveis ativos',
       '1 solicitação ativa',
+      'Até 2 leads de parceria por imóvel',
+      'Cada lead tenta parceria com 1 imóvel',
       'Matching básico',
       'CRM Kanban',
       'Landing simples',
@@ -57,6 +59,8 @@ const planos = [
     features: [
       '20 imóveis ativos',
       '5 solicitações ativas',
+      'Até 5 leads de parceria por imóvel',
+      'Cada lead tenta parceria com até 3 imóveis',
       'Hub com 3 canais',
       'Site com portfólio',
       'WhatsApp alerts',
@@ -75,6 +79,7 @@ const planos = [
     features: [
       'Imóveis ilimitados',
       'Solicitações ilimitadas',
+      'Leads e parcerias sem limite',
       'Todos os canais',
       'Site completo + lançamentos',
       'IA completa',

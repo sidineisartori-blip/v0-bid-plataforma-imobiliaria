@@ -4,7 +4,7 @@
 >
 > **Regra de manutenção:** é atualizado ao fim de **cada etapa**, no mesmo commit da etapa. Cada item novo traz a origem (fase/etapa). Itens resolvidos passam para a §9 com data e evidência.
 >
-> Última atualização: **2026-12-03 — cron validado, schedule do GitHub desligado, primeiro smoke test (achado e corrigido: card manual, 0016), regra nova de limite do plano**.
+> Última atualização: **2026-12-03 — limite do plano nos matches (0017): leads por imóvel e tentativas de parceria por lead**.
 
 **Legenda**
 
@@ -67,6 +67,7 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | NAV-16 | CRM → Negociações → **painel da negociação** | F2 E5 | **Parcial ok em 03/12 (card manual):** painel abre, + Nota e + Contato (canal Telefone) gravam e aparecem com hora de Brasília, etapa → Proposta mostra o checklist com "Concluir" travado, "Mover" leva o card para Proposta, a mudança aparece no histórico, Esc fecha. **Falta:** card de parceria (visitas da parceria, propostas, termo), "Concluir negociação", "Remover card" (o diálogo de confirmação do navegador não é acionável pela automação) |
 | NAV-17 | CRM → Agenda → **Follow-ups programados** | F2 E5 | Grupos Atrasados / Hoje / Próximos 7 dias (fuso de Brasília), "Falar agora no WhatsApp", contador da aba soma atrasados + hoje. Lead perdido some da lista |
 | NAV-18 | Solicitações → editar pedido → aba **Compatíveis** (componente extraído) | F2 E5 | Mesmo comportamento do NAV-13; trocar para "Dados" e voltar não recarrega a lista |
+| NAV-19 | **Limite do plano nos matches** (0017) | 0017 | Corretor free com imóvel: o 3º lead de parceria aparece em Matches com cadeado, texto "Evolua o plano" e botão Evoluir plano, sem Propor/Aceitar; aviso no sino "Novo lead bloqueado pelo plano" leva a /plano. Lead free: depois de propor/aceitar parceria em 1 imóvel, os outros matches do lead mostram o cadeado; tentar aceitar devolve 403 com a mensagem. Banner "match(es) travado(s)" no topo |
 
 ## 4. Riscos e limitações conhecidos
 
@@ -84,7 +85,7 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | RSK-11 | Avisos de visita/proposta são só no app (sem WhatsApp ao cliente — D5) | F2 | Por decisão |
 | RSK-12 | Lint: 50+ avisos antigos (0 erros) | Pré-existente | Não bloqueia; reduzir quando os arquivos forem tocados |
 | RSK-13 | Lead perdido não encerra sozinho matches, parcerias, visitas ou propostas abertas dele; o parceiro não é avisado da perda | F2 E4 | Por desenho nesta etapa (perda é do lado do comprador). Avaliar na Etapa 5/6 se perder deve cancelar visitas futuras e retirar propostas em aberto |
-| RSK-14 | **Limite do plano não é aplicado em lugar nenhum** (achado de 03/12): nem ao criar pedido nem ao distribuir lead nem ao reativar; 5 corretores free têm 84 pedidos ativos | Pré-existente | **Regra nova definida pelo usuário em 03/12:** (a) cada imóvel cadastrado recebe no máximo 2 leads; se nenhum fechar, só evoluindo o plano para receber mais; (b) cada lead cadastrado pode tentar parceria com no máximo 1 imóvel; se não fechar, só evoluindo o plano para oferecer outro. Plano de implementação apresentado; **aguardando respostas** (valores por plano, o que conta como "lead do imóvel", corretores que já passaram) — ver IMP-10 |
+| RSK-14 | **Limite de cadastro do plano ainda não é aplicado** (imóveis ativos e pedidos ativos: free 2 / 1, pro 20 / 5): nem ao criar pedido (`ModalSolicitacao` grava direto) nem ao distribuir lead (`/api/public/lead`) nem ao reativar; 5 corretores free têm 84 pedidos ativos. Também há 2 fontes de limite (tabela `planos` e números fixos em `PlanoClient.tsx`) | Pré-existente | **A regra nova do usuário (leads por imóvel e tentativas por lead) foi implementada na 0017 (R-13).** O limite de *cadastro* continua aberto: falta decidir se vale (e o que fazer com quem já passou) |
 | RSK-15 | Painel, relatórios e página pública tratam `perdida` como não ativa (somem dos números de ativos) | F2 E4 | Coerente com o estado, mas muda números já vistos pelo usuário quando houver perdidos. Conferir no navegador (NAV-11) |
 | RSK-16 | "Enviei ao cliente" usa a rota antiga `enviar-imovel`: cada clique soma 1 em `qtd_imoveis_enviados`, mesmo repetido | Pré-existente (rota sem tela até a F2 E4) | A tela esconde o botão depois do envio, mas a rota aceita repetição. Tornar idempotente quando a rota for revista |
 | RSK-17 | "Desfazer recusa" é gravado como `imovel_recusado` com `resultado = reconsiderado` (histórico só de acréscimo) | F2 E4 | Relatórios futuros de recusas precisam descontar esse caso (`situacaoImoveis` já desconta) |
@@ -94,6 +95,10 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | RSK-22 | "+ Contato" no lead usa a rota antiga `solicitacoes/[id]/contato`, que só aceita o **responsável** (dono/gestor recebem "não encontrado"); a nota usa a rota nova e aceita quem enxerga o lead | Pré-existente | Aceito; unificar quando a rota antiga for aposentada |
 | RSK-23 | Agenda mostra só os follow-ups **do próprio corretor** (dono/gestor não veem os da equipe, embora a RLS deixe) | F2 E5 | Por escolha (agenda pessoal). Visão de equipe fica para quando houver equipes reais |
 | RSK-24 | "Atrasados" na Agenda dependem do cron de follow-up rodar (CFG-01/CFG-02) | F2 E5 | Enquanto o agendador não chamar as rotas, a lista de atrasados pode crescer |
+| RSK-25 | Números do plano **Pro** na regra de matches (5 leads por imóvel, 3 tentativas por lead) foram **escolhidos pelo agente** como sugestão; o usuário aprovou "seguir" sem dar os números | 0017 | Confirmar com o usuário. Mudar é só `update planos set limite_leads_por_imovel = X, limite_parcerias_por_lead = Y where id = 'pro'` (e o texto em `PlanoClient.tsx`) |
+| RSK-26 | O painel admin de planos **não edita** os campos novos (`limite_leads_por_imovel`, `limite_parcerias_por_lead`) e o texto da página /plano é fixo no código | 0017 | Ajustar o admin e ler os limites da tabela na página /plano (junto com a unificação do RSK-14) |
+| RSK-27 | Limite do plano nos matches **não testado no navegador** (a conta de teste não tem imóvel nem lead; criar dados reais gera match e aviso a corretores reais) | 0017 | Testado só no banco (15/15) + build e testes. Ver NAV-19 |
+| RSK-28 | O lead bloqueado conta "para sempre" e por ordem de chegada: um match recusado pelo outro lado continua ocupando a vaga do imóvel. A contagem começa em 03/12/2026 00:00 (Brasília); matches anteriores não contam | 0017, decisão do usuário ("perdeu a chance") | Comportamento pedido; registrar para o suporte. Ao evoluir o plano, os leads travados até o novo limite liberam na hora |
 
 ## 5. Pendências de implementação (planejadas)
 
@@ -104,7 +109,6 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | IMP-06 | Chat por `parceria_id`; 104 notificações antigas com `redirect` → `rota` | F2 E7 |
 | IMP-07 | Contraproposta de parceria (máx. 2 rodadas) | F2 E8 |
 | IMP-09 | Salvar o checklist de documentação em `negociacoes.checklist` (hoje é só da tela; RSK-21) | A decidir (fora do plano da Fase 2) |
-| IMP-10 | Limites do plano por imóvel (leads recebidos) e por lead (tentativas de parceria) — RSK-14 | Antes da Etapa 6, após as respostas do usuário |
 
 ## 6. Segurança e credenciais (fim de projeto)
 
@@ -135,6 +139,7 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | — (Etapa 5) | Sem migração: só código | — |
 | 0015 vínculos visíveis | `antes-0015-2026-12-03.json` (+ completo em `antes-0014-*`) | `supabase/reversao/0015_vinculos_visiveis.sql` (testada em transação desfeita) |
 | 0016 card manual | `antes-0016-2026-12-03.json` | `supabase/reversao/0016_card_manual.sql` (testada em transação desfeita) |
+| 0017 limite do plano nos matches | `antes-0017-2026-12-03.json` (planos + resumo de matches) | `supabase/reversao/0017_limite_plano_matches.sql` — **reversão ainda não testada em transação** (a confirmação expirou; refazer) |
 
 ## 9. Resolvidos (com evidência)
 
@@ -152,3 +157,4 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | R-10 | "Criar card manual" no CRM nunca salvava (colunas `titulo`/`detalhe` inexistentes, sem política de INSERT; a tela ignorava o erro) | 03/12, 0016 | Achado no smoke test. Colunas opcionais + política (só card próprio, sem parceria, membro ativo); a tela mostra o erro. Transação desfeita 8/8 (outro corretor, com parceria, título > 200 e anon bloqueados). **Validado no navegador:** card criado, painel e histórico ok |
 | R-11 | CFG-01: `CRON_SECRET` no Vault | 03/12 | O 1º cadastro guardou o texto do modelo (86 × 401); trocado pelo usuário. 4/4 chamadas com 200 entre 14:10 e 14:20 UTC (`net._http_response`) |
 | R-12 | CFG-02: `schedule:` do GitHub Actions desligado | 03/12 | Os 9 jobs `bid-*` do Supabase cobrem todas as rotas do `crons.yml` (índices, follow-ups, score, matching, identidades, eventos, engajamento) + expirar propostas e limpeza. Fica só o disparo manual |
+| R-13 | RSK-14 (parte de matches): regra do usuário de 03/12 — (a) cada imóvel recebe no máximo N leads de parceria (Free 2, Pro 5, Premium/Imobiliária sem limite); (b) cada lead tenta parceria com no máximo M imóveis (Free 1, Pro 3) | 03/12, 0017 | Limites na tabela `planos`; gatilho `trg_matches_limite_plano` recusa o aceite (vale para rota, service role e PostgREST); campos calculados `lead_bloqueado_plano` / `tentativas_esgotadas_plano`; o algoritmo de matching e o score não mudaram (o match além do limite é gravado e fica travado). Tela de Matches com cadeado e "Evoluir plano"; rota de aceite devolve 403 com a mensagem; aviso ao dono do imóvel vira "Novo lead bloqueado pelo plano" (rota /plano) e o WhatsApp ao proprietário não sai para lead travado. Transação desfeita 15/15 (3º lead travado, match interno e antigo livres, aceite travado recusado, upgrade para Pro libera, 2ª tentativa do lead free recusada, lead premium livre, recusar continua possível, campo calculado como usuário logado, anon sem acesso). 84 testes Vitest, build ok. Advisor sem item novo |
