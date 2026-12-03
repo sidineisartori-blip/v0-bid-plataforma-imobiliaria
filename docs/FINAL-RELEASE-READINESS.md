@@ -4,7 +4,7 @@
 >
 > **Regra de manutenção:** é atualizado ao fim de **cada etapa**, no mesmo commit da etapa. Cada item novo traz a origem (fase/etapa). Itens resolvidos passam para a §9 com data e evidência.
 >
-> Última atualização: **2026-12-03 — smoke test dos limites do plano nos matches (João × Sidinei, dados de teste isolados)**.
+> Última atualização: **2026-12-03 — Etapa 6 (0020: sincronização pessoa ↔ pedido/imóvel; eventos demanda.criada e negocio.fechado)**.
 
 **Legenda**
 
@@ -69,6 +69,7 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | NAV-18 | Solicitações → editar pedido → aba **Compatíveis** (componente extraído) | F2 E5 | Mesmo comportamento do NAV-13; trocar para "Dados" e voltar não recarrega a lista |
 | NAV-19 | **Limite do plano nos matches** (0017) | 0017 | **Ok em 03/12** (João free × conta do Sidinei, dados `[TESTE BID]` em "Cidade Teste BID", sem matching automático nem WhatsApp — apagados em 03/12, R-18). Aviso "Novo lead bloqueado pelo plano" (rota /plano) chegou ao sino do João depois da 0019: 3º lead do imóvel do João com cadeado, mensagem e "Evoluir plano"; banner "match(es) travado(s)"; João propôs parceria do lead dele com o 1º imóvel → o 2º imóvel do mesmo lead passou a mostrar o cadeado; aceitar os dois travados direto na rota devolveu **403** com a mensagem do plano. **Achado menor:** depois de "Enviar proposta" a lista só atualizou ao recarregar a página (ver RSK-32) |
 | NAV-20 | **Limite de cadastro** (0018) e página /plano | 0018 | **Ok em 03/12 com a conta de teste (1 pedido e 1 imóvel criados pelo usuário):** /plano mostra as linhas de limite vindas da tabela e as barras "Uso de solicitações 1 / 1" e "Uso de imóveis 1 / 2"; "Nova solicitação" foi barrada com "Você atingiu o número de pedidos ativos do seu plano…" e nada foi gravado (conferido no banco); editar o pedido existente salvou ("Solicitação atualizada"). **Falta:** 3º imóvel, reativar lead perdido, editar limites no Admin → Planos (login admin fora do escopo do agente) |
+| NAV-21 | **Contatos para revisar → "Dados divergentes"** (0020): editar o nome/telefone de um pedido cujo cliente também está em outro registro; conferir o card (tabela "No contato" × "No pedido") e os 3 botões (Atualizar o contato / É outra pessoa / Manter como está) | F2 E6 | **Parcial em 03/12:** a aba carrega com a consulta nova, sem erro no console (conta de teste, 0 itens). O card divergente **não foi visto no navegador**: a conta de teste não tem cliente compartilhado. Lógica do banco coberta pelo teste em transação (14/14); as 3 decisões da tela/rota não foram exercitadas com dados reais |
 
 ## 4. Riscos e limitações conhecidos
 
@@ -100,13 +101,16 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | RSK-30 | Leads **distribuídos pela plataforma** (página pública `slug`, `organico`, `landing_page`) **não contam** no limite de pedidos e nunca são barrados; só o que o corretor cadastra/reativa logado conta | 0018 | Decisão do agente para não mexer na distribuição; confirmar com o usuário. Pedidos sem `source` ou `plataforma`/`website` contam |
 | RSK-31 | A trava de cadastro só vale para quem grava **logado** (`auth.uid()`); rotas que usam service role (plataforma) não são barradas — intencional (distribuição, autorização do proprietário, pausa por score) | 0018 | Qualquer rota nova de cadastro feita pelo corretor deve usar o cliente do usuário, não o admin |
 | RSK-32 | Em Matches, depois de "Propor parceria" → "Enviar proposta", o card continua com o botão até recarregar a página (o aceite já foi gravado) | Pré-existente (ModalParceria + `router.refresh`) | Ajuste de tela pequeno; tentar de novo mostra "Match já está…"/aguardando, sem gravar duas vezes |
+| RSK-34 | Sincronização (0020): campo **esvaziado** no pedido/imóvel não apaga o dado da pessoa (só sobrescreve com valor preenchido) | F2 E6 | Escolha conservadora (não perder contato). A tela continua lendo as colunas do pedido/imóvel |
+| RSK-35 | Sincronização (0020): quando o registro é **religado** a outra pessoa (mesmo documento, ou telefone + nome completo), a pessoa antiga pode ficar sem registros; não é apagada nem vai para revisão | F2 E6 | Limpeza de pessoas órfãs fica para depois (não há tela que liste pessoas soltas) |
+| RSK-36 | Sincronização vale só para **pedido e imóvel** (como no plano); contratos e fichas cadastrais continuam só com a ligação da Fase 1 | F2 E6 | Estender se o ERP passar a editar dados de cliente |
+| RSK-37 | `negocio.fechado` sai **uma vez por parceria** (ou por card manual): voltar a negociação e fechar de novo não gera novo evento. Nenhum consumidor ainda (comissões/analytics na Fase 3) | F2 E6 | Intencional (idempotência). Rever quando a Fase 3 ligar comissões |
+| RSK-38 | `demanda.criada` e `negocio.fechado` não têm consumidor: o processador marca como processado sem entregar a ninguém. Ainda não houve evento real desses tipos (0 no outbox às 19:20 de 03/12) | F2 E6 | Conferir em Admin → Eventos quando o 1º pedido novo entrar (VER) |
 
 ## 5. Pendências de implementação (planejadas)
 
 | ID | Item | Onde entra |
 |---|---|---|
-| IMP-04 | Editar nome/telefone do pedido ou imóvel não atualiza a pessoa (sincronização) | F2 E6 |
-| IMP-05 | Eventos `negocio.fechado` e `demanda.criada` | F2 E6 |
 | IMP-06 | Chat por `parceria_id`; 104 notificações antigas com `redirect` → `rota` | F2 E7 |
 | IMP-07 | Contraproposta de parceria (máx. 2 rodadas) | F2 E8 |
 | IMP-09 | Salvar o checklist de documentação em `negociacoes.checklist` (hoje é só da tela; RSK-21) | A decidir (fora do plano da Fase 2) |
@@ -143,6 +147,7 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | 0017 limite do plano nos matches | `antes-0017-2026-12-03.json` (planos + resumo de matches) | `supabase/reversao/0017_limite_plano_matches.sql` (testada em transação desfeita: volta a 3 gatilhos em matches, colunas novas somem, 12 matches intactos) |
 | 0018 limite de cadastro | `antes-0018-2026-12-03.json` | `supabase/reversao/0018_limite_plano_cadastro.sql` (testada em transação desfeita: gatilhos voltam a 3 em imóveis e 4 em pedidos; `limite_plano` volta ao texto da 0017) |
 | 0019 permissão do service role | — (só permissões; nenhum dado) | `supabase/reversao/0019_limite_plano_service_role.sql` (volta a quebrar os avisos; só junto com a reversão da 0017) |
+| 0020 sincronizar pessoa + eventos | `antes-0020-2026-12-03.json` (+ pessoas completo em `antes-0014-*`) | `supabase/reversao/0020_sincronizar_pessoa_eventos.sql` (testada em transação desfeita; itens "dados divergentes" pendentes são fechados na reversão) |
 
 ## 9. Resolvidos (com evidência)
 
@@ -167,3 +172,4 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | R-17 | **Bug da 0017:** o service role (plataforma) não tinha permissão nas funções `privado.*` que os campos calculados da trava chamam. Efeito entre a 0017 (~16h UTC de 03/12) e a correção (~17h25 UTC): avisos de match novo no sino falharam (12 eventos `match.criado` parados, reprocessados sozinhos pela fila) e as rotas de servidor que leem o campo (`/api/matching` "Tenho interesse" e matching por pedido) podiam devolver erro | 03/12, 0019 | Achado no smoke test. Só `grant execute … to service_role` em 4 funções; testado como service role (3º lead = travado). **Lição:** testar campo calculado também como service role, não só como usuário |
 | R-18 | RSK-33: dados de teste do smoke test de matches | 03/12 | Apagados com a confirmação do usuário: 3 imóveis, 4 pedidos, 5 matches, avisos, 5 eventos e 4 pessoas `[TESTE BID]`. Conferido: 0 restantes; os 7 matches gerados com os dados do próprio usuário às 17:20 UTC ficaram intactos |
 | R-19 | **Formulários fechavam sozinhos** (relatado pelo usuário em 03/12, cadastro de imóvel e de solicitação): o fechamento pelo fundo escuro usava `onClick` + `target === currentTarget`; pressionar o mouse dentro de um campo (ex.: selecionando texto) e soltar fora do painel fechava o formulário e perdia o que foi digitado | 03/12 (commit b0d34e3) | Reproduzido em produção antes da correção. `components/ui/clique-fora.ts`: só fecha se o botão foi pressionado **e** solto no fundo. Aplicado nas 12 janelas com o mesmo padrão (imóvel, solicitação, parceria, card manual, painel do CRM, chamado/contrato/vistoria do ERP, avaliação, admin, 2 confirmações). **Validado no navegador:** arrastar a seleção para fora não fecha (solicitação e imóvel); clique real no fundo fecha. Se o usuário vir o formulário fechar em outra situação, descrever o passo exato |
+| R-20 | IMP-04 e IMP-05: editar o contato do pedido/imóvel não atualizava a pessoa; eventos `negocio.fechado` e `demanda.criada` inexistentes | 03/12, 0020 (commit 71181fa) | Gatilho `privado.tg_sincronizar_pessoa` (BEFORE UPDATE só nos campos de contato; nunca derruba a gravação). Fila de revisão ganhou `dados_novos`/`registro` e as decisões atualizado/mantido/separado. Transação desfeita 14/14: pessoa única atualizada, imóvel ligado à mesma pessoa, pessoa compartilhada não muda e gera 1 revisão (atualizada, não duplicada, visível ao corretor), religação por telefone+nome, outro campo não mexe, documento do imóvel atualiza tipo, card manual fechado 3× = 1 evento, parceria espelhada = 1 evento (`parcerias`, com match), 0 erros de publicação, anon sem acesso. Reversão testada. 10 testes Vitest novos (97 no total). Aba no navegador ok (NAV-21 parcial) |
