@@ -139,7 +139,7 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | — (Etapa 5) | Sem migração: só código | — |
 | 0015 vínculos visíveis | `antes-0015-2026-12-03.json` (+ completo em `antes-0014-*`) | `supabase/reversao/0015_vinculos_visiveis.sql` (testada em transação desfeita) |
 | 0016 card manual | `antes-0016-2026-12-03.json` | `supabase/reversao/0016_card_manual.sql` (testada em transação desfeita) |
-| 0017 limite do plano nos matches | `antes-0017-2026-12-03.json` (planos + resumo de matches) | `supabase/reversao/0017_limite_plano_matches.sql` — **reversão ainda não testada em transação** (a confirmação expirou; refazer) |
+| 0017 limite do plano nos matches | `antes-0017-2026-12-03.json` (planos + resumo de matches) | `supabase/reversao/0017_limite_plano_matches.sql` (testada em transação desfeita: volta a 3 gatilhos em matches, colunas novas somem, 12 matches intactos) |
 
 ## 9. Resolvidos (com evidência)
 
