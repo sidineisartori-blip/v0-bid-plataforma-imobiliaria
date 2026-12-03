@@ -11,7 +11,7 @@ import { Pagina, CabecalhoPagina, Card, Badge, Botao, BotaoLink, Alerta, EstadoV
 import { formatCurrency } from '@/lib/format'
 import { bloqueioDoPlano, MENSAGEM_LIMITE_PLANO } from '@/modules/core/planos/regras/limite-plano'
 import {
-  estadoTermos, proponenteDoMatch, rotuloResponsavel, rotuloRodada, type MatchTermos, type Termos,
+  autorDosTermos, estadoTermos, proponenteDoMatch, rotuloResponsavel, rotuloRodada, type MatchTermos, type Termos,
 } from '@/modules/core/parcerias/regras/contraproposta'
 
 interface Corretor {
@@ -115,7 +115,7 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
     return { ...m, imovel_corretor_id: m.imovel?.corretor_id ?? null, solicitacao_corretor_id: m.solicitacao?.corretor_id ?? null }
   }
   function nomeDe(id: string | null | undefined) {
-    if (!id) return 'corretor'
+    if (!id) return 'parceiro'
     return id === corretorId ? 'você' : corretorMap[id]?.full_name || 'parceiro'
   }
   function termosEmMesa(m: MatchItem): Termos {
@@ -279,7 +279,7 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
                     {!interno && match.status === 'pendente' && estado.tipo !== 'propor' && (
                       <div className="mt-2 rounded-lg border border-[var(--bid-border)] bg-[var(--bid-surface-2)] px-3 py-2 text-[13px] text-[var(--bid-text-2)]">
                         <p className="font-semibold text-[var(--bid-text)]">
-                          {rotuloRodada(estado.rodada)} · {estado.tipo === 'aguardando' ? 'seus termos' : `termos de ${nomeDe(getParceiro(match)?.id)}`}
+                          {rotuloRodada(estado.rodada)} · {estado.tipo === 'aguardando' ? 'seus termos' : `termos de ${nomeDe(autorDosTermos(termosDo(match)))}`}
                         </p>
                         <p>
                           Divisão {mesa.comissao_split} ({nomes.nomeProponente} / {nomes.nomeReceptor}) · Atendimento: {rotuloResponsavel(mesa.responsavel_atendimento, nomes.nomeProponente, nomes.nomeReceptor)} · Prazo {mesa.prazo_dias} dias
