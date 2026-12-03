@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, Search, AlertTriangle, Users, Home, Clock } from 'lucide-react'
-import ModalCard from './ModalCard'
+import DetalheNegociacao from '@/modules/crm/componentes/DetalheNegociacao'
 import ModalAddCard from './ModalAddCard'
 import { ETAPAS, ETAPA_DICA, ETAPA_FINAL, normalizarEtapa, type Etapa } from '@/lib/kanban'
 import { formatCurrency } from '@/lib/format'
@@ -265,7 +265,7 @@ export default function CRMClient({ negociacoes, corretorId }: CRMClientProps) {
       )}
 
       {cardSelecionado && (
-        <ModalCard
+        <DetalheNegociacao
           card={cardSelecionado}
           corretorId={corretorId}
           onClose={() => setCardSelecionado(null)}

@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ROTULO_STATUS, formatarQuando, situacaoNaAgenda, type StatusVisita } from '@/modules/crm/regras/visitas'
 import { ROTULO_AUTOR, formatarValor, type AutorProposta } from '@/modules/crm/regras/propostas'
+import type { FollowUpAgenda } from '@/modules/crm/regras/agenda'
+import FollowUpsAgenda from '@/modules/crm/componentes/FollowUpsAgenda'
 
 export interface VisitaAgenda {
   id: string
@@ -33,6 +35,7 @@ export interface PropostaVencendo {
 interface Props {
   visitas: VisitaAgenda[]
   propostas?: PropostaVencendo[]
+  followUps?: FollowUpAgenda[]
   corretorId: string
 }
 
@@ -48,13 +51,13 @@ const CORES: Record<string, string> = {
   nao_compareceu: 'bg-amber-50 text-amber-800',
 }
 
-export default function AgendaVisitas({ visitas, propostas = [], corretorId }: Props) {
+export default function AgendaVisitas({ visitas, propostas = [], followUps = [], corretorId }: Props) {
   const agora = new Date()
   const aguardando = visitas.filter((v) => situacaoNaAgenda(v, agora) === 'aguardando_resultado')
   const proximas = visitas.filter((v) => situacaoNaAgenda(v, agora) === 'proxima')
   const concluidas = visitas.filter((v) => situacaoNaAgenda(v, agora) === 'concluida').reverse().slice(0, 30)
 
-  if (!visitas.length && !propostas.length) {
+  if (!visitas.length && !propostas.length && !followUps.length) {
     return (
       <div className="px-4 py-12 text-center sm:px-6 lg:px-8">
         <p className="text-[15px] font-semibold text-[var(--bid-text)]">Nenhuma visita na agenda</p>
@@ -76,6 +79,7 @@ export default function AgendaVisitas({ visitas, propostas = [], corretorId }: P
           ))}
         </Secao>
       )}
+      <FollowUpsAgenda followUps={followUps} />
       {aguardando.length > 0 && (
         <Secao titulo="Aguardando resultado" dica="Visitas que já passaram: registre como foram.">
           {aguardando.map((v) => <CartaoVisita key={v.id} v={v} corretorId={corretorId} />)}

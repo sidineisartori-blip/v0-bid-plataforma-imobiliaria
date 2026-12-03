@@ -6,6 +6,7 @@ import LeadKanbanClient from './LeadKanbanClient'
 import type { Lead } from './LeadKanbanClient'
 import RevisaoContatos, { type ItemRevisao } from './RevisaoContatos'
 import AgendaVisitas, { type PropostaVencendo, type VisitaAgenda } from './AgendaVisitas'
+import { agruparFollowUps, type FollowUpAgenda } from '@/modules/crm/regras/agenda'
 
 interface Negociacao {
   id: string
@@ -36,6 +37,7 @@ interface Props {
   revisoes: ItemRevisao[]
   visitas: VisitaAgenda[]
   propostas: PropostaVencendo[]
+  followUps?: FollowUpAgenda[]
 }
 
 const TABS = [
@@ -47,7 +49,8 @@ const TABS = [
 
 type TabKey = typeof TABS[number]['key']
 
-export default function CRMTabs({ negociacoes, leads, corretorId, revisoes, visitas, propostas }: Props) {
+export default function CRMTabs({ negociacoes, leads, corretorId, revisoes, visitas, propostas, followUps = [] }: Props) {
+  const fu = agruparFollowUps(followUps)
   const [aba, setAba] = useState<TabKey>('negociacoes')
 
   return (
@@ -59,7 +62,7 @@ export default function CRMTabs({ negociacoes, leads, corretorId, revisoes, visi
           {TABS.map((tab) => {
             const count = tab.key === 'negociacoes' ? negociacoes.length
               : tab.key === 'leads' ? leads.length
-              : tab.key === 'agenda' ? visitas.filter((v) => v.status === 'agendada').length + propostas.length
+              : tab.key === 'agenda' ? visitas.filter((v) => v.status === 'agendada').length + propostas.length + fu.atrasados.length + fu.hoje.length
               : revisoes.length
             const ativo = aba === tab.key
             return (
@@ -85,7 +88,7 @@ export default function CRMTabs({ negociacoes, leads, corretorId, revisoes, visi
       {aba === 'leads' && (
         <LeadKanbanClient leads={leads} corretorId={corretorId} />
       )}
-      {aba === 'agenda' && <AgendaVisitas visitas={visitas} propostas={propostas} corretorId={corretorId} />}
+      {aba === 'agenda' && <AgendaVisitas visitas={visitas} propostas={propostas} followUps={followUps} corretorId={corretorId} />}
       {aba === 'revisar' && <RevisaoContatos itens={revisoes} />}
     </div>
   )

@@ -4,7 +4,7 @@
 >
 > **Regra de manutenção:** é atualizado ao fim de **cada etapa**, no mesmo commit da etapa. Cada item novo traz a origem (fase/etapa). Itens resolvidos passam para a §9 com data e evidência.
 >
-> Última atualização: **2026-12-02 — Fase 2, Etapa 4 (perda/reativação e imóveis recusados)**.
+> Última atualização: **2026-12-02 — Fase 2, Etapa 5 (painel de detalhe comum do CRM, quebra de componentes, follow-ups na Agenda)**.
 
 **Legenda**
 
@@ -31,6 +31,7 @@
 | CFG-06 | Ativar 2FA na Vercel | ⚙️ 👤 | F0/F1 | Lista de fim de projeto |
 | CFG-07 | Ligar a proteção de senha vazada (Supabase Auth) | ⚙️ 👤 | F1 E2 | Advisor `auth_leaked_password_protection` segue aberto. Lista de fim de projeto |
 | CFG-08 | Virada do domínio www.bid.app.br para o BID novo + migração guiada dos dados do site antigo | ⚙️ 👤 | Projeto | Não mexer no site antigo (`zdlbgciogphjsbmjudze`) até a virada autorizada |
+| CFG-09 | **Conta de teste para o smoke test no navegador** (corretor de teste com alguns leads e uma parceria), com login guardado num arquivo de exemplo/seed do projeto fora do git — nunca as senhas expostas no chat | 👤 | F2 E5 | **Pendente.** Sem ela, NAV-01..18 ficam para o usuário ou para a homologação final. O critério da Etapa 5 ("smoke test no navegador") **não foi cumprido** por isso |
 
 ## 2. Verificações com dados reais (pós-deploy)
 
@@ -46,7 +47,7 @@
 
 ## 3. Teste no navegador pendente
 
-O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com tela, com login de teste. **Ainda não foi feito em nenhuma etapa**: falta uma conta de teste utilizável por mim sem usar as senhas que foram expostas no chat.
+O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com tela, com login de teste. **Ainda não foi feito em nenhuma etapa (inclusive a Etapa 5, que o exigia como critério)**: falta uma conta de teste utilizável por mim sem usar as senhas que foram expostas no chat (CFG-09).
 
 | ID | Tela / fluxo | Origem | O que testar |
 |---|---|---|---|
@@ -58,12 +59,16 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | NAV-06 | Concluir / não compareceu / cancelar visita | F2 E2 | Interesse 1–5, motivo obrigatório no cancelamento; parceiro vê "Visita do corretor parceiro" sem botões |
 | NAV-07 | **Propostas** no lead e na negociação | F2 E3 | Nova proposta, contraproposta (lado alterna), aceitar (sugere Fechamento no seletor, não move), recusar com motivo, retirar; valor com vírgula ("500.000,50") |
 | NAV-08 | Parceria: os dois lados | F2 E2/E3 | Com dois corretores reais: B vê visita/proposta de A só após dados liberados; B faz contraproposta e responde; avisos chegam ao outro lado |
-| NAV-09 | Modais do CRM em celular (375 px) | F2 E2/E3 | O modal do lead ficou mais alto (agora rola); o da negociação já rolava |
+| NAV-09 | Painéis do CRM em celular (375 px) | F2 E2/E3/E5 | Desde a Etapa 5 o detalhe do lead e da negociação é um **painel lateral** (tela cheia no celular): rolagem, botão × de 40 px, Esc fecha, fundo não rola |
 | NAV-11 | CRM → Leads: filtros **Quadro / Para reativar / Perdidos** | F2 E4 | Perdido sai do quadro; contadores; lista "Para reativar" mostra o motivo (perdido há X / sem contato desde) |
 | NAV-12 | Modal do lead: **Marcar como perdido** e **Reativar lead** | F2 E4 | Motivo obrigatório ("Outro" exige descrição); reativado volta para "Em Contato"; perdido esconde "Mover para" e "Agendar visita" |
 | NAV-13 | Solicitações → aba **Compatíveis** | F2 E4 | "Enviei ao cliente", "Cliente recusou" (motivo), recusado some e volta com "Mostrar recusados", "Desfazer recusa"; **score igual antes e depois** |
 | NAV-14 | Solicitações: filtro e selo de status **Perdida** | F2 E4 | Cor âmbar; filtro funciona |
 | NAV-10 | Notificações novas (`visita_agendada`, `proposta`) | F2 E2/E3 | Aparecem no sino com texto e rota `/crm` corretos (tipos novos, sem check no banco) |
+| NAV-15 | CRM → Leads → **painel do lead** | F2 E5 | Abre ao clicar no card (quadro, "Para reativar", "Perdidos"). Dados, WhatsApp, perder/reativar, "Mover para", Visitas (lista + agendar), Propostas, Imóveis (enviados/recusados com motivo), Histórico com **+ Contato** (canal) e **+ Nota**; contato aparece também na linha do tempo de Solicitações; agendar visita recarrega o histórico |
+| NAV-16 | CRM → Negociações → **painel da negociação** | F2 E5 | Etapa (mover vale para os dois lados), checklist ao escolher "Proposta" e "Concluir", termo, Visitas da parceria (as duas pontas veem as mesmas), Propostas, Histórico (+ Contato/+ Nota). Card manual: "Remover card" pede confirmação. Erros aparecem no painel (antes eram `alert`) |
+| NAV-17 | CRM → Agenda → **Follow-ups programados** | F2 E5 | Grupos Atrasados / Hoje / Próximos 7 dias (fuso de Brasília), "Falar agora no WhatsApp", contador da aba soma atrasados + hoje. Lead perdido some da lista |
+| NAV-18 | Solicitações → editar pedido → aba **Compatíveis** (componente extraído) | F2 E5 | Mesmo comportamento do NAV-13; trocar para "Dados" e voltar não recarrega a lista |
 
 ## 4. Riscos e limitações conhecidos
 
@@ -87,17 +92,22 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | RSK-16 | "Enviei ao cliente" usa a rota antiga `enviar-imovel`: cada clique soma 1 em `qtd_imoveis_enviados`, mesmo repetido | Pré-existente (rota sem tela até a F2 E4) | A tela esconde o botão depois do envio, mas a rota aceita repetição. Tornar idempotente quando a rota for revista |
 | RSK-17 | "Desfazer recusa" é gravado como `imovel_recusado` com `resultado = reconsiderado` (histórico só de acréscimo) | F2 E4 | Relatórios futuros de recusas precisam descontar esse caso (`situacaoImoveis` já desconta) |
 | RSK-18 | "Para reativar" é calculado na tela a partir dos leads carregados (todos os do corretor) | F2 E4 | Ok no volume atual (85 pedidos). Mover para consulta no banco se a carteira crescer muito |
+| RSK-19 | Histórico do painel numa parceria mostra **só o lado de quem olha** (RLS de `interacoes`: responsável + dono/gestor/assistente da org) | F2 E5 | Por desenho (sigilo da parceria). Mudança de etapa, contato e nota do parceiro não aparecem; visitas e propostas da parceria aparecem nas seções próprias. Teste em transação: o parceiro não lê a nota do outro lado |
+| RSK-20 | RLS de INSERT em `interacoes` não confere se o usuário enxerga o `negociacao_id`/`solicitacao_id` informado (mesmo caso do RSK-06) | Pré-existente (0010), exposto pelo POST novo | A API `/api/interacoes` lê o vínculo com a RLS antes de gravar. Chamada direta ao PostgREST poderia gravar uma linha "pendurada" num id alheio, invisível ao dono do id. Endurecer junto com RSK-06 |
+| RSK-21 | Checklist de documentação da negociação **não é salvo** (some ao fechar o painel); a coluna `negociacoes.checklist` existe e não é usada | Pré-existente | Comportamento mantido na quebra do componente. Ver IMP-09 |
+| RSK-22 | "+ Contato" no lead usa a rota antiga `solicitacoes/[id]/contato`, que só aceita o **responsável** (dono/gestor recebem "não encontrado"); a nota usa a rota nova e aceita quem enxerga o lead | Pré-existente | Aceito; unificar quando a rota antiga for aposentada |
+| RSK-23 | Agenda mostra só os follow-ups **do próprio corretor** (dono/gestor não veem os da equipe, embora a RLS deixe) | F2 E5 | Por escolha (agenda pessoal). Visão de equipe fica para quando houver equipes reais |
+| RSK-24 | "Atrasados" na Agenda dependem do cron de follow-up rodar (CFG-01/CFG-02) | F2 E5 | Enquanto o agendador não chamar as rotas, a lista de atrasados pode crescer |
 
 ## 5. Pendências de implementação (planejadas)
 
 | ID | Item | Onde entra |
 |---|---|---|
-| IMP-03 | Detalhe comum do CRM (painel lateral) + quebra dos componentes grandes | F2 E5 |
 | IMP-04 | Editar nome/telefone do pedido ou imóvel não atualiza a pessoa (sincronização) | F2 E6 |
 | IMP-05 | Eventos `negocio.fechado` e `demanda.criada` | F2 E6 |
 | IMP-06 | Chat por `parceria_id`; 104 notificações antigas com `redirect` → `rota` | F2 E7 |
 | IMP-07 | Contraproposta de parceria (máx. 2 rodadas) | F2 E8 |
-| IMP-08 | Agenda: follow-ups de hoje/semana (o plano pede; hoje a Agenda mostra visitas e propostas vencendo) | F2 E5 |
+| IMP-09 | Salvar o checklist de documentação em `negociacoes.checklist` (hoje é só da tela; RSK-21) | A decidir (fora do plano da Fase 2) |
 
 ## 6. Segurança e credenciais (fim de projeto)
 
@@ -125,6 +135,7 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | 0012 visitas | `antes-0012-2026-12-02T23-41-19-389Z.json` | `supabase/reversao/0012_visitas.sql` |
 | 0013 propostas | `antes-0013-2026-12-02T23-57-16-907Z.json` | `supabase/reversao/0013_propostas.sql` |
 | 0014 perda e reativação | `antes-0014-2026-12-03T00-36-10-501Z.json` | `supabase/reversao/0014_perda_reativacao.sql` (reativa os perdidos antes de remover as colunas) |
+| — (Etapa 5) | Sem migração: só código | — |
 
 ## 9. Resolvidos (com evidência)
 
@@ -137,3 +148,4 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | R-05 | Teste do ERP (`lib/regras-negocio.test.ts`) falhava das 21h à meia-noite (data em UTC) | 02/12, F2 E3 | Teste usa data local; 68/68 passando às 21:04. O risco no código de servidor segue em RSK-10 |
 | R-07 | IMP-01/IMP-02: perda e reativação de leads; imóveis recusados escondidos só na tela do pedido | 02/12, F2 E4 (0014) | Transação desfeita: só o responsável perde/reativa, motivo obrigatório, cancelada não vira perdida, follow-ups encerrados, histórico + evento gravados, mensagem automática não conta como interação. Testes do matching iguais (73/73). **Falta navegador: NAV-11 a NAV-14** |
 | R-06 | Isolamento entre organizações com `interacoes`, `visitas`, `propostas` | 02/12, F2 E3 | `supabase/tests/isolamento_organizacoes.sql`: 0 vazamentos em 13 tabelas; anon 0 |
+| R-08 | IMP-03 e IMP-08: painel de detalhe comum (lead e negociação), quebra de `ModalCard`/`ModalLead`/aba Compatíveis, follow-ups na Agenda | 02/12, F2 E5 | tsc, 81 testes e build ok; isolamento em transação desfeita (parceiro não lê nota do outro lado; outra org e anon com 0 em `interacoes` e `follow_ups`). **Telas ainda não testadas no navegador (NAV-15..18)** |

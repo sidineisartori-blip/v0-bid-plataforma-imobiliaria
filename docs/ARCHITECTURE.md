@@ -167,7 +167,7 @@ Status e local atual entre parênteses. A tabela completa (funcionalidades, tela
 | | matching | Score imóvel × pedido, oportunidades, radar, mapa de demanda | ✅ `lib/matching`, `lib/match-auto`, `lib/oportunidades` |
 | | site | Site público do corretor, link curto, hub de publicação | 🟡 `components/site`, `app/corretor`, `components/hub` |
 | | distribuicao | Distribuição de lead orgânico, cota 2x, score e strikes | ✅ `lib/distribuicao`, `lib/score`, `lib/areas` |
-| **CRM** | crm | Pipeline, interações, visitas, propostas, reativação | 🟡 `components/crm`, `solicitacao_eventos`, `follow_ups` |
+| **CRM** | crm | Pipeline, interações, visitas, propostas, reativação | 🟡 `modules/crm/{regras,servicos,componentes}` (painel de detalhe comum, linha do tempo, Agenda — Fase 2) + telas antigas em `components/crm` |
 | | parcerias | Aceite mútuo, termo de parceria, chat, avaliação entre corretores | ✅ `api/matches/*`, `lib/termo`, `lib/negociacao`, `hooks/useChat` |
 | | comissoes | Divisão de honorários (parceria, equipe, captador) | 🔴 só o texto `comissao_split` em `parcerias` |
 | **ERP** | locacoes | Contratos, reajustes, vistorias, chamados, portais de inquilino e proprietário | 🟡 `components/erp`, `api/erp/*` |

@@ -3,53 +3,16 @@
 import { useState, useOptimistic } from 'react'
 import { useRouter } from 'next/navigation'
 import { ToastContainer, useToastSimples } from '@/components/ui/ToastSimples'
-import AgendarVisita from './AgendarVisita'
-import PropostasNegocio from './PropostasNegocio'
-import PerdaReativacao from './PerdaReativacao'
 import LeadsFiltrados from './LeadsFiltrados'
+import DetalheLead from '@/modules/crm/componentes/DetalheLead'
+import { COLUNAS_LEAD as COLUNAS, formatarMoeda as formatValor, type Lead } from '@/modules/crm/componentes/tipos'
 import { motivoParaReativar } from '@/modules/crm/regras/leads'
 
-const COLUNAS = [
-  { key: 'novo',            label: 'Novo Lead',      cor: '#0369A1', dica: 'Lead acabou de chegar' },
-  { key: 'em_contato',      label: 'Em Contato',     cor: '#1D4ED8', dica: 'Contato iniciado' },
-  { key: 'imovel_enviado',  label: 'Imóvel Enviado', cor: '#7C3AED', dica: 'Opções enviadas ao cliente' },
-  { key: 'visita_agendada', label: 'Visita',          cor: '#15803D', dica: 'Visita marcada' },
-  { key: 'proposta',        label: 'Proposta',        cor: '#B45309', dica: 'Negociação em andamento' },
-  { key: 'fechado',         label: 'Fechado',         cor: '#15803D', dica: 'Negócio concluído!' },
-] as const
-
-type ColunaKey = typeof COLUNAS[number]['key']
-
-export interface Lead {
-  id: string
-  cliente_nome: string
-  cliente_phone: string | null
-  cliente_email: string | null
-  tipo_negocio: string | null
-  tipo_imovel: string | null
-  cidade: string | null
-  bairro_desejado: string | null
-  valor_min: number | null
-  valor_max: number | null
-  status: string | null
-  kanban_coluna: string | null
-  created_at: string
-  updated_at?: string | null
-  // Fase 2, Etapa 4
-  perdida_em?: string | null
-  motivo_perda?: string | null
-  reativada_em?: string | null
-  ultima_interacao_em?: string | null
-}
+export type { Lead }
 
 interface Props {
   leads: Lead[]
   corretorId: string
-}
-
-function formatValor(v: number | null) {
-  if (!v) return null
-  return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
 }
 
 function diasNoPipeline(lead: Lead) {
@@ -288,10 +251,10 @@ export default function LeadKanbanClient({ leads, corretorId }: Props) {
 
       {/* Modal de detalhe do lead */}
       {cardAberto && (
-        <ModalLead
+        <DetalheLead
           lead={cardAberto}
           onClose={() => setCardAberto(null)}
-          onMover={(coluna: ColunaKey) => {
+          onMover={(coluna) => {
             moverCard(cardAberto.id, coluna)
             setCardAberto(null)
           }}
@@ -312,104 +275,4 @@ function hexToRgb(hex: string): string {
   const g = parseInt(hex.slice(3, 5), 16)
   const b = parseInt(hex.slice(5, 7), 16)
   return `${r},${g},${b}`
-}
-
-function ModalLead({
-  lead,
-  onClose,
-  onMover,
-  onAlterado,
-}: {
-  lead: Lead
-  onClose: () => void
-  onMover: (col: ColunaKey) => void
-  onAlterado: (mensagem: string) => void
-}) {
-  const perdido = lead.status === 'perdida'
-  const colunaAtual = (lead.kanban_coluna || 'novo') as ColunaKey
-  const colInfo = COLUNAS.find((c) => c.key === colunaAtual)
-
-  return (
-    <div
-      style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div style={{
-        background: '#FFFFFF', border: '1px solid rgba(3,105,161,0.2)',
-        borderRadius: 8, padding: '24px', width: '100%', maxWidth: 440,
-        maxHeight: '90vh', overflowY: 'auto',
-        display: 'flex', flexDirection: 'column', gap: 16,
-      }}>
-        {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <div>
-            <p style={{ fontSize: 11, color: colInfo?.cor || '#0369A1', marginBottom: 4 }}>{colInfo?.label}</p>
-            <h2 style={{ fontSize: 18, fontWeight: 700, color: '#0F172A', margin: 0 }}>{lead.cliente_nome}</h2>
-          </div>
-          <button onClick={onClose} style={{ color: '#64748B', fontSize: 22, background: 'none', border: 'none', cursor: 'pointer' }}>×</button>
-        </div>
-
-        {/* Info */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-          {[
-            ['Tipo', `${lead.tipo_negocio || '—'} ${lead.tipo_imovel ? `· ${lead.tipo_imovel}` : ''}`],
-            ['Cidade', lead.cidade || '—'],
-            ['Bairro', lead.bairro_desejado || 'Indiferente'],
-            ['Valor', lead.valor_max ? `até ${formatValor(lead.valor_max)}` : '—'],
-            ['WhatsApp', lead.cliente_phone || '—'],
-            ['Email', lead.cliente_email || '—'],
-          ].map(([label, value]) => (
-            <div key={label}>
-              <p style={{ fontSize: 11, color: '#64748B', marginBottom: 2 }}>{label}</p>
-              <p style={{ fontSize: 13, color: '#0F172A', wordBreak: 'break-all' }}>{value}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Visita (Fase 2): aparece na aba Agenda e no historico do lead */}
-        {!perdido && <AgendarVisita solicitacaoId={lead.id} />}
-        <PropostasNegocio solicitacaoId={lead.id} />
-
-        {/* Perda e reativacao (Fase 2) */}
-        <PerdaReativacao lead={lead} onAlterado={onAlterado} />
-
-        {/* Mover para coluna */}
-        <div style={{ display: perdido ? 'none' : undefined }}>
-          <p style={{ fontSize: 11, color: '#64748B', marginBottom: 8 }}>MOVER PARA</p>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            {COLUNAS.filter((c) => c.key !== colunaAtual).map((c) => (
-              <button
-                key={c.key}
-                onClick={() => onMover(c.key)}
-                style={{
-                  background: 'none', border: `1px solid ${c.cor}40`,
-                  borderRadius: 8, padding: '5px 10px', fontSize: 11,
-                  color: c.cor, cursor: 'pointer',
-                }}
-              >
-                {c.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* WhatsApp */}
-        {lead.cliente_phone && (
-          <a
-            href={`https://wa.me/55${lead.cliente_phone.replace(/\D/g, '')}?text=${encodeURIComponent(`Olá ${lead.cliente_nome.split(' ')[0]}! Vi seu interesse e gostaria de te ajudar.`)}`}
-            target="_blank"
-            rel="noreferrer"
-            style={{
-              display: 'block', textAlign: 'center', padding: '10px',
-              background: 'rgba(21,128,61,0.1)', border: '1px solid rgba(21,128,61,0.25)',
-              borderRadius: 8, color: '#15803D', fontSize: 13, fontWeight: 600,
-              textDecoration: 'none',
-            }}
-          >
-            WhatsApp → {lead.cliente_phone}
-          </a>
-        )}
-      </div>
-    </div>
-  )
 }

@@ -4,6 +4,7 @@ import { clienteAdmin } from '@/shared/supabase/admin'
 import { processarEventos } from '@/modules/eventos/processador'
 import { validarNovaVisita } from '@/modules/crm/regras/visitas'
 import { resolverVinculos } from '@/modules/crm/servicos/vinculos'
+import { ehUuid } from '@/modules/crm/regras/linha-do-tempo'
 
 const CAMPOS = `id, status, agendada_para, duracao_min, local_encontro, observacoes, feedback_cliente, interesse,
   motivo_cancelamento, concluida_em, corretor_id, created_by, solicitacao_id, negociacao_id, parceria_id,
@@ -28,8 +29,13 @@ export async function GET(req: NextRequest) {
     .order('agendada_para', { ascending: true }).limit(300)
   const sol = p.get('solicitacao_id')
   const neg = p.get('negociacao_id')
+  const par = p.get('parceria_id')
+  if ([sol, neg, par].some((v) => v && !ehUuid(v))) return NextResponse.json({ error: 'Identificador inválido' }, { status: 400 })
   if (sol) q = q.eq('solicitacao_id', sol)
-  if (neg) q = q.eq('negociacao_id', neg)
+  // Cada parceiro tem a sua negociacao: pela parceria, os dois veem as mesmas visitas
+  if (neg && par) q = q.or(`negociacao_id.eq.${neg},parceria_id.eq.${par}`)
+  else if (neg) q = q.eq('negociacao_id', neg)
+  else if (par) q = q.eq('parceria_id', par)
 
   const { data, error } = await q
   if (error) {

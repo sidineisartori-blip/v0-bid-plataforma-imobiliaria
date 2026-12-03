@@ -4,6 +4,7 @@ import CRMTabs from '@/components/crm/CRMTabs'
 import type { ItemRevisao } from '@/components/crm/RevisaoContatos'
 import type { VisitaAgenda, PropostaVencendo } from '@/components/crm/AgendaVisitas'
 import { hojeSP } from '@/modules/crm/regras/propostas'
+import type { FollowUpAgenda } from '@/modules/crm/regras/agenda'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,7 +17,7 @@ export default async function CRMPage() {
 
   const desde = new Date(Date.now() - 30 * 86400000).toISOString()
 
-  const [{ data: negociacoes }, { data: leads }, { data: revisoes }, { data: visitas }, { data: propostas }] = await Promise.all([
+  const [{ data: negociacoes }, { data: leads }, { data: revisoes }, { data: visitas }, { data: propostas }, { data: followUps }] = await Promise.all([
     supabase
       .from('negociacoes')
       .select(
@@ -70,6 +71,16 @@ export default async function CRMPage() {
       .lte('validade', hojeSP(new Date(Date.now() + 3 * 86400000)))
       .order('validade', { ascending: true })
       .limit(50),
+
+    // Agenda: follow-ups automaticos pendentes do corretor ate daqui a 8 dias
+    supabase
+      .from('follow_ups')
+      .select('id, solicitacao_id, cliente_nome, cliente_phone, tipo_negocio, cidade, agendado_para, status, contador')
+      .eq('corretor_id', user.id)
+      .eq('status', 'pendente')
+      .lte('agendado_para', new Date(Date.now() + 8 * 86400000).toISOString())
+      .order('agendado_para', { ascending: true })
+      .limit(100),
   ])
 
   return (
@@ -80,6 +91,7 @@ export default async function CRMPage() {
       revisoes={(revisoes || []) as unknown as ItemRevisao[]}
       visitas={(visitas || []) as unknown as VisitaAgenda[]}
       propostas={(propostas || []) as unknown as PropostaVencendo[]}
+      followUps={(followUps || []) as FollowUpAgenda[]}
     />
   )
 }
