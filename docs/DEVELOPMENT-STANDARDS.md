@@ -2,11 +2,25 @@
 
 > Regras obrigatórias para qualquer código novo e para todo código antigo que for alterado.
 > Princípio: **crescer em funcionalidades sem crescer em complexidade.**
-> Última revisão: 2026-12-02 (fim da Fase 1).
+> Última revisão: 2026-12-03 (fim da Fase 2).
 
 ---
 
-## 0. Antes de escrever código
+## 0. Princípio de produto: o fluxo do corretor é simples
+
+> Decisão do usuário (03/12/2026), vale para **toda** tela, rota e regra nova.
+
+- O fluxo do corretor deve ser **o mais simples e objetivo possível**.
+- **Escolhas padronizadas em vez de campos editáveis:** botões, opções fechadas e um valor padrão já marcado.
+- **Texto livre só quando não houver como padronizar**, e sempre **opcional** e escondido atrás de um link ("+ Adicionar detalhe").
+- Antes de criar um campo de texto, pergunte: dá para virar 3 a 6 opções? Se sim, vira opção.
+- Na tela: `Escolhas` (escolha única ou várias) e `DetalheOpcional` em `components/ui/Escolhas.tsx`. As listas ficam em **uma constante só** no módulo (`modules/crm/regras/opcoes.ts`, `COMBINADOS_PARCERIA` em `modules/core/parcerias/regras/contraproposta.ts`).
+- A resposta continua gravada como texto na coluna que já existia (`juntarEscolhas` / `motivoEscolhido`), então os registros antigos seguem válidos sem migração. Quando a opção precisar de regra (filtro, relatório), grave a chave em coluna com `check`, como `motivo_perda`.
+- Campo obrigatório só quando a regra exige; o detalhe de "Outro" nunca é obrigatório.
+
+---
+
+## 0.1 Antes de escrever código
 
 > Multi-tenant: desde a Fase 1, todo registro de negócio tem `org_id`, preenchido pelo gatilho `privado.tg_org_responsavel` a partir de `corretor_id` (não grave `org_id` à mão). Leituras do usuário usam o cliente do usuário e o RLS isola por organização. Políticas novas seguem o padrão `org_*` de [FASE-1-PLANO §13.1](FASE-1-PLANO.md#131-rls-de-escrita-por-papel-substitui-o-exemplo-de-5), com `privado.tenho_papel(org, papeis)`. Estar autenticado **não** é autorização suficiente: confira o papel do membro. (`organizacaoAtual()` só será criada quando houver usuário em mais de uma organização.)
 
@@ -102,6 +116,8 @@
 
 ## 6. Validação e formulários
 
+- **Escolha padronizada primeiro** (§0). Formulário com texto livre obrigatório precisa de justificativa no PR.
+
 - **Toda rota valida a entrada no servidor**, mesmo que o formulário já valide.
   - Para rotas novas, use **zod** (já instalado): `const dados = Esquema.parse(await req.json())`.
   - Resposta 422 com mensagem em português.
@@ -136,6 +152,17 @@
 
 ---
 
+## 8.1 Banco: migrações, gatilhos e políticas (aprendido nas Fases 1 e 2)
+
+- **Toda migração:** só aditiva; backup lógico JSON local antes; teste em transação desfeita (`DO` que termina em `raise exception 'RESULTADO …'`); script de reversão em `supabase/reversao/` testado; tipos regenerados em `shared/supabase/database.types.ts`.
+- **Simular usuário no teste:** `set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated')::text, true)` + `set local role authenticated`; `reset role` depois.
+- **Gatilho que depende de quem grava** (`current_user`, RLS de quem grava) é **invoker**. Dentro de `security definer`, `current_user` vira o dono da função (erro real da 0021).
+- **Ordem dos gatilhos é alfabética:** use sufixos para garantir a ordem (`trg_*_pessoa` antes de `trg_*_pessoa_sincronizar`). `WITH CHECK` da RLS roda depois dos gatilhos BEFORE.
+- **Apertar acesso sem apagar política antiga:** política `as restrictive` nova (padrão da 0021). Remover política antiga é decisão separada.
+- **Função de gatilho:** `set search_path = ''`, nomes qualificados, `revoke execute ... from public, anon, authenticated` (o gatilho dispara mesmo sem EXECUTE; o service role precisa de EXECUTE se chamar direto — lição da 0019).
+- **Guardas de estado** (ex.: rodada não volta) ficam no banco; uma limpeza de teste que precise desfazer o estado usa `set local session_replication_role = replica` só naquela transação, com a confirmação do usuário.
+- **DELETE/DROP** pela ferramenta do Supabase pedem a confirmação do usuário na tela: só com ele presente.
+
 ## 9. Testes
 
 | Nível | O que | Ferramenta |
@@ -164,6 +191,7 @@ Regra: **antes de alterar uma regra de negócio, escreva o teste que fixa o comp
 
 ## 11. Checklist de pull request
 
+- [ ] O fluxo do corretor usa escolhas padronizadas; texto livre só como detalhe opcional (§0).
 - [ ] Reutilizei o que já existia (`components/bid`, `lib/*`, serviços).
 - [ ] Nenhuma consulta nova com service role sem validar o usuário antes.
 - [ ] RLS mantido ou fortalecido; teste de isolamento rodado se tocou em política.

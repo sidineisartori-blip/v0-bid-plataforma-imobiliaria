@@ -1,7 +1,7 @@
 # BID — Arquitetura
 
 > Documento vivo. Atualize sempre que um módulo, fluxo ou fronteira mudar.
-> Última revisão: 2026-12-02 (fim da Fase 1 — Fundação; ver [FASE-1-RELATORIO.md](FASE-1-RELATORIO.md)). Fase 2 em andamento: [FASE-2-PLANO.md](FASE-2-PLANO.md) §8. Riscos, pendências e itens a validar: [FINAL-RELEASE-READINESS.md](FINAL-RELEASE-READINESS.md).
+> Última revisão: 2026-12-03 (fim da Fase 2 — Marketplace + CRM; ver [FASE-2-RELATORIO.md](FASE-2-RELATORIO.md) e [FASE-1-RELATORIO.md](FASE-1-RELATORIO.md)). Riscos, pendências e itens a validar: [FINAL-RELEASE-READINESS.md](FINAL-RELEASE-READINESS.md).
 > Documentos irmãos: [DATA-DOMAIN-MAP.md](DATA-DOMAIN-MAP.md), [DEVELOPMENT-STANDARDS.md](DEVELOPMENT-STANDARDS.md) e o plano técnico da Fase 1 [FASE-1-PLANO.md](FASE-1-PLANO.md).
 > Direção aprovada pelo usuário em 2026-12-02. Fase 1 executada no mesmo dia (etapas 1–8, migrações 0001–0009).
 
@@ -231,6 +231,21 @@ flowchart TD
 
 Para evitar ciclos: **as setas sólidas (importação) só descem**, e a comunicação "para cima" ou entre ambientes acontece **por evento** (setas pontilhadas). Exemplo: o matching publica `match.criado`, e o CRM e as notificações consomem. O matching nunca importa o CRM.
 
+### 3.3.1 O que já existe em `modules/` (fim da Fase 2)
+
+| Pasta | Conteúdo | Fase |
+|---|---|---|
+| `modules/core/pessoas/` | regras e serviços de pessoa, associação, revisão (inclui "dados divergentes") | 1, 2 |
+| `modules/core/parcerias/` | regras da contraproposta (rodadas, proponente, termos, combinados) e montagem dos termos do match | 2 |
+| `modules/core/planos/` | limites do plano (cadastro e matches) lidos da tabela `planos` | 2 |
+| `modules/core/notificacoes/` | `rotaDaNotificacao` (só caminho interno) | 2 |
+| `modules/crm/regras/` | interações, linha do tempo, visitas, propostas, leads (perda, reativação, recusados), agenda, avisos e **opções padronizadas** (`opcoes.ts`) | 2 |
+| `modules/crm/servicos/` | vínculos (lead, negociação, parceria) lidos pela RLS | 2 |
+| `modules/crm/componentes/` | painel de detalhe comum do lead e da negociação, follow-ups da Agenda | 2 |
+| `modules/eventos/` | outbox, processador e consumidores | 1, 2 |
+
+Componentes de tela da Fase 2 ainda em `components/crm/` e `components/matches/` (formato antigo); migram para `modules/crm/componentes/` quando forem tocados. Botões de escolha padronizada: `components/ui/Escolhas.tsx` (`Escolhas` e `DetalheOpcional`).
+
 ### 3.4 Diagrama de componentes (por camada)
 
 ```mermaid
@@ -279,7 +294,13 @@ A estratégia completa está em [DATA-DOMAIN-MAP §6](DATA-DOMAIN-MAP.md#6-event
 - **Processamento:** `/api/cron/eventos` a cada 5 min pelo `pg_cron` do Supabase (job `bid-eventos`), reservando com `for update skip locked` (`eventos_reservar()`), mais o processamento imediato após o Instant Match. Backoff 1/5/15/60 min; na 5ª falha `status = 'falhou'` + alerta em `alertas_admin`.
 - **Sem efeito duplicado:** `eventos_entregas` guarda o status por consumidor; reprocessar só repete quem falhou. Notificações têm `evento_id` com índice único por corretor.
 - **Monitor:** Admin → Eventos (contagens, falhas, erros de publicação, reprocessar/descartar).
-- **Eventos ativos:** `match.criado` → consumidor `notificar_corretores_match`. Próximos candidatos: `demanda.criada`, `imovel.autorizado`.
+- **Eventos ativos:**
+  - `match.criado` → `notificar_corretores_match` (Fase 1);
+  - `visita.agendada` → `notificar_visita_agendada` (0012);
+  - `proposta.criada` → `notificar_proposta_criada` (0013);
+  - `demanda.reativada` → `notificar_demanda_reativada` (0014);
+  - `demanda.criada` e `negocio.fechado` (0020) são publicados **sem consumidor** (o processador os marca como processados); `negocio.fechado` sai uma vez por parceria. Consumidores previstos: distribuição/matching e comissões (Fase 3).
+- **Agendador:** desde a Fase 2, `pg_cron` + `pg_net` no próprio Supabase (0011): 7 jobs `bid-*` chamam `/api/cron/<rota>` com o `CRON_SECRET` lido do Vault. O `schedule:` do GitHub Actions foi desligado.
 - **Novo consumidor:** criar em `modules/eventos/consumidores/`, idempotente, e registrar em `CONSUMIDORES` (`modules/eventos/processador.ts`). Novo tipo de evento: gatilho em migração nova, no padrão de `privado.tg_evento_match_criado`.
 - **Sem fila externa** (Inngest, QStash, SQS) até o volume justificar. A troca futura é local: só o processador muda.
 
@@ -290,14 +311,14 @@ A estratégia completa está em [DATA-DOMAIN-MAP §6](DATA-DOMAIN-MAP.md#6-event
 | Tema | Hoje | Recomendação | Status |
 |---|---|---|---|
 | Ambientes | Banco atual (`glybcgawwsmztrkrnajx`) usado como ambiente de aplicação, por decisão do usuário; cada migração testada antes em transação com rollback, com backup lógico local | Branch do Supabase (ou projeto de homologação) + Preview da Vercel apontando para ele | 🟡 |
-| Migrações | `supabase/migrations/` 0001 (baseline) a 0009, cada uma com reversão em `supabase/reversao/`; aplicadas pelo MCP do Supabase | Supabase CLI no CI quando houver homologação | 🟡 |
+| Migrações | `supabase/migrations/` 0001 (baseline) a 0022, cada uma com reversão em `supabase/reversao/`; aplicadas pelo MCP do Supabase depois de teste em transação desfeita e backup lógico local | Supabase CLI no CI quando houver homologação | 🟡 |
 | Backups | Plano gratuito sem backup automático | Plano Pro (PITR) antes da virada, ou dump diário agendado | 🔴 |
 | Monitoramento de erros | Logs da Vercel | Sentry (gratuito no início) | 🔴 |
 | Auditoria | `audit_log` usado só no admin de corretores | Auditar toda ação sensível (financeiro, permissões, exclusões) via serviço `auditar()` | 🟡 |
 | API pública e webhooks | Não há | `/api/v1/*` com chave por organização + webhooks assinados (FASE 6) | 🔵 |
 | Versionamento | Commits na `main` | Tags semânticas por release + CHANGELOG | 🔵 |
 | Tipos do banco | Gerados pelo MCP em `shared/supabase/database.types.ts` (regenerar a cada migração) | Gerar no CI | ✅ |
-| Testes | Vitest (42 testes de regras puras) no CI; isolamento entre organizações em `supabase/tests/isolamento_organizacoes.sql` | Rodar o SQL de isolamento no CI contra homologação | 🟡 |
+| Testes | Vitest (118 testes de regras puras) no CI; isolamento entre organizações em `supabase/tests/isolamento_organizacoes.sql` | Rodar o SQL de isolamento no CI contra homologação | 🟡 |
 
 ---
 
@@ -319,6 +340,8 @@ A sequência foi ajustada em relação à proposta original. Os motivos:
 | **6. Ecossistema** | API pública v1; webhooks; portais (ZAP/VivaReal/OLX); módulos por plano; redes, representantes master | 3, 4 | Alta | Contratos de integração | Primeira rede com várias organizações integrada |
 
 **Status da Fase 1 (2026-12-02):** concluída nas etapas 1–8 ([relatório](FASE-1-RELATORIO.md)). Feito: cliente admin único + trava no ESLint, migrações versionadas 0001–0009 com reversão, tipos gerados, Vitest no CI, organizações e membros, `org_id` em 21 tabelas, 58 políticas por organização (em paralelo às antigas), pessoas + associação dos registros antigos + fila de revisão, identidades HMAC, outbox de eventos com piloto `match.criado`. **Ficou para depois:** remover as políticas antigas por `corretor_id` (só após a tela de membros e um período de observação), homologação separada, Sentry, `organizacaoAtual()`/troca de organização na interface (hoje cada corretor tem uma organização só).
+
+**Status da Fase 2 (2026-12-03):** concluída nas etapas 1–9 ([relatório](FASE-2-RELATORIO.md)). Feito: `interacoes` (histórico único), visitas + Agenda, propostas e contrapropostas do cliente, perda e reativação, imóveis enviados e recusados, painel de detalhe comum no CRM, sincronização pessoa ↔ pedido/imóvel, `rota` nas notificações, chat por `parceria_id`, contraproposta de parceria (2 rodadas), limites do plano (cadastro e matches) e escolhas padronizadas nas telas do corretor. **Ficou para depois:** consumidores de `demanda.criada`/`negocio.fechado`, remoção das políticas antigas e do fallback `metadata.redirect`, checklist de documentação salvo no banco (IMP-09).
 
 **Pode ser antecipado, por ser barato e de alto valor:** a FASE 5 "geração de descrição de anúncio" depende só do gateway de IA, e o Hub já monta o prompt.
 

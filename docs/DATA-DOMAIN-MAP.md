@@ -1,7 +1,7 @@
 # BID — Mapa de Domínio e Dados
 
 > Entidades, relacionamentos, responsabilidade de cada domínio, regras multi-tenant e permissões.
-> Última revisão: 2026-12-02. Banco de referência: Supabase `glybcgawwsmztrkrnajx` (BID novo).
+> Última revisão: 2026-12-03 (fim da Fase 2; o inventário da §1 é o retrato de 02/12, as tabelas e colunas novas da Fase 2 estão na §3). Banco de referência: Supabase `glybcgawwsmztrkrnajx` (BID novo).
 > Legenda: ✅ implementado · 🟡 parcial · 🔴 necessário · 🔵 futuro
 
 ---
@@ -88,9 +88,14 @@ Consequência: a mesma pessoa que pede um imóvel, depois vende o seu e depois a
 | Contrato | `contratos` (`cliente_*` → `pessoa_id`) | locacoes | financeiro, documentos | 🟡 |
 | Documento / anexo | `documentos` | documentos | todos | 🔴 |
 | Comissão | `comissoes` + `comissoes_partes` | comissoes | financeiro, relatórios | 🔴 |
-| Interação (contato, envio, visita, proposta) | `interacoes` (evolução de `solicitacao_eventos`) | crm | intelligence, analytics | 🟡 |
+| Interação (contato, envio, visita, proposta) | `interacoes` (0010; absorve `solicitacao_eventos` e `negociacao_historico` por gatilho de gravação dupla; só acréscimo, notas editáveis) | crm | intelligence, analytics | 🟢 |
 | Visita | `visitas` (0012; parceiro lê com dados liberados) | crm | marketplace (parceria), analytics | 🟢 |
 | Proposta e contraproposta | `propostas` (0013; cadeia por `proposta_anterior_id`; os dois lados da parceria respondem) | crm | erp (fechamento, Fase 3), analytics | 🟢 |
+| Termos da parceria em negociação | `matches.termos_rodada` (0–2), `termos_por`, `termos_historico` (0022); copiados para `parcerias.rodada`/`termos_historico` no aceite mútuo. Divisão = proponente/receptor (RSK-45) | parcerias | comissões (Fase 3) | 🟢 |
+| Limites do plano | `planos`: imóveis, pedidos, leads por imóvel, parcerias por lead (0017–0019; `-1` = ilimitado; conta a partir de 03/12 00:00 BRT) | plataforma | imoveis, demandas, matching (aceite) | 🟢 |
+| Mensagem do chat | `mensagens` com `parceria_id` como chave (0021; políticas RESTRICTIVE; conteúdo imutável) | parcerias | — | 🟢 |
+| Notificação | `notificacoes.rota` (0021; `metadata.redirect` só como fallback até o fim da fase) | notificacoes | todos | 🟢 |
+| Divergência de dados da pessoa | `pessoas_revisao` motivo `dados_divergentes` + `dados_novos` + `registro` (0020) | core/pessoas | crm | 🟢 |
 
 **Usuário × membro × pessoa × relacionamento** (decisão detalhada em [FASE-1-PLANO §1](FASE-1-PLANO.md#1-modelo-proposto)):
 - **Usuário autenticado:** `auth.users` + `corretores`.
@@ -140,6 +145,8 @@ Cada passo é reversível e aplicado primeiro em homologação. Nenhum passo apa
 | 6 | ✅ `0007`–`0008`: `pessoas` (por organização), `identidades`, `pessoas_revisao`; associação dos registros antigos em níveis (só documento ou telefone+nome idênticos são automáticos; o resto vai para revisão humana); colunas `pessoa_id` / `proprietario_pessoa_id` — ver [FASE-1-PLANO §4](FASE-1-PLANO.md#4-preservação-e-associação-dos-registros-antigos) | Aditiva | 1 |
 | 7 | ✅ `0009`: `eventos_outbox`, `eventos_entregas`, `eventos_erros_publicacao`; piloto `match.criado` | Aditiva | 1 |
 | 8 | ✅ `0010`: `interacoes` (absorve `solicitacao_eventos` e `negociacao_historico`; `follow_ups` segue como agenda do cron) | Aditiva + backfill | 2 |
+| 8a | ✅ `0011` agendador `pg_cron`+`pg_net` · `0012` `visitas` · `0013` `propostas` · `0014` perda e reativação · `0015` vínculos visíveis · `0016` card manual | Aditiva | 2 |
+| 8b | ✅ `0017`–`0019` limites do plano (matches e cadastro) · `0020` sincronização pessoa ↔ pedido/imóvel + `demanda.criada`/`negocio.fechado` · `0021` `rota` + chat por parceria · `0022` contraproposta de parceria | Aditiva | 2 |
 | 9 | `comissoes`, `comissoes_partes`, `regras_comissao` | Aditiva | 3 |
 | 10 | `documentos` (Storage + metadados) | Aditiva | 3 |
 | 11 | `lancamentos` como livro-razão; contas | Reuso | 4 |
@@ -235,12 +242,13 @@ Representante Master ── papel de plataforma com escopo de região (cidades) 
 | Evento | Publicado por | Consumidores |
 |---|---|---|
 | `imovel.criado` / `imovel.autorizado` | imoveis | matching, intelligence (anúncio) |
-| `demanda.criada` | demandas | distribuicao (se orgânica), matching |
+| `demanda.criada` ✅ publicado (0020), sem consumidor | demandas | distribuicao (se orgânica), matching |
 | `lead.atribuido` | distribuicao | notificacoes (corretor), crm |
 | `match.criado` ✅ (0009, gatilho em `matches`) | matching | ✅ `notificar_corretores_match` (in-app); WhatsApp ao cliente ainda direto no Instant Match; crm |
 | `parceria.aceita` | parcerias | crm (cria negócio nos dois lados), documentos (termo) |
-| `visita.agendada` / `proposta.criada` | crm | notificacoes |
-| `negocio.fechado` | crm | imoveis (inativa), comissoes, avaliacoes_cliente, analytics |
+| `visita.agendada` ✅ (0012) / `proposta.criada` ✅ (0013) | crm | ✅ notificacoes (in-app) |
+| `demanda.reativada` ✅ (0014) | crm | ✅ notificacoes (avisa o responsável) |
+| `negocio.fechado` ✅ publicado (0020, um por parceria), sem consumidor | crm | imoveis (inativa), comissoes, avaliacoes_cliente, analytics |
 | `contrato.vencendo` / `reajuste.devido` | locacoes (cron) | notificacoes |
 | `pagamento.recebido` | financeiro / integrações | financeiro (repasse), notificacoes |
 | `comissao.gerada` | comissoes | financeiro, notificacoes |
@@ -266,3 +274,18 @@ Representante Master ── papel de plataforma com escopo de região (cidades) 
 - **Sigilo:** os dados de contato só são liberados com o aceite mútuo.
 - **Autorização do proprietário:** obrigatória para ativar o imóvel.
 - **Atribuição por slug:** o cookie `bid_ref` vale 90 dias.
+- **Limites do plano** (usuário, 03/12): imóvel recebe no máximo N leads e um lead tenta parceria com no máximo M imóveis (free 2/1, pro 5/3, premium e imobiliária sem limite); além disso, só evoluindo o plano. Valores na tabela `planos`.
+- **Contraproposta de parceria:** no máximo 2 rodadas; depois só aceitar ou recusar. A divisão é o que os corretores combinam (sem cálculo).
+
+## 8. Escolhas padronizadas (onde ficam gravadas)
+
+Princípio em [DEVELOPMENT-STANDARDS §0](DEVELOPMENT-STANDARDS.md#0-princípio-de-produto-o-fluxo-do-corretor-é-simples). As opções são texto nas colunas que já existiam; registros antigos de texto livre continuam válidos.
+
+| Tela | Lista (constante) | Coluna |
+|---|---|---|
+| Parceria / contraproposta | `COMBINADOS_PARCERIA` | `matches.obs_parceria` → `parcerias` (observações) |
+| Proposta: condições | `CONDICOES_PROPOSTA` (+ `FORMAS_PAGAMENTO` em coluna própria) | `propostas.condicoes` |
+| Proposta: recusa / retirada | `MOTIVOS_RECUSA_PROPOSTA` / `MOTIVOS_RETIRADA_PROPOSTA` | `propostas.motivo_resposta` |
+| Agendar visita | `LOCAIS_ENCONTRO` (padrão "No imóvel"), `COMBINADOS_VISITA` | `visitas.local_encontro`, `visitas.observacoes` |
+| Resultado / cancelamento da visita | `RESULTADOS_VISITA` / `MOTIVOS_CANCELAMENTO_VISITA` | `visitas.feedback_cliente` / `motivo_cancelamento` |
+| Perda do lead / imóvel recusado | `MOTIVOS_PERDA` / `MOTIVOS_RECUSA` (chave com check) | `solicitacoes.motivo_perda` (+ detalhe opcional) / `interacoes.resultado` |
