@@ -80,10 +80,15 @@ export async function gerarMatchesAutomaticos(
       tipo: p.im.corretor_id === p.sol.corretor_id ? 'interno' : 'externo',
       status: 'pendente',
     })))
-    .select('id, imovel_id, solicitacao_id, lead_bloqueado_plano')
+    .select('id, imovel_id, solicitacao_id')
   const idDe = new Map((inseridos || []).map((m) => [`${m.imovel_id}:${m.solicitacao_id}`, m.id]))
-  // Limite do plano (0017): lead alem do limite do imovel nao gera aviso ao proprietario
-  const bloqueados = new Set((inseridos || []).filter((m) => m.lead_bloqueado_plano).map((m) => `${m.imovel_id}:${m.solicitacao_id}`))
+  // Limite do plano (0017): lead alem do limite do imovel nao gera aviso ao proprietario.
+  // Consulta separada: no RETURNING do proprio insert as linhas do mesmo lote nao
+  // se enxergam, e o 3o lead de um imovel novo sairia como liberado.
+  const { data: travas } = inseridos?.length
+    ? await admin.from('matches').select('imovel_id, solicitacao_id, lead_bloqueado_plano').in('id', inseridos.map((m) => m.id))
+    : { data: [] }
+  const bloqueados = new Set((travas || []).filter((m) => m.lead_bloqueado_plano).map((m) => `${m.imovel_id}:${m.solicitacao_id}`))
 
   // Aviso no app aos corretores (os dois lados): agora sai pelo evento match.criado,
   // gravado pelo gatilho junto com o match (Fase 1, piloto do outbox). Processa ja,

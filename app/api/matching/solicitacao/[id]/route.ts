@@ -84,8 +84,12 @@ export async function POST(
 
     let travados = new Set<string>()
     if (novosMatches.length > 0) {
-      const { data: ins } = await supabase.from('matches').insert(novosMatches).select('imovel_id, lead_bloqueado_plano')
-      travados = new Set((ins || []).filter((m) => m.lead_bloqueado_plano).map((m) => m.imovel_id as string))
+      const { data: ins } = await supabase.from('matches').insert(novosMatches).select('id')
+      // Consulta separada: no RETURNING do insert as linhas do mesmo lote nao se enxergam
+      const { data: tr } = ins?.length
+        ? await supabase.from('matches').select('imovel_id, lead_bloqueado_plano').in('id', ins.map((m) => m.id))
+        : { data: [] }
+      travados = new Set((tr || []).filter((m) => m.lead_bloqueado_plano).map((m) => m.imovel_id as string))
     }
     // Limite do plano (0017): lead alem do limite do imovel chega ao dono como bloqueado
     for (const n of novasNotificacoes) {
