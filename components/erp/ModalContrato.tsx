@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useOpcoes } from '@/lib/opcoes-client'
 import { createClient } from '@/lib/supabase/client'
 import type { Contrato } from './ERPClient'
+import { cliqueFora } from '@/components/ui/clique-fora'
 
 interface ModalContratoProps {
   contrato: Contrato | null
@@ -141,7 +142,7 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
     <div
       className="bid-modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{ backgroundColor: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(2px)' }}
-      onClick={(e: React.MouseEvent<HTMLDivElement>) => e.target === e.currentTarget && onClose()}
+      {...cliqueFora(onClose)}
     >
       <div
         className="bid-modal"

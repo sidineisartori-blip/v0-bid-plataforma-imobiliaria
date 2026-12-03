@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ETAPAS, ETAPA_INICIAL } from '@/lib/kanban'
 import { createClient } from '@/lib/supabase/client'
+import { cliqueFora } from '@/components/ui/clique-fora'
 
 const COLUNAS = ETAPAS
 
@@ -50,7 +51,7 @@ export default function ModalAddCard({ corretorId, onClose }: ModalAddCardProps)
     <div
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ backgroundColor: 'rgba(0,0,0,0.75)' }}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      {...cliqueFora(onClose)}
     >
       <div
         className="w-full max-w-[420px] rounded-sm border p-7 flex flex-col gap-5"

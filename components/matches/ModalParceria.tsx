@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { cliqueFora } from '@/components/ui/clique-fora'
 
 interface MatchItem {
   id: string
@@ -88,7 +89,7 @@ export default function ModalParceria({ match, parceiro, corretorId, onClose }: 
     <div
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ backgroundColor: 'rgba(0,0,0,0.75)' }}
-      onClick={(e: React.MouseEvent<HTMLDivElement>) => e.target === e.currentTarget && onClose()}
+      {...cliqueFora(onClose)}
     >
       <div
         className="w-full max-w-[480px] rounded-sm border p-8 flex flex-col gap-6"

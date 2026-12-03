@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect } from 'react'
+import { cliqueFora } from '@/components/ui/clique-fora'
 
 interface ModalConfirmProps {
   titulo: string
@@ -47,7 +48,7 @@ export default function ModalConfirm({
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         zIndex: 2000, padding: 20,
       }}
-      onClick={(e) => { if (e.target === e.currentTarget) onCancelar() }}
+      {...cliqueFora(onCancelar)}
     >
       <div style={{
         backgroundColor: '#181819', border: `1px solid ${c.borda}`,

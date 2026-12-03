@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { formatCurrency } from '@/lib/utils'
 import ModalConfirm from '@/components/ui/ModalConfirm'
+import { cliqueFora } from '@/components/ui/clique-fora'
 
 type Aba = 'dashboard' | 'corretores' | 'planos' | 'financeiro' | 'relatorios'
 
@@ -91,7 +92,7 @@ function Modal({ titulo, onClose, children }: { titulo: string; onClose: () => v
   return (
     <div
       style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 20 }}
-      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
+      {...cliqueFora(onClose)}
     >
       <div ref={ref} style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, width: '100%', maxWidth: 520, maxHeight: '90vh', overflowY: 'auto' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px', borderBottom: '1px solid #E2E8F0' }}>

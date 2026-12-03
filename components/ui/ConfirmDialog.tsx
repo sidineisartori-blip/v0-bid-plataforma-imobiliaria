@@ -39,9 +39,7 @@ export default function ConfirmDialog({
         backgroundColor: 'rgba(0,0,0,0.6)',
         backdropFilter: 'blur(2px)',
       }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onCancel()
-      }}
+      {...cliqueFora(onCancel)}
     >
       <div
         style={{
@@ -126,3 +124,5 @@ export default function ConfirmDialog({
     </div>
   )
 }
+
+import { cliqueFora } from '@/components/ui/clique-fora'

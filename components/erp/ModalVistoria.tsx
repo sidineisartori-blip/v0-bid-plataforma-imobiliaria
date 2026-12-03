@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import type { Vistoria } from './ERPVistorias'
+import { cliqueFora } from '@/components/ui/clique-fora'
 
 interface VistoriaItem {
   id: string
@@ -142,7 +143,7 @@ export default function ModalVistoria({ vistoria, onClose, onSucesso }: Props) {
     <div
       className="bid-modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{ backgroundColor: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(2px)' }}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      {...cliqueFora(onClose)}
     >
       <div className="bid-modal" style={{
         background: '#FFFFFF',

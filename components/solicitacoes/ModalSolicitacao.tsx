@@ -11,6 +11,7 @@ import { useOpcoes } from '@/lib/opcoes-client'
 import { mensagemLimitePlano } from '@/modules/core/planos/regras/limite-plano'
 import NovaCidadeForm from '@/components/localidades/NovaCidadeForm'
 import AbaCompativeis from './AbaCompativeis'
+import { cliqueFora } from '@/components/ui/clique-fora'
 
 interface ModalSolicitacaoProps {
   solicitacao?: Solicitacao | null
@@ -198,7 +199,7 @@ export default function ModalSolicitacao({
         justifyContent: 'center',
         padding: '24px',
       }}
-      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
+      {...cliqueFora(() => onClose())}
     >
       <div
         style={{

@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
+import { cliqueFora } from '@/components/ui/clique-fora'
 
 interface Props {
   corretorId: string
@@ -121,7 +122,7 @@ export default function ModalAvaliacao({ corretorId, avaliadoId, avaliadoNome, c
   return (
     <div
       style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '16px' }}
-      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
+      {...cliqueFora(onClose)}
     >
       <div style={{ backgroundColor: '#FFFFFF', border: '1px solid rgba(29,78,216,0.15)', borderRadius: '8px', width: '100%', maxWidth: '440px', maxHeight: '90vh', overflowY: 'auto' }}>
 

@@ -9,6 +9,7 @@ import type { Imovel, Cidade } from '@/types/bid'
 import BairroCombobox from '@/components/localidades/BairroCombobox'
 import { useOpcoes } from '@/lib/opcoes-client'
 import { mensagemLimitePlano } from '@/modules/core/planos/regras/limite-plano'
+import { cliqueFora } from '@/components/ui/clique-fora'
 
 interface ModalImovelProps {
   imovel?: Imovel | null
@@ -472,7 +473,7 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
         justifyContent: 'center',
         padding: '24px',
       }}
-      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
+      {...cliqueFora(() => onClose())}
     >
       <div
         style={{

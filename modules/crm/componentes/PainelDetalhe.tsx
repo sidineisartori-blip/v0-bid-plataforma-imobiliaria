@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, type ReactNode } from 'react'
+import { cliqueFora } from '@/components/ui/clique-fora'
 
 interface Props {
   /** Linha pequena acima do titulo (etapa, coluna, status) */
@@ -40,7 +41,7 @@ export default function PainelDetalhe({ sobretitulo, titulo, subtitulo, onClose,
   return (
     <div
       className="fixed inset-0 z-50 flex justify-end bg-black/50"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      {...cliqueFora(onClose)}
     >
       <aside
         role="dialog"
