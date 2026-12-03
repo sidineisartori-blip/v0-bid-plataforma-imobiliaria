@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { verifyAdminToken } from '@/lib/admin-session'
 import { clienteAdmin } from '@/shared/supabase/admin'
+import { CAMPOS_LIMITE, lerLimite } from '@/modules/core/planos/regras/limite-plano'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,14 +24,21 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   const { id } = await params
   const body = await req.json()
-  const { nome, valor, cor, limite_imoveis, limite_solicitacoes, ordem, ativo } = body
+  const { nome, valor, cor, ordem, ativo } = body
+  // Limites do plano (0017/0018): inteiro >= -1; -1 = sem limite
+  const limites: Record<string, number> = {}
+  for (const c of CAMPOS_LIMITE) {
+    if (body[c] === undefined) continue
+    const n = lerLimite(body[c])
+    if (n === null) return NextResponse.json({ error: `Limite inválido em ${c}: use um número inteiro (-1 = ilimitado).` }, { status: 400 })
+    limites[c] = n
+  }
 
   const updates: Record<string, unknown> = { updated_at: new Date().toISOString() }
   if (nome !== undefined) updates.nome = nome
   if (valor !== undefined) updates.valor = Number(valor) || 0
   if (cor !== undefined) updates.cor = cor
-  if (limite_imoveis !== undefined) updates.limite_imoveis = Number(limite_imoveis)
-  if (limite_solicitacoes !== undefined) updates.limite_solicitacoes = Number(limite_solicitacoes)
+  Object.assign(updates, limites)
   if (ordem !== undefined) updates.ordem = Number(ordem)
   if (ativo !== undefined) updates.ativo = !!ativo
 

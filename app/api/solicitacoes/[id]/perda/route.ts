@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { validarPerda } from '@/modules/crm/regras/leads'
 import { clienteAdmin } from '@/shared/supabase/admin'
 import { processarEventos } from '@/modules/eventos/processador'
+import { mensagemLimitePlano } from '@/modules/core/planos/regras/limite-plano'
 
 /**
  * POST: marca o lead como perdido (motivo obrigatorio).
@@ -51,6 +52,9 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
     .update({ status: 'ativa' }).eq('id', id).eq('status', 'perdida')
     .select('id, status, kanban_coluna, reativada_em')
   if (error) {
+    // Limite do plano (0018): reativar conta como pedido ativo
+    const limite = mensagemLimitePlano(error.message)
+    if (limite) return NextResponse.json({ error: limite, limitePlano: true }, { status: 403 })
     console.error('[solicitacoes/reativar]', error)
     return NextResponse.json({ error: 'Não foi possível reativar o lead' }, { status: 400 })
   }

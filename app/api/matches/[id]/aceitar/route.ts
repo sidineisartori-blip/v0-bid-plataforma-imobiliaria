@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { usuarioDaRequisicao, clienteAdmin, matchComLados } from '@/lib/supabase/rota'
 import { ETAPA_INICIAL, chaveEtapa } from '@/lib/kanban'
 import { salvarTermoParceria } from '@/lib/termo-db'
-import { codigoLimitePlano, MENSAGEM_LIMITE_PLANO } from '@/modules/core/planos/regras/limite-matches'
+import { codigoLimitePlano, MENSAGEM_LIMITE_PLANO } from '@/modules/core/planos/regras/limite-plano'
 
 export const dynamic = 'force-dynamic'
 

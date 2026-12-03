@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation'
 import type { Imovel, Cidade } from '@/types/bid'
 import BairroCombobox from '@/components/localidades/BairroCombobox'
 import { useOpcoes } from '@/lib/opcoes-client'
+import { mensagemLimitePlano } from '@/modules/core/planos/regras/limite-plano'
 
 interface ModalImovelProps {
   imovel?: Imovel | null
@@ -376,7 +377,8 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
       .single()
 
     if (err || !imovelSalvo) {
-      setError(err?.message || 'Erro ao salvar imóvel.')
+      // Limite do plano (0018): mensagem amigavel em vez do codigo do banco
+      setError(mensagemLimitePlano(err?.message) || err?.message || 'Erro ao salvar imóvel.')
       setLoading(false)
       return
     }

@@ -46,6 +46,8 @@ interface Plano {
   cor: string
   limite_imoveis: number
   limite_solicitacoes: number
+  limite_leads_por_imovel?: number
+  limite_parcerias_por_lead?: number
   ordem: number
   ativo: boolean
 }
@@ -311,6 +313,8 @@ function ModalPlano({ plano, onClose, onSalvo }: { plano: Plano | null; onClose:
     cor: plano?.cor || '#0369A1',
     limite_imoveis: String(plano?.limite_imoveis ?? 5),
     limite_solicitacoes: String(plano?.limite_solicitacoes ?? 10),
+    limite_leads_por_imovel: String(plano?.limite_leads_por_imovel ?? -1),
+    limite_parcerias_por_lead: String(plano?.limite_parcerias_por_lead ?? -1),
     ordem: String(plano?.ordem ?? 0),
   })
   const [salvando, setSalvando] = useState(false)
@@ -358,6 +362,12 @@ function ModalPlano({ plano, onClose, onSalvo }: { plano: Plano | null; onClose:
           </Campo>
           <Campo label="Limite de solicitações (-1 = ilimitado)">
             <input style={inputStyle} type="number" value={form.limite_solicitacoes} onChange={set('limite_solicitacoes')} />
+          </Campo>
+          <Campo label="Leads de parceria por imóvel (-1 = ilimitado)">
+            <input style={inputStyle} type="number" min={-1} step={1} value={form.limite_leads_por_imovel} onChange={set('limite_leads_por_imovel')} />
+          </Campo>
+          <Campo label="Imóveis que cada lead tenta em parceria (-1 = ilimitado)">
+            <input style={inputStyle} type="number" min={-1} step={1} value={form.limite_parcerias_por_lead} onChange={set('limite_parcerias_por_lead')} />
           </Campo>
           <Campo label="Ordem de exibição">
             <input style={inputStyle} type="number" value={form.ordem} onChange={set('ordem')} />
@@ -936,6 +946,8 @@ export default function AdminPainelPage() {
                     <div style={{ fontSize: '13px', color: '#64748B', lineHeight: 1.8 }}>
                       <p style={{ margin: 0 }}>Imóveis: {plano.limite_imoveis === -1 ? 'Ilimitados' : plano.limite_imoveis}</p>
                       <p style={{ margin: 0 }}>Solicitações: {plano.limite_solicitacoes === -1 ? 'Ilimitadas' : plano.limite_solicitacoes}</p>
+                      <p style={{ margin: 0 }}>Leads por imóvel: {(plano.limite_leads_por_imovel ?? -1) === -1 ? 'Ilimitados' : plano.limite_leads_por_imovel}</p>
+                      <p style={{ margin: 0 }}>Parcerias por lead: {(plano.limite_parcerias_por_lead ?? -1) === -1 ? 'Ilimitadas' : plano.limite_parcerias_por_lead}</p>
                     </div>
                     <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span style={{ fontSize: '13px', padding: '3px 10px', borderRadius: '8px', backgroundColor: `${plano.cor}20`, color: plano.cor }}>{assinantes} assinante{assinantes !== 1 ? 's' : ''}</span>

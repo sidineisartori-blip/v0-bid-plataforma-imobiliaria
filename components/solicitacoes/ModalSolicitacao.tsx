@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation'
 import type { Solicitacao, Cidade } from '@/types/bid'
 import BairroCombobox from '@/components/localidades/BairroCombobox'
 import { useOpcoes } from '@/lib/opcoes-client'
+import { mensagemLimitePlano } from '@/modules/core/planos/regras/limite-plano'
 import NovaCidadeForm from '@/components/localidades/NovaCidadeForm'
 import AbaCompativeis from './AbaCompativeis'
 
@@ -168,7 +169,8 @@ export default function ModalSolicitacao({
 
     const { error: err } = await supabase.from('solicitacoes').upsert(payload)
     if (err) {
-      setError(err.message)
+      // Limite do plano (0018): mensagem amigavel em vez do codigo do banco
+      setError(mensagemLimitePlano(err.message) || err.message)
       setLoading(false)
       return
     }

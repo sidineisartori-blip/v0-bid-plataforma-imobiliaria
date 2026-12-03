@@ -9,7 +9,7 @@ import ModalConfirm from '@/components/ui/ModalConfirm'
 import { Sparkles, MapPin, User, Handshake, X, Check, Lock } from 'lucide-react'
 import { Pagina, CabecalhoPagina, Card, Badge, Botao, BotaoLink, Alerta, EstadoVazio, type Tom } from '@/components/bid/ui'
 import { formatCurrency } from '@/lib/format'
-import { bloqueioDoPlano, MENSAGEM_LIMITE_PLANO } from '@/modules/core/planos/regras/limite-matches'
+import { bloqueioDoPlano, MENSAGEM_LIMITE_PLANO } from '@/modules/core/planos/regras/limite-plano'
 
 interface Corretor {
   id: string

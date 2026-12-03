@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { linhasDeLimite, type LimitesPlano } from '@/modules/core/planos/regras/limite-plano'
 
 interface Corretor {
   plano: string | null
@@ -26,9 +27,10 @@ interface Props {
   assinatura: Assinatura | null
   imoveisUsados: number
   solicitacoesUsadas: number
+  limites: (LimitesPlano & { id: string })[]
 }
 
-const planos = [
+const PLANOS_BASE = [
   {
     id: 'free',
     nome: 'Free',
@@ -38,10 +40,6 @@ const planos = [
     limite_imoveis: 2,
     limite_solicitacoes: 1,
     features: [
-      '2 imóveis ativos',
-      '1 solicitação ativa',
-      'Até 2 leads de parceria por imóvel',
-      'Cada lead tenta parceria com 1 imóvel',
       'Matching básico',
       'CRM Kanban',
       'Landing simples',
@@ -57,10 +55,6 @@ const planos = [
     limite_imoveis: 20,
     limite_solicitacoes: 5,
     features: [
-      '20 imóveis ativos',
-      '5 solicitações ativas',
-      'Até 5 leads de parceria por imóvel',
-      'Cada lead tenta parceria com até 3 imóveis',
       'Hub com 3 canais',
       'Site com portfólio',
       'WhatsApp alerts',
@@ -77,9 +71,6 @@ const planos = [
     limite_imoveis: 999,
     limite_solicitacoes: 999,
     features: [
-      'Imóveis ilimitados',
-      'Solicitações ilimitadas',
-      'Leads e parcerias sem limite',
       'Todos os canais',
       'Site completo + lançamentos',
       'IA completa',
@@ -108,8 +99,14 @@ const planos = [
   },
 ]
 
-export default function PlanoClient({ corretor, assinatura, imoveisUsados, solicitacoesUsadas }: Props) {
-  void solicitacoesUsadas
+export default function PlanoClient({ corretor, assinatura, imoveisUsados, solicitacoesUsadas, limites }: Props) {
+  // Limites lidos da tabela planos (editaveis no admin); -1 vira 999 = ilimitado na tela
+  const planos = PLANOS_BASE.map((p) => {
+    const l = limites.find((x) => x.id === p.id)
+    if (!l) return p
+    const n = (v: number) => (v < 0 ? 999 : v)
+    return { ...p, limite_imoveis: n(l.limite_imoveis), limite_solicitacoes: n(l.limite_solicitacoes), features: [...linhasDeLimite(l), ...p.features] }
+  })
   const searchParams = useSearchParams()
   const [assinando, setAssinando] = useState<string | null>(null)
   const [cancelando, setCancelando] = useState(false)
@@ -166,7 +163,9 @@ export default function PlanoClient({ corretor, assinatura, imoveisUsados, solic
   const planoAtual = corretor?.plano || 'free'
   const planoAtualInfo = planos.find((p) => p.id === planoAtual) || planos[0]
   const limiteImoveis = planoAtualInfo.limite_imoveis
-  const pctImoveis = limiteImoveis < 999 ? Math.min((imoveisUsados / limiteImoveis) * 100, 100) : 0
+  const pctImoveis = limiteImoveis < 999 ? Math.min((imoveisUsados / Math.max(limiteImoveis, 1)) * 100, 100) : 0
+  const limitePedidos = planoAtualInfo.limite_solicitacoes
+  const pctPedidos = limitePedidos < 999 ? Math.min((solicitacoesUsadas / Math.max(limitePedidos, 1)) * 100, 100) : 0
 
   const ativoDesdeTxt = (() => {
     if (assinatura?.created_at) {
@@ -290,6 +289,21 @@ export default function PlanoClient({ corretor, assinatura, imoveisUsados, solic
         </div>
 
         {/* Barra de uso */}
+        {limitePedidos < 999 && (
+          <div style={{ marginTop: 20 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+              <span style={{ fontSize: 11, color: '#64748B' }}>Uso de solicitações (cadastradas por você)</span>
+              <span style={{ fontSize: 11, color: '#64748B' }}>{solicitacoesUsadas} / {limitePedidos}</span>
+            </div>
+            <div style={{ height: 6, background: '#F8FAFC', borderRadius: 8 }}>
+              <div style={{
+                width: `${pctPedidos}%`, height: '100%', borderRadius: 8,
+                background: pctPedidos >= 90 ? '#DC2626' : '#1D4ED8',
+                transition: 'width 0.3s',
+              }} />
+            </div>
+          </div>
+        )}
         {limiteImoveis < 999 && (
           <div style={{ marginTop: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
