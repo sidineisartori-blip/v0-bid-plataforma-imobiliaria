@@ -4,8 +4,8 @@ import { createClient } from '@/lib/supabase/client'
 
 export interface Mensagem {
   id: string
-  negociacao_id: string
-  parceria_id: string
+  negociacao_id: string | null
+  parceria_id: string | null
   remetente_id: string
   conteudo: string
   fixada: boolean
@@ -20,8 +20,9 @@ export interface Mensagem {
 }
 
 // Cada corretor tem sua propria linha em negociacoes, entao a conversa e
-// identificada pela parceria (compartilhada pelos dois lados). Sem parceria,
-// cai para a negociacao.
+// identificada pela parceria (chave oficial desde a 0021, compartilhada pelos
+// dois lados). Sem parceria, cai para a negociacao. O banco preenche
+// parceria_id pela negociacao e so aceita o proprio usuario como remetente.
 export function useChat(negociacaoId: string | null, corretorId: string, parceriaId?: string | null) {
   const chave: [string, string] | null = parceriaId
     ? ['parceria_id', parceriaId]

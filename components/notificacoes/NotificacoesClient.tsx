@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import React, { useState, useEffect, useCallback } from 'react'
+import { rotaDaNotificacao } from '@/modules/core/notificacoes/rota'
 import { createClient } from '@/lib/supabase/client'
 
 interface Notificacao {
@@ -10,7 +11,7 @@ interface Notificacao {
   tipo: string
   titulo: string
   mensagem: string
-  rota?: string
+  rota?: string | null
   solicitacao_id?: string | null
   imovel_id?: string | null
   metadata?: Record<string, unknown>
@@ -374,8 +375,9 @@ export default function NotificacoesClient({ notificacoes: inicial, corretorId, 
     }
     if (EXPANDIVEIS.has(n.tipo)) {
       setExpandido(prev => prev === n.id ? null : n.id)
-    } else if (n.rota) {
-      window.location.href = n.rota
+    } else {
+      const rota = rotaDaNotificacao(n)
+      if (rota) window.location.href = rota
     }
   }, [supabase])
 
