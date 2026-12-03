@@ -49,6 +49,7 @@ const selectStyle: React.CSSProperties = {
 function statusColor(status: string) {
   if (status === 'ativa') return { bg: 'rgba(21,128,61,0.15)', text: '#15803D' }
   if (status === 'concluida') return { bg: 'rgba(3,105,161,0.15)', text: '#0369A1' }
+  if (status === 'perdida') return { bg: 'rgba(180,83,9,0.12)', text: '#B45309' }
   return { bg: 'rgba(100,116,139,0.15)', text: '#64748B' }
 }
 
@@ -329,6 +330,7 @@ export default function SolicitacoesClient({ solicitacoes, cidades, corretorId }
               <option value="ativa">Ativa</option>
               <option value="concluida">Concluída</option>
               <option value="cancelada">Cancelada</option>
+              <option value="perdida">Perdida</option>
             </select>
             <select style={selectStyle} value={filtroCidade} onChange={(e) => { setFiltroCidade(e.target.value); setPagina(1) }}>
               <option value="">Todas as cidades</option>

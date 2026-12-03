@@ -4,6 +4,7 @@ import { decidirAposFalha, textoErro } from './regras'
 import { notificarCorretoresMatch } from './consumidores/notificar-corretores-match'
 import { notificarVisitaAgendada } from './consumidores/notificar-visita-agendada'
 import { notificarPropostaCriada } from './consumidores/notificar-proposta-criada'
+import { notificarDemandaReativada } from './consumidores/notificar-demanda-reativada'
 
 /**
  * Processador do outbox (plano 13.3). Roda no servidor com o cliente admin:
@@ -15,6 +16,7 @@ export const CONSUMIDORES: Record<string, Consumidor[]> = {
   'match.criado': [notificarCorretoresMatch],
   'visita.agendada': [notificarVisitaAgendada],
   'proposta.criada': [notificarPropostaCriada],
+  'demanda.reativada': [notificarDemandaReativada],
 }
 
 export interface ResultadoProcessamento {

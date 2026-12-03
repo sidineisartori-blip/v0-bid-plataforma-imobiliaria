@@ -82,7 +82,8 @@ Consequência: a mesma pessoa que pede um imóvel, depois vende o seu e depois a
 | Identidade técnica (hash de documento/telefone) que liga registros `pessoas` de orgs diferentes da mesma pessoa real — só service role | `identidades` + `pessoas_identidades` | core/pessoas | plataforma (antifraude, estatística) | ✅ (0007; HMAC gerado pelo cron `/api/cron/identidades`) |
 | Papéis da pessoa (comprador, locatário, proprietário, interessado) — derivados dos vínculos | view `pessoas_papeis` | core/pessoas | crm, erp | ✅ (0007) |
 | Imóvel | `imoveis` (mantida; `prop_*` → `proprietario_id`) | imoveis | todos | 🟡 |
-| Demanda (pedido) | `solicitacoes` (mantida; `cliente_*` → `pessoa_id`) | demandas | matching, crm | 🟡 |
+| Demanda (pedido) | `solicitacoes` (mantida; `cliente_*` → `pessoa_id`; 0014: `status = perdida` + `perdida_em`/`motivo_perda`/`reativada_em`, `ultima_interacao_em` mantida pelo banco) | demandas | matching, crm | 🟡 |
+| Imóvel enviado / recusado pelo cliente | `interacoes` (`imovel_enviado`, `imovel_recusado`; `resultado = reconsiderado` desfaz) | crm | matching (só filtro de tela, D3) | 🟢 |
 | Negócio (oportunidade no pipeline) | `negociacoes` (generalizada) | crm | parcerias, comissões, financeiro | 🟡 |
 | Contrato | `contratos` (`cliente_*` → `pessoa_id`) | locacoes | financeiro, documentos | 🟡 |
 | Documento / anexo | `documentos` | documentos | todos | 🔴 |

@@ -39,7 +39,7 @@ export default async function CRMPage() {
     supabase
       .from('solicitacoes')
       .select(
-        'id, cliente_nome, cliente_phone, cliente_email, tipo_negocio, tipo_imovel, cidade, bairro_desejado, valor_min, valor_max, status, kanban_coluna, created_at, updated_at',
+        'id, cliente_nome, cliente_phone, cliente_email, tipo_negocio, tipo_imovel, cidade, bairro_desejado, valor_min, valor_max, status, kanban_coluna, created_at, updated_at, perdida_em, motivo_perda, reativada_em, ultima_interacao_em',
       )
       .eq('corretor_id', user.id)
       .neq('status', 'cancelada')

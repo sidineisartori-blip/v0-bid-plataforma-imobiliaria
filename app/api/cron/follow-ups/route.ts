@@ -33,7 +33,8 @@ export async function GET(req: NextRequest) {
       .eq('id', fu.solicitacao_id)
       .single()
 
-    if (!sol || sol.status === 'fechada' || sol.status === 'cancelada') {
+    // Lead perdido (Fase 2) tambem encerra: o gatilho ja encerra na hora, isto cobre o que escapar
+    if (!sol || sol.status === 'fechada' || sol.status === 'cancelada' || sol.status === 'perdida') {
       await admin.from('follow_ups').update({ status: 'encerrado' }).eq('id', fu.id)
       continue
     }

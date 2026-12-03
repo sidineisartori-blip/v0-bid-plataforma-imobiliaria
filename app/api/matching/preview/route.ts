@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { calcularMatch, bandaMatch, imovelSigiloso, solicitacaoSigilosa } from '@/lib/matching'
 import { clienteAdmin } from '@/shared/supabase/admin'
+import { situacaoImoveis } from '@/modules/crm/regras/leads'
 
 export const dynamic = 'force-dynamic'
 
@@ -56,17 +57,23 @@ export async function GET(req: NextRequest) {
       .from('solicitacoes').select('*').eq('id', solicitacaoId!).eq('corretor_id', user.id).maybeSingle()
     if (!sol) return NextResponse.json({ error: 'Solicitação não encontrada' }, { status: 404 })
 
-    const [{ data: imoveis }, { data: matchesExistentes }] = await Promise.all([
+    const [{ data: imoveis }, { data: matchesExistentes }, { data: historico }] = await Promise.all([
       supabase.from('imoveis').select('*').in('status', ['disponivel', 'ativo']).eq('matching_ativo', true),
       supabase.from('matches').select('imovel_id').eq('solicitacao_id', solicitacaoId!),
+      // Fase 2: enviados e recusados deste pedido (so marca; o score nao muda)
+      supabase.from('interacoes').select('tipo, imovel_id, resultado, ocorreu_em')
+        .eq('solicitacao_id', solicitacaoId!).in('tipo', ['imovel_enviado', 'imovel_recusado']),
     ])
+    const situacao = situacaoImoveis(historico || [])
 
     const comMatch = new Set(matchesExistentes?.map((m) => m.imovel_id) || [])
 
     const compativeis = (imoveis || [])
       .map((im) => {
         const { score, detalhe } = calcularMatch(im, sol)
-        return { ...imovelSigiloso(im, user.id), score, banda: bandaMatch(score), score_detalhado: detalhe, jaTemMatch: comMatch.has(im.id) }
+        const sit = situacao.get(im.id)
+        return { ...imovelSigiloso(im, user.id), score, banda: bandaMatch(score), score_detalhado: detalhe, jaTemMatch: comMatch.has(im.id),
+          enviado: !!sit?.enviado, recusado: !!sit?.recusado, motivoRecusa: sit?.motivo ?? null }
       })
       .filter((i) => i.score > 0)
       .sort((a, b) => b.score - a.score)

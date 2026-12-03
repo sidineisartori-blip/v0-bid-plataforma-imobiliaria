@@ -4,7 +4,7 @@
 >
 > **Regra de manutenção:** é atualizado ao fim de **cada etapa**, no mesmo commit da etapa. Cada item novo traz a origem (fase/etapa). Itens resolvidos passam para a §9 com data e evidência.
 >
-> Última atualização: **2026-12-02 — Fase 2, Etapa 3 (propostas)**.
+> Última atualização: **2026-12-02 — Fase 2, Etapa 4 (perda/reativação e imóveis recusados)**.
 
 **Legenda**
 
@@ -40,6 +40,8 @@
 | VER-02 | Primeiro evento real processado | 🔍 | F1 E7 | **Pendente: fila vazia** (nenhum match, visita ou proposta desde 0009). Validar em Admin → Eventos: `match.criado`, `visita.agendada`, `proposta.criada` como "Processado"; aviso chega uma vez só a cada destinatário |
 | VER-03 | Retentativa da fila de eventos | 🔍 | F1 E7 / F2 | O envio imediato acontece no Instant Match e no POST de visita/proposta; **retentativas dependem do cron** (CFG-01). Validar forçando uma falha ou conferindo `eventos_entregas` |
 | VER-04 | Gravação dupla `interacoes` × tabelas antigas sem divergência | 🔍 | F2 E1 | Conferido em 02/12 (9/9 e 2/2). Repetir a contagem no fim da Fase 2 |
+| VER-06 | Lead perdido encerra os follow-ups pendentes e não recebe mais WhatsApp automático | 🔍 | F2 E4 | Testado em transação desfeita (pendentes = 0). Validar no primeiro lead real marcado como perdido: `follow_ups` dele `encerrado` e nenhum envio depois |
+| VER-07 | `demanda.reativada` avisa o responsável quando dono/gestor reativa | 🔍 | F2 E4 | Sem equipe com gestor hoje (cada corretor é org de 1), o caso real ainda não acontece. Quando quem reativa é o próprio responsável, não há aviso (por desenho) |
 | VER-05 | Expiração diária de propostas (`bid-propostas-expirar`, 03:10 UTC) | 🔍 | F2 E3 | Testado em transação desfeita. Validar após a primeira proposta com validade vencida: status `expirada` + linha no histórico |
 
 ## 3. Teste no navegador pendente
@@ -57,6 +59,10 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | NAV-07 | **Propostas** no lead e na negociação | F2 E3 | Nova proposta, contraproposta (lado alterna), aceitar (sugere Fechamento no seletor, não move), recusar com motivo, retirar; valor com vírgula ("500.000,50") |
 | NAV-08 | Parceria: os dois lados | F2 E2/E3 | Com dois corretores reais: B vê visita/proposta de A só após dados liberados; B faz contraproposta e responde; avisos chegam ao outro lado |
 | NAV-09 | Modais do CRM em celular (375 px) | F2 E2/E3 | O modal do lead ficou mais alto (agora rola); o da negociação já rolava |
+| NAV-11 | CRM → Leads: filtros **Quadro / Para reativar / Perdidos** | F2 E4 | Perdido sai do quadro; contadores; lista "Para reativar" mostra o motivo (perdido há X / sem contato desde) |
+| NAV-12 | Modal do lead: **Marcar como perdido** e **Reativar lead** | F2 E4 | Motivo obrigatório ("Outro" exige descrição); reativado volta para "Em Contato"; perdido esconde "Mover para" e "Agendar visita" |
+| NAV-13 | Solicitações → aba **Compatíveis** | F2 E4 | "Enviei ao cliente", "Cliente recusou" (motivo), recusado some e volta com "Mostrar recusados", "Desfazer recusa"; **score igual antes e depois** |
+| NAV-14 | Solicitações: filtro e selo de status **Perdida** | F2 E4 | Cor âmbar; filtro funciona |
 | NAV-10 | Notificações novas (`visita_agendada`, `proposta`) | F2 E2/E3 | Aparecem no sino com texto e rota `/crm` corretos (tipos novos, sem check no banco) |
 
 ## 4. Riscos e limitações conhecidos
@@ -75,13 +81,17 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | RSK-10 | `calcVencimento` / `calcReajuste` (ERP) usam o fuso de quem roda o código. Em componente de servidor (Vercel em UTC), entre 21h e meia-noite de Brasília o vencimento aparece com 1 dia de diferença | Achado F2 E3 | Usado em `app/(dashboard)/layout.tsx` (servidor). **Corrigir na Fase 3 (ERP)** ou antes, se o usuário quiser. O teste que falhava nesse horário foi corrigido |
 | RSK-11 | Avisos de visita/proposta são só no app (sem WhatsApp ao cliente — D5) | F2 | Por decisão |
 | RSK-12 | Lint: 50+ avisos antigos (0 erros) | Pré-existente | Não bloqueia; reduzir quando os arquivos forem tocados |
+| RSK-13 | Lead perdido não encerra sozinho matches, parcerias, visitas ou propostas abertas dele; o parceiro não é avisado da perda | F2 E4 | Por desenho nesta etapa (perda é do lado do comprador). Avaliar na Etapa 5/6 se perder deve cancelar visitas futuras e retirar propostas em aberto |
+| RSK-14 | **Limite do plano conta só pedidos `ativa`** (`app/(dashboard)/plano/page.tsx`): marcar como perdido libera vaga, e reativar depois pode passar do limite | F2 E4 | 👤 **Decisão de negócio:** perdido deve contar no limite? Reativar acima do limite deve ser bloqueado? Hoje não bloqueia |
+| RSK-15 | Painel, relatórios e página pública tratam `perdida` como não ativa (somem dos números de ativos) | F2 E4 | Coerente com o estado, mas muda números já vistos pelo usuário quando houver perdidos. Conferir no navegador (NAV-11) |
+| RSK-16 | "Enviei ao cliente" usa a rota antiga `enviar-imovel`: cada clique soma 1 em `qtd_imoveis_enviados`, mesmo repetido | Pré-existente (rota sem tela até a F2 E4) | A tela esconde o botão depois do envio, mas a rota aceita repetição. Tornar idempotente quando a rota for revista |
+| RSK-17 | "Desfazer recusa" é gravado como `imovel_recusado` com `resultado = reconsiderado` (histórico só de acréscimo) | F2 E4 | Relatórios futuros de recusas precisam descontar esse caso (`situacaoImoveis` já desconta) |
+| RSK-18 | "Para reativar" é calculado na tela a partir dos leads carregados (todos os do corretor) | F2 E4 | Ok no volume atual (85 pedidos). Mover para consulta no banco se a carteira crescer muito |
 
 ## 5. Pendências de implementação (planejadas)
 
 | ID | Item | Onde entra |
 |---|---|---|
-| IMP-01 | Perda e reativação de leads (`perdida_em`, `motivo_perda`, `reativada_em`; filtros "Perdidos"/"Para reativar"; `demanda.reativada`) | F2 E4 |
-| IMP-02 | Imóveis recusados escondidos só na tela do pedido (D3) | F2 E4 |
 | IMP-03 | Detalhe comum do CRM (painel lateral) + quebra dos componentes grandes | F2 E5 |
 | IMP-04 | Editar nome/telefone do pedido ou imóvel não atualiza a pessoa (sincronização) | F2 E6 |
 | IMP-05 | Eventos `negocio.fechado` e `demanda.criada` | F2 E6 |
@@ -114,6 +124,7 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | 0011 / 0011b agendador | — (sem dados) | `supabase/reversao/0011_agendador_supabase.sql` |
 | 0012 visitas | `antes-0012-2026-12-02T23-41-19-389Z.json` | `supabase/reversao/0012_visitas.sql` |
 | 0013 propostas | `antes-0013-2026-12-02T23-57-16-907Z.json` | `supabase/reversao/0013_propostas.sql` |
+| 0014 perda e reativação | `antes-0014-2026-12-03T00-36-10-501Z.json` | `supabase/reversao/0014_perda_reativacao.sql` (reativa os perdidos antes de remover as colunas) |
 
 ## 9. Resolvidos (com evidência)
 
@@ -124,4 +135,5 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | R-03 | pg_net instalado no esquema `public` (advisor) | 02/12, 0011b | Reinstalado em `extensions`; advisor limpo |
 | R-04 | Unir contatos não reapontava `interacoes`, `visitas` e `propostas` (a ligação com a pessoa seria zerada) | 02/12, F2 E3 | `modules/core/pessoas/servicos/revisao.ts` (LIGACOES). **Teste no navegador: NAV-01** |
 | R-05 | Teste do ERP (`lib/regras-negocio.test.ts`) falhava das 21h à meia-noite (data em UTC) | 02/12, F2 E3 | Teste usa data local; 68/68 passando às 21:04. O risco no código de servidor segue em RSK-10 |
+| R-07 | IMP-01/IMP-02: perda e reativação de leads; imóveis recusados escondidos só na tela do pedido | 02/12, F2 E4 (0014) | Transação desfeita: só o responsável perde/reativa, motivo obrigatório, cancelada não vira perdida, follow-ups encerrados, histórico + evento gravados, mensagem automática não conta como interação. Testes do matching iguais (73/73). **Falta navegador: NAV-11 a NAV-14** |
 | R-06 | Isolamento entre organizações com `interacoes`, `visitas`, `propostas` | 02/12, F2 E3 | `supabase/tests/isolamento_organizacoes.sql`: 0 vazamentos em 13 tabelas; anon 0 |

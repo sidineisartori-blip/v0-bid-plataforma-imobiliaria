@@ -9,6 +9,7 @@ import type { Solicitacao, Cidade } from '@/types/bid'
 import BairroCombobox from '@/components/localidades/BairroCombobox'
 import { useOpcoes } from '@/lib/opcoes-client'
 import NovaCidadeForm from '@/components/localidades/NovaCidadeForm'
+import AcoesImovelSugerido from './AcoesImovelSugerido'
 
 interface ModalSolicitacaoProps {
   solicitacao?: Solicitacao | null
@@ -73,6 +74,12 @@ export default function ModalSolicitacao({
   const [compativeis, setCompativeis] = useState<Record<string, unknown>[]>([])
   const [compativeisLoading, setCompativeisLoading] = useState(false)
   const [compativeisErro, setCompativeisErro] = useState('')
+  // Fase 2 (D3): recusados pelo cliente ficam escondidos so nesta lista; o score nao muda
+  const [mostrarRecusados, setMostrarRecusados] = useState(false)
+  const qtdRecusados = compativeis.filter((c) => c.recusado).length
+  const visiveis = mostrarRecusados ? compativeis : compativeis.filter((c) => !c.recusado)
+  const atualizarCompativel = (id: string, mudanca: Record<string, unknown>) =>
+    setCompativeis((lista) => lista.map((c) => (c.id === id ? { ...c, ...mudanca } : c)))
   const [matchLoading, setMatchLoading] = useState<string | null>(null)
   const [matchFeito, setMatchFeito] = useState<Set<string>>(new Set())
   const [matchErro, setMatchErro] = useState('')
@@ -329,7 +336,13 @@ export default function ModalSolicitacao({
             {!compativeisLoading && !compativeisErro && compativeis.length === 0 && (
               <p style={{ fontSize: '13px', color: '#64748B', textAlign: 'center' }}>Nenhum imóvel compatível encontrado (score ≥ 70).</p>
             )}
-            {compativeis.map((im) => {
+            {qtdRecusados > 0 && (
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#475569' }}>
+                <input type="checkbox" checked={mostrarRecusados} onChange={(e) => setMostrarRecusados(e.target.checked)} />
+                Mostrar recusados pelo cliente ({qtdRecusados})
+              </label>
+            )}
+            {visiveis.map((im) => {
               const id = im.id as string
               const jaFeito = matchFeito.has(id)
               return (
@@ -348,6 +361,16 @@ export default function ModalSolicitacao({
                       {im.quartos ? ` · ${im.quartos as number}q` : ''}
                       {im.bairro ? ` · ${im.bairro as string}` : ''}
                     </p>
+                    {solicitacao?.id && (
+                      <AcoesImovelSugerido
+                        solicitacaoId={solicitacao.id}
+                        imovelId={id}
+                        enviado={!!im.enviado}
+                        recusado={!!im.recusado}
+                        motivoRecusa={(im.motivoRecusa as string | null) ?? null}
+                        onAlterado={(m) => atualizarCompativel(id, m)}
+                      />
+                    )}
                   </div>
                   <button
                     type="button"

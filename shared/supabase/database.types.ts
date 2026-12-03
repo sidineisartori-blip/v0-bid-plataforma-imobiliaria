@@ -3348,9 +3348,12 @@ export type Database = {
           created_at: string | null
           id: string
           kanban_coluna: string
+          motivo_perda: string | null
+          motivo_perda_detalhe: string | null
           neighborhood_id: string | null
           observacoes: string | null
           org_id: string | null
+          perdida_em: string | null
           pessoa_id: string | null
           prazo_fechar: string | null
           qtd_imoveis_enviados: number
@@ -3358,11 +3361,13 @@ export type Database = {
           quer_mobiliado: boolean
           quer_piscina: boolean
           quer_quintal: boolean
+          reativada_em: string | null
           source: string | null
           status: string | null
           tem_animal: boolean | null
           tipo_imovel: string
           tipo_negocio: string
+          ultima_interacao_em: string | null
           ultimo_contato_em: string | null
           ultimo_followup_em: string | null
           ultimo_followup_status: string | null
@@ -3387,9 +3392,12 @@ export type Database = {
           created_at?: string | null
           id?: string
           kanban_coluna?: string
+          motivo_perda?: string | null
+          motivo_perda_detalhe?: string | null
           neighborhood_id?: string | null
           observacoes?: string | null
           org_id?: string | null
+          perdida_em?: string | null
           pessoa_id?: string | null
           prazo_fechar?: string | null
           qtd_imoveis_enviados?: number
@@ -3397,11 +3405,13 @@ export type Database = {
           quer_mobiliado?: boolean
           quer_piscina?: boolean
           quer_quintal?: boolean
+          reativada_em?: string | null
           source?: string | null
           status?: string | null
           tem_animal?: boolean | null
           tipo_imovel?: string
           tipo_negocio?: string
+          ultima_interacao_em?: string | null
           ultimo_contato_em?: string | null
           ultimo_followup_em?: string | null
           ultimo_followup_status?: string | null
@@ -3425,9 +3435,12 @@ export type Database = {
           created_at?: string | null
           id?: string
           kanban_coluna?: string
+          motivo_perda?: string | null
+          motivo_perda_detalhe?: string | null
           neighborhood_id?: string | null
           observacoes?: string | null
           org_id?: string | null
+          perdida_em?: string | null
           pessoa_id?: string | null
           prazo_fechar?: string | null
           qtd_imoveis_enviados?: number
@@ -3435,11 +3448,13 @@ export type Database = {
           quer_mobiliado?: boolean
           quer_piscina?: boolean
           quer_quintal?: boolean
+          reativada_em?: string | null
           source?: string | null
           status?: string | null
           tem_animal?: boolean | null
           tipo_imovel?: string
           tipo_negocio?: string
+          ultima_interacao_em?: string | null
           ultimo_contato_em?: string | null
           ultimo_followup_em?: string | null
           ultimo_followup_status?: string | null

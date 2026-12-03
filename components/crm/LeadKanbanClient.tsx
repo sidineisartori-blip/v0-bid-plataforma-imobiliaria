@@ -5,6 +5,9 @@ import { useRouter } from 'next/navigation'
 import { ToastContainer, useToastSimples } from '@/components/ui/ToastSimples'
 import AgendarVisita from './AgendarVisita'
 import PropostasNegocio from './PropostasNegocio'
+import PerdaReativacao from './PerdaReativacao'
+import LeadsFiltrados from './LeadsFiltrados'
+import { motivoParaReativar } from '@/modules/crm/regras/leads'
 
 const COLUNAS = [
   { key: 'novo',            label: 'Novo Lead',      cor: '#0369A1', dica: 'Lead acabou de chegar' },
@@ -32,6 +35,11 @@ export interface Lead {
   kanban_coluna: string | null
   created_at: string
   updated_at?: string | null
+  // Fase 2, Etapa 4
+  perdida_em?: string | null
+  motivo_perda?: string | null
+  reativada_em?: string | null
+  ultima_interacao_em?: string | null
 }
 
 interface Props {
@@ -59,14 +67,19 @@ export default function LeadKanbanClient({ leads, corretorId }: Props) {
   const [toasts, addToast, removerToast] = useToastSimples()
   const [dragSobre, setDragSobre] = useState<string | null>(null)
   const [cardAberto, setCardAberto] = useState<Lead | null>(null)
+  // Perdido e estado do lead, nao coluna: fica fora do quadro (filtros abaixo)
+  const [visao, setVisao] = useState<'pipeline' | 'reativar' | 'perdidos'>('pipeline')
+  const ativos = leads.filter((l) => l.status !== 'perdida')
+  const qtdPerdidos = leads.length - ativos.length
+  const qtdReativar = leads.filter((l) => motivoParaReativar(l)).length
 
   const [optimisticLeads, updateOptimistic] = useOptimistic(
-    leads,
+    ativos,
     (state: Lead[], { id, kanban_coluna }: { id: string; kanban_coluna: string }) =>
       state.map((l) => (l.id === id ? { ...l, kanban_coluna } : l)),
   )
 
-  const parados = leads.filter(isParado)
+  const parados = ativos.filter(isParado)
 
   async function moverCard(leadId: string, novaColuna: string) {
     const lead = leads.find((l) => l.id === leadId)
@@ -112,13 +125,35 @@ export default function LeadKanbanClient({ leads, corretorId }: Props) {
             Pipeline de Leads
           </h2>
           <p className="text-sm mt-0.5" style={{ color: 'var(--color-muted)' }}>
-            {leads.length} lead(s) · {leads.filter((l) => l.kanban_coluna === 'fechado').length} fechados
+            {ativos.length} lead(s) · {ativos.filter((l) => l.kanban_coluna === 'fechado').length} fechados
           </p>
         </div>
       </div>
 
+      {/* Filtros (Fase 2): quadro, para reativar, perdidos */}
+      <div role="tablist" aria-label="Filtro de leads" className="flex flex-wrap gap-2">
+        {([
+          ['pipeline', 'Quadro', ativos.length],
+          ['reativar', 'Para reativar', qtdReativar],
+          ['perdidos', 'Perdidos', qtdPerdidos],
+        ] as const).map(([k, rotulo, n]) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={visao === k}
+            onClick={() => setVisao(k)}
+            className={`min-h-[36px] rounded-full border px-4 text-[13px] font-medium ${visao === k ? 'border-[var(--bid-primary)] bg-[var(--bid-primary-soft)] text-[var(--bid-primary)]' : 'border-[var(--bid-border)] text-[var(--bid-muted)]'}`}
+          >
+            {rotulo} ({n})
+          </button>
+        ))}
+      </div>
+
+      {visao !== 'pipeline' && <LeadsFiltrados leads={leads} visao={visao} onAbrir={setCardAberto} />}
+
       {/* Empty state */}
-      {leads.length === 0 && (
+      {visao === 'pipeline' && ativos.length === 0 && (
         <div style={{
           background: '#FFFFFF', border: '1px solid rgba(3,105,161,0.1)',
           borderRadius: 8, padding: '60px 20px', textAlign: 'center',
@@ -130,7 +165,7 @@ export default function LeadKanbanClient({ leads, corretorId }: Props) {
       )}
 
       {/* Board */}
-      {leads.length > 0 && (
+      {visao === 'pipeline' && ativos.length > 0 && (
         <div style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(6, 172px)',
@@ -260,6 +295,11 @@ export default function LeadKanbanClient({ leads, corretorId }: Props) {
             moverCard(cardAberto.id, coluna)
             setCardAberto(null)
           }}
+          onAlterado={(msg: string) => {
+            addToast('sucesso', msg, cardAberto.cliente_nome)
+            setCardAberto(null)
+            router.refresh()
+          }}
         />
       )}
     </div>
@@ -278,11 +318,14 @@ function ModalLead({
   lead,
   onClose,
   onMover,
+  onAlterado,
 }: {
   lead: Lead
   onClose: () => void
   onMover: (col: ColunaKey) => void
+  onAlterado: (mensagem: string) => void
 }) {
+  const perdido = lead.status === 'perdida'
   const colunaAtual = (lead.kanban_coluna || 'novo') as ColunaKey
   const colInfo = COLUNAS.find((c) => c.key === colunaAtual)
 
@@ -324,11 +367,14 @@ function ModalLead({
         </div>
 
         {/* Visita (Fase 2): aparece na aba Agenda e no historico do lead */}
-        <AgendarVisita solicitacaoId={lead.id} />
+        {!perdido && <AgendarVisita solicitacaoId={lead.id} />}
         <PropostasNegocio solicitacaoId={lead.id} />
 
+        {/* Perda e reativacao (Fase 2) */}
+        <PerdaReativacao lead={lead} onAlterado={onAlterado} />
+
         {/* Mover para coluna */}
-        <div>
+        <div style={{ display: perdido ? 'none' : undefined }}>
           <p style={{ fontSize: 11, color: '#64748B', marginBottom: 8 }}>MOVER PARA</p>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {COLUNAS.filter((c) => c.key !== colunaAtual).map((c) => (
