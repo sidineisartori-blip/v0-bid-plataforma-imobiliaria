@@ -49,7 +49,7 @@ export default async function CRMPage() {
     // Contatos para revisar: a RLS ja limita ao responsavel, dono ou gestor.
     supabase
       .from('pessoas_revisao')
-      .select('id, motivo, created_at, candidatos, pessoa:pessoas(id, nome, telefone, email)')
+      .select('id, motivo, created_at, candidatos, dados_novos, registro, pessoa:pessoas(id, nome, telefone, email, documento)')
       .eq('status', 'pendente')
       .order('created_at', { ascending: false })
       .limit(100),

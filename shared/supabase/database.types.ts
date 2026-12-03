@@ -2969,10 +2969,12 @@ export type Database = {
         Row: {
           candidatos: NonNullable<Json>
           created_at: string
+          dados_novos: Json | null
           id: string
           motivo: string
           org_id: string
           pessoa_id: string | null
+          registro: Json | null
           resolvido_em: string | null
           resolvido_por: string | null
           responsavel_id: string | null
@@ -2982,10 +2984,12 @@ export type Database = {
         Insert: {
           candidatos?: NonNullable<Json>
           created_at?: string
+          dados_novos?: Json | null
           id?: string
           motivo: string
           org_id: string
           pessoa_id?: string | null
+          registro?: Json | null
           resolvido_em?: string | null
           resolvido_por?: string | null
           responsavel_id?: string | null
@@ -2994,10 +2998,12 @@ export type Database = {
         Update: {
           candidatos?: NonNullable<Json>
           created_at?: string
+          dados_novos?: Json | null
           id?: string
           motivo?: string
           org_id?: string
           pessoa_id?: string | null
+          registro?: Json | null
           resolvido_em?: string | null
           resolvido_por?: string | null
           responsavel_id?: string | null
