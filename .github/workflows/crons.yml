@@ -2,14 +2,11 @@
 # que derrubou o deploy da Fase 02 por limite de plano.
 # Requer os secrets do repositorio: CRON_SECRET (mesmo valor do Vercel).
 name: crons
+# 03/12: o agendamento passou para o proprio Supabase (pg_cron + pg_net, migracao
+# 0011; CRON_SECRET no Vault). O schedule daqui foi desligado para nao chamar as
+# rotas em dobro (follow-up de WhatsApp sairia duas vezes). Fica so o disparo
+# manual (Actions -> crons -> Run workflow), que chama todas as rotas.
 on:
-  schedule:
-    - cron: '0 10 * * *'   # indices economicos (07h BRT)
-    - cron: '0 12 * * *'   # follow-ups (09h BRT)
-    - cron: '0 6 * * *'    # score dos corretores (03h BRT)
-    - cron: '20 * * * *'   # instant match + identidades de pessoas (de hora em hora)
-    - cron: '*/5 * * * *'  # eventos (outbox): reconciliacao + fila
-    - cron: '0 14 * * *'   # engajamento "varrendo o mercado" (11h BRT)
   workflow_dispatch:
 jobs:
   run:

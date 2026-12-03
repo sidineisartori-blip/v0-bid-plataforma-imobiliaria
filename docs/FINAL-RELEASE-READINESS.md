@@ -4,7 +4,7 @@
 >
 > **Regra de manutenção:** é atualizado ao fim de **cada etapa**, no mesmo commit da etapa. Cada item novo traz a origem (fase/etapa). Itens resolvidos passam para a §9 com data e evidência.
 >
-> Última atualização: **2026-12-03 — pendências antes da Etapa 6 (0015 vínculos visíveis; diagnóstico do cron e do limite do plano)**.
+> Última atualização: **2026-12-03 — cron validado, schedule do GitHub desligado, primeiro smoke test (achado e corrigido: card manual, 0016), regra nova de limite do plano**.
 
 **Legenda**
 
@@ -23,15 +23,13 @@
 
 | ID | Item | Tipo | Origem | Status / como validar |
 |---|---|---|---|---|
-| CFG-01 | **Cadastrar o valor real do `CRON_SECRET` no Vault do Supabase.** O segredo `cron_secret` existe desde 03/12 01:24, mas guarda o **texto do modelo** (`<CRON_SECRET da Vercel>`), não o valor da Vercel: as 86 chamadas feitas até 03/12 12:40 voltaram **401**. Corrigir no SQL Editor: `select vault.update_secret((select id from vault.secrets where name = 'cron_secret'), 'VALOR_REAL_DA_VERCEL');` | ⚙️ 👤 | F2 (agendador, 0011) | **Pendente.** Validar: `select status_code, count(*) from net._http_response group by 1` com `200` depois da troca; só então CFG-02 |
-| CFG-02 | Desligar o `schedule:` de `.github/workflows/crons.yml` (manter `workflow_dispatch`) | 🛠️ | F2 (agendador) | **Só depois do CFG-01 validado**: com os dois ligados, follow-up de WhatsApp pode sair em dobro. Hoje o GitHub quase não roda (3 execuções em 02/12), então o risco de duplicar é baixo, mas existe |
 | CFG-03 | `IDENTIDADE_HMAC_KEY` em Production na Vercel | ⚙️ | F1 E6 | Usuário informou que cadastrou (02/12). Validar junto com VER-01 |
 | CFG-04 | Atualizar `privado.cron_base_url()` na virada do domínio | 🛠️ ⚙️ | F2 (agendador) | Hoje aponta para `https://v0-bid-plataforma-imobiliaria.vercel.app`. Trocar quando www.bid.app.br apontar para o BID novo |
 | CFG-05 | Apagar `NEXT_PUBLIC_APP_URL` na Vercel | ⚙️ 👤 | F0/F1 | Lista de fim de projeto |
 | CFG-06 | Ativar 2FA na Vercel | ⚙️ 👤 | F0/F1 | Lista de fim de projeto |
 | CFG-07 | Ligar a proteção de senha vazada (Supabase Auth) | ⚙️ 👤 | F1 E2 | Advisor `auth_leaked_password_protection` segue aberto. Lista de fim de projeto |
 | CFG-08 | Virada do domínio www.bid.app.br para o BID novo + migração guiada dos dados do site antigo | ⚙️ 👤 | Projeto | Não mexer no site antigo (`zdlbgciogphjsbmjudze`) até a virada autorizada |
-| CFG-09 | **Conta de teste para o smoke test no navegador** | 👤 | F2 E5 | **Conta criada em 03/12** (corretor de teste, plano free, e-mail confirmado, 0 leads, 0 imóveis, sem parceria). A senha foi escrita no chat: **trocar ao fim do projeto** (§6). O login no site de produção é feito pelo usuário no navegador (o agente não digita senha fora de ambiente local/homologação); depois o agente conduz o teste. Sem leads nem parceria na conta, NAV-15/16 ficam parciais |
+| CFG-09 | Conta de teste para o smoke test no navegador | 👤 | F2 E5 | **Conta criada e logada pelo usuário no Chrome (03/12).** Plano free, sem leads, imóveis nem parceria: por isso o teste de lead, Solicitações e parceria (NAV-05..08, 11..15, 18) ainda depende de dados — criar lead no banco real gera match e aviso a corretores reais. Proposta: uma segunda conta de teste + imóvel e lead de teste marcados, combinados com o usuário. A senha foi escrita no chat: trocar ao fim do projeto (§6) |
 
 ## 2. Verificações com dados reais (pós-deploy)
 
@@ -47,7 +45,7 @@
 
 ## 3. Teste no navegador pendente
 
-O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com tela, com login de teste. **Ainda não foi feito em nenhuma etapa (inclusive a Etapa 5, que o exigia como critério)**: falta uma conta de teste utilizável por mim sem usar as senhas que foram expostas no chat (CFG-09).
+O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com tela, com login de teste. **Primeira rodada em 03/12** com a conta de teste (login feito pelo usuário; o agente conduziu no Chrome). Feito: card manual (criar, abrir painel, + Nota, + Contato, mudar etapa para Proposta com checklist, Esc fecha, histórico com a mudança de etapa), abas Leads e Agenda vazias. **Achado e corrigido:** o card manual nunca era salvo (R-10). Não feito: tudo que precisa de lead, imóvel ou parceria (CFG-09) e o teste em celular (a janela não redimensionou).
 
 | ID | Tela / fluxo | Origem | O que testar |
 |---|---|---|---|
@@ -59,14 +57,14 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | NAV-06 | Concluir / não compareceu / cancelar visita | F2 E2 | Interesse 1–5, motivo obrigatório no cancelamento; parceiro vê "Visita do corretor parceiro" sem botões |
 | NAV-07 | **Propostas** no lead e na negociação | F2 E3 | Nova proposta, contraproposta (lado alterna), aceitar (sugere Fechamento no seletor, não move), recusar com motivo, retirar; valor com vírgula ("500.000,50") |
 | NAV-08 | Parceria: os dois lados | F2 E2/E3 | Com dois corretores reais: B vê visita/proposta de A só após dados liberados; B faz contraproposta e responde; avisos chegam ao outro lado |
-| NAV-09 | Painéis do CRM em celular (375 px) | F2 E2/E3/E5 | Desde a Etapa 5 o detalhe do lead e da negociação é um **painel lateral** (tela cheia no celular): rolagem, botão × de 40 px, Esc fecha, fundo não rola |
+| NAV-09 | Painéis do CRM em celular (375 px) | F2 E2/E3/E5 | **Pendente** (03/12: a janela do Chrome não redimensionou no teste). Painel lateral em tela cheia no celular: rolagem, botão × de 40 px, Esc fecha, fundo não rola |
 | NAV-11 | CRM → Leads: filtros **Quadro / Para reativar / Perdidos** | F2 E4 | Perdido sai do quadro; contadores; lista "Para reativar" mostra o motivo (perdido há X / sem contato desde) |
 | NAV-12 | Modal do lead: **Marcar como perdido** e **Reativar lead** | F2 E4 | Motivo obrigatório ("Outro" exige descrição); reativado volta para "Em Contato"; perdido esconde "Mover para" e "Agendar visita" |
 | NAV-13 | Solicitações → aba **Compatíveis** | F2 E4 | "Enviei ao cliente", "Cliente recusou" (motivo), recusado some e volta com "Mostrar recusados", "Desfazer recusa"; **score igual antes e depois** |
 | NAV-14 | Solicitações: filtro e selo de status **Perdida** | F2 E4 | Cor âmbar; filtro funciona |
 | NAV-10 | Notificações novas (`visita_agendada`, `proposta`) | F2 E2/E3 | Aparecem no sino com texto e rota `/crm` corretos (tipos novos, sem check no banco) |
 | NAV-15 | CRM → Leads → **painel do lead** | F2 E5 | Abre ao clicar no card (quadro, "Para reativar", "Perdidos"). Dados, WhatsApp, perder/reativar, "Mover para", Visitas (lista + agendar), Propostas, Imóveis (enviados/recusados com motivo), Histórico com **+ Contato** (canal) e **+ Nota**; contato aparece também na linha do tempo de Solicitações; agendar visita recarrega o histórico |
-| NAV-16 | CRM → Negociações → **painel da negociação** | F2 E5 | Etapa (mover vale para os dois lados), checklist ao escolher "Proposta" e "Concluir", termo, Visitas da parceria (as duas pontas veem as mesmas), Propostas, Histórico (+ Contato/+ Nota). Card manual: "Remover card" pede confirmação. Erros aparecem no painel (antes eram `alert`) |
+| NAV-16 | CRM → Negociações → **painel da negociação** | F2 E5 | **Parcial ok em 03/12 (card manual):** painel abre, + Nota e + Contato (canal Telefone) gravam e aparecem com hora de Brasília, etapa → Proposta mostra o checklist com "Concluir" travado, "Mover" leva o card para Proposta, a mudança aparece no histórico, Esc fecha. **Falta:** card de parceria (visitas da parceria, propostas, termo), "Concluir negociação", "Remover card" (o diálogo de confirmação do navegador não é acionável pela automação) |
 | NAV-17 | CRM → Agenda → **Follow-ups programados** | F2 E5 | Grupos Atrasados / Hoje / Próximos 7 dias (fuso de Brasília), "Falar agora no WhatsApp", contador da aba soma atrasados + hoje. Lead perdido some da lista |
 | NAV-18 | Solicitações → editar pedido → aba **Compatíveis** (componente extraído) | F2 E5 | Mesmo comportamento do NAV-13; trocar para "Dados" e voltar não recarrega a lista |
 
@@ -86,7 +84,7 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | RSK-11 | Avisos de visita/proposta são só no app (sem WhatsApp ao cliente — D5) | F2 | Por decisão |
 | RSK-12 | Lint: 50+ avisos antigos (0 erros) | Pré-existente | Não bloqueia; reduzir quando os arquivos forem tocados |
 | RSK-13 | Lead perdido não encerra sozinho matches, parcerias, visitas ou propostas abertas dele; o parceiro não é avisado da perda | F2 E4 | Por desenho nesta etapa (perda é do lado do comprador). Avaliar na Etapa 5/6 se perder deve cancelar visitas futuras e retirar propostas em aberto |
-| RSK-14 | **Limite do plano não é aplicado em lugar nenhum** (achado de 03/12): nem ao criar pedido (`ModalSolicitacao` grava direto; `/api/public/lead` distribui sem olhar o plano) nem ao reativar. Há 2 fontes de limite (tabela `planos`: free 1 pedido / 2 imóveis, pro 5 / 20; e números fixos em `PlanoClient.tsx`). Hoje 5 corretores free têm 84 pedidos ativos (um deles 82). Não há coluna que separe lead orgânico (distribuído) de pedido cadastrado pelo corretor | Pré-existente; agravado pela reativação (F2 E4) | **Decisão do usuário (03/12): não pode furar o limite.** Antes de travar, falta decidir o que conta (só pedidos do próprio corretor ou também leads distribuídos) e o que fazer com quem já passou do limite — travar hoje bloqueia todos os corretores free |
+| RSK-14 | **Limite do plano não é aplicado em lugar nenhum** (achado de 03/12): nem ao criar pedido nem ao distribuir lead nem ao reativar; 5 corretores free têm 84 pedidos ativos | Pré-existente | **Regra nova definida pelo usuário em 03/12:** (a) cada imóvel cadastrado recebe no máximo 2 leads; se nenhum fechar, só evoluindo o plano para receber mais; (b) cada lead cadastrado pode tentar parceria com no máximo 1 imóvel; se não fechar, só evoluindo o plano para oferecer outro. Plano de implementação apresentado; **aguardando respostas** (valores por plano, o que conta como "lead do imóvel", corretores que já passaram) — ver IMP-10 |
 | RSK-15 | Painel, relatórios e página pública tratam `perdida` como não ativa (somem dos números de ativos) | F2 E4 | Coerente com o estado, mas muda números já vistos pelo usuário quando houver perdidos. Conferir no navegador (NAV-11) |
 | RSK-16 | "Enviei ao cliente" usa a rota antiga `enviar-imovel`: cada clique soma 1 em `qtd_imoveis_enviados`, mesmo repetido | Pré-existente (rota sem tela até a F2 E4) | A tela esconde o botão depois do envio, mas a rota aceita repetição. Tornar idempotente quando a rota for revista |
 | RSK-17 | "Desfazer recusa" é gravado como `imovel_recusado` com `resultado = reconsiderado` (histórico só de acréscimo) | F2 E4 | Relatórios futuros de recusas precisam descontar esse caso (`situacaoImoveis` já desconta) |
@@ -106,6 +104,7 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | IMP-06 | Chat por `parceria_id`; 104 notificações antigas com `redirect` → `rota` | F2 E7 |
 | IMP-07 | Contraproposta de parceria (máx. 2 rodadas) | F2 E8 |
 | IMP-09 | Salvar o checklist de documentação em `negociacoes.checklist` (hoje é só da tela; RSK-21) | A decidir (fora do plano da Fase 2) |
+| IMP-10 | Limites do plano por imóvel (leads recebidos) e por lead (tentativas de parceria) — RSK-14 | Antes da Etapa 6, após as respostas do usuário |
 
 ## 6. Segurança e credenciais (fim de projeto)
 
@@ -135,6 +134,7 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | 0014 perda e reativação | `antes-0014-2026-12-03T00-36-10-501Z.json` | `supabase/reversao/0014_perda_reativacao.sql` (reativa os perdidos antes de remover as colunas) |
 | — (Etapa 5) | Sem migração: só código | — |
 | 0015 vínculos visíveis | `antes-0015-2026-12-03.json` (+ completo em `antes-0014-*`) | `supabase/reversao/0015_vinculos_visiveis.sql` (testada em transação desfeita) |
+| 0016 card manual | `antes-0016-2026-12-03.json` | `supabase/reversao/0016_card_manual.sql` (testada em transação desfeita) |
 
 ## 9. Resolvidos (com evidência)
 
@@ -149,3 +149,6 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | R-06 | Isolamento entre organizações com `interacoes`, `visitas`, `propostas` | 02/12, F2 E3 | `supabase/tests/isolamento_organizacoes.sql`: 0 vazamentos em 13 tabelas; anon 0 |
 | R-08 | IMP-03 e IMP-08: painel de detalhe comum (lead e negociação), quebra de `ModalCard`/`ModalLead`/aba Compatíveis, follow-ups na Agenda | 02/12, F2 E5 | tsc, 79 testes e build ok (o relatório da Etapa 5 dizia 81 por engano); isolamento em transação desfeita (parceiro não lê nota do outro lado; outra org e anon com 0 em `interacoes` e `follow_ups`). **Telas ainda não testadas no navegador (NAV-15..18)** |
 | R-09 | RSK-06 e RSK-20: gravação direta (PostgREST) de visita, proposta ou interação ligada a lead, negociação ou parceria que o usuário não enxerga | 03/12, 0015 | Gatilho `privado.tg_validar_vinculos` (invoker: usa a RLS de quem grava; ignora plataforma e cópias feitas por gatilho; contraproposta herda vínculos já validados). Transação desfeita 12/12: próprio vínculo ok, vínculo alheio ou inexistente bloqueado (42501) para lead, negociação e parceria, plataforma grava, cópia para o histórico continua, update de nota/visita ok. Advisor de segurança sem item novo |
+| R-10 | "Criar card manual" no CRM nunca salvava (colunas `titulo`/`detalhe` inexistentes, sem política de INSERT; a tela ignorava o erro) | 03/12, 0016 | Achado no smoke test. Colunas opcionais + política (só card próprio, sem parceria, membro ativo); a tela mostra o erro. Transação desfeita 8/8 (outro corretor, com parceria, título > 200 e anon bloqueados). **Validado no navegador:** card criado, painel e histórico ok |
+| R-11 | CFG-01: `CRON_SECRET` no Vault | 03/12 | O 1º cadastro guardou o texto do modelo (86 × 401); trocado pelo usuário. 4/4 chamadas com 200 entre 14:10 e 14:20 UTC (`net._http_response`) |
+| R-12 | CFG-02: `schedule:` do GitHub Actions desligado | 03/12 | Os 9 jobs `bid-*` do Supabase cobrem todas as rotas do `crons.yml` (índices, follow-ups, score, matching, identidades, eventos, engajamento) + expirar propostas e limpeza. Fica só o disparo manual |
