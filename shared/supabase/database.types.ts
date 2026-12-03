@@ -2370,10 +2370,12 @@ export type Database = {
           coluna: string
           corretor_id: string | null
           created_at: string | null
+          detalhe: string | null
           id: string
           notas: string | null
           org_id: string | null
           parceria_id: string | null
+          titulo: string | null
           updated_at: string | null
           v0_deal_pipeline_id: string | null
         }
@@ -2383,10 +2385,12 @@ export type Database = {
           coluna?: string
           corretor_id?: string | null
           created_at?: string | null
+          detalhe?: string | null
           id?: string
           notas?: string | null
           org_id?: string | null
           parceria_id?: string | null
+          titulo?: string | null
           updated_at?: string | null
           v0_deal_pipeline_id?: string | null
         }
@@ -2395,10 +2399,12 @@ export type Database = {
           coluna?: string
           corretor_id?: string | null
           created_at?: string | null
+          detalhe?: string | null
           id?: string
           notas?: string | null
           org_id?: string | null
           parceria_id?: string | null
+          titulo?: string | null
           updated_at?: string | null
           v0_deal_pipeline_id?: string | null
         }

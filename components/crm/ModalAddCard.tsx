@@ -20,17 +20,25 @@ export default function ModalAddCard({ corretorId, onClose }: ModalAddCardProps)
   const [titulo, setTitulo] = useState('')
   const [detalhe, setDetalhe] = useState('')
   const [loading, setLoading] = useState(false)
+  const [erro, setErro] = useState<string | null>(null)
 
   async function handleCriar() {
     if (!titulo.trim()) return
     setLoading(true)
+    setErro(null)
     try {
-      await supabase.from('negociacoes').insert({
+      // Antes o erro era ignorado e o card sumia em silencio (corrigido com a 0016)
+      const { error } = await supabase.from('negociacoes').insert({
         coluna,
-        titulo: titulo.trim(),
-        detalhe: detalhe.trim() || null,
+        titulo: titulo.trim().slice(0, 200),
+        detalhe: detalhe.trim().slice(0, 1000) || null,
         corretor_id: corretorId,
       })
+      if (error) {
+        console.error('[ModalAddCard]', error)
+        setErro('Não foi possível criar o card. Tente de novo.')
+        return
+      }
       router.refresh()
       onClose()
     } finally {
@@ -87,6 +95,7 @@ export default function ModalAddCard({ corretorId, onClose }: ModalAddCardProps)
           <input
             type="text"
             value={titulo}
+            maxLength={200}
             onChange={(e) => setTitulo(e.target.value)}
             placeholder="Ex: Casa em Jd. America"
             className="w-full rounded-sm border px-3 py-2 text-sm outline-none"
@@ -105,6 +114,7 @@ export default function ModalAddCard({ corretorId, onClose }: ModalAddCardProps)
           <input
             type="text"
             value={detalhe}
+            maxLength={1000}
             onChange={(e) => setDetalhe(e.target.value)}
             placeholder="Ex: Cliente aguarda aprovacao de credito"
             className="w-full rounded-sm border px-3 py-2 text-sm outline-none"
@@ -115,6 +125,8 @@ export default function ModalAddCard({ corretorId, onClose }: ModalAddCardProps)
             }}
           />
         </div>
+
+        {erro && <p role="alert" className="text-[13px] text-red-700">{erro}</p>}
 
         <div className="flex items-center gap-3 justify-end">
           <button
