@@ -16,6 +16,14 @@ export const RESPONSAVEIS = ['Proponente', 'Receptor', 'Ambos'] as const
 export const PRAZOS = [30, 60, 90] as const
 export const MAX_OBSERVACOES = 500
 
+/** Combinados comuns, marcados em botoes (gravados em observacoes, separados por "; "). */
+export const COMBINADOS_PARCERIA = [
+  'Visitas só com o captador',
+  'Divulgação do imóvel liberada',
+  'Propostas passam pelos dois corretores',
+  'Documentação por conta do captador',
+] as const
+
 export interface Termos {
   comissao_split: string
   responsavel_atendimento: string

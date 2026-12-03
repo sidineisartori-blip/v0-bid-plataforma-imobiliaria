@@ -5,6 +5,10 @@ import {
   FORMAS_PAGAMENTO, ROTULO_AUTOR, ROTULO_STATUS_PROPOSTA, formatarValor, hojeSP, ladoDaContraproposta, montarCadeias,
   type AutorProposta, type FormaPagamento, type StatusProposta,
 } from '@/modules/crm/regras/propostas'
+import {
+  CONDICOES_PROPOSTA, MOTIVOS_RECUSA_PROPOSTA, MOTIVOS_RETIRADA_PROPOSTA, OUTRO, juntarEscolhas, motivoEscolhido,
+} from '@/modules/crm/regras/opcoes'
+import { DetalheOpcional, Escolhas } from '@/components/ui/Escolhas'
 
 interface Proposta {
   id: string
@@ -149,8 +153,11 @@ function LinhaProposta({ p, contra, onContraproposta, onRespondida }: {
   onRespondida: (status: string) => void
 }) {
   const [acao, setAcao] = useState<null | 'aceita' | 'recusada' | 'retirada'>(null)
-  const [motivo, setMotivo] = useState('')
+  const [motivo, setMotivo] = useState<string | null>(null)
+  const [detalhe, setDetalhe] = useState('')
   const [salvando, setSalvando] = useState(false)
+  const lista = acao === 'recusada' ? MOTIVOS_RECUSA_PROPOSTA : MOTIVOS_RETIRADA_PROPOSTA
+  const motivoTexto = motivoEscolhido(lista, motivo, detalhe)
   const [erro, setErro] = useState<string | null>(null)
 
   async function responder() {
@@ -160,7 +167,7 @@ function LinhaProposta({ p, contra, onContraproposta, onRespondida }: {
     try {
       const r = await fetch(`/api/propostas/${p.id}`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: acao, motivo_resposta: motivo }),
+        body: JSON.stringify({ status: acao, motivo_resposta: acao === 'aceita' ? '' : motivoTexto || '' }),
       })
       const j = await r.json().catch(() => ({}))
       if (!r.ok) { setErro(j.error || 'Não foi possível responder.'); return }
@@ -191,9 +198,9 @@ function LinhaProposta({ p, contra, onContraproposta, onRespondida }: {
       {p.status === 'enviada' && !acao && (
         <div className="mt-1 flex flex-wrap gap-2">
           <button type="button" className={botao} onClick={() => setAcao('aceita')}>Aceitar</button>
-          <button type="button" className={botao} onClick={() => { setAcao('recusada'); setMotivo('') }}>Recusar</button>
+          <button type="button" className={botao} onClick={() => { setAcao('recusada'); setMotivo(null); setDetalhe('') }}>Recusar</button>
           <button type="button" className={botao} onClick={onContraproposta}>Contraproposta</button>
-          <button type="button" className={botao} onClick={() => { setAcao('retirada'); setMotivo('') }}>Retirar</button>
+          <button type="button" className={botao} onClick={() => { setAcao('retirada'); setMotivo(null); setDetalhe('') }}>Retirar</button>
         </div>
       )}
 
@@ -202,20 +209,21 @@ function LinhaProposta({ p, contra, onContraproposta, onRespondida }: {
           {acao === 'aceita'
             ? <p className="text-[13px] text-[var(--bid-text)]">Confirmar que a proposta de {formatarValor(Number(p.valor))} foi aceita?</p>
             : (
-              <textarea
-                rows={2}
-                maxLength={500}
-                value={motivo}
-                onChange={(e) => setMotivo(e.target.value)}
-                placeholder={acao === 'recusada' ? 'Motivo da recusa' : 'Motivo (opcional)'}
-                aria-label={acao === 'recusada' ? 'Motivo da recusa' : 'Motivo da retirada'}
-                className={campo}
-              />
+              <>
+                <p className="text-[12px] font-medium text-[var(--bid-muted)]">{acao === 'recusada' ? 'Motivo da recusa' : 'Motivo da retirada (opcional)'}</p>
+                <Escolhas
+                  rotulo={acao === 'recusada' ? 'Motivo da recusa' : 'Motivo da retirada'}
+                  opcoes={[...lista, OUTRO]}
+                  marcadas={motivo ? [motivo] : []}
+                  onChange={(m) => setMotivo(m[0] || null)}
+                />
+                <DetalheOpcional valor={detalhe} onChange={setDetalhe} />
+              </>
             )}
           {erro && <p className="text-[13px] text-red-700" role="alert">{erro}</p>}
           <div className="flex justify-end gap-2">
             <button type="button" className="min-h-[36px] px-3 text-[13px] text-[var(--bid-muted)]" onClick={() => { setAcao(null); setErro(null) }}>Voltar</button>
-            <button type="button" className={botaoPrincipal} disabled={salvando || (acao === 'recusada' && !motivo.trim())} onClick={responder}>
+            <button type="button" className={botaoPrincipal} disabled={salvando || (acao === 'recusada' && !motivoTexto)} onClick={responder}>
               {salvando ? 'Salvando…' : 'Confirmar'}
             </button>
           </div>
@@ -239,7 +247,8 @@ function FormProposta({ anterior, solicitacaoId, negociacaoId, imovelFixo, onCan
   const [valor, setValor] = useState('')
   const [forma, setForma] = useState<FormaPagamento | ''>(anterior?.forma_pagamento || '')
   const [validade, setValidade] = useState('')
-  const [condicoes, setCondicoes] = useState('')
+  const [condicoes, setCondicoes] = useState<string[]>([])
+  const [condicaoExtra, setCondicaoExtra] = useState('')
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
 
@@ -266,7 +275,7 @@ function FormProposta({ anterior, solicitacaoId, negociacaoId, imovelFixo, onCan
           autor,
           forma_pagamento: forma || null,
           validade: validade || null,
-          condicoes,
+          condicoes: juntarEscolhas(CONDICOES_PROPOSTA, condicoes, condicaoExtra, 2000),
           ...(anterior
             ? { proposta_anterior_id: anterior.id }
             : { imovel_id: imovelId, solicitacao_id: solicitacaoId, negociacao_id: negociacaoId }),
@@ -331,8 +340,9 @@ function FormProposta({ anterior, solicitacaoId, negociacaoId, imovelFixo, onCan
         </div>
       </div>
       <div>
-        <label className={rotulo} htmlFor="proposta-condicoes">Condições (opcional)</label>
-        <textarea id="proposta-condicoes" rows={2} maxLength={2000} className={campo} value={condicoes} onChange={(e) => setCondicoes(e.target.value)} placeholder="Ex.: entrada de 20%, saldo financiado" />
+        <p className={rotulo}>Condições (opcional)</p>
+        <Escolhas rotulo="Condições da proposta" multipla opcoes={CONDICOES_PROPOSTA} marcadas={condicoes} onChange={setCondicoes} />
+        <div className="mt-2 flex flex-col"><DetalheOpcional valor={condicaoExtra} onChange={setCondicaoExtra} rotulo="Outra condição (opcional)" /></div>
       </div>
 
       {erro && <p className="text-[13px] text-red-700" role="alert">{erro}</p>}

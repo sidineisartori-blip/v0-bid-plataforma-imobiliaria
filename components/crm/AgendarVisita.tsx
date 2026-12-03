@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { COMBINADOS_VISITA, LOCAIS_ENCONTRO, LOCAL_PADRAO, OUTRO, juntarEscolhas, motivoEscolhido } from '@/modules/crm/regras/opcoes'
+import { DetalheOpcional, Escolhas } from '@/components/ui/Escolhas'
 
 interface OpcaoImovel {
   id: string
@@ -41,7 +43,9 @@ export default function AgendarVisita({ solicitacaoId, negociacaoId, imovelFixo,
   const [imovelId, setImovelId] = useState(imovelFixo?.id || '')
   const [quando, setQuando] = useState(sugestaoHorario)
   const [duracao, setDuracao] = useState(60)
-  const [local, setLocal] = useState('')
+  const [local, setLocal] = useState<string>(LOCAL_PADRAO)
+  const [localDetalhe, setLocalDetalhe] = useState('')
+  const [combinados, setCombinados] = useState<string[]>([])
   const [obs, setObs] = useState('')
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
@@ -73,8 +77,8 @@ export default function AgendarVisita({ solicitacaoId, negociacaoId, imovelFixo,
           imovel_id: imovelId,
           agendada_para: data.toISOString(),
           duracao_min: duracao,
-          local_encontro: local,
-          observacoes: obs,
+          local_encontro: motivoEscolhido(LOCAIS_ENCONTRO, local, localDetalhe, 300) || LOCAL_PADRAO,
+          observacoes: juntarEscolhas(COMBINADOS_VISITA, combinados, obs, 2000) || '',
           solicitacao_id: solicitacaoId,
           negociacao_id: negociacaoId,
         }),
@@ -140,13 +144,15 @@ export default function AgendarVisita({ solicitacaoId, negociacaoId, imovelFixo,
         </div>
       </div>
 
-      <div>
-        <label className={rotulo} htmlFor="visita-local">Ponto de encontro (opcional)</label>
-        <input id="visita-local" className={campo} value={local} maxLength={300} onChange={(e) => setLocal(e.target.value)} placeholder="Ex.: portaria do prédio" />
+      <div className="flex flex-col gap-2">
+        <p className={rotulo}>Ponto de encontro</p>
+        <Escolhas rotulo="Ponto de encontro" opcoes={[...LOCAIS_ENCONTRO, OUTRO]} marcadas={[local]} onChange={(m) => setLocal(m[0] || LOCAL_PADRAO)} />
+        {local === OUTRO && <DetalheOpcional valor={localDetalhe} onChange={setLocalDetalhe} rotulo="Onde? (opcional)" max={250} abertoInicial />}
       </div>
-      <div>
-        <label className={rotulo} htmlFor="visita-obs">Observações (opcional)</label>
-        <textarea id="visita-obs" className={campo} rows={2} value={obs} maxLength={2000} onChange={(e) => setObs(e.target.value)} />
+      <div className="flex flex-col gap-2">
+        <p className={rotulo}>Combinados (opcional)</p>
+        <Escolhas rotulo="Combinados da visita" multipla opcoes={COMBINADOS_VISITA} marcadas={combinados} onChange={setCombinados} />
+        <DetalheOpcional valor={obs} onChange={setObs} rotulo="Outra observação (opcional)" />
       </div>
 
       {erro && <p className="text-[13px] text-red-700" role="alert">{erro}</p>}

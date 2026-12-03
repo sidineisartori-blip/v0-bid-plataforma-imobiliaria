@@ -3,7 +3,9 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { cliqueFora } from '@/components/ui/clique-fora'
-import { DIVISOES, PRAZOS, rotuloRodada, type Termos } from '@/modules/core/parcerias/regras/contraproposta'
+import { COMBINADOS_PARCERIA, DIVISOES, MAX_OBSERVACOES, PRAZOS, rotuloRodada, type Termos } from '@/modules/core/parcerias/regras/contraproposta'
+import { juntarEscolhas, separarEscolhas } from '@/modules/crm/regras/opcoes'
+import { DetalheOpcional, Escolhas } from '@/components/ui/Escolhas'
 
 interface MatchItem {
   id: string
@@ -55,7 +57,9 @@ export default function ModalParceria({
   const [comissao, setComissao] = useState(termosAtuais?.comissao_split || '50/50')
   const [responsavel, setResponsavel] = useState(termosAtuais?.responsavel_atendimento || 'Proponente')
   const [prazo, setPrazo] = useState(String(termosAtuais?.prazo_dias || 30))
-  const [obs, setObs] = useState(termosAtuais?.observacoes || '')
+  const inicial = separarEscolhas(COMBINADOS_PARCERIA, termosAtuais?.observacoes)
+  const [combinados, setCombinados] = useState<string[]>(inicial.marcadas)
+  const [obs, setObs] = useState(inicial.detalhe)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -83,7 +87,7 @@ export default function ModalParceria({
           comissao_split: comissao,
           responsavel_atendimento: responsavel,
           prazo_dias: Number(prazo),
-          observacoes: obs,
+          observacoes: juntarEscolhas(COMBINADOS_PARCERIA, combinados, obs, MAX_OBSERVACOES) || '',
         }),
       })
       const j = await res.json().catch(() => ({}))
@@ -229,22 +233,13 @@ export default function ModalParceria({
           </div>
 
           <div>
-            <label className="block text-[11px] font-medium mb-1.5" style={{ color: 'var(--color-muted)' }}>
-              Observações
-            </label>
-            <textarea
-              value={obs}
-              onChange={(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setObs(e.target.value)}
-              rows={3}
-              maxLength={500}
-              placeholder="Combinados adicionais..."
-              className="w-full rounded-sm border px-3 py-2 text-sm outline-none resize-none"
-              style={{
-                backgroundColor: 'var(--color-dark-3)',
-                borderColor: 'var(--color-dark-4)',
-                color: 'var(--color-text)',
-              }}
-            />
+            <p className="block text-[11px] font-medium mb-1.5" style={{ color: 'var(--color-muted)' }}>
+              Combinados (opcional)
+            </p>
+            <div className="flex flex-col gap-2">
+              <Escolhas rotulo="Combinados da parceria" multipla opcoes={COMBINADOS_PARCERIA} marcadas={combinados} onChange={setCombinados} />
+              <DetalheOpcional valor={obs} onChange={setObs} rotulo="Outro combinado (opcional)" max={200} />
+            </div>
           </div>
         </div>
 

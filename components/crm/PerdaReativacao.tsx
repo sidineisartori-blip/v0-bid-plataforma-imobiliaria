@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { MOTIVOS_PERDA, type MotivoPerda } from '@/modules/crm/regras/leads'
+import { DetalheOpcional, Escolhas } from '@/components/ui/Escolhas'
 
 interface Props {
   lead: { id: string; status: string | null; perdida_em?: string | null; motivo_perda?: string | null }
@@ -9,7 +10,8 @@ interface Props {
   onAlterado: (mensagem: string) => void
 }
 
-const campo = 'w-full rounded-md border border-[var(--bid-border)] bg-[var(--bid-surface)] px-3 py-2 text-[14px] text-[var(--bid-text)] outline-none focus:border-[var(--bid-primary)]'
+const ROTULOS = Object.values(MOTIVOS_PERDA) as string[]
+const chaveDoRotulo = (r: string) => (Object.entries(MOTIVOS_PERDA).find(([, l]) => l === r)?.[0] || '') as MotivoPerda | ''
 
 /** Marcar lead como perdido (com motivo) ou reativar um lead perdido. */
 export default function PerdaReativacao({ lead, onAlterado }: Props) {
@@ -77,27 +79,21 @@ export default function PerdaReativacao({ lead, onAlterado }: Props) {
     <div className="flex flex-col gap-2 rounded-md border border-red-200 p-3">
       <p className="text-[13px] font-semibold text-[var(--bid-text)]">Marcar como perdido</p>
       <p className="text-[12px] text-[var(--bid-muted)]">O lead sai do quadro e os follow-ups automáticos param. Dá para reativar depois.</p>
-      <label className="text-[12px] font-medium text-[var(--bid-muted)]" htmlFor={`perda-motivo-${lead.id}`}>Motivo</label>
-      <select id={`perda-motivo-${lead.id}`} className={campo} value={motivo} onChange={(e) => setMotivo(e.target.value as MotivoPerda | '')}>
-        <option value="">Escolha…</option>
-        {Object.entries(MOTIVOS_PERDA).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-      </select>
-      <textarea
-        rows={2}
-        maxLength={500}
-        className={campo}
-        value={detalhe}
-        onChange={(e) => setDetalhe(e.target.value)}
-        placeholder={motivo === 'outro' ? 'Descreva o motivo' : 'Detalhe (opcional)'}
-        aria-label="Detalhe do motivo"
+      <p className="text-[12px] font-medium text-[var(--bid-muted)]">Motivo</p>
+      <Escolhas
+        rotulo="Motivo da perda"
+        opcoes={ROTULOS}
+        marcadas={motivo ? [MOTIVOS_PERDA[motivo]] : []}
+        onChange={(m) => setMotivo(chaveDoRotulo(m[0] || ''))}
       />
+      <DetalheOpcional valor={detalhe} onChange={setDetalhe} />
       {erro && <p className="text-[13px] text-red-700" role="alert">{erro}</p>}
       <div className="flex justify-end gap-2">
         <button type="button" className="min-h-[36px] px-3 text-[13px] text-[var(--bid-muted)]" onClick={() => { setAberto(false); setErro(null) }}>Cancelar</button>
         <button
           type="button"
           onClick={() => enviar('POST')}
-          disabled={salvando || !motivo || (motivo === 'outro' && !detalhe.trim())}
+          disabled={salvando || !motivo}
           className="min-h-[36px] rounded-md bg-red-700 px-3 text-[13px] font-semibold text-white disabled:opacity-50"
         >
           {salvando ? 'Salvando…' : 'Confirmar perda'}

@@ -29,15 +29,14 @@ export const REATIVAR_SEM_INTERACAO_DIAS = 30
 
 const DIA = 86400000
 
-export function validarPerda(motivo: string | null | undefined, detalhe?: string | null): string | null {
+/** O detalhe e sempre opcional, inclusive em "Outro" (escolhas padronizadas). */
+export function validarPerda(motivo: string | null | undefined, _detalhe?: string | null): string | null {
   if (!motivo || !(motivo in MOTIVOS_PERDA)) return 'Escolha o motivo da perda.'
-  if (motivo === 'outro' && !detalhe?.trim()) return 'Descreva o motivo.'
   return null
 }
 
-export function validarRecusa(motivo: string | null | undefined, detalhe?: string | null): string | null {
+export function validarRecusa(motivo: string | null | undefined, _detalhe?: string | null): string | null {
   if (!motivo || !(motivo in MOTIVOS_RECUSA)) return 'Escolha o motivo da recusa.'
-  if (motivo === 'outro' && !detalhe?.trim()) return 'Descreva o motivo.'
   return null
 }
 

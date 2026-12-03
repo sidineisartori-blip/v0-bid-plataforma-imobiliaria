@@ -6,6 +6,8 @@ import { ROTULO_STATUS, formatarQuando, situacaoNaAgenda, type StatusVisita } fr
 import { ROTULO_AUTOR, formatarValor, type AutorProposta } from '@/modules/crm/regras/propostas'
 import type { FollowUpAgenda } from '@/modules/crm/regras/agenda'
 import FollowUpsAgenda from '@/modules/crm/componentes/FollowUpsAgenda'
+import { MOTIVOS_CANCELAMENTO_VISITA, OUTRO, RESULTADOS_VISITA, motivoEscolhido } from '@/modules/crm/regras/opcoes'
+import { DetalheOpcional, Escolhas } from '@/components/ui/Escolhas'
 
 export interface VisitaAgenda {
   id: string
@@ -113,7 +115,10 @@ function CartaoVisita({ v, corretorId }: { v: VisitaAgenda; corretorId: string }
   const router = useRouter()
   const [acao, setAcao] = useState<Acao>(null)
   const [interesse, setInteresse] = useState<number | null>(null)
+  const [escolha, setEscolha] = useState<string | null>(null)
   const [texto, setTexto] = useState('')
+  const lista = acao === 'cancelada' ? MOTIVOS_CANCELAMENTO_VISITA : RESULTADOS_VISITA
+  const escolhido = motivoEscolhido(lista, escolha, texto, acao === 'cancelada' ? 500 : 2000)
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
 
@@ -126,8 +131,8 @@ function CartaoVisita({ v, corretorId }: { v: VisitaAgenda; corretorId: string }
     setErro(null)
     setSalvando(true)
     const corpo: Record<string, unknown> = { status: acao }
-    if (acao === 'realizada') { corpo.interesse = interesse; corpo.feedback_cliente = texto }
-    if (acao === 'cancelada') corpo.motivo_cancelamento = texto
+    if (acao === 'realizada') { corpo.interesse = interesse; corpo.feedback_cliente = escolhido || '' }
+    if (acao === 'cancelada') corpo.motivo_cancelamento = escolhido || ''
     try {
       const r = await fetch(`/api/visitas/${v.id}`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo),
@@ -170,9 +175,9 @@ function CartaoVisita({ v, corretorId }: { v: VisitaAgenda; corretorId: string }
 
       {podeAlterar && !acao && (
         <div className="mt-1 flex flex-wrap gap-2">
-          <BotaoAcao onClick={() => { setAcao('realizada'); setTexto('') }}>Realizada</BotaoAcao>
+          <BotaoAcao onClick={() => { setAcao('realizada'); setEscolha(null); setTexto('') }}>Realizada</BotaoAcao>
           <BotaoAcao onClick={() => setAcao('nao_compareceu')}>Não compareceu</BotaoAcao>
-          <BotaoAcao onClick={() => { setAcao('cancelada'); setTexto('') }}>Cancelar</BotaoAcao>
+          <BotaoAcao onClick={() => { setAcao('cancelada'); setEscolha(null); setTexto('') }}>Cancelar</BotaoAcao>
         </div>
       )}
 
@@ -198,15 +203,16 @@ function CartaoVisita({ v, corretorId }: { v: VisitaAgenda; corretorId: string }
             </>
           )}
           {acao !== 'nao_compareceu' && (
-            <textarea
-              rows={2}
-              maxLength={acao === 'cancelada' ? 500 : 2000}
-              value={texto}
-              onChange={(e) => setTexto(e.target.value)}
-              placeholder={acao === 'cancelada' ? 'Motivo do cancelamento' : 'O que o cliente achou? (opcional)'}
-              aria-label={acao === 'cancelada' ? 'Motivo do cancelamento' : 'Comentário do cliente'}
-              className="w-full rounded-md border border-[var(--bid-border)] px-3 py-2 text-[13px] outline-none focus:border-[var(--bid-primary)]"
-            />
+            <>
+              <p className="text-[12px] font-medium text-[var(--bid-muted)]">{acao === 'cancelada' ? 'Motivo do cancelamento' : 'O que o cliente achou? (opcional)'}</p>
+              <Escolhas
+                rotulo={acao === 'cancelada' ? 'Motivo do cancelamento' : 'O que o cliente achou'}
+                opcoes={[...lista, OUTRO]}
+                marcadas={escolha ? [escolha] : []}
+                onChange={(m) => setEscolha(m[0] || null)}
+              />
+              <DetalheOpcional valor={texto} onChange={setTexto} />
+            </>
           )}
           {acao === 'nao_compareceu' && <p className="text-[13px] text-[var(--bid-text)]">Confirmar que o cliente não compareceu?</p>}
           {erro && <p className="text-[13px] text-red-700" role="alert">{erro}</p>}
@@ -215,7 +221,7 @@ function CartaoVisita({ v, corretorId }: { v: VisitaAgenda; corretorId: string }
             <button
               type="button"
               onClick={enviar}
-              disabled={salvando || (acao === 'cancelada' && !texto.trim())}
+              disabled={salvando || (acao === 'cancelada' && !escolhido)}
               className="min-h-[36px] rounded-md bg-[var(--bid-primary)] px-3 text-[13px] font-semibold text-white disabled:opacity-50"
             >
               {salvando ? 'Salvando…' : 'Confirmar'}

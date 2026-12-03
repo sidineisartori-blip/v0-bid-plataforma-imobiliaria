@@ -5,14 +5,14 @@ const agora = new Date('2026-12-02T12:00:00Z')
 const diasAtras = (d: number) => new Date(agora.getTime() - d * 86400000).toISOString()
 
 describe('validarPerda / validarRecusa', () => {
-  it('exige motivo conhecido; "outro" exige descricao', () => {
+  it('exige motivo conhecido; detalhe sempre opcional, inclusive em "outro"', () => {
     expect(validarPerda(null)).toMatch(/motivo/)
     expect(validarPerda('xyz')).toMatch(/motivo/)
     expect(validarPerda('preco')).toBeNull()
-    expect(validarPerda('outro')).toMatch(/Descreva/)
+    expect(validarPerda('outro')).toBeNull()
     expect(validarPerda('outro', 'mudou de cidade')).toBeNull()
     expect(validarRecusa('localizacao')).toBeNull()
-    expect(validarRecusa('outro', ' ')).toMatch(/Descreva/)
+    expect(validarRecusa('outro', ' ')).toBeNull()
   })
 })
 
