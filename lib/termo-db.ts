@@ -11,7 +11,7 @@ type Admin = ReturnType<typeof clienteAdmin>
 export async function salvarTermoParceria(admin: Admin, parceriaId: string): Promise<string | null> {
   const { data: p } = await admin
     .from('parcerias')
-    .select('id, match_id, corretor_proponente_id, corretor_receptor_id, comissao_split, responsavel_atendimento, prazo_dias, observacoes, termo_texto, created_at')
+    .select('id, match_id, corretor_proponente_id, corretor_receptor_id, comissao_split, responsavel_atendimento, prazo_dias, observacoes, termo_texto, created_at, rodada')
     .eq('id', parceriaId)
     .maybeSingle()
   if (!p) return null
@@ -48,6 +48,7 @@ export async function salvarTermoParceria(admin: Admin, parceriaId: string): Pro
     prazoDias: p.prazo_dias || 30,
     observacoes: p.observacoes || null,
     geradoEm,
+    rodadas: p.rodada || 0,
   })
 
   await admin

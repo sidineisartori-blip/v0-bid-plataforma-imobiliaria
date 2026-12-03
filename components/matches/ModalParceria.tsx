@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { cliqueFora } from '@/components/ui/clique-fora'
+import { DIVISOES, PRAZOS, rotuloRodada, type Termos } from '@/modules/core/parcerias/regras/contraproposta'
 
 interface MatchItem {
   id: string
@@ -27,6 +28,13 @@ interface ModalParceiraProps {
   parceiro: Corretor
   corretorId: string
   onClose: () => void
+  /** contrapropor: responde aos termos em mesa com outros (0022) */
+  modo?: 'propor' | 'contrapropor'
+  termosAtuais?: Termos
+  /** rodada que esta contraproposta vai abrir (1 ou 2) */
+  rodadaNova?: number
+  nomeProponente?: string
+  nomeReceptor?: string
 }
 
 const SELOS: Record<string, string> = {
@@ -36,13 +44,18 @@ const SELOS: Record<string, string> = {
   basico: 'Standard',
 }
 
-export default function ModalParceria({ match, parceiro, corretorId, onClose }: ModalParceiraProps) {
+export default function ModalParceria({
+  match, parceiro, corretorId, onClose, modo = 'propor', termosAtuais, rodadaNova = 1,
+  nomeProponente = 'você', nomeReceptor,
+}: ModalParceiraProps) {
   const router = useRouter()
+  const contra = modo === 'contrapropor'
+  const receptorNome = nomeReceptor || parceiro.full_name
 
-  const [comissao, setComissao] = useState('50/50')
-  const [responsavel, setResponsavel] = useState('Proponente (eu)')
-  const [prazo, setPrazo] = useState('30')
-  const [obs, setObs] = useState('')
+  const [comissao, setComissao] = useState(termosAtuais?.comissao_split || '50/50')
+  const [responsavel, setResponsavel] = useState(termosAtuais?.responsavel_atendimento || 'Proponente')
+  const [prazo, setPrazo] = useState(String(termosAtuais?.prazo_dias || 30))
+  const [obs, setObs] = useState(termosAtuais?.observacoes || '')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -63,7 +76,7 @@ export default function ModalParceria({ match, parceiro, corretorId, onClose }: 
     try {
       // Aceite do meu lado com os termos propostos; os dados do cliente so
       // sao liberados quando o parceiro tambem aceitar (PRD 4.2)
-      const res = await fetch(`/api/matches/${match.id}/aceitar`, {
+      const res = await fetch(`/api/matches/${match.id}/${contra ? 'contrapropor' : 'aceitar'}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -101,7 +114,7 @@ export default function ModalParceria({ match, parceiro, corretorId, onClose }: 
         {/* Header */}
         <div className="flex items-center justify-between">
           <h2 className="font-serif text-xl font-bold" style={{ color: 'var(--color-text)' }}>
-            Propor Parceria
+            {contra ? 'Contrapropor termos' : 'Propor Parceria'}
           </h2>
           <button
             onClick={onClose}
@@ -145,11 +158,20 @@ export default function ModalParceria({ match, parceiro, corretorId, onClose }: 
           </p>
         </div>
 
+        {contra && (
+          <p className="text-[12px]" style={{ color: 'var(--color-muted)' }}>
+            {rotuloRodada(rodadaNova)}.{' '}
+            {rodadaNova >= 2
+              ? 'É a última: depois dela o parceiro só pode aceitar ou recusar.'
+              : 'O parceiro poderá aceitar, recusar ou fazer uma última contraproposta.'}
+          </p>
+        )}
+
         {/* Formulário */}
         <div className="flex flex-col gap-4">
           <div>
             <label className="block text-[11px] font-medium mb-1.5" style={{ color: 'var(--color-muted)' }}>
-              Divisão de Comissão
+              Divisão de Comissão (Proponente: {nomeProponente} / Receptor: {receptorNome})
             </label>
             <select
               value={comissao}
@@ -161,9 +183,10 @@ export default function ModalParceria({ match, parceiro, corretorId, onClose }: 
                 color: 'var(--color-text)',
               }}
             >
-              {['50/50', '60/40', '70/30', '40/60', '30/70'].map((v) => (
-                <option key={v} value={v}>{v}</option>
-              ))}
+              {DIVISOES.map((v) => {
+                const [p, r] = v.split('/')
+                return <option key={v} value={v}>{v} — {p}% {nomeProponente} · {r}% {receptorNome}</option>
+              })}
             </select>
           </div>
 
@@ -181,9 +204,9 @@ export default function ModalParceria({ match, parceiro, corretorId, onClose }: 
                 color: 'var(--color-text)',
               }}
             >
-              {['Proponente (eu)', 'Receptor (parceiro)', 'Ambos'].map((v) => (
-                <option key={v} value={v}>{v}</option>
-              ))}
+              <option value="Proponente">Proponente ({nomeProponente})</option>
+              <option value="Receptor">Receptor ({receptorNome})</option>
+              <option value="Ambos">Ambos</option>
             </select>
           </div>
 
@@ -201,9 +224,7 @@ export default function ModalParceria({ match, parceiro, corretorId, onClose }: 
                 color: 'var(--color-text)',
               }}
             >
-              <option value="30">30 dias</option>
-              <option value="60">60 dias</option>
-              <option value="90">90 dias</option>
+              {PRAZOS.map((d) => <option key={d} value={String(d)}>{d} dias</option>)}
             </select>
           </div>
 
@@ -215,6 +236,7 @@ export default function ModalParceria({ match, parceiro, corretorId, onClose }: 
               value={obs}
               onChange={(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setObs(e.target.value)}
               rows={3}
+              maxLength={500}
               placeholder="Combinados adicionais..."
               className="w-full rounded-sm border px-3 py-2 text-sm outline-none resize-none"
               style={{
@@ -264,7 +286,7 @@ export default function ModalParceria({ match, parceiro, corretorId, onClose }: 
               color: 'var(--color-dark)',
             }}
           >
-            {loading ? 'Enviando...' : 'Enviar Proposta'}
+            {loading ? 'Enviando...' : contra ? 'Enviar contraproposta' : 'Enviar Proposta'}
           </button>
         </div>
       </div>

@@ -2094,6 +2094,9 @@ export type Database = {
           score_detalhado: Json | null
           solicitacao_id: string | null
           status: string | null
+          termos_historico: NonNullable<Json>
+          termos_por: string | null
+          termos_rodada: number
           tipo: string | null
           updated_at: string | null
           v0_agency_match_id: string | null
@@ -2122,6 +2125,9 @@ export type Database = {
           score_detalhado?: Json | null
           solicitacao_id?: string | null
           status?: string | null
+          termos_historico?: NonNullable<Json>
+          termos_por?: string | null
+          termos_rodada?: number
           tipo?: string | null
           updated_at?: string | null
           v0_agency_match_id?: string | null
@@ -2147,6 +2153,9 @@ export type Database = {
           score_detalhado?: Json | null
           solicitacao_id?: string | null
           status?: string | null
+          termos_historico?: NonNullable<Json>
+          termos_por?: string | null
+          termos_rodada?: number
           tipo?: string | null
           updated_at?: string | null
           v0_agency_match_id?: string | null
@@ -2192,6 +2201,13 @@ export type Database = {
             columns: ["solicitacao_id"]
             isOneToOne: false
             referencedRelation: "solicitacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_termos_por_fkey"
+            columns: ["termos_por"]
+            isOneToOne: false
+            referencedRelation: "corretores"
             referencedColumns: ["id"]
           },
         ]
@@ -2744,10 +2760,12 @@ export type Database = {
           rejected_by: string | null
           rejection_reason: string | null
           responsavel_atendimento: string | null
+          rodada: number
           status: string | null
           term_generated_at: string | null
           term_hash: string | null
           termo_texto: string | null
+          termos_historico: NonNullable<Json>
           updated_at: string | null
           v0_partnership_match_id: string | null
         }
@@ -2774,10 +2792,12 @@ export type Database = {
           rejected_by?: string | null
           rejection_reason?: string | null
           responsavel_atendimento?: string | null
+          rodada?: number
           status?: string | null
           term_generated_at?: string | null
           term_hash?: string | null
           termo_texto?: string | null
+          termos_historico?: NonNullable<Json>
           updated_at?: string | null
           v0_partnership_match_id?: string | null
         }
@@ -2803,10 +2823,12 @@ export type Database = {
           rejected_by?: string | null
           rejection_reason?: string | null
           responsavel_atendimento?: string | null
+          rodada?: number
           status?: string | null
           term_generated_at?: string | null
           term_hash?: string | null
           termo_texto?: string | null
+          termos_historico?: NonNullable<Json>
           updated_at?: string | null
           v0_partnership_match_id?: string | null
         }

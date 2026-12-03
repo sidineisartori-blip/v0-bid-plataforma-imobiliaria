@@ -3,6 +3,10 @@ import { usuarioDaRequisicao, clienteAdmin, matchComLados } from '@/lib/supabase
 import { ETAPA_INICIAL, chaveEtapa } from '@/lib/kanban'
 import { salvarTermoParceria } from '@/lib/termo-db'
 import { codigoLimitePlano, MENSAGEM_LIMITE_PLANO } from '@/modules/core/planos/regras/limite-plano'
+import {
+  estadoTermos, lerHistorico, proponenteDoMatch, termosIniciais, type EntradaHistorico,
+} from '@/modules/core/parcerias/regras/contraproposta'
+import { matchTermosDe } from '@/modules/core/parcerias/servicos/termos'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,6 +18,9 @@ export const dynamic = 'force-dynamic'
  *
  * Body opcional (termos propostos por quem aceita primeiro):
  *   { comissao_split, responsavel_atendimento, prazo_dias, observacoes }
+ *
+ * Contraproposta (Fase 2, 0022): com termos em mesa, so quem NAO e o autor
+ * deles aceita aqui (o autor espera). Contrapropor e /contrapropor.
  */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await usuarioDaRequisicao(req)
@@ -31,8 +38,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: `Match já está ${match.status}` }, { status: 409 })
   }
 
-  const body = (await req.json().catch(() => ({}))) as {
-    comissao_split?: string; responsavel_atendimento?: string; prazo_dias?: number; observacoes?: string
+  const body: unknown = await req.json().catch(() => ({}))
+  const interno = ladoImovel && ladoSolicitacao
+  const mt = matchTermosDe(match, im, sol)
+  if (!interno && estadoTermos(mt, user.id).tipo === 'aguardando') {
+    return NextResponse.json({ error: 'Aguardando o parceiro responder aos termos.' }, { status: 409 })
   }
 
   const agora = new Date().toISOString()
@@ -40,11 +50,18 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const upd: Record<string, unknown> = { updated_at: agora }
   if (ladoImovel && !match.aceite_imovel_em) upd.aceite_imovel_em = agora
   if (ladoSolicitacao && !match.aceite_solicitacao_em) upd.aceite_solicitacao_em = agora
+  const historico: EntradaHistorico[] = lerHistorico(match.termos_historico)
   if (primeiro) {
-    if (body.comissao_split) upd.comissao_split = body.comissao_split
-    if (body.responsavel_atendimento) upd.responsavel_atend = body.responsavel_atendimento
-    if (body.prazo_dias) upd.prazo_parceria_dias = Number(body.prazo_dias)
-    if (body.observacoes) upd.obs_parceria = body.observacoes
+    const t = termosIniciais(body)
+    upd.comissao_split = t.comissao_split
+    upd.responsavel_atend = t.responsavel_atendimento
+    upd.prazo_parceria_dias = t.prazo_dias
+    upd.obs_parceria = t.observacoes
+    if (!interno) {
+      upd.termos_por = user.id
+      historico.push({ rodada: 0, acao: 'proposta', por: user.id, em: agora, ...t })
+      upd.termos_historico = historico
+    }
   }
 
   const aceiteImovel = (upd.aceite_imovel_em as string) || match.aceite_imovel_em
@@ -54,11 +71,17 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     upd.status = 'aceito'
     upd.partnership_status = 'aceito'
     upd.kanban_stage = chaveEtapa(ETAPA_INICIAL)
+    if (!interno) {
+      historico.push({ rodada: Number(match.termos_rodada) || 0, acao: 'aceita', por: user.id, em: agora })
+      upd.termos_historico = historico
+    }
   }
 
-  // .eq('status','pendente') evita criar parceria duas vezes em cliques simultaneos
+  // .eq('status','pendente') evita criar parceria duas vezes em cliques simultaneos;
+  // .eq('termos_rodada') evita aceitar termos que acabaram de mudar (contraproposta)
   const { data: atualizado, error: updErr } = await admin
-    .from('matches').update(upd).eq('id', id).eq('status', 'pendente').select('id')
+    .from('matches').update(upd).eq('id', id).eq('status', 'pendente')
+    .eq('termos_rodada', Number(match.termos_rodada) || 0).select('id')
   if (updErr) {
     // Limite do plano (0017): o gatilho do banco recusa o aceite
     const limite = codigoLimitePlano(updErr.message)
@@ -76,7 +99,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         corretor_id: outroId,
         tipo: 'parceria',
         titulo: 'Proposta de parceria',
-        mensagem: `Um corretor aceitou o match "${titulo}" (score ${match.score}%). Aceite também para liberar os dados e iniciar a negociação.`,
+        mensagem: `Um corretor propôs parceria no match "${titulo}" (score ${match.score}%), com divisão ${upd.comissao_split ?? match.comissao_split ?? '50/50'} e prazo de ${upd.prazo_parceria_dias ?? match.prazo_parceria_dias ?? 30} dias. Em Matches você pode aceitar, contrapropor ou recusar.`,
         rota: '/matches',
         lida: false,
       })
@@ -84,8 +107,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     return NextResponse.json({ ok: true, status: 'aguardando_parceiro' })
   }
 
-  // Os dois aceitaram: quem aceitou primeiro e o proponente
-  const proponente = match.aceite_imovel_em ? im.corretor_id : match.aceite_solicitacao_em ? sol.corretor_id : user.id
+  // Os dois aceitaram: o proponente e o autor da proposta inicial (rodada 0);
+  // sem historico, quem aceitou primeiro
+  const proponente = interno
+    ? user.id
+    : proponenteDoMatch({ ...mt, termos_historico: historico, aceite_imovel_em: aceiteImovel, aceite_solicitacao_em: aceiteSol }) || user.id
   const receptor = proponente === im.corretor_id ? sol.corretor_id : im.corretor_id
 
   const { data: parceria, error: pErr } = await admin
@@ -101,6 +127,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       status: 'ativa',
       dados_liberados: true,
       is_partnership: proponente !== receptor,
+      rodada: Number(match.termos_rodada) || 0,
+      termos_historico: historico,
     })
     .select('id')
     .single()

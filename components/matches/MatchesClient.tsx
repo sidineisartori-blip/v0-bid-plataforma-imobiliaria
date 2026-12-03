@@ -10,6 +10,9 @@ import { Sparkles, MapPin, User, Handshake, X, Check, Lock } from 'lucide-react'
 import { Pagina, CabecalhoPagina, Card, Badge, Botao, BotaoLink, Alerta, EstadoVazio, type Tom } from '@/components/bid/ui'
 import { formatCurrency } from '@/lib/format'
 import { bloqueioDoPlano, MENSAGEM_LIMITE_PLANO } from '@/modules/core/planos/regras/limite-plano'
+import {
+  estadoTermos, proponenteDoMatch, rotuloResponsavel, rotuloRodada, type MatchTermos, type Termos,
+} from '@/modules/core/parcerias/regras/contraproposta'
 
 interface Corretor {
   id: string
@@ -31,6 +34,13 @@ interface MatchItem {
   aceite_solicitacao_em?: string | null
   lead_bloqueado_plano?: boolean | null
   tentativas_esgotadas_plano?: boolean | null
+  comissao_split?: string | null
+  responsavel_atend?: string | null
+  prazo_parceria_dias?: number | null
+  obs_parceria?: string | null
+  termos_rodada?: number | null
+  termos_por?: string | null
+  termos_historico?: unknown
   imovel?: {
     id?: string
     titulo?: string
@@ -72,6 +82,7 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
   const [toasts, addToast, removerToast] = useToastSimples()
 
   const [modalMatch, setModalMatch] = useState<MatchItem | null>(null)
+  const [modalModo, setModalModo] = useState<'propor' | 'contrapropor'>('propor')
   const [confirmarRecusar, setConfirmarRecusar] = useState<string | null>(null)
   const [loading, setLoading] = useState<string | null>(null)
   const [filtroStatus, setFiltroStatus] = useState('todos')
@@ -98,13 +109,32 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
     return id ? corretorMap[id] || null : null
   }
 
-  // Aceite mutuo (PRD 4.2): cada lado aceita; dados so liberam quando os dois aceitam
-  function meuAceite(m: MatchItem) {
-    return (m.imovel?.corretor_id === corretorId && !!m.aceite_imovel_em) ||
-      (m.solicitacao?.corretor_id === corretorId && !!m.aceite_solicitacao_em)
+  // Aceite mutuo (PRD 4.2) + contraproposta (0022): quem recebe os termos
+  // aceita, contrapropoe (ate 2 rodadas) ou recusa; o autor espera.
+  function termosDo(m: MatchItem): MatchTermos {
+    return { ...m, imovel_corretor_id: m.imovel?.corretor_id ?? null, solicitacao_corretor_id: m.solicitacao?.corretor_id ?? null }
   }
-  function outroAceitou(m: MatchItem) {
-    return !meuAceite(m) && (!!m.aceite_imovel_em || !!m.aceite_solicitacao_em)
+  function nomeDe(id: string | null | undefined) {
+    if (!id) return 'corretor'
+    return id === corretorId ? 'você' : corretorMap[id]?.full_name || 'parceiro'
+  }
+  function termosEmMesa(m: MatchItem): Termos {
+    return {
+      comissao_split: m.comissao_split || '50/50',
+      responsavel_atendimento: m.responsavel_atend || 'Proponente',
+      prazo_dias: m.prazo_parceria_dias || 30,
+      observacoes: m.obs_parceria || null,
+    }
+  }
+  function nomesDasPartes(m: MatchItem) {
+    const parceiro = getParceiro(m)
+    const prop = proponenteDoMatch(termosDo(m)) || corretorId
+    const rec = prop === corretorId ? parceiro?.id : corretorId
+    return { nomeProponente: nomeDe(prop), nomeReceptor: nomeDe(rec) }
+  }
+  function abrirModal(m: MatchItem, modo: 'propor' | 'contrapropor') {
+    setModalModo(modo)
+    setModalMatch(m)
   }
 
   async function handleRecusar(matchId: string) {
@@ -123,7 +153,7 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
       const res = await fetch(`/api/matches/${match.id}/aceitar`, { method: 'POST' })
       const j = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(j.error || 'Erro ao aceitar')
-      if (j.status === 'aceito') addToast('sucesso', 'Parceria criada!', 'A negociação foi iniciada no CRM Kanban.')
+      if (j.status === 'aceito') addToast('sucesso', 'Parceria criada!', 'Termo gerado com os termos aceitos. A negociação está no CRM.')
       else addToast('info', 'Aceite registrado', 'Os dados serão liberados quando o outro corretor aceitar.')
     } catch (err) {
       console.error('Erro ao aceitar match:', err)
@@ -214,6 +244,9 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
             const local = match.imovel ? [match.imovel.bairro, match.imovel.cidade].filter(Boolean).join(', ') : match.solicitacao?.cidade || ''
             const carregando = loading === match.id
             const travado = bloqueioDoPlano(match, corretorId)
+            const estado = estadoTermos(termosDo(match), corretorId)
+            const mesa = termosEmMesa(match)
+            const nomes = nomesDasPartes(match)
             return (
               <li key={match.id}>
                 <Card className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
@@ -243,6 +276,17 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
                         {parceiro && <span className="text-[var(--bid-muted)]"> · {SELOS[parceiro.plano] || SELOS.basico}</span>}
                       </p>
                     )}
+                    {!interno && match.status === 'pendente' && estado.tipo !== 'propor' && (
+                      <div className="mt-2 rounded-lg border border-[var(--bid-border)] bg-[var(--bid-surface-2)] px-3 py-2 text-[13px] text-[var(--bid-text-2)]">
+                        <p className="font-semibold text-[var(--bid-text)]">
+                          {rotuloRodada(estado.rodada)} · {estado.tipo === 'aguardando' ? 'seus termos' : `termos de ${nomeDe(getParceiro(match)?.id)}`}
+                        </p>
+                        <p>
+                          Divisão {mesa.comissao_split} ({nomes.nomeProponente} / {nomes.nomeReceptor}) · Atendimento: {rotuloResponsavel(mesa.responsavel_atendimento, nomes.nomeProponente, nomes.nomeReceptor)} · Prazo {mesa.prazo_dias} dias
+                        </p>
+                        {mesa.observacoes && <p className="mt-0.5 text-[var(--bid-muted)]">Obs.: {mesa.observacoes}</p>}
+                      </div>
+                    )}
                   </div>
 
                   {/* Acoes: aceite mutuo (PRD 4.2) */}
@@ -253,14 +297,21 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
                           <span className="inline-flex items-start gap-1.5 text-[13px] text-[var(--bid-text-2)]"><Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--bid-warning)]" />{MENSAGEM_LIMITE_PLANO[travado]}</span>
                           <BotaoLink href="/plano">Evoluir plano</BotaoLink>
                         </div>
-                      ) : !interno && meuAceite(match) ? (
-                        <span className="text-[13px] text-[var(--bid-muted)]">Aguardando o parceiro aceitar</span>
-                      ) : !interno && outroAceitou(match) ? (
-                        <Botao onClick={() => handleIniciarAtendimento(match)} disabled={carregando} className="bg-[var(--bid-success)] hover:bg-[var(--bid-success)] hover:brightness-95">
-                          <Check className="h-4 w-4" /> {carregando ? 'Aguarde...' : 'Aceitar parceria'}
-                        </Botao>
+                      ) : !interno && estado.tipo === 'aguardando' ? (
+                        <span className="text-[13px] text-[var(--bid-muted)]">Aguardando o parceiro responder</span>
+                      ) : !interno && estado.tipo === 'responder' ? (
+                        <>
+                          <Botao onClick={() => handleIniciarAtendimento(match)} disabled={carregando} className="bg-[var(--bid-success)] hover:bg-[var(--bid-success)] hover:brightness-95">
+                            <Check className="h-4 w-4" /> {carregando ? 'Aguarde...' : 'Aceitar termos'}
+                          </Botao>
+                          {estado.podeContrapropor && (
+                            <Botao variante="secundario" onClick={() => abrirModal(match, 'contrapropor')} disabled={carregando}>
+                              <Handshake className="h-4 w-4" /> Contrapropor
+                            </Botao>
+                          )}
+                        </>
                       ) : !interno ? (
-                        <Botao onClick={() => setModalMatch(match)} disabled={carregando}><Handshake className="h-4 w-4" /> Propor parceria</Botao>
+                        <Botao onClick={() => abrirModal(match, 'propor')} disabled={carregando}><Handshake className="h-4 w-4" /> Propor parceria</Botao>
                       ) : (
                         <Botao onClick={() => handleIniciarAtendimento(match)} disabled={carregando}>{carregando ? 'Aguarde...' : 'Iniciar atendimento'}</Botao>
                       )}
@@ -291,6 +342,10 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
           }}
           corretorId={corretorId}
           onClose={() => setModalMatch(null)}
+          modo={modalModo}
+          termosAtuais={modalModo === 'contrapropor' ? termosEmMesa(modalMatch) : undefined}
+          rodadaNova={(Number(modalMatch.termos_rodada) || 0) + 1}
+          {...(modalModo === 'contrapropor' ? nomesDasPartes(modalMatch) : { nomeProponente: 'você', nomeReceptor: getParceiro(modalMatch)?.full_name || 'parceiro' })}
         />
       )}
     </Pagina>

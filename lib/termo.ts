@@ -19,6 +19,8 @@ export interface DadosTermo {
   prazoDias: number
   observacoes: string | null
   geradoEm: string
+  /** contrapropostas feitas antes do aceite (0022); 0 = proposta inicial aceita */
+  rodadas?: number
 }
 
 function dataHora(iso: string) {
@@ -27,6 +29,15 @@ function dataHora(iso: string) {
 
 function corretor(c: DadosTermo['proponente']) {
   return `${c.nome}${c.creci ? `, CRECI ${c.creci}` : ''}`
+}
+
+/** "Proponente"/"Receptor" com o nome do corretor; valores antigos ("Proponente (eu)") tambem. */
+function responsavelPorExtenso(d: DadosTermo): string {
+  const r = d.responsavel.trim().toLowerCase()
+  if (r.startsWith('proponente')) return `o Corretor Proponente (${d.proponente.nome})`
+  if (r.startsWith('receptor')) return `o Corretor Receptor (${d.receptor.nome})`
+  if (r.startsWith('ambos')) return 'ambos os corretores'
+  return d.responsavel
 }
 
 export function gerarTermoParceria(d: DadosTermo): string {
@@ -49,7 +60,7 @@ CLÁUSULA 1 — HONORÁRIOS
 Os honorários efetivamente recebidos neste negócio serão divididos na proporção ${pctProp || '50'}% para o Proponente e ${pctRec || '50'}% para o Receptor.
 
 CLÁUSULA 2 — ATENDIMENTO
-O atendimento direto ao cliente fica sob responsabilidade de: ${d.responsavel}.
+O atendimento direto ao cliente fica sob responsabilidade de: ${responsavelPorExtenso(d)}.
 
 CLÁUSULA 3 — PRAZO
 Esta parceria vigora por ${d.prazoDias} dias a contar do aceite, prorrogando-se automaticamente enquanto houver negociação ativa no Kanban do B.I.D.
@@ -63,7 +74,8 @@ As partes registrarão o andamento da negociação (Match, Contato, Visita, Prop
 CLÁUSULA 6 — FECHAMENTO
 Concluído o negócio, o imóvel será inativado automaticamente na plataforma.${d.observacoes ? `\n\nOBSERVAÇÕES\n${d.observacoes}` : ''}
 
-ACEITE ELETRÔNICO
+ACEITE ELETRÔNICO${d.rodadas ? `
+Os termos acima são os finais, aceitos após ${d.rodadas} contraproposta${d.rodadas > 1 ? 's' : ''} registrada${d.rodadas > 1 ? 's' : ''} na plataforma.` : ''}
 As partes declaram concordar com este termo por meio do aceite registrado na plataforma B.I.D. (assinatura eletrônica, Lei 14.063/2020):
 - ${d.proponente.nome}: aceite em ${dataHora(d.proponente.aceiteEm)}
 - ${d.receptor.nome}: aceite em ${dataHora(d.receptor.aceiteEm)}
