@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { acentuar } from '@/modules/core/equipe/regras/equipe'
 import { fimDoMes, fimDoMesAnterior, type ContaSaldo, type LancamentoRazao } from '../regras/razao'
 
 /**
@@ -58,7 +59,8 @@ export async function dadosDoExtrato(sb: SupabaseClient, userId: string, mes: st
       id: l.id as string,
       tipo: l.tipo === 'saida' ? 'saida' : 'entrada',
       categoria: l.categoria as string,
-      descricao: l.descricao as string,
+      // estorno: a descricao vem do banco sem acento ('lancado em dobro')
+      descricao: l.origem_tabela === 'estorno' ? acentuar(l.descricao as string) : (l.descricao as string),
       valor: Number(l.valor),
       realizadoEm: l.realizado_em as string,
       contaId: (l.conta_id as string) || null,
