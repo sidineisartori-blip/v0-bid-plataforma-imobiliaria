@@ -351,6 +351,8 @@ A sequência foi ajustada em relação à proposta original. Os motivos:
 
 **Status da Fase 3 (2026-12-04):** concluída nas etapas 1–7 e **aprovada pelo usuário** ([relatório](FASE-3-RELATORIO.md); plano com D1–D6 em [FASE-3-PLANO.md](FASE-3-PLANO.md)). Feito: equipe com convites e papéis (uma organização ativa por usuário, registros ficam com a imobiliária), passar carteira, documentos do negócio em bucket privado + checklist salvo, aceite eletrônico próprio (termo de parceria e contrato), comissões geradas no fechamento com modelos prontos e conferência/pagamento, painel do gestor. **Ficou para depois:** captador ≠ vendedor numa equipe no navegador (NAV-32), apagar os dados de teste (RSK-78), filiais (D4), assinatura com certificado (ICP-Brasil) se o usuário quiser.
 
+**Fase 4 (ERP financeiro):** plano escrito em 2026-12-04, aguardando aprovação (D1–D8): [FASE-4-PLANO.md](FASE-4-PLANO.md). Achado: as telas de Cobranças e Repasses existem, mas nada gera a cobrança do aluguel nem o repasse; `lancamentos` nunca foi usada.
+
 **Pode ser antecipado, por ser barato e de alto valor:** a FASE 5 "geração de descrição de anúncio" depende só do gateway de IA, e o Hub já monta o prompt.
 
 ---
