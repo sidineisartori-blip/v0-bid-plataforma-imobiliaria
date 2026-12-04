@@ -222,3 +222,4 @@ As views ficam em `privado`, com `security_invoker`, então respeitam a RLS.
 | Etapa | Migração | Observações |
 |---|---|---|
 | — | — | Plano aprovado em 03/12 (D1–D6 conforme a recomendação). Ajuste: aceite do termo pelo WhatsApp, como a Autorização de Venda (Etapa 4) |
+| 1 | 0025 | Equipe e convites (commits `deea74b`, `e656df6`). **Ajuste:** sem `corretores.org_ativa_id`; a organização ativa é a membresia ativa, garantida por índice único (uma por usuário), e `org_do_corretor` não mudou. D5 com políticas `restrictive` para o ex-membro (leitura de imóveis/pedidos mantida por causa do matching até a reatribuição, RSK-54). Teste em transação 23/23. Tela /equipe e página /convite/[token] em produção; teste com duas contas pendente (NAV-25) |
