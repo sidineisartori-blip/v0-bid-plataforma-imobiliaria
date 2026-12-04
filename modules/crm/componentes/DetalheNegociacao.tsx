@@ -10,6 +10,8 @@ import LinhaDoTempo from './LinhaDoTempo'
 import VisitasDoNegocio from './VisitasDoNegocio'
 import EtapaNegociacao from './EtapaNegociacao'
 import DocumentosNegocio from './DocumentosNegocio'
+import PainelAceites from '@/components/aceites/PainelAceites'
+import { SecaoPainel } from './PainelDetalhe'
 import type { Negociacao } from './tipos'
 
 interface Props {
@@ -129,9 +131,17 @@ export default function DetalheNegociacao({ card, corretorId, onClose, onMovido 
       <DocumentosNegocio negociacaoId={card.id} mostrarChecklist={etapa === 'Proposta'} onConcluir={concluir} carregando={carregando} />
 
       {parceria?.id && (
-        <a href={`/imprimir/termo/${parceria.id}`} target="_blank" rel="noopener noreferrer" className="text-[13px] font-medium text-[var(--bid-primary)] underline">
-          Ver termo de parceria
-        </a>
+        <SecaoPainel
+          titulo="Termo de parceria"
+          acao={
+            <a href={`/imprimir/termo/${parceria.id}`} target="_blank" rel="noopener noreferrer" className="text-[13px] font-medium text-[var(--bid-primary)] underline">
+              Ver termo
+            </a>
+          }
+        >
+          {/* Aceite eletronico do termo (0027): cada corretor aceita pelo link; o do parceiro vai pelo WhatsApp */}
+          <PainelAceites documentoTipo="termo_parceria" documentoId={parceria.id} />
+        </SecaoPainel>
       )}
 
       {/* Visita ao imovel do match: o parceiro ve na Agenda dele */}

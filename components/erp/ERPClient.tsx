@@ -8,6 +8,7 @@ import { formatCurrency } from '@/lib/format'
 import { calcVencimento, calcReajuste, mesAtual } from '@/lib/vencimento'
 import { cn } from '@/lib/utils'
 import ModalContrato from './ModalContrato'
+import ModalAceiteContrato from './ModalAceiteContrato'
 import { ToastContainer, useToastSimples } from '@/components/ui/ToastSimples'
 import ModalConfirm from '@/components/ui/ModalConfirm'
 import { Button } from '@/components/ui/button'
@@ -106,6 +107,7 @@ export default function ERPClient({
   const [contratoEditando, setContratoEditando] = useState<Contrato | null>(null)
   const [deletandoId, setDeletandoId]   = useState<string | null>(null)
   const [confirmarExcluir, setConfirmarExcluir] = useState<string | null>(null)
+  const [aceiteDe, setAceiteDe] = useState<Contrato | null>(null)
   const [toasts, addToast, removerToast]  = useToastSimples()
 
   const filtrados = useMemo(() => {
@@ -379,6 +381,9 @@ export default function ERPClient({
                       </div>
                     </div>
                     <div className="flex shrink-0 gap-2">
+                      <Button variant="outline" size="sm" onClick={() => setAceiteDe(c)}>
+                        Aceite
+                      </Button>
                       <Button
                         variant="outline"
                         size="sm"
@@ -450,6 +455,10 @@ export default function ERPClient({
       )}
       {aba === 'vistorias' && (
         <ERPVistorias contratos={contratos} />
+      )}
+
+      {aceiteDe && (
+        <ModalAceiteContrato contratoId={aceiteDe.id} cliente={aceiteDe.cliente_nome} onClose={() => setAceiteDe(null)} />
       )}
 
       {modalAberto && (

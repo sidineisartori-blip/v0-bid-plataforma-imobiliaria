@@ -14,6 +14,91 @@ export type Database = {
   }
   public: {
     Tables: {
+      aceites: {
+        Row: {
+          aceito_em: string | null
+          cancelado_em: string | null
+          created_at: string
+          criado_por: string | null
+          documento_id: string
+          documento_tipo: string
+          expira_em: string
+          hash_aceite: string | null
+          hash_documento: string
+          id: string
+          ip: string | null
+          nome_conferido: string | null
+          nome_esperado: string
+          org_id: string | null
+          parte: string
+          recusado_em: string | null
+          texto: string
+          token_hash: string
+          user_agent: string | null
+          usuario_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          aceito_em?: string | null
+          cancelado_em?: string | null
+          created_at?: string
+          criado_por?: string | null
+          documento_id: string
+          documento_tipo: string
+          expira_em?: string
+          hash_aceite?: string | null
+          hash_documento: string
+          id?: string
+          ip?: string | null
+          nome_conferido?: string | null
+          nome_esperado: string
+          org_id?: string | null
+          parte: string
+          recusado_em?: string | null
+          texto: string
+          token_hash: string
+          user_agent?: string | null
+          usuario_id?: string | null
+        }
+        Update: {
+          aceito_em?: string | null
+          cancelado_em?: string | null
+          created_at?: string
+          criado_por?: string | null
+          documento_id?: string
+          documento_tipo?: string
+          expira_em?: string
+          hash_aceite?: string | null
+          hash_documento?: string
+          id?: string
+          ip?: string | null
+          nome_conferido?: string | null
+          nome_esperado?: string
+          org_id?: string | null
+          parte?: string
+          recusado_em?: string | null
+          texto?: string
+          token_hash?: string
+          user_agent?: string | null
+          usuario_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aceites_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aceites_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       admin_users: {
         Row: {
           created_at: string | null

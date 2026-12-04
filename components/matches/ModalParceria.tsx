@@ -226,7 +226,7 @@ export default function ModalParceria({
           </div>
         </div>
 
-        {/* Nota Certisign */}
+        {/* Como o termo e formalizado (aceite eletronico proprio, 0027) */}
         <p
           className="text-[11px] rounded-sm border px-3 py-2.5 leading-relaxed"
           style={{
@@ -235,7 +235,7 @@ export default function ModalParceria({
             borderColor: 'rgba(29,78,216,0.15)',
           }}
         >
-          Após aceite mútuo: A Certisign enviará o contrato para assinatura digital de ambos. Os dados completos do imóvel e do cliente só serão liberados após as duas assinaturas.
+          Após o aceite dos dois corretores, o BID gera o termo de parceria e libera os dados do imóvel e do cliente. Cada corretor formaliza o termo por um link de aceite eletrônico (enviado pelo WhatsApp), que registra nome, data, hora e a impressão digital do documento.
         </p>
 
         {error && (
