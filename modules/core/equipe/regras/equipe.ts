@@ -59,6 +59,19 @@ export function linkWhatsApp(texto: string, fone?: string | null): string {
 /** Erros do banco (P0001/42501) ja vem em portugues; o resto vira mensagem generica. */
 export function mensagemDeErro(err: { code?: string; message?: string } | null | undefined, padrao: string): string {
   if (!err) return padrao
-  if ((err.code === 'P0001' || err.code === '42501') && err.message) return err.message
+  if ((err.code === 'P0001' || err.code === '42501') && err.message) return acentuar(err.message)
   return padrao
+}
+
+/** As mensagens das funcoes do banco sao gravadas sem acento; aqui voltam acentuadas. */
+const PALAVRAS: Record<string, string> = {
+  Voce: 'Você', voce: 'você', invalido: 'inválido', invalida: 'inválida', ja: 'já', Peca: 'Peça',
+  nao: 'não', situacao: 'situação', participacao: 'participação', propria: 'própria', unico: 'único',
+  organizacao: 'organização',
+}
+const FRASES: [string, string][] = [['Você e o ', 'Você é o '], ['Esta e a ', 'Esta é a '], ['pessoa esta ', 'pessoa está ']]
+
+export function acentuar(t: string): string {
+  const palavras = t.replace(/[A-Za-z]+/g, (w) => PALAVRAS[w] ?? w)
+  return FRASES.reduce((acc, [de, para]) => acc.split(de).join(para), palavras)
 }

@@ -55,6 +55,10 @@ export default async function ConvitePage({ params }: { params: Promise<{ token:
             </Link>
           </div>
         </div>
+      ) : (user.email || '').toLowerCase() !== c.email ? (
+        <p role="alert" className="rounded-md bg-amber-50 px-4 py-3 text-[14px] text-amber-900">
+          Você entrou com outro e-mail. Saia e entre com a conta de {mascarar(c.email)} para aceitar, ou peça um convite para o seu e-mail.
+        </p>
       ) : (
         <AceitarConvite token={token} org={org} />
       )}

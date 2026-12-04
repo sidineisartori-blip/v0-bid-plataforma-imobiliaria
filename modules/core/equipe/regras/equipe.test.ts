@@ -44,5 +44,9 @@ describe('whatsapp e erros', () => {
   it('so repassa mensagens das guardas do banco', () => {
     expect(mensagemDeErro({ code: 'P0001', message: 'Convite venceu' }, 'x')).toBe('Convite venceu')
     expect(mensagemDeErro({ code: '23505', message: 'duplicate key' }, 'Falhou')).toBe('Falhou')
+    expect(mensagemDeErro({ code: 'P0001', message: 'Convite invalido.' }, 'x')).toBe('Convite inválido.')
+    expect(mensagemDeErro({ code: 'P0001', message: 'Voce e o unico dono da sua equipe atual.' }, 'x')).toBe('Você é o único dono da sua equipe atual.')
+    expect(mensagemDeErro({ code: 'P0001', message: 'Este convite ja foi usado.' }, 'x')).toBe('Este convite já foi usado.')
+    expect(mensagemDeErro({ code: 'P0001', message: 'Esta pessoa esta em outra equipe agora.' }, 'x')).toBe('Esta pessoa está em outra equipe agora.')
   })
 })
