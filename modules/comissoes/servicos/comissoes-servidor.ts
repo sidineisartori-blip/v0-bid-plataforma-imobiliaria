@@ -83,11 +83,11 @@ export async function listarComissoes(
     ...linhas.flatMap((l) => (l.partes || []).map((p) => p.corretor_id).filter(Boolean) as string[]),
   ])]
   const [nomes, negs, imvs] = await Promise.all([
-    corretores.length ? admin.from('corretores').select('id, nome').in('id', corretores) : Promise.resolve({ data: [] }),
+    corretores.length ? admin.from('corretores').select('id, nome, full_name').in('id', corretores) : Promise.resolve({ data: [] }),
     ids('negociacao_id').length ? admin.from('negociacoes').select('id, titulo').in('id', ids('negociacao_id')) : Promise.resolve({ data: [] }),
     ids('imovel_id').length ? admin.from('imoveis').select('id, titulo, valor, valor_aluguel, tipo_negocio').in('id', ids('imovel_id')) : Promise.resolve({ data: [] }),
   ])
-  const nome = new Map(((nomes.data || []) as { id: string; nome: string | null }[]).map((c) => [c.id, c.nome || 'Corretor']))
+  const nome = new Map(((nomes.data || []) as { id: string; nome: string | null; full_name: string | null }[]).map((c) => [c.id, c.nome || c.full_name || 'Corretor']))
   const neg = new Map(((negs.data || []) as { id: string; titulo: string | null }[]).map((n) => [n.id, n.titulo]))
   const imv = new Map(((imvs.data || []) as { id: string; titulo: string | null; valor: number | null; valor_aluguel: number | null; tipo_negocio: string | null }[])
     .map((i) => [i.id, i]))
