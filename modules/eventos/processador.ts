@@ -30,6 +30,7 @@ export const CONSUMIDORES: Record<string, Consumidor[]> = {
   'cobranca.vencendo': [notificarCobranca],
   'cobranca.atrasada': [notificarCobranca],
   'pagamento.recebido': [notificarCobranca],
+  'repasse.realizado': [notificarCobranca],
 }
 
 export interface ResultadoProcessamento {

@@ -27,7 +27,7 @@ const primario = `${botao} bg-[var(--bid-primary)] text-white hover:opacity-90`
 const secundario = `${botao} border border-[var(--bid-border-strong)] bg-[var(--bid-surface)] text-[var(--bid-text)] hover:bg-[var(--bid-surface-3)]`
 const campo = 'min-h-[40px] rounded-lg border border-[var(--bid-border-strong)] bg-[var(--bid-surface)] px-3 text-[15px] text-[var(--bid-text)]'
 
-async function postar(id: string, corpo: unknown): Promise<{ erro: string | null; resultado?: Record<string, number> }> {
+async function postar(id: string, corpo: unknown): Promise<{ erro: string | null; resultado?: Record<string, number | string> }> {
   try {
     const r = await fetch(`/api/financeiro/cobrancas/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) })
     const j = await r.json().catch(() => ({}))
@@ -216,7 +216,10 @@ function PainelReceber({ c, onFechar, onFeito }: { c: CobrancaTela; onFechar: ()
     const res = r.resultado
     const enc = res ? Number(res.multa) + Number(res.juros) : 0
     const extra = res && enc > 0 ? ` (multa e juros ${fmtBRLFull(enc)}${Number(res.desconto) > 0 ? `, desconto ${fmtBRLFull(Number(res.desconto))}` : ''})` : ''
-    onFeito(`Recebimento de ${c.cliente} registrado: ${fmtBRLFull(res ? Number(res.recebido) : (valor ?? d.total))}${extra}. Já está no Extrato.`)
+    const repasse = res && res.repasse !== undefined && res.repasse !== null && res.repasse_em
+      ? ` Repasse ao proprietário: ${fmtBRLFull(Number(res.repasse))}, previsto para ${dataBR(String(res.repasse_em))} (aba Repasses).`
+      : ''
+    onFeito(`Recebimento de ${c.cliente} registrado: ${fmtBRLFull(res ? Number(res.recebido) : (valor ?? d.total))}${extra}. Já está no Extrato.${repasse}`)
   }
 
   return (

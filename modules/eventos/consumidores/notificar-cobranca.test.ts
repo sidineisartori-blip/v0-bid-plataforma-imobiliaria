@@ -9,6 +9,11 @@ describe('textoDoAviso', () => {
     expect(textoDoAviso('pagamento.recebido', { cliente: 'Ana', valor: 2046.67, data: '2026-12-20' })?.mensagem)
       .toMatch(/2\.046,67.*Ana.*20\/12\/2026/)
   })
+  it('repasse feito', () => {
+    const t = textoDoAviso('repasse.realizado', { cliente: 'Ana', proprietario: 'Carlos Lima', valor: 1650, data: '2026-12-09' })
+    expect(t?.titulo).toBe('Repasse feito')
+    expect(t?.mensagem).toMatch(/1\.650,00.*Carlos Lima.*Ana.*09\/12\/2026/)
+  })
   it('outro tipo: nada', () => {
     expect(textoDoAviso('match.criado', {})).toBeNull()
   })

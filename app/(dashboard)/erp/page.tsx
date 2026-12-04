@@ -17,7 +17,7 @@ export default async function ERPPage() {
     { data: contratos },
     { data: imoveis },
     { count: cobrancasAtrasadas },
-    { data: repasses },
+    { count: repassesPendentes },
   ] = await Promise.all([
     supabase
       .from('contratos')
@@ -35,18 +35,11 @@ export default async function ERPPage() {
       .select('id', { count: 'exact', head: true })
       .eq('tipo', 'aluguel')
       .eq('status', 'atrasado'),
-    // Repasses — tabela pode ainda não existir, usar try
+    // Repasses ao proprietário pendentes (badge). A tela lê pela API /api/financeiro/repasses.
     supabase
       .from('repasses')
-      .select(`
-        *,
-        contrato:contratos(
-          cliente_nome,
-          imovel:imoveis(titulo, cidade)
-        )
-      `)
-      .eq('corretor_id', user.id)
-      .order('competencia', { ascending: false }),
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'pendente'),
   ])
 
   // Fase 4: o Extrato le o livro-razao pela API (/api/financeiro/extrato); nao e mais montado aqui.
@@ -54,7 +47,7 @@ export default async function ERPPage() {
     <ERPClient
       contratos={contratos || []}
       cobrancasAtrasadas={cobrancasAtrasadas || 0}
-      repasses={(repasses || []) as unknown as React.ComponentProps<typeof ERPClient>['repasses']}
+      repassesPendentes={repassesPendentes || 0}
       imoveis={imoveis || []}
       corretorId={user.id}
     />

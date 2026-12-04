@@ -17,7 +17,7 @@ import { PageHeader } from '@/components/cockpit/PageHeader'
 import { StatCard } from '@/components/cockpit/StatCard'
 import { StatusBadge } from '@/components/cockpit/StatusBadge'
 import ERPCobrancas from './ERPCobrancas'
-import ERPRepasses,  { type Repasse }  from './ERPRepasses'
+import ERPRepasses from './ERPRepasses'
 import ERPExtrato from './ERPExtrato'
 import ERPChamados from './ERPChamados'
 import ERPVistorias from './ERPVistorias'
@@ -63,7 +63,8 @@ interface ERPClientProps {
   contratos: Contrato[]
   /** Cobranças de aluguel atrasadas que o usuário vê (badge da aba). */
   cobrancasAtrasadas: number
-  repasses: Repasse[]
+  /** Repasses ao proprietário pendentes que o usuário vê (badge da aba). */
+  repassesPendentes: number
   imoveis: { id: string; titulo: string; cidade: string; bairro: string | null }[]
   corretorId: string
 }
@@ -100,7 +101,7 @@ const ABAS: { key: Aba; label: string }[] = [
 ]
 
 export default function ERPClient({
-  contratos, cobrancasAtrasadas, repasses, imoveis, corretorId
+  contratos, cobrancasAtrasadas, repassesPendentes, imoveis, corretorId
 }: ERPClientProps) {
   const router = useRouter()
   const supabase = createClient()
@@ -156,7 +157,7 @@ export default function ERPClient({
     contratos: kpis.aReajustar,
     comissoes: 0,
     cobrancas: cobrancasAtrasadas,
-    repasses:  repasses.filter(r => r.status === 'pendente').length,
+    repasses:  repassesPendentes,
     extrato:   0,
     chamados:  0,
     vistorias: 0,
@@ -453,7 +454,7 @@ export default function ERPClient({
         <ERPCobrancas mesInicial={mesAtual()} />
       )}
       {aba === 'repasses' && (
-        <ERPRepasses repasses={repasses} corretorId={corretorId} mesInicial={mesAtual()} />
+        <ERPRepasses mesInicial={mesAtual()} />
       )}
       {aba === 'extrato' && (
         <ERPExtrato mesInicial={mesAtual()} />

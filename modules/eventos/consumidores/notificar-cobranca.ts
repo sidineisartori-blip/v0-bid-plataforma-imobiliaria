@@ -6,7 +6,8 @@ import { brl } from '@/modules/comissoes/regras/comissoes'
  * Cobranca de aluguel (0031, job bid-cobrancas e cobranca_receber):
  * - cobranca.vencendo (3 dias antes): aviso ao corretor do contrato;
  * - cobranca.atrasada: corretor do contrato + dono e financeiro da imobiliaria;
- * - pagamento.recebido: corretor do contrato.
+ * - pagamento.recebido: corretor do contrato;
+ * - repasse.realizado (0032): corretor do contrato.
  * Idempotente por (evento_id, corretor_id).
  */
 
@@ -23,6 +24,10 @@ export function textoDoAviso(tipo: string, p: Record<string, unknown>): { titulo
   }
   if (tipo === 'pagamento.recebido') {
     return { titulo: 'Aluguel recebido', mensagem: `Recebimento de ${valor} de ${cliente} registrado em ${dataBR(p.data)}.` }
+  }
+  if (tipo === 'repasse.realizado') {
+    const dono = typeof p.proprietario === 'string' && p.proprietario.trim() ? p.proprietario.trim() : 'o proprietário'
+    return { titulo: 'Repasse feito', mensagem: `Repasse de ${valor} para ${dono} (aluguel de ${cliente}) registrado em ${dataBR(p.data)}.` }
   }
   return null
 }

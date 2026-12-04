@@ -62,13 +62,14 @@ begin
   execute 'set local role authenticated';
 
   -- 5. Receber B com 10 dias de atraso: multa 2% = 40, juros 1%/30*10 = 6,67 -> 2046,67 (igual ao encargos.ts)
-  --    recebendo 2040: desconto 6,67 sai dos encargos -> aluguel 2000 + encargos 40
+  --    recebendo 2040: desconto 6,67 sai dos encargos -> aluguel 2000 (1800 + taxa 200 desde a 0032) + encargos 40
   r := public.cobranca_receber(pb, hoje, 'dinheiro', 2040);
   if (r->>'multa')::numeric = 40 and (r->>'juros')::numeric = 6.67 and (r->>'total')::numeric = 2046.67 and (r->>'desconto')::numeric = 6.67
     then ok := ok + 1; else falhas := falhas + 1; msg := msg || ' |5a ' || r; end if;
   select coalesce(sum(valor) filter (where categoria = 'aluguel_recebido'), 0), count(*) filter (where categoria = 'multa_juros' and valor = 40)
     into v, n from public.lancamentos where parcela_id = pb and status = 'realizado' and estorno_de is null;
-  if v = 2000 and n = 1 then ok := ok + 1; else falhas := falhas + 1; msg := msg || ' |5b aluguel=' || v || ' enc=' || n; end if;
+  -- desde a 0032 a taxa de administracao (10% padrao) sai do aluguel: 1800 + taxa 200
+  if v = 1800 and n = 1 then ok := ok + 1; else falhas := falhas + 1; msg := msg || ' |5b aluguel=' || v || ' enc=' || n; end if;
   select coalesce(sum(saldo), 0) into s from public.financeiro_contas();
   if s = s0 + 4040 then ok := ok + 1; else falhas := falhas + 1; msg := msg || ' |5c saldo ' || s; end if;
 
