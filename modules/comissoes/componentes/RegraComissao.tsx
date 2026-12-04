@@ -66,7 +66,9 @@ export default function RegraComissao({ regra, dono, onSalvo }: {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-[12px] font-semibold uppercase tracking-wide text-[var(--bid-muted)]">Regra da imobiliária</p>
-          <p className="text-[14px] font-medium text-[var(--bid-text)]">{ROTULO_MODELO[regra.modelo]} <span className="font-normal text-[var(--bid-muted)]">· {resumo}</span></p>
+          <p className="text-[14px] font-medium text-[var(--bid-text)]">{ROTULO_MODELO[regra.modelo]}
+            {/* Os modelos prontos ja dizem a divisao no nome; so o personalizado precisa do resumo */}
+            {regra.modelo === 'personalizado' && <span className="font-normal text-[var(--bid-muted)]"> · {resumo}</span>}</p>
         </div>
         {dono && !aberto && (
           <button type="button" onClick={() => setAberto(true)} className="min-h-[36px] rounded-md border border-[var(--bid-border)] px-3 text-[13px]">
