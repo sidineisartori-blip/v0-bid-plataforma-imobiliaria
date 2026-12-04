@@ -1,7 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import ERPClient from '@/components/erp/ERPClient'
-import type { MovimentacaoExtrato } from '@/components/erp/ERPExtrato'
 
 export const dynamic = 'force-dynamic'
 
@@ -56,44 +55,12 @@ export default async function ERPPage() {
       .order('competencia', { ascending: false }),
   ])
 
-  // Montar movimentações do extrato a partir de cobranças e repasses
-  const movimentacoes: MovimentacaoExtrato[] = []
-
-  for (const c of (cobrancas || [])) {
-    if (c.status === 'pago' && c.data_pagamento) {
-      movimentacoes.push({
-        id: `cob-${c.id}`,
-        data: c.data_pagamento,
-        tipo: 'entrada',
-        descricao: `Cobrança — ${(c.contrato as unknown as { cliente_nome?: string } | null)?.cliente_nome || ''}`,
-        valor: c.valor,
-        origem: 'cobranca',
-        referencia: c.id,
-      })
-    }
-  }
-
-  for (const r of (repasses || [])) {
-    if (r.status === 'realizado' && r.data_repasse) {
-      movimentacoes.push({
-        id: `rep-${r.id}`,
-        data: r.data_repasse,
-        tipo: 'saida',
-        descricao: `Repasse — ${(r.contrato as unknown as { cliente_nome?: string } | null)?.cliente_nome || ''}`,
-        valor: r.valor_liquido,
-        origem: 'repasse',
-        referencia: r.id,
-      })
-    }
-  }
-
+  // Fase 4: o Extrato le o livro-razao pela API (/api/financeiro/extrato); nao e mais montado aqui.
   return (
     <ERPClient
       contratos={contratos || []}
       cobrancas={(cobrancas || []) as unknown as React.ComponentProps<typeof ERPClient>['cobrancas']}
       repasses={(repasses || []) as unknown as React.ComponentProps<typeof ERPClient>['repasses']}
-      movimentacoes={movimentacoes}
-      saldoAnterior={0}
       imoveis={imoveis || []}
       corretorId={user.id}
     />

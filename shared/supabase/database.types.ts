@@ -896,6 +896,54 @@ export type Database = {
           },
         ]
       }
+      contas_financeiras: {
+        Row: {
+          ativa: boolean
+          created_at: string
+          id: string
+          nome: string
+          org_id: string
+          principal: boolean
+          saldo_inicial: number
+          saldo_inicial_em: string
+          tipo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativa?: boolean
+          created_at?: string
+          id?: string
+          nome: string
+          org_id: string
+          principal?: boolean
+          saldo_inicial?: number
+          saldo_inicial_em?: string
+          tipo?: string
+          updated_at?: string
+        }
+        Update: {
+          ativa?: boolean
+          created_at?: string
+          id?: string
+          nome?: string
+          org_id?: string
+          principal?: boolean
+          saldo_inicial?: number
+          saldo_inicial_em?: string
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contas_financeiras_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contrato_encargos: {
         Row: {
           ativo: boolean
@@ -2433,51 +2481,113 @@ export type Database = {
       lancamentos: {
         Row: {
           categoria: string
+          comissao_id: string | null
+          competencia: string | null
+          conta_id: string | null
           contrato_id: string | null
           corretor_id: string
           created_at: string
+          criado_por: string | null
           data: string
           descricao: string
+          estornado_em: string | null
+          estorno_de: string | null
+          grupo_id: string | null
           id: string
           imovel_id: string | null
+          negociacao_id: string | null
           org_id: string | null
           origem_id: string | null
+          origem_papel: string | null
           origem_tabela: string | null
+          parcela_id: string | null
+          pessoa_id: string | null
+          realizado_em: string | null
+          repasse_id: string | null
+          status: string
           tipo: string
+          updated_at: string
           valor: number
+          vencimento: string | null
         }
         ComputedFields: never
         Insert: {
           categoria: string
+          comissao_id?: string | null
+          competencia?: string | null
+          conta_id?: string | null
           contrato_id?: string | null
           corretor_id: string
           created_at?: string
+          criado_por?: string | null
           data: string
           descricao: string
+          estornado_em?: string | null
+          estorno_de?: string | null
+          grupo_id?: string | null
           id?: string
           imovel_id?: string | null
+          negociacao_id?: string | null
           org_id?: string | null
           origem_id?: string | null
+          origem_papel?: string | null
           origem_tabela?: string | null
+          parcela_id?: string | null
+          pessoa_id?: string | null
+          realizado_em?: string | null
+          repasse_id?: string | null
+          status?: string
           tipo: string
+          updated_at?: string
           valor: number
+          vencimento?: string | null
         }
         Update: {
           categoria?: string
+          comissao_id?: string | null
+          competencia?: string | null
+          conta_id?: string | null
           contrato_id?: string | null
           corretor_id?: string
           created_at?: string
+          criado_por?: string | null
           data?: string
           descricao?: string
+          estornado_em?: string | null
+          estorno_de?: string | null
+          grupo_id?: string | null
           id?: string
           imovel_id?: string | null
+          negociacao_id?: string | null
           org_id?: string | null
           origem_id?: string | null
+          origem_papel?: string | null
           origem_tabela?: string | null
+          parcela_id?: string | null
+          pessoa_id?: string | null
+          realizado_em?: string | null
+          repasse_id?: string | null
+          status?: string
           tipo?: string
+          updated_at?: string
           valor?: number
+          vencimento?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "lancamentos_comissao_id_fkey"
+            columns: ["comissao_id"]
+            isOneToOne: false
+            referencedRelation: "comissoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamentos_conta_id_fkey"
+            columns: ["conta_id"]
+            isOneToOne: false
+            referencedRelation: "contas_financeiras"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "lancamentos_contrato_id_fkey"
             columns: ["contrato_id"]
@@ -2493,6 +2603,20 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "lancamentos_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamentos_estorno_de_fkey"
+            columns: ["estorno_de"]
+            isOneToOne: false
+            referencedRelation: "lancamentos"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "lancamentos_imovel_id_fkey"
             columns: ["imovel_id"]
             isOneToOne: false
@@ -2500,10 +2624,38 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "lancamentos_negociacao_id_fkey"
+            columns: ["negociacao_id"]
+            isOneToOne: false
+            referencedRelation: "negociacoes"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "lancamentos_org_id_fkey"
             columns: ["org_id"]
             isOneToOne: false
             referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamentos_parcela_id_fkey"
+            columns: ["parcela_id"]
+            isOneToOne: false
+            referencedRelation: "contrato_parcelas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamentos_pessoa_id_fkey"
+            columns: ["pessoa_id"]
+            isOneToOne: false
+            referencedRelation: "pessoas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamentos_repasse_id_fkey"
+            columns: ["repasse_id"]
+            isOneToOne: false
+            referencedRelation: "repasses"
             referencedColumns: ["id"]
           },
         ]
@@ -4558,6 +4710,17 @@ export type Database = {
       }
       comissao_marcar_paga: { Args: { p_id: string }; Returns: undefined }
       comissao_reabrir: { Args: { p_id: string }; Returns: undefined }
+      conta_salvar: {
+        Args: {
+          p_ativa?: boolean
+          p_id: string
+          p_nome: string
+          p_saldo_inicial?: number
+          p_saldo_inicial_em?: string
+          p_tipo?: string
+        }
+        Returns: string
+      }
       equipe_alterar_membro: {
         Args: { p_membro: string; p_papel?: string; p_status?: string }
         Returns: undefined
@@ -4607,6 +4770,50 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      financeiro_contas: {
+        Args: { p_ate?: string }
+        Returns: {
+          ativa: boolean
+          entradas: number
+          id: string
+          nome: string
+          principal: boolean
+          saidas: number
+          saldo: number
+          saldo_inicial: number
+          saldo_inicial_em: string
+          tipo: string
+        }[]
+      }
+      lancamento_cancelar: { Args: { p_id: string }; Returns: undefined }
+      lancamento_criar: {
+        Args: {
+          p_categoria: string
+          p_conta?: string
+          p_contrato?: string
+          p_data: string
+          p_descricao: string
+          p_pessoa?: string
+          p_realizado?: boolean
+          p_recorrencia?: string
+          p_tipo: string
+          p_valor: number
+        }
+        Returns: string
+      }
+      lancamento_estornar: {
+        Args: { p_id: string; p_motivo: string }
+        Returns: string
+      }
+      lancamento_realizar: {
+        Args: {
+          p_conta?: string
+          p_data?: string
+          p_id: string
+          p_valor?: number
+        }
+        Returns: undefined
       }
       lead_bloqueado_plano: {
         Args: {

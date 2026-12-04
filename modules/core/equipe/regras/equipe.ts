@@ -79,8 +79,10 @@ const PALAVRAS: Record<string, string> = {
   Voce: 'Você', voce: 'você', invalido: 'inválido', invalida: 'inválida', ja: 'já', Peca: 'Peça',
   nao: 'não', situacao: 'situação', participacao: 'participação', propria: 'própria', unico: 'único',
   organizacao: 'organização', Comissao: 'Comissão', comissao: 'comissão', peca: 'peça', So: 'Só', imovel: 'imóvel', anuncio: 'anúncio', ve: 'vê',
+  lanca: 'lança', Lancamento: 'Lançamento', lancamento: 'lançamento', imobiliaria: 'imobiliária', saida: 'saída',
+  ate: 'até', Recorrencia: 'Recorrência',
 }
-const FRASES: [string, string][] = [['Você e o ', 'Você é o '], ['Esta e a ', 'Esta é a '], ['pessoa esta ', 'pessoa está ']]
+const FRASES: [string, string][] = [['Você e o ', 'Você é o '], ['Esta e a ', 'Esta é a '], ['pessoa esta ', 'pessoa está '], ['De um nome', 'Dê um nome'], ['A data e ', 'A data é ']]
 
 export function acentuar(t: string): string {
   const palavras = t.replace(/[A-Za-z]+/g, (w) => PALAVRAS[w] ?? w)

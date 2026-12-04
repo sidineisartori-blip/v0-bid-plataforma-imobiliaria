@@ -1,6 +1,6 @@
 # BID — Plano técnico da Fase 4 (ERP financeiro)
 
-> Status: **aguardando aprovação** (escrito em 2026-12-04, depois da aprovação da Fase 3).
+> Status: **aprovado em 2026-12-04** com as recomendações D1–D8.
 > Base: [ARCHITECTURE §7](ARCHITECTURE.md#7-roadmap) (Fase 4: livro-razão, contas a pagar e receber, repasses automáticos, conciliação, relatórios), [FASE-3-RELATORIO](FASE-3-RELATORIO.md) §6–7 e o inventário [FINAL-RELEASE-READINESS](FINAL-RELEASE-READINESS.md) (RSK-74).
 > Mesmo protocolo das Fases 1 a 3: cada etapa com backup lógico, migração aditiva testada em transação desfeita, script de reversão, relatório e **sua aprovação antes da próxima**.
 > Princípio de produto: fluxo simples, com **escolhas padronizadas** em vez de campos editáveis ([DEVELOPMENT-STANDARDS §0](DEVELOPMENT-STANDARDS.md)).
@@ -257,4 +257,4 @@ O recebimento continua sendo marcado pelo financeiro. O lembrete ao inquilino sa
 
 | Etapa | Migração | Observações |
 |---|---|---|
-| — | — | Plano escrito em 04/12, aguardando aprovação (D1–D8) |
+| — | — | Plano escrito e **aprovado em 04/12** (D1–D8 conforme a recomendação) |

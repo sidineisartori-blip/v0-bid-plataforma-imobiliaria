@@ -18,7 +18,7 @@ import { StatCard } from '@/components/cockpit/StatCard'
 import { StatusBadge } from '@/components/cockpit/StatusBadge'
 import ERPCobrancas, { type Cobranca } from './ERPCobrancas'
 import ERPRepasses,  { type Repasse }  from './ERPRepasses'
-import ERPExtrato,   { type MovimentacaoExtrato } from './ERPExtrato'
+import ERPExtrato from './ERPExtrato'
 import ERPChamados from './ERPChamados'
 import ERPVistorias from './ERPVistorias'
 import ComissoesERP from '@/modules/comissoes/componentes/ComissoesERP'
@@ -58,8 +58,6 @@ interface ERPClientProps {
   contratos: Contrato[]
   cobrancas: Cobranca[]
   repasses: Repasse[]
-  movimentacoes: MovimentacaoExtrato[]
-  saldoAnterior: number
   imoveis: { id: string; titulo: string; cidade: string; bairro: string | null }[]
   corretorId: string
 }
@@ -96,7 +94,7 @@ const ABAS: { key: Aba; label: string }[] = [
 ]
 
 export default function ERPClient({
-  contratos, cobrancas, repasses, movimentacoes, saldoAnterior, imoveis, corretorId
+  contratos, cobrancas, repasses, imoveis, corretorId
 }: ERPClientProps) {
   const router = useRouter()
   const supabase = createClient()
@@ -452,7 +450,7 @@ export default function ERPClient({
         <ERPRepasses repasses={repasses} corretorId={corretorId} mesInicial={mesAtual()} />
       )}
       {aba === 'extrato' && (
-        <ERPExtrato movimentacoes={movimentacoes} saldoAnterior={saldoAnterior} mesInicial={mesAtual()} />
+        <ERPExtrato mesInicial={mesAtual()} />
       )}
       {aba === 'chamados' && (
         <ERPChamados corretorId={corretorId} contratos={contratos} />
