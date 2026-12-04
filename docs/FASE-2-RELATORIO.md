@@ -28,7 +28,7 @@ O que passou a existir:
 6. **Sincronização pessoa ↔ pedido/imóvel**, com "dados divergentes" na revisão de contatos.
 7. **Notificações com `rota`** e **chat por `parceria_id`**.
 8. **Contraproposta de parceria** (até 2 rodadas) e termo com os termos finais.
-9. **Limites do plano** no cadastro e nos matches (regra do usuário de 03/12).
+9. **Limites do plano** no cadastro e nos matches (regra do usuário de 03/12). *Depois da aprovação da fase, o usuário decidiu não ter planos por enquanto: a 0023 deixou todos os limites em -1 (mensalidade única, acesso livre).*
 10. **Escolhas padronizadas** nas telas do corretor (princípio do usuário de 03/12).
 11. **Agendador no Supabase** (`pg_cron` + `pg_net`), no lugar do cron do GitHub que quase não rodava.
 
@@ -97,7 +97,7 @@ Dados de teste criados no banco real foram apagados com a confirmação do usuá
 
 Tudo está no inventário [FINAL-RELEASE-READINESS.md](FINAL-RELEASE-READINESS.md). Os principais:
 
-- **Decisões do usuário:** RSK-29 e RSK-30 (quem já passou do limite do plano mantém o que tem).
+- **Valor da mensalidade única** e tela de assinatura (RSK-49, IMP-10).
 - **Teste no navegador ainda pendente:** celular 375 px (NAV-09), chat entre parceiros (NAV-22), card de dados divergentes (NAV-21), lado do imóvel na contraproposta (NAV-23), resposta/recusa de proposta e resultado de visita com as novas escolhas (NAV-24).
 - **Verificação com dado real:** primeiro `demanda.criada` / `negocio.fechado` em Admin → Eventos (RSK-38).
 - **Limpeza ao fim da fase seguinte:** fallback `metadata.redirect` (RSK-39); políticas antigas do chat (RSK-41) e por `corretor_id` (decisão separada).

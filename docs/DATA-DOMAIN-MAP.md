@@ -92,7 +92,7 @@ Consequência: a mesma pessoa que pede um imóvel, depois vende o seu e depois a
 | Visita | `visitas` (0012; parceiro lê com dados liberados) | crm | marketplace (parceria), analytics | 🟢 |
 | Proposta e contraproposta | `propostas` (0013; cadeia por `proposta_anterior_id`; os dois lados da parceria respondem) | crm | erp (fechamento, Fase 3), analytics | 🟢 |
 | Termos da parceria em negociação | `matches.termos_rodada` (0–2), `termos_por`, `termos_historico` (0022); copiados para `parcerias.rodada`/`termos_historico` no aceite mútuo. Divisão = proponente/receptor (RSK-45) | parcerias | comissões (Fase 3) | 🟢 |
-| Limites do plano | `planos`: imóveis, pedidos, leads por imóvel, parcerias por lead (0017–0019; `-1` = ilimitado; conta a partir de 03/12 00:00 BRT) | plataforma | imoveis, demandas, matching (aceite) | 🟢 |
+| Limites do plano | `planos`: imóveis, pedidos, leads por imóvel, parcerias por lead (0017–0019; `-1` = ilimitado). **Todos em -1 desde a 0023** (sem planos, mensalidade única) | plataforma | imoveis, demandas, matching (aceite) | ⏸️ |
 | Mensagem do chat | `mensagens` com `parceria_id` como chave (0021; políticas RESTRICTIVE; conteúdo imutável) | parcerias | — | 🟢 |
 | Notificação | `notificacoes.rota` (0021; `metadata.redirect` só como fallback até o fim da fase) | notificacoes | todos | 🟢 |
 | Divergência de dados da pessoa | `pessoas_revisao` motivo `dados_divergentes` + `dados_novos` + `registro` (0020) | core/pessoas | crm | 🟢 |
@@ -274,7 +274,7 @@ Representante Master ── papel de plataforma com escopo de região (cidades) 
 - **Sigilo:** os dados de contato só são liberados com o aceite mútuo.
 - **Autorização do proprietário:** obrigatória para ativar o imóvel.
 - **Atribuição por slug:** o cookie `bid_ref` vale 90 dias.
-- **Limites do plano** (usuário, 03/12): imóvel recebe no máximo N leads e um lead tenta parceria com no máximo M imóveis (free 2/1, pro 5/3, premium e imobiliária sem limite); além disso, só evoluindo o plano. Valores na tabela `planos`.
+- **Sem planos por enquanto** (usuário, 03/12, migração 0023): mensalidade única, acesso livre a todos os módulos e **sem limite de uso**. Os limites da tabela `planos` estão em -1 e as travas da 0017–0019 ficam inertes (a regra antiga — imóvel recebe no máximo N leads, lead tenta parceria com no máximo M imóveis — volta só se o usuário decidir ter planos).
 - **Contraproposta de parceria:** no máximo 2 rodadas; depois só aceitar ou recusar. A divisão é o que os corretores combinam (sem cálculo).
 
 ## 8. Escolhas padronizadas (onde ficam gravadas)
