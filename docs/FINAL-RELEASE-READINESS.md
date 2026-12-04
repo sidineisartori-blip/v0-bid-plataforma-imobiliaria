@@ -4,7 +4,7 @@
 >
 > **Regra de manutenção:** é atualizado ao fim de **cada etapa**, no mesmo commit da etapa. Cada item novo traz a origem (fase/etapa). Itens resolvidos passam para a §9 com data e evidência.
 >
-> Última atualização: **2026-12-04 — Fase 3, Etapa 4 (0027: aceite eletrônico do termo de parceria e do contrato, por link no WhatsApp; texto da Certisign removido)**.
+> Última atualização: **2026-12-04 — Fase 3, Etapa 5 (0028/0028b: comissões — regra da imobiliária em modelos prontos, comissão prevista no fechamento, conferir/pagar/reabrir/cancelar, ERP → Comissões e seção Comissão no painel do negócio)**.
 
 **Legenda**
 
@@ -79,6 +79,8 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | NAV-28 | **Fotos de chamados e vistorias** depois de privar os buckets: anexar foto no chamado (ERP e portal do inquilino), foto no item da vistoria, abrir no portal do proprietário e na impressão da vistoria | F3 E3 | A conta de teste não tem contrato de locação com chamados/vistorias; `/api/erp/chamados` respondeu 200 e o ERP abriu sem erros. Hoje há 0 arquivos nesses buckets (nada antigo quebrou) |
 | NAV-29 | **Aceite do termo de parceria** (0027): no painel da negociação em parceria, "Aceitar agora" (abre o próprio link) e "Enviar pelo WhatsApp" ao parceiro; o parceiro aceitar; aviso "Termo aceito pelos dois corretores"; termo impresso com os 2 aceites | F3 E4 | Banco coberto (17/17, `supabase/tests/aceites.sql`, com a parceria real c6258001). A conta de teste não tem parceria; precisa da 2ª conta ou da parceria do Sidinei |
 | NAV-30 | **Texto novo na tela de parceria** (ModalParceria, sem Certisign) visto num match real | F3 E4 | Só texto; conferido no código e no build |
+| NAV-31 | **Comissão em parceria no navegador** (dois lados, 60/40, regras diferentes em cada organização; o parceiro informa "valor do anúncio" e o outro lado vê o valor mudar) | F3 E5 | Banco coberto (21/21 com a parceria real c6258001). Precisa da 2ª conta ou da parceria do Sidinei |
+| NAV-32 | **Comissão numa imobiliária com equipe** (corretor vê só as dele e não confere; financeiro/gestor confere e paga; captador diferente do vendedor) | F3 E5 | Banco coberto (corretora Ana simulada na org do Sidinei). Navegador só com o dono solo (João) |
 
 ## 4. Riscos e limitações conhecidos
 
@@ -138,6 +140,12 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | RSK-66 | **O contrato do ERP é aceito pelo resumo** gerado dos dados do contrato (partes, imóvel, valores, datas), não pelo arquivo do contrato completo. Qualquer mudança nos dados invalida o link aberto e marca o aceite antigo como "de outra versão" | F3 E4 | Se quiser aceite do contrato completo, anexar o PDF (Documentos) e citar o hash dele no resumo numa etapa futura |
 | RSK-67 | **Aceite não muda nada no negócio:** os dados do cliente continuam liberados no aceite mútuo do match (PRD 4.2); os campos antigos `proponente_assinou_em`/`receptor_assinou_em` seguem com a data do aceite do match | F3 E4 | Regra do plano (o aceite formaliza) |
 | RSK-68 | **Envio pelo WhatsApp é manual** (`wa.me` com a mensagem pronta, como a Autorização de Venda). Sem telefone cadastrado, o WhatsApp abre para escolher o contato | F3 E4 | Automático quando as chaves do WhatsApp oficial estiverem na Vercel |
+| RSK-69 | **Valor do negócio sem proposta aceita nem contrato** fica pendente até o corretor escolher "valor do anúncio" ou digitar (D6). Sem percentual na Autorização de Venda nem no contrato, o percentual também fica pendente (botões 5/6/8/10% ou "Outro") | F3 E5 | Regra do plano; aviso "Informe a comissão do negócio" vai ao corretor |
+| RSK-70 | **Divisão da parceria lida de `comissao_split`** (primeiro número = proponente). Texto fora do padrão "60/40" vira 50/50 | F3 E5 | Hoje a tela de parceria só grava "N/M"; conferir se surgir outro formato |
+| RSK-71 | **Regra gravada na comissão**: trocar a regra vale só para as próximas. Comissões já geradas mantêm a regra da época | F3 E5 | Intencional (registro financeiro) |
+| RSK-72 | **Reabrir uma comissão e conferir de novo não gera 2º aviso** "Comissão conferida" (o evento tem chave por comissão) | F3 E5 | Aceitável; o valor certo aparece no ERP |
+| RSK-73 | **Cancelada é final**: um negócio desfeito depois de concluído não gera nova comissão se voltar a fechar (mesma chave) | F3 E5 | Se acontecer, tratar manualmente; avaliar "Reativar" numa etapa futura |
+| RSK-74 | **Comissão é controle, não pagamento**: "Marcar como paga" só registra; não move dinheiro nem gera repasse/extrato | F3 E5 | Integração com Repasses/Extrato fica para depois, se pedido |
 | RSK-45 | A divisão continua sendo texto combinado (`60/40` = Proponente/Receptor, proponente = autor da proposta inicial); nenhum cálculo de comissão usa esse valor | F2 E8 | Fase 3 (comissões) deve ler `parcerias.comissao_split` com esse sentido |
 
 ## 5. Pendências de implementação (planejadas)
@@ -186,6 +194,8 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | 0025b passar carteira | `antes-0025b-2026-12-04.json` (só cria a função; nenhum dado alterado) | `supabase/reversao/0025b_transferir_carteira.sql` (tira a função; transferências feitas não voltam sozinhas: o evento `carteira.transferida` guarda de quem para quem) |
 | 0026 documentos | `antes-0026-2026-12-04.json` (buckets, políticas do storage e checklist das 3 negociações; nenhum dado alterado: só cria bucket/tabela, priva 2 buckets sem arquivos e adiciona check de formato) | `supabase/reversao/0026_documentos.sql` (tira as políticas novas e o check, volta os 2 buckets a públicos; tabela e bucket `documentos` só saem se estiverem vazios) |
 | 0027 aceites | `antes-0027-2026-12-04.json` (só cria tabela, gatilho e políticas; nenhum dado existente muda) | `supabase/reversao/0027_aceites.sql` (recusa reverter se houver aceite registrado: é prova jurídica, exportar antes) |
+| 0028 comissões | `antes-0028-2026-12-04.json` (só cria 3 tabelas, funções e políticas; 0 negócios fechados, sem backfill) | `supabase/reversao/0028_comissoes.sql` (recusa se houver comissão: é registro financeiro, exportar antes) |
+| 0028b reabrir | (mesmo backup; só cria `comissao_reabrir` e troca a mensagem de `comissao_informar`) | `supabase/reversao/0028b_comissao_reabrir.sql` |
 
 ## 9. Resolvidos (com evidência)
 
