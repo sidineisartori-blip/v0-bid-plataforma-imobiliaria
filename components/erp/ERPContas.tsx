@@ -17,7 +17,7 @@ import {
 
 interface Dados { mes: string; hoje: string; previstos: ContaPrevista[]; parcelas: ParcelaVendaTela[]; podeLancar: boolean }
 
-const dataBR = (s: string) => new Date(s + 'T00:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })
+const dataBR = (s: string) => new Date(s + 'T00:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace(/\.$/, '')
 const botao = 'min-h-[40px] rounded-lg px-4 text-[14px] font-semibold disabled:opacity-50'
 const primario = `${botao} bg-[var(--bid-primary)] text-white hover:opacity-90`
 const secundario = `${botao} border border-[var(--bid-border-strong)] bg-[var(--bid-surface)] text-[var(--bid-text)] hover:bg-[var(--bid-surface-3)]`
