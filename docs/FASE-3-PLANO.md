@@ -1,6 +1,6 @@
 # BID — Plano técnico da Fase 3 (Gestão empresarial)
 
-> Status: **proposta para aprovação** (2026-12-03). Nada desta fase foi executado.
+> Status: **aprovado em 2026-12-03** com as recomendações D1–D6. Ajuste do usuário no mesmo dia: o aceite do termo de parceria segue o modelo da Autorização de Venda, com **link enviado pelo WhatsApp** (§1.3).
 > Base: [ARCHITECTURE §7](ARCHITECTURE.md#7-roadmap) (Fase 3), requisitos v2 (módulos 07, 11 e 13), [FASE-2-RELATORIO](FASE-2-RELATORIO.md) §6–7 e o inventário [FINAL-RELEASE-READINESS](FINAL-RELEASE-READINESS.md) (IMP-09, RSK-21, RSK-45).
 > Mesmo protocolo das Fases 1 e 2: cada etapa com backup lógico, migração aditiva testada em transação desfeita, script de reversão, relatório e **sua aprovação antes da próxima**.
 > Princípio de produto: fluxo do corretor simples, com **escolhas padronizadas** em vez de campos editáveis ([DEVELOPMENT-STANDARDS §0](DEVELOPMENT-STANDARDS.md)).
@@ -86,7 +86,11 @@
 - **`aceites`:**
   - campos: `documento_tipo` (termo_parceria, contrato), `documento_id`, `hash_documento` (SHA-256 do texto congelado), `parte` (proponente, receptor, cliente, proprietário), `nome_conferido`, `usuario_id` (se logado), `ip`, `user_agent`, `aceito_em`;
   - só acréscimo.
-- **Termo de parceria:** cada corretor clica em "Li e aceito" logado. O termo mostra "Aceito por … em …" dos dois lados.
+- **Termo de parceria (pedido do usuário em 03/12): igual à Autorização de Venda.**
+  - No aceite mútuo, o termo é congelado (texto + SHA-256) e cada corretor recebe um link `/aceite/[token]`.
+  - O link sai pelo **WhatsApp**: botão "Enviar pelo WhatsApp" (`wa.me` com a mensagem pronta), como já faz a autorização; quando as chaves do WhatsApp oficial estiverem na Vercel, o envio pode ser automático.
+  - Na página: lê o termo, confere o nome e clica em "Li e aceito"; ficam data, IP e hash.
+  - O termo mostra "Aceito por … em …" dos dois lados. Os dados do cliente continuam liberados no aceite mútuo (PRD 4.2); o aceite do termo formaliza.
 - **Contrato do ERP:** link `/aceite/[token]` para cliente e proprietário, com o mesmo padrão da Autorização de Venda (nome conferido, IP, hash).
 - **Validade jurídica:** aceite eletrônico simples (MP 2.200-2/2001, art. 10 §2º). Para assinatura com certificado ICP-Brasil, ver D1.
 
@@ -217,4 +221,4 @@ As views ficam em `privado`, com `security_invoker`, então respeitam a RLS.
 
 | Etapa | Migração | Observações |
 |---|---|---|
-| — | — | Plano proposto em 03/12, aguardando aprovação |
+| — | — | Plano aprovado em 03/12 (D1–D6 conforme a recomendação). Ajuste: aceite do termo pelo WhatsApp, como a Autorização de Venda (Etapa 4) |
