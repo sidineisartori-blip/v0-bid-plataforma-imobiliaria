@@ -343,6 +343,8 @@ A sequência foi ajustada em relação à proposta original. Os motivos:
 
 **Status da Fase 2 (2026-12-03):** concluída nas etapas 1–9 e aprovada pelo usuário ([relatório](FASE-2-RELATORIO.md)). Feito: `interacoes` (histórico único), visitas + Agenda, propostas e contrapropostas do cliente, perda e reativação, imóveis enviados e recusados, painel de detalhe comum no CRM, sincronização pessoa ↔ pedido/imóvel, `rota` nas notificações, chat por `parceria_id`, contraproposta de parceria (2 rodadas), limites do plano (cadastro e matches) e escolhas padronizadas nas telas do corretor. **Ficou para depois:** consumidores de `demanda.criada`/`negocio.fechado`, remoção das políticas antigas e do fallback `metadata.redirect`, checklist de documentação salvo no banco (IMP-09).
 
+**Fase 3 (gestão empresarial):** plano proposto em 2026-12-03, aguardando aprovação: [FASE-3-PLANO.md](FASE-3-PLANO.md).
+
 **Pode ser antecipado, por ser barato e de alto valor:** a FASE 5 "geração de descrição de anúncio" depende só do gateway de IA, e o Hub já monta o prompt.
 
 ---
