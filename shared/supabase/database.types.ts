@@ -990,6 +990,71 @@ export type Database = {
           },
         ]
       }
+      convites: {
+        Row: {
+          aceito_em: string | null
+          aceito_por: string | null
+          cancelado_em: string | null
+          created_at: string
+          criado_por: string
+          email: string
+          expira_em: string
+          id: string
+          org_id: string
+          papel: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          aceito_em?: string | null
+          aceito_por?: string | null
+          cancelado_em?: string | null
+          created_at?: string
+          criado_por: string
+          email: string
+          expira_em?: string
+          id?: string
+          org_id: string
+          papel: string
+          token_hash: string
+        }
+        Update: {
+          aceito_em?: string | null
+          aceito_por?: string | null
+          cancelado_em?: string | null
+          created_at?: string
+          criado_por?: string
+          email?: string
+          expira_em?: string
+          id?: string
+          org_id?: string
+          papel?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "convites_aceito_por_fkey"
+            columns: ["aceito_por"]
+            isOneToOne: false
+            referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "convites_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "convites_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       corretor_strikes: {
         Row: {
           corretor_id: string
@@ -4052,6 +4117,26 @@ export type Database = {
       }
     }
     Functions: {
+      aceitar_convite: { Args: { p_token: string }; Returns: Json }
+      equipe_alterar_membro: {
+        Args: { p_membro: string; p_papel?: string; p_status?: string }
+        Returns: undefined
+      }
+      equipe_listar: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          desde: string
+          email: string
+          eu: boolean
+          membro_id: string
+          nome: string
+          papel: string
+          status: string
+          usuario_id: string
+        }[]
+      }
+      equipe_renomear: { Args: { p_nome: string }; Returns: undefined }
+      equipe_sair: { Args: Record<PropertyKey, never>; Returns: string }
       eventos_reconciliar: { Args: Record<PropertyKey, never>; Returns: number }
       eventos_reservar: {
         Args: { p_limite?: number }

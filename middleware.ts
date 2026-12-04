@@ -71,6 +71,7 @@ export async function middleware(request: NextRequest) {
     '/perfil',
     '/relatorios',
     '/demanda',
+    '/equipe',
   ]
 
   // Caminho exato ou subpagina: '/site' nao pode capturar '/sitemap.xml'

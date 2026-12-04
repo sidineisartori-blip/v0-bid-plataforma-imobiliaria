@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import {
   LayoutDashboard, Sparkles, KanbanSquare, MessageSquare, Bell,
   Building2, ClipboardList, Megaphone, Globe,
-  Landmark, BarChart3, Map,
+  Landmark, BarChart3, Map, Users,
   Star, BadgeCheck, Cpu, CreditCard, ShieldCheck,
   ChevronsLeft, ChevronsRight, LogOut, X, type LucideIcon,
 } from 'lucide-react'
@@ -55,6 +55,7 @@ export const GRUPOS_NAV: { titulo: string; itens: ItemNav[]; soAdmin?: boolean }
       { id: 'erp', href: '/erp', label: 'ERP imobiliário', icon: Landmark, badge: 'erpAlertas' },
       { id: 'relatorios', href: '/relatorios', label: 'Relatórios', icon: BarChart3 },
       { id: 'demanda', href: '/demanda', label: 'Mapa de demanda', icon: Map },
+      { id: 'equipe', href: '/equipe', label: 'Equipe', icon: Users },
     ],
   },
   {

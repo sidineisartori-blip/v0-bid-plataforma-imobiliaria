@@ -5,6 +5,7 @@ import { notificarCorretoresMatch } from './consumidores/notificar-corretores-ma
 import { notificarVisitaAgendada } from './consumidores/notificar-visita-agendada'
 import { notificarPropostaCriada } from './consumidores/notificar-proposta-criada'
 import { notificarDemandaReativada } from './consumidores/notificar-demanda-reativada'
+import { notificarMembroEntrou } from './consumidores/notificar-membro-entrou'
 
 /**
  * Processador do outbox (plano 13.3). Roda no servidor com o cliente admin:
@@ -17,6 +18,7 @@ export const CONSUMIDORES: Record<string, Consumidor[]> = {
   'visita.agendada': [notificarVisitaAgendada],
   'proposta.criada': [notificarPropostaCriada],
   'demanda.reativada': [notificarDemandaReativada],
+  'membro.entrou': [notificarMembroEntrou],
 }
 
 export interface ResultadoProcessamento {
