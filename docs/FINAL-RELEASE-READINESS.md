@@ -4,7 +4,7 @@
 >
 > **Regra de manutenção:** é atualizado ao fim de **cada etapa**, no mesmo commit da etapa. Cada item novo traz a origem (fase/etapa). Itens resolvidos passam para a §9 com data e evidência.
 >
-> Última atualização: **2026-12-04 — Fase 3, Etapa 3 (0026: documentos do negócio, checklist salvo, fotos de chamados/vistorias privadas)**.
+> Última atualização: **2026-12-04 — Fase 3, Etapa 4 (0027: aceite eletrônico do termo de parceria e do contrato, por link no WhatsApp; texto da Certisign removido)**.
 
 **Legenda**
 
@@ -77,6 +77,8 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | NAV-26 | **Papéis nas telas** (E2): com a 2ª conta na equipe, conferir "Minha carteira | Da equipe" em Imóveis e Solicitações (dono vê a carteira do membro), "Passar carteira" em Equipe e o menu do assistente sem ERP | F3 E2 | Banco coberto: `supabase/tests/transferir_carteira.sql` (10/10) e `supabase/tests/papeis_equipe.sql` (16/16). Com conta única o seletor não aparece (só com 2+ pessoas ativas) |
 | NAV-27 | **Documentos com parceria** (0026): o parceiro (dados liberados) ver o documento do outro lado com o rótulo "do parceiro" e não poder remover; conferir foto HEIC de celular | F3 E3 | Banco coberto (16/16, `supabase/tests/documentos.sql`, com a parceria real c6258001). No navegador (conta do João, card de teste) passaram: envio de PDF, item "Matrícula" marcado sozinho, link assinado abrindo o PDF, URL pública recusada (400), arquivo falso recusado e apagado do storage, caminho de outra negociação recusado, negociação alheia 404, checklist manual salvo, remover e não remover de novo |
 | NAV-28 | **Fotos de chamados e vistorias** depois de privar os buckets: anexar foto no chamado (ERP e portal do inquilino), foto no item da vistoria, abrir no portal do proprietário e na impressão da vistoria | F3 E3 | A conta de teste não tem contrato de locação com chamados/vistorias; `/api/erp/chamados` respondeu 200 e o ERP abriu sem erros. Hoje há 0 arquivos nesses buckets (nada antigo quebrou) |
+| NAV-29 | **Aceite do termo de parceria** (0027): no painel da negociação em parceria, "Aceitar agora" (abre o próprio link) e "Enviar pelo WhatsApp" ao parceiro; o parceiro aceitar; aviso "Termo aceito pelos dois corretores"; termo impresso com os 2 aceites | F3 E4 | Banco coberto (17/17, `supabase/tests/aceites.sql`, com a parceria real c6258001). A conta de teste não tem parceria; precisa da 2ª conta ou da parceria do Sidinei |
+| NAV-30 | **Texto novo na tela de parceria** (ModalParceria, sem Certisign) visto num match real | F3 E4 | Só texto; conferido no código e no build |
 
 ## 4. Riscos e limitações conhecidos
 
@@ -132,6 +134,10 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | RSK-62 | **Remover documento só tira da lista** (`removido_em`); o arquivo continua no storage, como histórico. Também não há "apagar de vez" para a LGPD | F3 E3 | Decidir política de retenção (com o jurídico) |
 | RSK-63 | **Fotos de chamados/vistorias:** o banco guarda a URL "canônica" (que sozinha não abre) e o servidor assina por 1 hora ao mostrar. Ao gravar, só aceita fotos da pasta do próprio contrato/vistoria. Foto enviada no chamado antes de escolher o contrato agora pede o contrato primeiro. Upload do ERP continua direto do navegador (autor), sem conferir o tipo pelos bytes | F3 E3 | Aceito; levar o upload para o servidor junto com NAV-28 se necessário |
 | RSK-64 | **Coluna `documentos.enviado_por` é `not null` com `on delete set null`:** apagar um corretor que enviou documento falha (protege o histórico, mas trava a exclusão da conta) | F3 E3 | Rever junto com a política de exclusão de conta (LGPD) |
+| RSK-65 | **Aceite eletrônico simples** (nome conferido + data + IP + SHA-256), sem certificado ICP-Brasil. Quem tem o link e sabe o nome consegue aceitar: o link é a credencial (vale 30 dias, uso único, gerar outro cancela o anterior) | F3 E4 | D1: serviço com certificado (pago) quando você decidir; a tabela já está pronta |
+| RSK-66 | **O contrato do ERP é aceito pelo resumo** gerado dos dados do contrato (partes, imóvel, valores, datas), não pelo arquivo do contrato completo. Qualquer mudança nos dados invalida o link aberto e marca o aceite antigo como "de outra versão" | F3 E4 | Se quiser aceite do contrato completo, anexar o PDF (Documentos) e citar o hash dele no resumo numa etapa futura |
+| RSK-67 | **Aceite não muda nada no negócio:** os dados do cliente continuam liberados no aceite mútuo do match (PRD 4.2); os campos antigos `proponente_assinou_em`/`receptor_assinou_em` seguem com a data do aceite do match | F3 E4 | Regra do plano (o aceite formaliza) |
+| RSK-68 | **Envio pelo WhatsApp é manual** (`wa.me` com a mensagem pronta, como a Autorização de Venda). Sem telefone cadastrado, o WhatsApp abre para escolher o contato | F3 E4 | Automático quando as chaves do WhatsApp oficial estiverem na Vercel |
 | RSK-45 | A divisão continua sendo texto combinado (`60/40` = Proponente/Receptor, proponente = autor da proposta inicial); nenhum cálculo de comissão usa esse valor | F2 E8 | Fase 3 (comissões) deve ler `parcerias.comissao_split` com esse sentido |
 
 ## 5. Pendências de implementação (planejadas)
@@ -179,6 +185,7 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | 0025 equipe e convites | `antes-0025-2026-12-03.json` (6 organizações autônomas, 6 membros donos ativos, função `tg_org_responsavel` anterior) | `supabase/reversao/0025_equipe_convites.sql` (tira políticas d5, funções, `convites` e o índice; devolve o gatilho da 0005; não mexe em `membros`) |
 | 0025b passar carteira | `antes-0025b-2026-12-04.json` (só cria a função; nenhum dado alterado) | `supabase/reversao/0025b_transferir_carteira.sql` (tira a função; transferências feitas não voltam sozinhas: o evento `carteira.transferida` guarda de quem para quem) |
 | 0026 documentos | `antes-0026-2026-12-04.json` (buckets, políticas do storage e checklist das 3 negociações; nenhum dado alterado: só cria bucket/tabela, priva 2 buckets sem arquivos e adiciona check de formato) | `supabase/reversao/0026_documentos.sql` (tira as políticas novas e o check, volta os 2 buckets a públicos; tabela e bucket `documentos` só saem se estiverem vazios) |
+| 0027 aceites | `antes-0027-2026-12-04.json` (só cria tabela, gatilho e políticas; nenhum dado existente muda) | `supabase/reversao/0027_aceites.sql` (recusa reverter se houver aceite registrado: é prova jurídica, exportar antes) |
 
 ## 9. Resolvidos (com evidência)
 
