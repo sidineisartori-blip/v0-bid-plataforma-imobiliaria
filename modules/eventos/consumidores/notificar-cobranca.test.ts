@@ -17,4 +17,8 @@ describe('textoDoAviso', () => {
   it('outro tipo: nada', () => {
     expect(textoDoAviso('match.criado', {})).toBeNull()
   })
+  it('parcela de venda recebida', () => {
+    expect(textoDoAviso('pagamento.recebido', { cliente: 'Ana', valor: 5000, data: '2026-12-04' }, true)?.titulo).toBe('Parcela recebida')
+    expect(textoDoAviso('pagamento.recebido', { cliente: 'Ana', valor: 5000, data: '2026-12-04' })?.titulo).toBe('Aluguel recebido')
+  })
 })

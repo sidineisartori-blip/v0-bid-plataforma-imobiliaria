@@ -8,7 +8,7 @@ import { notificarDemandaReativada } from './consumidores/notificar-demanda-reat
 import { notificarMembroEntrou } from './consumidores/notificar-membro-entrou'
 import { notificarAceite } from './consumidores/notificar-aceite'
 import { gerarComissao } from './consumidores/gerar-comissao'
-import { notificarComissaoConferida } from './consumidores/notificar-comissao'
+import { notificarComissaoConferida, notificarComissaoPaga } from './consumidores/notificar-comissao'
 import { notificarCobranca } from './consumidores/notificar-cobranca'
 
 /**
@@ -27,6 +27,7 @@ export const CONSUMIDORES: Record<string, Consumidor[]> = {
   'aceite.recusado': [notificarAceite],
   'negocio.fechado': [gerarComissao],
   'comissao.conferida': [notificarComissaoConferida],
+  'comissao.paga': [notificarComissaoPaga],
   'cobranca.vencendo': [notificarCobranca],
   'cobranca.atrasada': [notificarCobranca],
   'pagamento.recebido': [notificarCobranca],

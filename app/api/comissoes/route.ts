@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
       listarComissoes(supabase, clienteAdmin(), { status }),
       regraDaOrg(supabase, papeis.orgId),
     ])
-    return NextResponse.json({ comissoes, regra, gestao: papeis.gestao, dono: papeis.dono, usuarioId: user.id })
+    return NextResponse.json({ comissoes, regra, gestao: papeis.gestao, dono: papeis.dono, financeiro: papeis.financeiro, usuarioId: user.id })
   } catch {
     return NextResponse.json({ error: 'Não foi possível carregar as comissões.' }, { status: 500 })
   }

@@ -19,6 +19,7 @@ import { StatusBadge } from '@/components/cockpit/StatusBadge'
 import ERPCobrancas from './ERPCobrancas'
 import ERPRepasses from './ERPRepasses'
 import ERPExtrato from './ERPExtrato'
+import ERPContas from './ERPContas'
 import ERPChamados from './ERPChamados'
 import ERPVistorias from './ERPVistorias'
 import ComissoesERP from '@/modules/comissoes/componentes/ComissoesERP'
@@ -88,13 +89,14 @@ function formatData(iso: string | null) {
 }
 
 const PAGE_SIZE = 10
-type Aba = 'contratos' | 'comissoes' | 'cobrancas' | 'repasses' | 'extrato' | 'chamados' | 'vistorias'
+type Aba = 'contratos' | 'comissoes' | 'cobrancas' | 'repasses' | 'contas' | 'extrato' | 'chamados' | 'vistorias'
 
 const ABAS: { key: Aba; label: string }[] = [
   { key: 'contratos', label: 'Contratos' },
   { key: 'comissoes', label: 'Comissões' },
   { key: 'cobrancas', label: 'Cobranças' },
   { key: 'repasses',  label: 'Repasses'  },
+  { key: 'contas',    label: 'A pagar e receber' },
   { key: 'extrato',   label: 'Extrato'   },
   { key: 'chamados',  label: 'Chamados'  },
   { key: 'vistorias', label: 'Vistorias' },
@@ -158,6 +160,7 @@ export default function ERPClient({
     comissoes: 0,
     cobrancas: cobrancasAtrasadas,
     repasses:  repassesPendentes,
+    contas:    0,
     extrato:   0,
     chamados:  0,
     vistorias: 0,
@@ -455,6 +458,9 @@ export default function ERPClient({
       )}
       {aba === 'repasses' && (
         <ERPRepasses mesInicial={mesAtual()} />
+      )}
+      {aba === 'contas' && (
+        <ERPContas mesInicial={mesAtual()} />
       )}
       {aba === 'extrato' && (
         <ERPExtrato mesInicial={mesAtual()} />

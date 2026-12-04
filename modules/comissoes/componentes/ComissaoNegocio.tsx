@@ -10,7 +10,7 @@ import type { ComissaoTela } from '../servicos/comissoes-servidor'
  * (prevista); antes disso a secao so explica. Na parceria, mostra o seu lado.
  */
 export default function ComissaoNegocio({ negociacaoId, fechado }: { negociacaoId: string; fechado: boolean }) {
-  const [dados, setDados] = useState<{ comissoes: ComissaoTela[]; gestao: boolean; usuarioId: string } | null>(null)
+  const [dados, setDados] = useState<{ comissoes: ComissaoTela[]; gestao: boolean; financeiro?: boolean; usuarioId: string } | null>(null)
   const [erro, setErro] = useState<string | null>(null)
 
   const carregar = useCallback(async () => {
@@ -38,7 +38,7 @@ export default function ComissaoNegocio({ negociacaoId, fechado }: { negociacaoI
         <p className="text-[13px] text-[var(--bid-muted)]">A comissão aparece aqui alguns minutos depois do fechamento.</p>
       )}
       {dados && lista.map((c) => (
-        <CartaoComissao key={c.id} c={c} gestao={dados.gestao} usuarioId={dados.usuarioId} onAlterado={carregar} />
+        <CartaoComissao key={c.id} c={c} gestao={dados.gestao} financeiro={!!dados.financeiro} usuarioId={dados.usuarioId} onAlterado={carregar} />
       ))}
     </SecaoPainel>
   )

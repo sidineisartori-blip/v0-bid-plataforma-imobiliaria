@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Escolhas } from '@/components/ui/Escolhas'
+import { useEscolherData } from '@/components/ui/EscolherData'
 import {
   PERCENTUAIS_PADRAO, ROTULO_ACAO, ROTULO_MODELO, ROTULO_ORIGEM, ROTULO_PAPEL, ROTULO_STATUS,
   acoesPermitidas, brl, lerPercentual, lerValor, textoPendencia, type Acao, type Modelo, type Papel,
@@ -22,9 +23,11 @@ const pct = (n: number | null) => (n === null ? '—' : `${n.toLocaleString('pt-
  * negocio e no ERP -> Comissoes. Valor e percentual sao escolhidos em botoes
  * ("valor do anuncio", 5/6/8/10%); digitar so quando o corretor escolhe "Digitar".
  */
-export default function CartaoComissao({ c, gestao, usuarioId, onAlterado, mostrarTitulo = false }: {
+export default function CartaoComissao({ c, gestao, financeiro = false, usuarioId, onAlterado, mostrarTitulo = false }: {
   c: ComissaoTela
   gestao: boolean
+  /** dono ou financeiro: paga e desfaz o pagamento (mexe no caixa) */
+  financeiro?: boolean
   usuarioId: string
   onAlterado: () => void
   mostrarTitulo?: boolean
@@ -37,7 +40,9 @@ export default function CartaoComissao({ c, gestao, usuarioId, onAlterado, mostr
 
   const pendente = textoPendencia(c.pendencia)
   const abrirEdicao = podeInformar && (editando || !!c.pendencia)
-  const acoes = acoesPermitidas(c.status, c.pendencia, gestao)
+  const acoes = acoesPermitidas(c.status, c.pendencia, gestao, financeiro)
+  const dataPagamento = useEscolherData()
+  const corretoresNaSaida = c.partes.filter((p) => p.corretorId && (p.valor ?? 0) > 0)
 
   async function enviar(corpo: Record<string, unknown>) {
     setErro(null)
@@ -103,8 +108,18 @@ export default function CartaoComissao({ c, gestao, usuarioId, onAlterado, mostr
 
       {confirmar ? (
         <div className="flex flex-wrap items-center gap-2 rounded-md border border-[var(--bid-border)] p-2 text-[13px]">
-          <span>{confirmar === 'cancelar' ? 'Cancelar esta comissão? Não dá para desfazer.' : `${ROTULO_ACAO[confirmar]}: ${brl(c.valorLado)}?`}</span>
-          <button type="button" disabled={salvando} onClick={() => enviar({ acao: confirmar })}
+          {confirmar === 'pagar' ? (
+            <div className="flex w-full flex-col gap-2">
+              <span>Quando foi pago? Entra {brl(c.valorLado)} no caixa{corretoresNaSaida.length > 0
+                ? ` e sai a parte de ${corretoresNaSaida.map((p) => `${p.nome} (${brl(p.valor)})`).join(', ')}` : ''}.</span>
+              {dataPagamento.campo}
+            </div>
+          ) : (
+            <span>{confirmar === 'cancelar' ? 'Cancelar esta comissão? Não dá para desfazer.'
+              : confirmar === 'desfazer' ? 'Desfazer o pagamento? Os lançamentos do caixa são estornados e a comissão volta para Conferida.'
+                : `${ROTULO_ACAO[confirmar]}: ${brl(c.valorLado)}?`}</span>
+          )}
+          <button type="button" disabled={salvando} onClick={() => enviar(confirmar === 'pagar' ? { acao: 'pagar', data: dataPagamento.data } : { acao: confirmar })}
             className="min-h-[36px] rounded-md bg-[var(--bid-primary)] px-3 font-medium text-white disabled:opacity-60">
             {salvando ? 'Salvando…' : 'Confirmar'}
           </button>
@@ -120,7 +135,7 @@ export default function CartaoComissao({ c, gestao, usuarioId, onAlterado, mostr
             )}
             {acoes.map((a) => (
               <button key={a} type="button" onClick={() => setConfirmar(a)}
-                className={a === 'cancelar'
+                className={a === 'cancelar' || a === 'desfazer'
                   ? 'min-h-[36px] rounded-md border border-red-300 px-3 text-[13px] text-red-700'
                   : a === 'reabrir'
                     ? 'min-h-[36px] rounded-md border border-[var(--bid-border)] px-3 text-[13px]'

@@ -36,7 +36,10 @@ describe('comissoes', () => {
     expect(acoesPermitidas('prevista', null, false)).toEqual([])
     expect(acoesPermitidas('prevista', 'valor', true)).toEqual(['cancelar'])
     expect(acoesPermitidas('prevista', null, true)).toEqual(['conferir', 'cancelar'])
-    expect(acoesPermitidas('conferida', null, true)).toEqual(['pagar', 'reabrir', 'cancelar'])
+    expect(acoesPermitidas('conferida', null, true)).toEqual(['reabrir', 'cancelar'])
+    expect(acoesPermitidas('conferida', null, true, true)).toEqual(['pagar', 'reabrir', 'cancelar'])
+    expect(acoesPermitidas('paga', null, true, true)).toEqual(['desfazer'])
+    expect(ehAcao('desfazer')).toBe(true)
     expect(acoesPermitidas('paga', null, true)).toEqual([])
   })
 

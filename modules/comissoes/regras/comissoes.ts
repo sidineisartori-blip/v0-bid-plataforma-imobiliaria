@@ -7,7 +7,7 @@
 export type Modelo = 'corretor_100' | 'corretor_50' | 'captador_vendedor' | 'personalizado'
 export type StatusComissao = 'prevista' | 'conferida' | 'paga' | 'cancelada'
 export type Papel = 'captador' | 'vendedor' | 'imobiliaria'
-export type Acao = 'informar' | 'conferir' | 'pagar' | 'reabrir' | 'cancelar'
+export type Acao = 'informar' | 'conferir' | 'pagar' | 'reabrir' | 'cancelar' | 'desfazer'
 
 export interface Divisao { captador: number; vendedor: number; imobiliaria: number }
 
@@ -48,7 +48,7 @@ export function ehModelo(v: unknown): v is Modelo {
 }
 
 export function ehAcao(v: unknown): v is Acao {
-  return v === 'informar' || v === 'conferir' || v === 'pagar' || v === 'reabrir' || v === 'cancelar'
+  return v === 'informar' || v === 'conferir' || v === 'pagar' || v === 'reabrir' || v === 'cancelar' || v === 'desfazer'
 }
 
 /** Confere a divisao personalizada antes de mandar ao banco (o banco confere de novo). */
@@ -85,16 +85,20 @@ export function textoPendencia(p: string | null | undefined): string | null {
   return null
 }
 
-/** Acoes que cada pessoa ve para uma comissao (o banco confere de novo). */
-export function acoesPermitidas(status: StatusComissao, pendencia: string | null, gestao: boolean): Acao[] {
+/**
+ * Acoes que cada pessoa ve para uma comissao (o banco confere de novo).
+ * Pagar e desfazer o pagamento mexem no caixa: so dono ou financeiro (0033).
+ */
+export function acoesPermitidas(status: StatusComissao, pendencia: string | null, gestao: boolean, financeiro = false): Acao[] {
   if (!gestao) return []
   if (status === 'prevista') return pendencia ? ['cancelar'] : ['conferir', 'cancelar']
-  if (status === 'conferida') return ['pagar', 'reabrir', 'cancelar']
+  if (status === 'conferida') return financeiro ? ['pagar', 'reabrir', 'cancelar'] : ['reabrir', 'cancelar']
+  if (status === 'paga') return financeiro ? ['desfazer'] : []
   return []
 }
 
 export const ROTULO_ACAO: Record<Acao, string> = {
-  informar: 'Salvar', conferir: 'Conferir', pagar: 'Marcar como paga', reabrir: 'Reabrir', cancelar: 'Cancelar comissão',
+  informar: 'Salvar', conferir: 'Conferir', pagar: 'Marcar como paga', reabrir: 'Reabrir', cancelar: 'Cancelar comissão', desfazer: 'Desfazer pagamento',
 }
 
 export function brl(v: number | null | undefined): string {

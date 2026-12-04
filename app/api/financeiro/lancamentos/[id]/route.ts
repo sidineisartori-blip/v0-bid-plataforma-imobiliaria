@@ -10,6 +10,7 @@ const ehData = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{
 
 /**
  * POST { acao: 'estornar', motivo } | { acao: 'realizar', data?, valor? } | { acao: 'cancelar' }
+ *   | { acao: 'cancelar_proximos' } (este previsto e os seguintes da serie 'Todo mes'; 0033)
  * Realizado nao se apaga: corrige-se com estorno (motivo em botoes). Quem pode e decidido no banco.
  */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -29,6 +30,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     r = await supabase.rpc('lancamento_realizar', { p_id: id, ...(ehData(b.data) ? { p_data: b.data } : {}), ...(valor ? { p_valor: valor } : {}) })
   } else if (b.acao === 'cancelar') {
     r = await supabase.rpc('lancamento_cancelar', { p_id: id })
+  } else if (b.acao === 'cancelar_proximos') {
+    r = await supabase.rpc('lancamento_cancelar_proximos', { p_id: id })
   } else {
     return NextResponse.json({ error: 'Ação inválida.' }, { status: 400 })
   }

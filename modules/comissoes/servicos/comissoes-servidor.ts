@@ -33,7 +33,7 @@ export interface ComissaoTela {
   partes: ParteTela[]
 }
 
-export interface Papeis { orgId: string | null; papel: string | null; gestao: boolean; dono: boolean }
+export interface Papeis { orgId: string | null; papel: string | null; gestao: boolean; dono: boolean; financeiro: boolean }
 
 export async function papelDoUsuario(sb: SupabaseClient, userId: string): Promise<Papeis> {
   const { data } = await sb.from('membros').select('org_id, papel').eq('usuario_id', userId).eq('status', 'ativo').maybeSingle()
@@ -43,6 +43,8 @@ export async function papelDoUsuario(sb: SupabaseClient, userId: string): Promis
     papel,
     gestao: papel === 'dono' || papel === 'gestor' || papel === 'financeiro',
     dono: papel === 'dono',
+    /** Quem lanca no caixa (paga e desfaz pagamento de comissao). */
+    financeiro: papel === 'dono' || papel === 'financeiro',
   }
 }
 

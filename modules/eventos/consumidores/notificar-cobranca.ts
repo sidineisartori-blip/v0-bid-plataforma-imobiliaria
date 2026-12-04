@@ -6,14 +6,14 @@ import { brl } from '@/modules/comissoes/regras/comissoes'
  * Cobranca de aluguel (0031, job bid-cobrancas e cobranca_receber):
  * - cobranca.vencendo (3 dias antes): aviso ao corretor do contrato;
  * - cobranca.atrasada: corretor do contrato + dono e financeiro da imobiliaria;
- * - pagamento.recebido: corretor do contrato;
+ * - pagamento.recebido: corretor do contrato (aluguel ou parcela de venda, 0033);
  * - repasse.realizado (0032): corretor do contrato.
  * Idempotente por (evento_id, corretor_id).
  */
 
 const dataBR = (iso: unknown) => (typeof iso === 'string' && /^\d{4}-\d{2}-\d{2}/.test(iso) ? iso.slice(0, 10).split('-').reverse().join('/') : '')
 
-export function textoDoAviso(tipo: string, p: Record<string, unknown>): { titulo: string; mensagem: string } | null {
+export function textoDoAviso(tipo: string, p: Record<string, unknown>, venda = false): { titulo: string; mensagem: string } | null {
   const cliente = typeof p.cliente === 'string' && p.cliente.trim() ? p.cliente.trim() : 'inquilino'
   const valor = brl(Number(p.valor || 0))
   if (tipo === 'cobranca.vencendo') {
@@ -21,6 +21,9 @@ export function textoDoAviso(tipo: string, p: Record<string, unknown>): { titulo
   }
   if (tipo === 'cobranca.atrasada') {
     return { titulo: 'Aluguel em atraso', mensagem: `O aluguel de ${cliente} (${valor}) venceu em ${dataBR(p.vencimento)} e não foi registrado como recebido.` }
+  }
+  if (tipo === 'pagamento.recebido' && venda) {
+    return { titulo: 'Parcela recebida', mensagem: `Parcela de ${valor} de ${cliente} recebida em ${dataBR(p.data)}.` }
   }
   if (tipo === 'pagamento.recebido') {
     return { titulo: 'Aluguel recebido', mensagem: `Recebimento de ${valor} de ${cliente} registrado em ${dataBR(p.data)}.` }
@@ -43,7 +46,12 @@ async function gestaoFinanceira(admin: SupabaseClient, orgId: string | null): Pr
 export const notificarCobranca: Consumidor = {
   nome: 'notificar_cobranca',
   async executar(admin, evento: Evento) {
-    const texto = textoDoAviso(evento.tipo, evento.payload || {})
+    let venda = false
+    if (evento.tipo === 'pagamento.recebido' && evento.agregado_id) {
+      const { data: parc } = await admin.from('contrato_parcelas').select('tipo').eq('id', evento.agregado_id).maybeSingle()
+      venda = !!parc && parc.tipo !== 'aluguel'
+    }
+    const texto = textoDoAviso(evento.tipo, evento.payload || {}, venda)
     if (!texto) return
     const corretor = typeof evento.payload?.corretor_id === 'string' ? evento.payload.corretor_id : null
     const destinos = new Set<string>(corretor ? [corretor] : [])
@@ -53,6 +61,13 @@ export const notificarCobranca: Consumidor = {
     const { data: ja, error: e1 } = await admin.from('notificacoes').select('corretor_id').eq('evento_id', evento.id)
     if (e1) throw new Error(`notificacoes: ${e1.message}`)
     for (const n of ja || []) destinos.delete(n.corretor_id as string)
+    if (!destinos.size) return
+    // a notificacao exige membro ativo da org: quem saiu da imobiliaria nao recebe
+    const { data: ativos, error: e3 } = await admin.from('membros').select('usuario_id')
+      .eq('org_id', evento.org_id as string).eq('status', 'ativo').in('usuario_id', [...destinos])
+    if (e3) throw new Error(`membros: ${e3.message}`)
+    const ok = new Set((ativos || []).map((m) => m.usuario_id as string))
+    for (const d of [...destinos]) if (!ok.has(d)) destinos.delete(d)
     if (!destinos.size) return
 
     const novas = [...destinos].map((corretor_id) => ({

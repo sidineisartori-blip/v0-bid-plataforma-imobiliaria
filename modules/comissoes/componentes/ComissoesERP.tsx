@@ -11,6 +11,7 @@ interface Dados {
   comissoes: ComissaoTela[]
   regra: { modelo: Modelo; divisao: Divisao }
   gestao: boolean
+  financeiro?: boolean
   dono: boolean
   usuarioId: string
 }
@@ -71,7 +72,7 @@ export default function ComissoesERP() {
             </div>
           ) : (
             dados.comissoes.map((c) => (
-              <CartaoComissao key={c.id} c={c} gestao={dados.gestao} usuarioId={dados.usuarioId} onAlterado={carregar} mostrarTitulo />
+              <CartaoComissao key={c.id} c={c} gestao={dados.gestao} financeiro={!!dados.financeiro} usuarioId={dados.usuarioId} onAlterado={carregar} mostrarTitulo />
             ))
           )}
         </>
