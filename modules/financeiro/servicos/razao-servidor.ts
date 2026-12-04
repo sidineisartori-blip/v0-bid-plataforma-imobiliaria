@@ -46,7 +46,7 @@ export async function dadosDoExtrato(sb: SupabaseClient, userId: string, mes: st
   const contas = await saldosDasContas(sb, null)
   const contasAntes = await saldosDasContas(sb, fimDoMesAnterior(mes))
   const { data, error } = await sb.from('lancamentos')
-    .select('id, tipo, categoria, descricao, valor, realizado_em, conta_id, estorno_de, estornado_em, origem_tabela')
+    .select('id, tipo, categoria, descricao, valor, realizado_em, conta_id, estorno_de, estornado_em, origem_tabela, created_at')
     .eq('org_id', m.org_id as string).eq('status', 'realizado')
     .gte('realizado_em', `${mes}-01`).lte('realizado_em', fimDoMes(mes))
     .order('realizado_em', { ascending: true }).order('created_at', { ascending: true })
@@ -54,7 +54,14 @@ export async function dadosDoExtrato(sb: SupabaseClient, userId: string, mes: st
     .limit(2000)
   if (error) throw new Error(error.message)
   const inicio = new Map(contas.map((c) => [c.id, c.saldoInicialEm]))
-  const lancamentos: LancamentoRazao[] = (data || [])
+  // mesmo dia e mesmo instante: o que soma vem antes do que subtrai (estorno de entrada conta
+  // como saida), para o saldo corrente nao ficar negativo no meio de uma operacao (ex.: desfazer pagamento)
+  const efeito = (l: { tipo: unknown; estorno_de: unknown }) => (l.tipo === 'entrada' ? 1 : -1) * (l.estorno_de ? -1 : 1)
+  const ordenados = [...(data || [])].sort((a, b) =>
+    (a.realizado_em as string).localeCompare(b.realizado_em as string)
+    || String(a.created_at).localeCompare(String(b.created_at))
+    || efeito(b) - efeito(a))
+  const lancamentos: LancamentoRazao[] = ordenados
     .filter((l) => !l.conta_id || !inicio.has(l.conta_id as string) || (l.realizado_em as string) >= (inicio.get(l.conta_id as string) as string))
     .map((l) => ({
       id: l.id as string,
