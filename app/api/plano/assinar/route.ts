@@ -2,21 +2,17 @@ import { NextRequest, NextResponse } from 'next/server'
 import { MercadoPagoConfig, PreApproval } from 'mercadopago'
 import { createClient } from '@/lib/supabase/server'
 import { SITE_URL } from '@/lib/site-url'
+import { ASSINATURA, planoDaAssinatura } from '@/modules/core/planos/regras/assinatura'
 
-const PLANOS_MP = {
-  pro:         { nome: 'BID Pro',         valor: 97  },
-  premium:     { nome: 'BID Premium',     valor: 197 },
-  imobiliaria: { nome: 'BID Imobiliária', valor: 497 },
-} as const
+// Assinatura unica (03/12): sem planos, mensalidade com acesso livre a tudo
+const info = { nome: ASSINATURA.descricaoCobranca, valor: ASSINATURA.valor }
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Não autenticado' }, { status: 401 })
 
-  const { plano } = await req.json()
-  const info = PLANOS_MP[plano as keyof typeof PLANOS_MP]
-  if (!info) return NextResponse.json({ error: 'Plano inválido' }, { status: 400 })
+  const plano = planoDaAssinatura(await req.json().catch(() => ({})))
 
   const token = process.env.MERCADOPAGO_ACCESS_TOKEN
   if (!token) return NextResponse.json({ error: 'MP não configurado' }, { status: 500 })
