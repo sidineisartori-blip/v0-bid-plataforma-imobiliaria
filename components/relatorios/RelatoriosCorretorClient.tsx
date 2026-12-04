@@ -7,6 +7,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from 'recharts'
 import { formatCurrency } from '@/lib/utils'
+import PainelEquipe from '@/modules/core/equipe/componentes/PainelEquipe'
 
 const CORES = {
   ouro:  '#1D4ED8',
@@ -50,7 +51,7 @@ interface DadosCorretor {
   funil: { etapa: string; valor: number }[]
 }
 
-type Aba = 'visao-geral' | 'portfolio' | 'matches' | 'desempenho'
+type Aba = 'visao-geral' | 'portfolio' | 'matches' | 'desempenho' | 'equipe'
 
 function KpiCard({ label, valor, cor, sub }: { label: string; valor: string | number; cor?: string; sub?: string }) {
   return (
@@ -158,9 +159,12 @@ function PlanoBloqueio({ plano, onUpgrade }: { plano: string; onUpgrade: () => v
 export default function RelatoriosCorretorClient({
   planoAtual,
   temAcesso,
+  gestao = false,
 }: {
   planoAtual: string
   temAcesso: boolean
+  /** dono ou gestor: ve a aba Equipe (painel do gestor, 0029) */
+  gestao?: boolean
 }) {
   const router = useRouter()
   const [dados, setDados] = useState<DadosCorretor | null>(null)
@@ -195,6 +199,7 @@ export default function RelatoriosCorretorClient({
     { id: 'portfolio',    label: 'Portfólio' },
     { id: 'matches',      label: 'Matches' },
     { id: 'desempenho',   label: 'Desempenho' },
+    ...(gestao ? [{ id: 'equipe' as Aba, label: 'Equipe' }] : []),
   ]
 
   // Combina evolução em 1 array
@@ -241,6 +246,8 @@ export default function RelatoriosCorretorClient({
           </button>
         ))}
       </div>
+
+      {aba === 'equipe' && gestao && <PainelEquipe />}
 
       {/* ── VISÃO GERAL ── */}
       {aba === 'visao-geral' && (

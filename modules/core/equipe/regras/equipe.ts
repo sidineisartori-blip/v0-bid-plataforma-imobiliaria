@@ -78,7 +78,7 @@ export function mensagemDeErro(err: { code?: string; message?: string } | null |
 const PALAVRAS: Record<string, string> = {
   Voce: 'Você', voce: 'você', invalido: 'inválido', invalida: 'inválida', ja: 'já', Peca: 'Peça',
   nao: 'não', situacao: 'situação', participacao: 'participação', propria: 'própria', unico: 'único',
-  organizacao: 'organização', Comissao: 'Comissão', comissao: 'comissão', peca: 'peça', So: 'Só', imovel: 'imóvel', anuncio: 'anúncio',
+  organizacao: 'organização', Comissao: 'Comissão', comissao: 'comissão', peca: 'peça', So: 'Só', imovel: 'imóvel', anuncio: 'anúncio', ve: 'vê',
 }
 const FRASES: [string, string][] = [['Você e o ', 'Você é o '], ['Esta e a ', 'Esta é a '], ['pessoa esta ', 'pessoa está ']]
 

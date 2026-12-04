@@ -4617,6 +4617,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      painel_equipe: { Args: { p_mes: string }; Returns: Json }
       tentativas_esgotadas_plano: {
         Args: {
           m: Omit<
