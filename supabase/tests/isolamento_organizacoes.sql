@@ -4,6 +4,12 @@
 -- Esperado: todas as contagens "vazou" = 0, "proprio" > 0 onde houver dados,
 -- anon = 0 e restritas = "bloqueado" (sem permissao) ou "LEU 0" (RLS sem politica).
 -- Resultado em 2026-12-02 (apos 0009): 0 vazamentos nas 10 tabelas; restritas ok.
+-- Fase 3 (2026-12-04, apos 0029): + convites, documentos, aceites, regras_comissao,
+-- comissoes e comissoes_partes (19 tabelas). Documentos, aceites do termo, visitas e
+-- propostas sao compartilhados de proposito com o parceiro da parceria: se A e B forem
+-- parceiros, "vazou" nessas tabelas pode ser a parceria; conferir antes de concluir.
+-- Resultado em 2026-12-04 (apos 0029): 0 vazamentos nas 19 tabelas; restritas ok; cenario (5)
+-- todos os donos x outras orgs: 0 de 8 linhas nas tabelas novas.
 --
 -- Cenarios: (1) dono de A nao ve dados privados de B; (2) dono de B nao ve de A;
 -- (3) visitante sem login nao ve dados privados; (4) usuario logado nao le
@@ -15,7 +21,9 @@ declare
   t text; vazou_ab int; vazou_ba int; proprio int; anon int;
   saida text := '';
   privadas text[] := array['solicitacoes', 'contratos', 'contrato_parcelas', 'fichas_cadastrais',
-                           'vistorias', 'chamados', 'pessoas', 'pessoas_revisao', 'repasses', 'lancamentos', 'interacoes', 'visitas', 'propostas'];
+                           'vistorias', 'chamados', 'pessoas', 'pessoas_revisao', 'repasses', 'lancamentos', 'interacoes', 'visitas', 'propostas',
+                           -- Fase 3 (0025-0028)
+                           'convites', 'documentos', 'aceites', 'regras_comissao', 'comissoes', 'comissoes_partes'];
   restritas text[] := array['identidades', 'pessoas_identidades', 'eventos_outbox', 'eventos_entregas', 'eventos_erros_publicacao'];
   res text;
 begin
@@ -61,6 +69,28 @@ begin
     saida := saida || format(E'\n%s (logado): %s', t, res);
   end loop;
   execute 'reset role';
+
+  -- (5) Fase 3: cada dono contra os dados das OUTRAS organizacoes nas tabelas novas.
+  -- Parceiros de parceria ficam de fora (documentos e aceites do termo sao compartilhados).
+  declare
+    d record; total int; vistos int; novas text[] := array['convites', 'documentos', 'aceites', 'regras_comissao', 'comissoes', 'comissoes_partes'];
+  begin
+    foreach t in array novas loop
+      execute format('select count(*) from public.%I where org_id is not null', t) into total;
+      vistos := 0;
+      for d in select m.usuario_id, m.org_id from public.membros m where m.papel = 'dono' and m.status = 'ativo' loop
+        perform set_config('request.jwt.claims', json_build_object('sub', d.usuario_id, 'role', 'authenticated')::text, true);
+        execute 'set local role authenticated';
+        execute format('select count(*) from public.%I x where x.org_id is not null and x.org_id <> $1
+                          and x.org_id not in (select case when p.org_proponente_id = $1 then p.org_receptor_id else p.org_proponente_id end
+                                               from public.parcerias p where $1 in (p.org_proponente_id, p.org_receptor_id))', t)
+          into proprio using d.org_id;
+        execute 'reset role';
+        vistos := vistos + proprio;
+      end loop;
+      saida := saida || format(E'\n%s (todos os donos x outras orgs): vazou=%s de %s linhas', t, vistos, total);
+    end loop;
+  end;
 
   raise exception 'RESULTADO%', saida;
 end $$;

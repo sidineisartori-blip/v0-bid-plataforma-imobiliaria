@@ -152,7 +152,7 @@
 
 ---
 
-## 8.1 Banco: migrações, gatilhos e políticas (aprendido nas Fases 1 e 2)
+## 8.1 Banco: migrações, gatilhos e políticas (aprendido nas Fases 1, 2 e 3)
 
 - **Toda migração:** só aditiva; backup lógico JSON local antes; teste em transação desfeita (`DO` que termina em `raise exception 'RESULTADO …'`); script de reversão em `supabase/reversao/` testado; tipos regenerados em `shared/supabase/database.types.ts`.
 - **Simular usuário no teste:** `set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated')::text, true)` + `set local role authenticated`; `reset role` depois.
@@ -162,13 +162,19 @@
 - **Função de gatilho:** `set search_path = ''`, nomes qualificados, `revoke execute ... from public, anon, authenticated` (o gatilho dispara mesmo sem EXECUTE; o service role precisa de EXECUTE se chamar direto — lição da 0019).
 - **Guardas de estado** (ex.: rodada não volta) ficam no banco; uma limpeza de teste que precise desfazer o estado usa `set local session_replication_role = replica` só naquela transação, com a confirmação do usuário.
 - **DELETE/DROP** pela ferramenta do Supabase pedem a confirmação do usuário na tela: só com ele presente.
+- **Mudança de estado com regra de papel** (comissão, convite, aceite — Fase 3): a tabela não tem política de gravação direta; a tela chama uma função `public.<acao>(...)` `security definer` que confere o papel com `privado.*`, valida o estado de origem e publica o evento. Ação só da plataforma (ex.: `comissao_gerar`) tem `execute` só para `service_role`.
+- **Relatório de gestão** (ex.: `painel_equipe`, 0029): função `security invoker` (a RLS de quem chama continua valendo), recusa com `42501` quem não é dono/gestor e filtra `org_id` explicitamente em cada contagem; datas do mês em `America/Sao_Paulo`.
+- **Leitura na tela:** dados vêm do cliente do usuário (RLS). O cliente admin só completa o que a RLS esconde de propósito e não é sigiloso (nome do corretor parceiro, título do imóvel), depois de a linha já ter vindo pela RLS.
+- **Consumidor de evento que repete uma ação da rota** (ex.: `gerar_comissao` no `negocio.fechado`): a função do banco é idempotente; quem chegar segundo não duplica.
+- **Fixture de teste:** confira os `check` da tabela antes (ex.: `propostas.autor` só aceita `cliente`/`proprietario`; etapa antiga `Visita Agendada` com espaço) e use registros existentes do usuário autorizado dentro da transação desfeita.
+- **Nome do corretor:** `corretores.nome` pode ser nulo; use `nome || full_name`.
 
 ## 9. Testes
 
 | Nível | O que | Ferramenta |
 |---|---|---|
 | Unidade | Regras puras: matching, score, distribuição, tipos de imóvel, comissão, reajuste, identidades, backoff de eventos | Vitest (`lib/**/*.test.ts`, `modules/**/*.test.ts`; roda no CI) |
-| Banco | Isolamento de RLS (simula `auth.uid()` de usuários diferentes), gatilhos | Scripts SQL em `supabase/tests/` (terminam sempre em rollback) |
+| Banco | Isolamento de RLS (simula `auth.uid()` de usuários diferentes; `isolamento_organizacoes.sql` cobre 19 tabelas e todos os donos × outras organizações nas tabelas da Fase 3), gatilhos, funções de ação (equipe, carteira, papéis, documentos, aceites, comissões, painel) | Scripts SQL em `supabase/tests/` (terminam sempre em rollback) |
 | Integração | Rotas críticas: lead, autorização, aceite, mover funil | Vitest + Supabase de homologação |
 | Ponta a ponta | Fluxos principais: cadastro de imóvel, pedido pela home, CRM | Playwright, poucos e estáveis |
 

@@ -1,7 +1,7 @@
 # BID — Arquitetura
 
 > Documento vivo. Atualize sempre que um módulo, fluxo ou fronteira mudar.
-> Última revisão: 2026-12-03 (fim da Fase 2 — Marketplace + CRM; ver [FASE-2-RELATORIO.md](FASE-2-RELATORIO.md) e [FASE-1-RELATORIO.md](FASE-1-RELATORIO.md)). Riscos, pendências e itens a validar: [FINAL-RELEASE-READINESS.md](FINAL-RELEASE-READINESS.md).
+> Última revisão: 2026-12-04 (fim da Fase 3 — Gestão empresarial; ver [FASE-3-RELATORIO.md](FASE-3-RELATORIO.md), [FASE-2-RELATORIO.md](FASE-2-RELATORIO.md) e [FASE-1-RELATORIO.md](FASE-1-RELATORIO.md)). Riscos, pendências e itens a validar: [FINAL-RELEASE-READINESS.md](FINAL-RELEASE-READINESS.md).
 > Documentos irmãos: [DATA-DOMAIN-MAP.md](DATA-DOMAIN-MAP.md), [DEVELOPMENT-STANDARDS.md](DEVELOPMENT-STANDARDS.md) e o plano técnico da Fase 1 [FASE-1-PLANO.md](FASE-1-PLANO.md).
 > Direção aprovada pelo usuário em 2026-12-02. Fase 1 executada no mesmo dia (etapas 1–8, migrações 0001–0009).
 
@@ -169,18 +169,18 @@ Status e local atual entre parênteses. A tabela completa (funcionalidades, tela
 | | distribuicao | Distribuição de lead orgânico, cota 2x, score e strikes | ✅ `lib/distribuicao`, `lib/score`, `lib/areas` |
 | **CRM** | crm | Pipeline, interações, visitas, propostas, reativação | 🟡 `modules/crm/{regras,servicos,componentes}` (painel de detalhe comum, linha do tempo, Agenda — Fase 2) + telas antigas em `components/crm` |
 | | parcerias | Aceite mútuo, termo de parceria, chat, avaliação entre corretores | ✅ `api/matches/*`, `lib/termo`, `lib/negociacao`, `hooks/useChat` |
-| | comissoes | Divisão de honorários (parceria, equipe, captador) | 🔴 só o texto `comissao_split` em `parcerias` |
+| | comissoes | Divisão de honorários (parceria, equipe, captador) | ✅ `modules/comissoes` (0028: comissão gerada no fechamento, modelos prontos por organização, conferir/pagar) |
 | **ERP** | locacoes | Contratos, reajustes, vistorias, chamados, portais de inquilino e proprietário | 🟡 `components/erp`, `api/erp/*` |
 | | financeiro | Parcelas, repasses, extrato, contas a pagar e receber, conciliação | 🟡 parcelas e repasses; `lancamentos` sem uso |
-| | documentos | Ficha cadastral, termos, anexos, assinatura | 🟡 `fichas_cadastrais`, `app/imprimir` |
-| | equipe | Membros, papéis e permissões dentro da organização | 🔴 não existe |
+| | documentos | Ficha cadastral, termos, anexos, assinatura | ✅ `documentos` + bucket privado (0026), checklist salvo, aceite eletrônico próprio (0027, `modules/core/aceites`); `fichas_cadastrais`, `app/imprimir` |
+| | equipe | Membros, papéis e permissões dentro da organização | ✅ `modules/core/equipe` (0025 convites e papéis, 0025b passar carteira, 0029 painel do gestor) |
 | **Intelligence** | intelligence | Gateway de IA, descrição de anúncio, assistente, análise | 🔴 nada integrado (o Hub abre o claude.ai) |
-| | analytics | Indicadores, relatórios, previsões | 🟡 `api/relatorios/*`, `ScoreBID` |
+| | analytics | Indicadores, relatórios, previsões | 🟡 `api/relatorios/*`, `ScoreBID`, painel da equipe (`painel_equipe`, 0029) |
 | | integracoes | Meta WhatsApp, Mercado Pago, Resend, BCB, portais, API pública | 🟡 Meta pronta mas não configurada; sem API pública |
-| **Núcleo** | core/pessoas | Pessoa por organização (cliente, proprietário, locatário) + identidade técnica entre organizações | 🔴 hoje são colunas soltas em 4 tabelas |
-| | core/tenancy | Organização, filial, equipe, membro | 🔴 só `corretor_id` |
+| **Núcleo** | core/pessoas | Pessoa por organização (cliente, proprietário, locatário) + identidade técnica entre organizações | ✅ `modules/core/pessoas` (0007–0008) |
+| | core/tenancy | Organização, filial, equipe, membro | ✅ `organizacoes`, `membros`, `convites` (uma organização ativa por usuário, D3; sem filiais, D4) |
 | | notificacoes | Notificação in-app, WhatsApp e e-mail, preferências, opt-in/opt-out | 🟡 `notificacoes`, `lib/whatsapp-*`, `lib/email` |
-| | eventos | Publicação e consumo de eventos, outbox, retentativas | 🔴 implícito nas rotas |
+| | eventos | Publicação e consumo de eventos, outbox, retentativas | ✅ `modules/eventos` (0009, outbox + processador + 8 consumidores) |
 | | plataforma | Planos, assinatura BID, admin master, auditoria | 🟡 `planos`, `assinaturas`, `admin_users`, `audit_log` |
 
 ### 3.3 Mapa de dependências (alvo)
@@ -231,7 +231,7 @@ flowchart TD
 
 Para evitar ciclos: **as setas sólidas (importação) só descem**, e a comunicação "para cima" ou entre ambientes acontece **por evento** (setas pontilhadas). Exemplo: o matching publica `match.criado`, e o CRM e as notificações consomem. O matching nunca importa o CRM.
 
-### 3.3.1 O que já existe em `modules/` (fim da Fase 2)
+### 3.3.1 O que já existe em `modules/` (fim da Fase 3)
 
 | Pasta | Conteúdo | Fase |
 |---|---|---|
@@ -242,7 +242,11 @@ Para evitar ciclos: **as setas sólidas (importação) só descem**, e a comunic
 | `modules/crm/regras/` | interações, linha do tempo, visitas, propostas, leads (perda, reativação, recusados), agenda, avisos e **opções padronizadas** (`opcoes.ts`) | 2 |
 | `modules/crm/servicos/` | vínculos (lead, negociação, parceria) lidos pela RLS | 2 |
 | `modules/crm/componentes/` | painel de detalhe comum do lead e da negociação, follow-ups da Agenda | 2 |
-| `modules/eventos/` | outbox, processador e consumidores | 1, 2 |
+| `modules/eventos/` | outbox, processador e consumidores | 1, 2, 3 |
+| `modules/core/equipe/` | regras de papéis e convites (`podeGerirEquipe`, mensagens), serviço do servidor, **painel do gestor** (`regras/painel.ts`, `componentes/PainelEquipe.tsx`) | 3 |
+| `modules/core/aceites/` | aceite eletrônico próprio (D1): regras do texto aceito, hash, serviço do servidor | 3 |
+| `modules/crm/regras/documentos.ts` + `servicos/documentos-servidor.ts` + `componentes/DocumentosNegocio.tsx` | documentos do negócio e checklist salvo | 3 |
+| `modules/comissoes/` | regras (modelos prontos, divisão, pendências, ações por papel), serviço que lê pela RLS e telas (cartão, ERP → Comissões, regra da imobiliária) | 3 |
 
 Componentes de tela da Fase 2 ainda em `components/crm/` e `components/matches/` (formato antigo); migram para `modules/crm/componentes/` quando forem tocados. Botões de escolha padronizada: `components/ui/Escolhas.tsx` (`Escolhas` e `DetalheOpcional`).
 
@@ -299,7 +303,9 @@ A estratégia completa está em [DATA-DOMAIN-MAP §6](DATA-DOMAIN-MAP.md#6-event
   - `visita.agendada` → `notificar_visita_agendada` (0012);
   - `proposta.criada` → `notificar_proposta_criada` (0013);
   - `demanda.reativada` → `notificar_demanda_reativada` (0014);
-  - `demanda.criada` e `negocio.fechado` (0020) são publicados **sem consumidor** (o processador os marca como processados); `negocio.fechado` sai uma vez por parceria. Consumidores previstos: distribuição/matching e comissões (Fase 3).
+  - `negocio.fechado` (0020) → `gerar_comissao` (Fase 3; idempotente, a rota de fechamento já gera na hora);
+  - `membro.entrou` (0025) → `notificar_membro_entrou`; `aceite.registrado`/`aceite.recusado` (0027) → `notificar_aceite`; `comissao.conferida` (0028) → `notificar_comissao`;
+  - `demanda.criada` (0020) segue publicado **sem consumidor** (previsto: distribuição/matching).
 - **Agendador:** desde a Fase 2, `pg_cron` + `pg_net` no próprio Supabase (0011): 7 jobs `bid-*` chamam `/api/cron/<rota>` com o `CRON_SECRET` lido do Vault. O `schedule:` do GitHub Actions foi desligado.
 - **Novo consumidor:** criar em `modules/eventos/consumidores/`, idempotente, e registrar em `CONSUMIDORES` (`modules/eventos/processador.ts`). Novo tipo de evento: gatilho em migração nova, no padrão de `privado.tg_evento_match_criado`.
 - **Sem fila externa** (Inngest, QStash, SQS) até o volume justificar. A troca futura é local: só o processador muda.
@@ -318,7 +324,7 @@ A estratégia completa está em [DATA-DOMAIN-MAP §6](DATA-DOMAIN-MAP.md#6-event
 | API pública e webhooks | Não há | `/api/v1/*` com chave por organização + webhooks assinados (FASE 6) | 🔵 |
 | Versionamento | Commits na `main` | Tags semânticas por release + CHANGELOG | 🔵 |
 | Tipos do banco | Gerados pelo MCP em `shared/supabase/database.types.ts` (regenerar a cada migração) | Gerar no CI | ✅ |
-| Testes | Vitest (118 testes de regras puras) no CI; isolamento entre organizações em `supabase/tests/isolamento_organizacoes.sql` | Rodar o SQL de isolamento no CI contra homologação | 🟡 |
+| Testes | Vitest (153 testes de regras puras) no CI; testes de banco em transação desfeita em `supabase/tests/`; isolamento entre organizações em `supabase/tests/isolamento_organizacoes.sql` | Rodar o SQL de isolamento no CI contra homologação | 🟡 |
 
 ---
 
@@ -343,7 +349,7 @@ A sequência foi ajustada em relação à proposta original. Os motivos:
 
 **Status da Fase 2 (2026-12-03):** concluída nas etapas 1–9 e aprovada pelo usuário ([relatório](FASE-2-RELATORIO.md)). Feito: `interacoes` (histórico único), visitas + Agenda, propostas e contrapropostas do cliente, perda e reativação, imóveis enviados e recusados, painel de detalhe comum no CRM, sincronização pessoa ↔ pedido/imóvel, `rota` nas notificações, chat por `parceria_id`, contraproposta de parceria (2 rodadas), limites do plano (cadastro e matches) e escolhas padronizadas nas telas do corretor. **Ficou para depois:** consumidores de `demanda.criada`/`negocio.fechado`, remoção das políticas antigas e do fallback `metadata.redirect`, checklist de documentação salvo no banco (IMP-09).
 
-**Fase 3 (gestão empresarial):** plano aprovado em 2026-12-03 (D1–D6): [FASE-3-PLANO.md](FASE-3-PLANO.md).
+**Status da Fase 3 (2026-12-04):** etapas 1–7 concluídas ([relatório](FASE-3-RELATORIO.md); plano com D1–D6 em [FASE-3-PLANO.md](FASE-3-PLANO.md)). Feito: equipe com convites e papéis (uma organização ativa por usuário, registros ficam com a imobiliária), passar carteira, documentos do negócio em bucket privado + checklist salvo, aceite eletrônico próprio (termo de parceria e contrato), comissões geradas no fechamento com modelos prontos e conferência/pagamento, painel do gestor. **Ficou para depois:** testes no navegador com duas contas (NAV-25..33), filiais (D4), assinatura com certificado (ICP-Brasil) se o usuário quiser.
 
 **Pode ser antecipado, por ser barato e de alto valor:** a FASE 5 "geração de descrição de anúncio" depende só do gateway de IA, e o Hub já monta o prompt.
 

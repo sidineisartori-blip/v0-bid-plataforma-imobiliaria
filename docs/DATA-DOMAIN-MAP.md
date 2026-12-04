@@ -1,7 +1,7 @@
 # BID — Mapa de Domínio e Dados
 
 > Entidades, relacionamentos, responsabilidade de cada domínio, regras multi-tenant e permissões.
-> Última revisão: 2026-12-03 (fim da Fase 2; o inventário da §1 é o retrato de 02/12, as tabelas e colunas novas da Fase 2 estão na §3). Banco de referência: Supabase `glybcgawwsmztrkrnajx` (BID novo).
+> Última revisão: 2026-12-04 (fim da Fase 3; o inventário da §1 é o retrato de 02/12, as tabelas e colunas novas das Fases 2 e 3 estão na §3). Banco de referência: Supabase `glybcgawwsmztrkrnajx` (BID novo).
 > Legenda: ✅ implementado · 🟡 parcial · 🔴 necessário · 🔵 futuro
 
 ---
@@ -86,8 +86,10 @@ Consequência: a mesma pessoa que pede um imóvel, depois vende o seu e depois a
 | Imóvel enviado / recusado pelo cliente | `interacoes` (`imovel_enviado`, `imovel_recusado`; `resultado = reconsiderado` desfaz) | crm | matching (só filtro de tela, D3) | 🟢 |
 | Negócio (oportunidade no pipeline) | `negociacoes` (generalizada) | crm | parcerias, comissões, financeiro | 🟡 |
 | Contrato | `contratos` (`cliente_*` → `pessoa_id`) | locacoes | financeiro, documentos | 🟡 |
-| Documento / anexo | `documentos` | documentos | todos | 🔴 |
-| Comissão | `comissoes` + `comissoes_partes` | comissoes | financeiro, relatórios | 🔴 |
+| Documento / anexo | `documentos` (0026; ligado a uma negociação ou a um contrato; arquivo no bucket privado `documentos`, URL assinada pelo servidor; parceiro lê os da parceria) | documentos | crm, locacoes | ✅ |
+| Aceite eletrônico (termo de parceria, contrato) | `aceites` (0027; texto aceito + hash, IP, data; link por token) | core/aceites | parcerias, locacoes | ✅ |
+| Convite para a equipe | `convites` (0025; token, papel, expira) | core/tenancy | equipe | ✅ |
+| Comissão | `comissoes` + `comissoes_partes` + `regras_comissao` (0028; gerada no fechamento, um lado por organização, modelo pronto por organização) | comissoes | financeiro, relatórios | ✅ |
 | Interação (contato, envio, visita, proposta) | `interacoes` (0010; absorve `solicitacao_eventos` e `negociacao_historico` por gatilho de gravação dupla; só acréscimo, notas editáveis) | crm | intelligence, analytics | 🟢 |
 | Visita | `visitas` (0012; parceiro lê com dados liberados) | crm | marketplace (parceria), analytics | 🟢 |
 | Proposta e contraproposta | `propostas` (0013; cadeia por `proposta_anterior_id`; os dois lados da parceria respondem) | crm | erp (fechamento, Fase 3), analytics | 🟢 |
@@ -147,8 +149,8 @@ Cada passo é reversível e aplicado primeiro em homologação. Nenhum passo apa
 | 8 | ✅ `0010`: `interacoes` (absorve `solicitacao_eventos` e `negociacao_historico`; `follow_ups` segue como agenda do cron) | Aditiva + backfill | 2 |
 | 8a | ✅ `0011` agendador `pg_cron`+`pg_net` · `0012` `visitas` · `0013` `propostas` · `0014` perda e reativação · `0015` vínculos visíveis · `0016` card manual | Aditiva | 2 |
 | 8b | ✅ `0017`–`0019` limites do plano (matches e cadastro) · `0020` sincronização pessoa ↔ pedido/imóvel + `demanda.criada`/`negocio.fechado` · `0021` `rota` + chat por parceria · `0022` contraproposta de parceria | Aditiva | 2 |
-| 9 | `comissoes`, `comissoes_partes`, `regras_comissao` | Aditiva | 3 |
-| 10 | `documentos` (Storage + metadados) | Aditiva | 3 |
+| 9 | ✅ `0028`/`0028b`: `comissoes`, `comissoes_partes`, `regras_comissao` · `0025`/`0025b` convites e carteira · `0027` aceites · `0029` painel do gestor | Aditiva | 3 |
+| 10 | ✅ `0026`: `documentos` (Storage privado + metadados) e checklist salvo | Aditiva | 3 |
 | 11 | `lancamentos` como livro-razão; contas | Reuso | 4 |
 | 12 | `ia_uso` (log de uso e custo) | Aditiva | 5 |
 | 13 | Limpeza: colunas `prop_*`, `cliente_*`, `nome/whatsapp` de corretores, `follow_ups` | Destrutiva, **só com aprovação** | depois de 2 |
@@ -173,15 +175,15 @@ As tabelas listadas por módulo são as tabelas-alvo. Ⓔ marca eventos publicad
 |---|---|---|---|---|---|
 | crm | Pipeline único, interações, visitas, propostas e contrapropostas, imóveis enviados e rejeitados, reativação | CRM | negociacoes, interacoes | negocio.ver (responsável, gestor da equipe), negocio.mover | Ⓒ match.criado, lead.atribuido · Ⓔ visita.agendada, proposta.criada, negocio.fechado |
 | parcerias | Aceite mútuo, termo, chat, avaliação entre corretores | Matches, Conversas | parcerias, mensagens, avaliacoes | só as duas partes | Ⓔ parceria.aceita |
-| comissoes | Regras por organização, divisão captador/vendedor/parceiro/equipe | ERP > Comissões | comissoes, comissoes_partes, regras_comissao | financeiro, gestor | Ⓒ negocio.fechado · Ⓔ comissao.gerada |
+| comissoes ✅ | Modelos prontos por organização (D2: "Corretor 100%" padrão), um lado por organização na parceria, valor da proposta aceita (D6), conferir/pagar/reabrir | ERP > Comissões, cartão no negócio, Configurações da regra | comissoes, comissoes_partes, regras_comissao | dono, gestor, financeiro; corretor vê e informa as suas | Ⓒ negocio.fechado · Ⓔ comissao.conferida |
 
 ### ERP e gestão empresarial
 | Módulo | Funcionalidades | Tabelas | Permissões | Eventos |
 |---|---|---|---|---|
 | locacoes | Contratos, reajustes (índices BCB), vistorias, chamados, garantias, portais | contratos, contrato_*, vistorias, chamados | contrato.* (responsável, financeiro) | Ⓔ contrato.vencendo, reajuste.devido |
 | financeiro | Parcelas, repasses, contas a pagar e receber, conciliação, extrato | lancamentos, contrato_parcelas, repasses | financeiro.* (papel financeiro, dono) | Ⓒ comissao.gerada · Ⓔ pagamento.recebido, repasse.realizado |
-| documentos | Fichas, termos, anexos, assinatura eletrônica | documentos, fichas_cadastrais | conforme a entidade dona | Ⓔ documento.assinado |
-| equipe | Membros, papéis, filiais, convites | membros, equipes, filiais | org.gerenciar_membros (dono, gestor) | Ⓔ membro.adicionado |
+| documentos ✅ | Fichas, termos, anexos, checklist salvo, aceite eletrônico próprio (D1) | documentos, aceites, fichas_cadastrais | conforme a entidade dona (negócio ou contrato; parceiro lê os da parceria) | Ⓔ aceite.registrado, aceite.recusado |
+| equipe ✅ | Membros, papéis, convites, passar carteira, painel do gestor (sem filiais, D4) | membros, convites | dono e gestor (gestor não mexe no dono) | Ⓔ membro.entrou |
 
 ### Intelligence
 | Módulo | Funcionalidades | Tabelas | Regras de acesso |
@@ -217,7 +219,7 @@ Representante Master ── papel de plataforma com escopo de região (cidades) 
 | Matches | ver | ver | ver | os seus lados | — | o seu lado | — |
 | Negócios / pipeline | ver | tudo | equipe | os seus | ver fechados | os compartilhados | — |
 | Contratos / financeiro | ver | tudo | ver | os seus | CRUD | — | portal por token |
-| Comissões | ver | definir regras | ver equipe | ver as suas | CRUD | ver a sua parte | — |
+| Comissões ✅ (0028) | ver | definir regra, conferir, pagar, reabrir | ver equipe, conferir, reabrir | ver as suas, informar valor | conferir, pagar | ver a sua parte | — |
 | Membros e papéis | gerenciar | gerenciar | convidar corretor | — | — | — | — |
 | Distribuição e score | gerenciar | ver | ver | ver o próprio | — | — | — |
 
@@ -231,7 +233,7 @@ Representante Master ── papel de plataforma com escopo de região (cidades) 
 - **`org_id`** é preenchido pelo banco (gatilho `privado.tg_org_responsavel`): código novo pode omitir. Usuário logado não troca `org_id`; responsável tem de ser membro ativo da organização; só a plataforma (service role) move registro entre organizações, trocando o responsável.
 - **Funções de gatilho** não podem ser chamadas por `anon`/`authenticated` (migração 0002). Função nova: `set search_path = ''` + `revoke execute ... from public, anon, authenticated`.
 - **Admin da plataforma:** unificar em `corretores.role = 'admin_plataforma'` com Supabase Auth, mais 2FA. `admin_users` e o JWT próprio saem no fim da FASE 1. Todo acesso de admin a dados de uma organização é registrado em `audit_log`.
-- **Teste de isolamento obrigatório** em cada migração de RLS: o script simula `auth.uid()` de dois usuários de organizações diferentes e confere que cada um vê 0 registros do outro. Rodado em 02/12 para corretores: aprovado.
+- **Teste de isolamento obrigatório** em cada migração de RLS: o script simula `auth.uid()` de dois usuários de organizações diferentes e confere que cada um vê 0 registros do outro. Rodado em 02/12 para corretores: aprovado. Em 04/12 (fim da Fase 3): 19 tabelas, incluindo convites, documentos, aceites e comissões, e todos os donos contra as outras organizações: 0 vazamentos.
 
 ---
 
@@ -248,10 +250,12 @@ Representante Master ── papel de plataforma com escopo de região (cidades) 
 | `parceria.aceita` | parcerias | crm (cria negócio nos dois lados), documentos (termo) |
 | `visita.agendada` ✅ (0012) / `proposta.criada` ✅ (0013) | crm | ✅ notificacoes (in-app) |
 | `demanda.reativada` ✅ (0014) | crm | ✅ notificacoes (avisa o responsável) |
-| `negocio.fechado` ✅ publicado (0020, um por parceria), sem consumidor | crm | imoveis (inativa), comissoes, avaliacoes_cliente, analytics |
+| `negocio.fechado` ✅ publicado (0020, um por parceria) | crm | ✅ comissoes (`gerar_comissao`, 0028); imoveis (inativa), avaliacoes_cliente: feitos pela rota de fechamento |
 | `contrato.vencendo` / `reajuste.devido` | locacoes (cron) | notificacoes |
 | `pagamento.recebido` | financeiro / integrações | financeiro (repasse), notificacoes |
-| `comissao.gerada` | comissoes | financeiro, notificacoes |
+| `comissao.conferida` ✅ (0028) | comissoes | ✅ notificacoes (avisa os corretores da comissão) |
+| `membro.entrou` ✅ (0025) | core/tenancy | ✅ notificacoes (dono e gestores) |
+| `aceite.registrado` / `aceite.recusado` ✅ (0027) | core/aceites | ✅ notificacoes (a outra parte) |
 
 ### 6.2 Mecânica
 
