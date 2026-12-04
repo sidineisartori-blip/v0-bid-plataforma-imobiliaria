@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { calcReajuste } from '@/lib/vencimento'
 import SidebarWrapper from '@/components/layout/SidebarWrapper'
 import DashboardShell from '@/components/layout/DashboardShell'
+import { menuOculto } from '@/modules/core/equipe/regras/equipe'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,6 +28,7 @@ export default async function DashboardLayout({
     { count: chatNaoLidos },
     { count: notifsNaoLidas },
     { data: contratosAtivos },
+    { data: membro },
   ] = await Promise.all([
     supabase.from('corretores').select('full_name, creci, plano, role').eq('id', user.id).single(),
     supabase.from('matches').select('id', { count: 'exact', head: true })
@@ -39,6 +41,7 @@ export default async function DashboardLayout({
       .eq('corretor_id', user.id).eq('lida', false),
     supabase.from('contratos').select('data_inicio, indice_reajuste')
       .eq('corretor_id', user.id).eq('status', 'ativo'),
+    supabase.from('membros').select('papel').eq('usuario_id', user.id).eq('status', 'ativo').maybeSingle(),
   ])
 
   // Alertas do ERP: contratos que precisam de reajuste
@@ -65,6 +68,7 @@ export default async function DashboardLayout({
           planoAtual={corretor?.plano || 'free'}
           erpAlertas={erpAlertas}
           isAdmin={corretor?.role === 'admin'}
+          ocultos={menuOculto(membro?.papel)}
         />
       }
     >

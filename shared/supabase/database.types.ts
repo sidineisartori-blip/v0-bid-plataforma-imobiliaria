@@ -4137,6 +4137,10 @@ export type Database = {
       }
       equipe_renomear: { Args: { p_nome: string }; Returns: undefined }
       equipe_sair: { Args: Record<PropertyKey, never>; Returns: string }
+      equipe_transferir_carteira: {
+        Args: { p_de: string; p_para: string }
+        Returns: Json
+      }
       eventos_reconciliar: { Args: Record<PropertyKey, never>; Returns: number }
       eventos_reservar: {
         Args: { p_limite?: number }

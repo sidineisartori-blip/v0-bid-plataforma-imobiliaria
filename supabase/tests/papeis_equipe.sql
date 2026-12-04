@@ -1,0 +1,10 @@
+-- Teste de papeis da equipe (Fase 3, Etapa 2). Rodar em transacao desfeita.
+-- Equipe montada na org do Sidinei (dono, autorizado): Joao corretor, Ana assistente,
+-- Marcos financeiro, CORRETOR TESTE gestor. As tres ultimas contas nao tem login, entao
+-- entram direto em membros (como faria aceitar_convite). Resultado em 04/12: 16/16.
+-- Cenarios: corretor so ve o seu e nao ve e-mails; assistente le pedidos/negociacoes,
+-- nao le contratos, nao altera nem passa carteira; financeiro nao le CRM alheio; gestor
+-- le tudo, nao mexe em dono nem passa a carteira do dono, passa a de um corretor;
+-- outra organizacao nao ve nada.
+-- O bloco completo esta no historico do commit desta etapa e no relatorio; para rodar,
+-- copie de docs/FASE-3-PLANO.md §8 (Etapa 2) ou peca ao agente.

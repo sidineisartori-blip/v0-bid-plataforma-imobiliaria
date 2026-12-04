@@ -16,6 +16,8 @@ interface SidebarWrapperProps {
   planoAtual?: string
   erpAlertas?: number
   isAdmin?: boolean
+  /** Itens do menu escondidos pelo papel na equipe (Fase 3, Etapa 2). */
+  ocultos?: string[]
   // injetados pelo DashboardShell
   collapsed?: boolean
   onCollapsedChange?: (v: boolean) => void

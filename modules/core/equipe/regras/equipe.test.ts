@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  linkWhatsApp, mensagemConvite, mensagemDeErro, papeisQuePodeDar, podeGerirEquipe, rotuloPapel, validarConvite,
+  linkWhatsApp, mensagemConvite, mensagemDeErro, menuOculto, papeisQuePodeDar, podeGerirEquipe, podeVerCarteiraEquipe, rotuloPapel, validarConvite,
 } from './equipe'
 
 describe('validarConvite', () => {
@@ -26,6 +26,14 @@ describe('papeis', () => {
     expect(papeisQuePodeDar('gestor')).not.toContain('dono')
     expect(papeisQuePodeDar('dono', true)).not.toContain('dono')
     expect(papeisQuePodeDar('corretor')).toEqual([])
+  })
+  it('carteira da equipe e menu por papel', () => {
+    expect(podeVerCarteiraEquipe('assistente')).toBe(true)
+    expect(podeVerCarteiraEquipe('corretor')).toBe(false)
+    expect(podeVerCarteiraEquipe('financeiro')).toBe(false)
+    expect(menuOculto('assistente')).toEqual(['erp'])
+    expect(menuOculto('financeiro')).toEqual([])
+    expect(menuOculto(null)).toEqual([])
   })
   it('rotulos', () => {
     expect(rotuloPapel('financeiro')).toBe('Financeiro')

@@ -63,7 +63,10 @@ export default function EquipeClient({ orgNome, meuPapel, orgPropria, membros, c
       const r = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...init })
       const j = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(j.error || 'Não foi possível concluir.')
-      setMsg({ tom: 'ok', texto: ok })
+      const contagem = typeof j.total === 'number'
+        ? ` ${j.total} registro(s) passado(s)${j.ficaram ? `; ${j.ficaram} ficaram por estar em parceria` : ''}.`
+        : ''
+      setMsg({ tom: 'ok', texto: ok + contagem })
       router.refresh()
       return j
     } catch (e: unknown) {
@@ -198,6 +201,7 @@ export default function EquipeClient({ orgNome, meuPapel, orgPropria, membros, c
                         await chamar(`/api/equipe/membros/${m.membro_id}`, { method: 'POST', body: JSON.stringify({ papel: novo }) }, `${m.nome} agora é ${sel[0]}.`)
                       }
                     }} />
+                  <PassarCarteira de={m} ativos={ativos} ocupado={ocupado} chamar={chamar} />
                   <div className="flex flex-wrap gap-2">
                     <button type="button" disabled={ocupado}
                       onClick={async () => {
@@ -241,10 +245,19 @@ export default function EquipeClient({ orgNome, meuPapel, orgPropria, membros, c
       {gere && suspensos.length > 0 && (
         <section className="flex flex-col gap-2" aria-label="Saíram da equipe">
           <h2 className="text-[15px] font-semibold text-[var(--bid-muted)]">Saíram da equipe ({suspensos.length})</h2>
-          <ul className="flex flex-col gap-1 text-[13px] text-[var(--bid-muted)]">
-            {suspensos.map((m) => <li key={m.membro_id}>{m.nome} · {rotuloPapel(m.papel)}</li>)}
+          <ul className="flex flex-col divide-y divide-[var(--bid-border)] rounded-lg border border-[var(--bid-border)] bg-[var(--bid-surface)]">
+            {suspensos.map((m) => (
+              <li key={m.membro_id} className="flex flex-col gap-2 p-4">
+                <p className="text-[13px] text-[var(--bid-muted)]">{m.nome} · {rotuloPapel(m.papel)}</p>
+                {!(meuPapel === 'gestor' && m.papel === 'dono') && (
+                  <PassarCarteira de={m} ativos={ativos} ocupado={ocupado} chamar={chamar} />
+                )}
+              </li>
+            ))}
           </ul>
-          <p className="text-[12px] text-[var(--bid-muted)]">Para alguém voltar, envie um novo convite.</p>
+          <p className="text-[12px] text-[var(--bid-muted)]">
+            Os clientes e imóveis de quem saiu continuam com a equipe. Passe a carteira para alguém atender. Para a pessoa voltar, envie um novo convite.
+          </p>
         </section>
       )}
 
@@ -276,6 +289,45 @@ export default function EquipeClient({ orgNome, meuPapel, orgPropria, membros, c
           Trabalha com outros corretores? Convide para a sua equipe: cada um entra com a própria conta e você acompanha tudo num lugar só.
         </p>
       )}
+    </div>
+  )
+}
+
+type Chamar = (url: string, init: RequestInit, ok: string) => Promise<{ total?: number; ficaram?: number } | null>
+
+/** Passar a carteira (imoveis, pedidos, negociacoes...) de um membro para outro ativo (0025b). */
+function PassarCarteira({ de, ativos, ocupado, chamar }: { de: Membro; ativos: Membro[]; ocupado: boolean; chamar: Chamar }) {
+  const [aberto, setAberto] = useState(false)
+  const [para, setPara] = useState<Membro | null>(null)
+  const destinos = ativos.filter((a) => a.usuario_id !== de.usuario_id)
+  if (!destinos.length) return null
+
+  if (!aberto) {
+    return (
+      <button type="button" onClick={() => setAberto(true)} className="self-start text-[13px] font-medium text-[var(--bid-primary)] hover:underline">
+        Passar carteira de {de.nome}
+      </button>
+    )
+  }
+  return (
+    <div className="flex flex-col gap-2 rounded-md bg-[var(--bid-surface-3)] p-3">
+      <span className="text-[13px] font-medium text-[var(--bid-text)]">Passar os clientes e imóveis de {de.nome} para:</span>
+      <Escolhas rotulo={`Quem recebe a carteira de ${de.nome}`} opcoes={destinos.map((d) => d.nome)}
+        marcadas={para ? [para.nome] : []} onChange={(m) => setPara(destinos.find((d) => d.nome === m[0]) || null)} />
+      <p className="text-[12px] text-[var(--bid-muted)]">O que estiver numa parceria em andamento fica com quem fechou a parceria.</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" disabled={ocupado || !para}
+          onClick={async () => {
+            if (!para) return
+            const r = await chamar('/api/equipe/carteira', { method: 'POST', body: JSON.stringify({ de: de.usuario_id, para: para.usuario_id }) },
+              `Carteira de ${de.nome} passada para ${para.nome}.`)
+            if (r) { setAberto(false); setPara(null) }
+          }}
+          className="min-h-[40px] rounded-md bg-[var(--bid-primary)] px-4 text-[13px] font-semibold text-white disabled:opacity-50">
+          {para ? `Passar para ${para.nome}` : 'Escolha quem recebe'}
+        </button>
+        <button type="button" onClick={() => { setAberto(false); setPara(null) }} className="min-h-[40px] px-3 text-[13px] text-[var(--bid-muted)]">Cancelar</button>
+      </div>
     </div>
   )
 }

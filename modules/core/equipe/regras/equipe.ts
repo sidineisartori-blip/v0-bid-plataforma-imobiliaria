@@ -26,6 +26,17 @@ export function podeGerirEquipe(papel: string | null | undefined): boolean {
   return papel === 'dono' || papel === 'gestor'
 }
 
+/** Quem le a carteira da equipe (mesmos papeis da politica org_ler de imoveis/pedidos). */
+export function podeVerCarteiraEquipe(papel: string | null | undefined): boolean {
+  return papel === 'dono' || papel === 'gestor' || papel === 'assistente'
+}
+
+/** Itens do menu escondidos por papel (B do plano). O banco ja barra o acesso; aqui so limpa o menu. */
+export function menuOculto(papel: string | null | undefined): string[] {
+  if (papel === 'assistente') return ['erp']
+  return []
+}
+
 /** Papeis que quem gere pode dar a outra pessoa (gestor nao cria dono). */
 export function papeisQuePodeDar(meuPapel: string | null | undefined, paraConvite = false): Papel[] {
   if (!podeGerirEquipe(meuPapel)) return []

@@ -10,6 +10,10 @@ export default async function ERPPage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
+  // Fase 3, Etapa 2: assistente nao usa o ERP financeiro (o banco ja nao libera os dados da equipe)
+  const { data: membro } = await supabase.from('membros').select('papel').eq('usuario_id', user.id).eq('status', 'ativo').maybeSingle()
+  if (membro?.papel === 'assistente') redirect('/dashboard')
+
   const [
     { data: contratos },
     { data: imoveis },

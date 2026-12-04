@@ -82,6 +82,7 @@ interface SidebarProps {
   badges: Partial<Record<Exclude<BadgeChave, 'plano'>, number>>
   planoAtual?: string
   isAdmin?: boolean
+  ocultos?: string[]
   collapsed?: boolean
   onCollapsedChange?: (v: boolean) => void
   mobileOpen?: boolean
@@ -98,6 +99,7 @@ export function Sidebar({
   badges,
   planoAtual = 'free',
   isAdmin = false,
+  ocultos = [],
   collapsed = false,
   onCollapsedChange,
   mobileOpen = false,
@@ -153,7 +155,7 @@ export function Sidebar({
               <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--bid-muted)]">{g.titulo}</p>
             )}
             <ul className="flex flex-col gap-0.5">
-              {g.itens.map((item) => {
+              {g.itens.filter((item) => !ocultos.includes(item.id)).map((item) => {
                 const ativo = activeNav === item.id
                 const badge = valorBadge(item.badge)
                 const Icone = item.icon
