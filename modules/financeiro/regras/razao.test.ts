@@ -51,8 +51,9 @@ describe('extrato', () => {
     expect(sinal({ tipo: 'entrada', estornoDe: null })).toBe(1)
     expect(sinal({ tipo: 'saida', estornoDe: null })).toBe(-1)
     expect(sinal({ tipo: 'entrada', estornoDe: 'a' })).toBe(-1)
-    expect(podeEstornar({ estornoDe: null, estornadoEm: null })).toBe(true)
-    expect(podeEstornar({ estornoDe: 'a', estornadoEm: null })).toBe(false)
+    expect(podeEstornar({ estornoDe: null, estornadoEm: null, origem: 'manual' })).toBe(true)
+    expect(podeEstornar({ estornoDe: 'a', estornadoEm: null, origem: 'manual' })).toBe(false)
+    expect(podeEstornar({ estornoDe: null, estornadoEm: null, origem: 'contrato_parcelas' })).toBe(false)
   })
 
   it('mesmo cenario do teste do banco: 1000 - 310 - estorno 1000 = -310', () => {

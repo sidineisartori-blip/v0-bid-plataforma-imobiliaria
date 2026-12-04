@@ -16,7 +16,7 @@ export default async function ERPPage() {
   const [
     { data: contratos },
     { data: imoveis },
-    { data: cobrancas },
+    { count: cobrancasAtrasadas },
     { data: repasses },
   ] = await Promise.all([
     supabase
@@ -29,18 +29,12 @@ export default async function ERPPage() {
       .select('id,titulo,cidade,bairro')
       .eq('corretor_id', user.id)
       .order('titulo'),
-    // Cobranças (parcelas) com dados do contrato
+    // Cobranças de aluguel atrasadas (badge). A RLS mostra as do corretor ou, à gestão, as da imobiliária.
     supabase
       .from('contrato_parcelas')
-      .select(`
-        *,
-        contrato:contratos(
-          cliente_nome, tipo, valor_aluguel,
-          imovel:imoveis(titulo, cidade)
-        )
-      `)
-      .eq('corretor_id', user.id)
-      .order('competencia', { ascending: false }),
+      .select('id', { count: 'exact', head: true })
+      .eq('tipo', 'aluguel')
+      .eq('status', 'atrasado'),
     // Repasses — tabela pode ainda não existir, usar try
     supabase
       .from('repasses')
@@ -59,7 +53,7 @@ export default async function ERPPage() {
   return (
     <ERPClient
       contratos={contratos || []}
-      cobrancas={(cobrancas || []) as unknown as React.ComponentProps<typeof ERPClient>['cobrancas']}
+      cobrancasAtrasadas={cobrancasAtrasadas || 0}
       repasses={(repasses || []) as unknown as React.ComponentProps<typeof ERPClient>['repasses']}
       imoveis={imoveis || []}
       corretorId={user.id}

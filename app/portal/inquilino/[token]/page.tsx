@@ -15,6 +15,22 @@ interface ContratoPortal {
   imovel: { titulo: string; bairro: string | null; cidade: string; area_total: number | null; quartos: number | null } | null
 }
 
+interface CobrancaPortal {
+  id: string
+  competencia: string
+  vencimento: string | null
+  valor: number
+  status: string
+  dataPagamento: string | null
+  valorPago: number | null
+  valorHoje: number | null
+  diasAtraso: number
+}
+
+const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+const dataBR = (s: string) => new Date(s + 'T00:00:00').toLocaleDateString('pt-BR')
+const mesBR = (s: string) => new Date(s + 'T00:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+
 interface ChamadoPortal {
   id: string
   titulo: string
@@ -65,6 +81,7 @@ export default function PortalInquilino() {
   const [contrato, setContrato]   = useState<ContratoPortal | null>(null)
   const [chamados, setChamados]   = useState<ChamadoPortal[]>([])
   const [vistorias, setVistorias] = useState<VistoriaPortal[]>([])
+  const [cobrancas, setCobrancas] = useState<{ abertas: CobrancaPortal[]; pagas: CobrancaPortal[] }>({ abertas: [], pagas: [] })
   const [assinando, setAssinando] = useState<string | null>(null)
   const [notFound, setNotFound]   = useState(false)
   const [loading, setLoading]     = useState(true)
@@ -79,15 +96,17 @@ export default function PortalInquilino() {
 
   useEffect(() => {
     async function init() {
-      const [r1, r2, r3] = await Promise.all([
+      const [r1, r2, r3, r4] = await Promise.all([
         fetch(`/api/portal/inquilino/${token}`),
         fetch(`/api/portal/inquilino/${token}/chamados`),
         fetch(`/api/portal/inquilino/${token}/vistorias`),
+        fetch(`/api/portal/inquilino/${token}/cobrancas`),
       ])
       if (!r1.ok) { setNotFound(true); setLoading(false); return }
       setContrato(await r1.json())
       if (r2.ok) setChamados(await r2.json())
       if (r3.ok) setVistorias(await r3.json())
+      if (r4.ok) setCobrancas(await r4.json())
       setLoading(false)
     }
     init()
@@ -224,6 +243,34 @@ export default function PortalInquilino() {
             )}
           </div>
         </div>
+
+        {/* Aluguéis (Fase 4, Etapa 2) */}
+        {(cobrancas.abertas.length > 0 || cobrancas.pagas.length > 0) && (
+          <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: '20px' }}>
+            <p style={{ fontSize: 11, color: C.gold, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 12 }}>Seus Aluguéis</p>
+            {cobrancas.abertas.map((c) => (
+              <div key={c.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '10px 0', borderBottom: `1px solid ${C.border}` }}>
+                <div>
+                  <p style={{ fontSize: 14, fontWeight: 600, color: C.text, margin: 0, textTransform: 'capitalize' }}>{mesBR(c.competencia)}</p>
+                  <p style={{ fontSize: 12, color: c.diasAtraso > 0 ? '#DC2626' : C.muted, margin: 0 }}>
+                    {c.vencimento ? (c.diasAtraso > 0 ? `Venceu em ${dataBR(c.vencimento)} · ${c.diasAtraso} ${c.diasAtraso === 1 ? 'dia' : 'dias'} de atraso` : `Vence em ${dataBR(c.vencimento)}`) : ''}
+                  </p>
+                </div>
+                <div style={{ textAlign: 'right' }}>
+                  <p style={{ fontSize: 16, fontWeight: 700, color: c.diasAtraso > 0 ? '#DC2626' : C.text, margin: 0 }}>{brl(c.valorHoje ?? c.valor)}</p>
+                  {c.diasAtraso > 0 && <p style={{ fontSize: 11, color: C.muted, margin: 0 }}>valor para hoje, com multa e juros</p>}
+                </div>
+              </div>
+            ))}
+            {cobrancas.pagas.map((c) => (
+              <div key={c.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 0', borderBottom: `1px solid ${C.border}` }}>
+                <p style={{ fontSize: 13, color: C.muted, margin: 0, textTransform: 'capitalize' }}>{mesBR(c.competencia)}</p>
+                <p style={{ fontSize: 13, color: '#15803D', margin: 0 }}>Pago {brl(c.valorPago ?? c.valor)}{c.dataPagamento ? ` em ${dataBR(c.dataPagamento)}` : ''}</p>
+              </div>
+            ))}
+            <p style={{ fontSize: 12, color: C.muted, marginTop: 10, marginBottom: 0 }}>Para pagar ou tirar dúvidas, fale com seu corretor.</p>
+          </div>
+        )}
 
         {/* Botão abrir chamado */}
         {!formulario && (

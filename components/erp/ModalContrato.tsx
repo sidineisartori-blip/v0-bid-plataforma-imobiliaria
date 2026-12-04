@@ -7,6 +7,10 @@ import { useOpcoes } from '@/lib/opcoes-client'
 import { createClient } from '@/lib/supabase/client'
 import type { Contrato } from './ERPClient'
 import { cliqueFora } from '@/components/ui/clique-fora'
+import { Escolhas } from '@/components/ui/Escolhas'
+import {
+  JUROS_PADRAO, MULTA_PADRAO, REPASSE_OPCOES, TAXAS_ADMINISTRACAO, primeiroVencimentoPadrao, rotuloRepasse,
+} from '@/modules/financeiro/regras/cobrancas'
 
 interface ModalContratoProps {
   contrato: Contrato | null
@@ -72,6 +76,18 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
   const [propNome, setPropNome]               = useState(contrato?.proprietario_nome || '')
   const [propEmail, setPropEmail]             = useState(contrato?.proprietario_email || '')
   const [propPhone, setPropPhone]             = useState(contrato?.proprietario_phone || '')
+  // Fase 4, Etapa 2: cobranca do aluguel (opcoes prontas; padroes D1-D3)
+  const taxaIni = contrato?.taxa_administracao_pct != null ? Number(contrato.taxa_administracao_pct) : 10
+  const [taxaAdm, setTaxaAdm]                 = useState(String(taxaIni))
+  const [taxaOutra, setTaxaOutra]             = useState(!(TAXAS_ADMINISTRACAO as readonly number[]).includes(taxaIni))
+  const multaIni = contrato?.multa_pct != null ? Number(contrato.multa_pct) : MULTA_PADRAO
+  const jurosIni = contrato?.juros_mes_pct != null ? Number(contrato.juros_mes_pct) : JUROS_PADRAO
+  const [encargosProprios, setEncargosProprios] = useState(multaIni !== MULTA_PADRAO || jurosIni !== JUROS_PADRAO)
+  const [multaPct, setMultaPct]               = useState(String(multaIni))
+  const [jurosPct, setJurosPct]               = useState(String(jurosIni))
+  const [repasseDias, setRepasseDias]         = useState(contrato?.repasse_dias != null ? Number(contrato.repasse_dias) : 5)
+  const [primeiroVenc, setPrimeiroVenc]       = useState(contrato?.primeiro_vencimento || '')
+  const [escolherPrimeiro, setEscolherPrimeiro] = useState(!!contrato?.primeiro_vencimento)
   const [loading, setLoading]                 = useState(false)
   const [error, setError]                     = useState<string | null>(null)
 
@@ -86,6 +102,15 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
   async function handleSalvar() {
     if (!clienteNome.trim()) { setError('Nome do cliente é obrigatório.'); return }
     if (!valorContrato || isNaN(Number(valorContrato))) { setError('Valor do contrato inválido.'); return }
+
+    const taxaN = Number(String(taxaAdm).replace(',', '.'))
+    const multaN = encargosProprios ? Number(String(multaPct).replace(',', '.')) : MULTA_PADRAO
+    const jurosN = encargosProprios ? Number(String(jurosPct).replace(',', '.')) : JUROS_PADRAO
+    if (tipo === 'locacao') {
+      if (!Number.isFinite(taxaN) || taxaN < 0 || taxaN > 50) { setError('Taxa de administração deve ficar entre 0% e 50%.'); return }
+      if (!Number.isFinite(multaN) || multaN < 0 || multaN > 20) { setError('Multa deve ficar entre 0% e 20%.'); return }
+      if (!Number.isFinite(jurosN) || jurosN < 0 || jurosN > 10) { setError('Juros devem ficar entre 0% e 10% ao mês.'); return }
+    }
 
     setLoading(true)
     setError(null)
@@ -110,6 +135,13 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
       dia_vencimento: tipo === 'locacao' && diaVencimento ? Number(diaVencimento) : null,
       indice_reajuste: tipo === 'locacao' ? indiceReajuste : null,
       garantia: tipo === 'locacao' ? (garantia || null) : null,
+      ...(tipo === 'locacao' ? {
+        taxa_administracao_pct: taxaN,
+        multa_pct: multaN,
+        juros_mes_pct: jurosN,
+        repasse_dias: repasseDias,
+        primeiro_vencimento: escolherPrimeiro && primeiroVenc ? primeiroVenc : null,
+      } : {}),
       observacoes: observacoes || null,
       proprietario_nome: propNome || null,
       proprietario_email: propEmail || null,
@@ -291,6 +323,56 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
                     <option key={o.valor} value={o.valor}>{o.label}</option>
                   ))}
                 </select>
+              </Field>
+            </div>
+            {/* Cobranca do aluguel (Fase 4, Etapa 2): opcoes prontas */}
+            <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <p style={{ fontSize: 13, color: '#475569', margin: 0 }}>
+                Com o contrato <strong>Ativo</strong>, o BID cria a cobrança de cada mês sozinho, com multa e juros se atrasar.
+              </p>
+              <Field label="Primeiro aluguel vence em">
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+                  {!escolherPrimeiro ? (
+                    <>
+                      <span style={{ fontSize: 15, color: '#0F172A' }}>
+                        {primeiroVencimentoPadrao(dataInicio, Number(diaVencimento))
+                          ? new Date(primeiroVencimentoPadrao(dataInicio, Number(diaVencimento)) + 'T00:00:00').toLocaleDateString('pt-BR')
+                          : 'Preencha o início e o dia de vencimento'}
+                      </span>
+                      <button type="button" onClick={() => setEscolherPrimeiro(true)} style={{ background: 'none', border: 'none', color: '#1D4ED8', fontSize: 13, fontWeight: 600, cursor: 'pointer', padding: 0 }}>Escolher outra data</button>
+                    </>
+                  ) : (
+                    <>
+                      <input type="date" value={primeiroVenc} onChange={(e) => setPrimeiroVenc(e.target.value)} style={{ ...INPUT, width: 'auto' }} aria-label="Primeiro vencimento" />
+                      <button type="button" onClick={() => { setEscolherPrimeiro(false); setPrimeiroVenc('') }} style={{ background: 'none', border: 'none', color: '#1D4ED8', fontSize: 13, fontWeight: 600, cursor: 'pointer', padding: 0 }}>Usar o padrão</button>
+                    </>
+                  )}
+                </div>
+              </Field>
+              <Field label="Taxa de administração">
+                <Escolhas rotulo="Taxa de administração" opcoes={[...TAXAS_ADMINISTRACAO.map((t) => `${t}%`), 'Outro']}
+                  marcadas={[taxaOutra ? 'Outro' : `${taxaAdm}%`]}
+                  onChange={(m) => { if (m[0] === 'Outro') { setTaxaOutra(true) } else { setTaxaOutra(false); setTaxaAdm(m[0].replace('%', '')) } }} />
+                {taxaOutra && (
+                  <input inputMode="decimal" value={taxaAdm} onChange={(e) => setTaxaAdm(e.target.value)} style={{ ...INPUT, width: 120, marginTop: 8 }} aria-label="Taxa de administração (%)" placeholder="%" />
+                )}
+              </Field>
+              <Field label="Multa e juros por atraso">
+                <Escolhas rotulo="Multa e juros" opcoes={[`Padrão (${MULTA_PADRAO}% + ${JUROS_PADRAO}% ao mês)`, 'Personalizar']}
+                  marcadas={[encargosProprios ? 'Personalizar' : `Padrão (${MULTA_PADRAO}% + ${JUROS_PADRAO}% ao mês)`]}
+                  onChange={(m) => { const p = m[0] === 'Personalizar'; setEncargosProprios(p); if (!p) { setMultaPct(String(MULTA_PADRAO)); setJurosPct(String(JUROS_PADRAO)) } }} />
+                {encargosProprios && (
+                  <div style={{ display: 'flex', gap: 10, marginTop: 8, flexWrap: 'wrap' }}>
+                    <label style={{ fontSize: 13, color: '#334155' }}>Multa (%)<input inputMode="decimal" value={multaPct} onChange={(e) => setMultaPct(e.target.value)} style={{ ...INPUT, width: 110, display: 'block', marginTop: 4 }} /></label>
+                    <label style={{ fontSize: 13, color: '#334155' }}>Juros ao mês (%)<input inputMode="decimal" value={jurosPct} onChange={(e) => setJurosPct(e.target.value)} style={{ ...INPUT, width: 110, display: 'block', marginTop: 4 }} /></label>
+                  </div>
+                )}
+              </Field>
+              <Field label="Repasse ao proprietário">
+                <Escolhas rotulo="Repasse ao proprietário"
+                  opcoes={[...REPASSE_OPCOES.map((r) => r.rotulo), ...(REPASSE_OPCOES.some((r) => r.dias === repasseDias) ? [] : [rotuloRepasse(repasseDias)])]}
+                  marcadas={[rotuloRepasse(repasseDias)]}
+                  onChange={(m) => { const r = REPASSE_OPCOES.find((x) => x.rotulo === m[0]); if (r) setRepasseDias(r.dias) }} />
               </Field>
             </div>
           </div>

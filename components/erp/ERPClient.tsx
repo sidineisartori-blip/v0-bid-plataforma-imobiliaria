@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input'
 import { PageHeader } from '@/components/cockpit/PageHeader'
 import { StatCard } from '@/components/cockpit/StatCard'
 import { StatusBadge } from '@/components/cockpit/StatusBadge'
-import ERPCobrancas, { type Cobranca } from './ERPCobrancas'
+import ERPCobrancas from './ERPCobrancas'
 import ERPRepasses,  { type Repasse }  from './ERPRepasses'
 import ERPExtrato from './ERPExtrato'
 import ERPChamados from './ERPChamados'
@@ -50,13 +50,19 @@ export interface Contrato {
   proprietario_nome: string | null
   proprietario_email: string | null
   proprietario_phone: string | null
+  taxa_administracao_pct?: number | null
+  multa_pct?: number | null
+  juros_mes_pct?: number | null
+  repasse_dias?: number | null
+  primeiro_vencimento?: string | null
   created_at: string
   imovel?: { titulo: string; cidade: string; bairro: string | null } | null
 }
 
 interface ERPClientProps {
   contratos: Contrato[]
-  cobrancas: Cobranca[]
+  /** Cobranças de aluguel atrasadas que o usuário vê (badge da aba). */
+  cobrancasAtrasadas: number
   repasses: Repasse[]
   imoveis: { id: string; titulo: string; cidade: string; bairro: string | null }[]
   corretorId: string
@@ -94,7 +100,7 @@ const ABAS: { key: Aba; label: string }[] = [
 ]
 
 export default function ERPClient({
-  contratos, cobrancas, repasses, imoveis, corretorId
+  contratos, cobrancasAtrasadas, repasses, imoveis, corretorId
 }: ERPClientProps) {
   const router = useRouter()
   const supabase = createClient()
@@ -149,7 +155,7 @@ export default function ERPClient({
   const badges: Record<Aba, number> = {
     contratos: kpis.aReajustar,
     comissoes: 0,
-    cobrancas: cobrancas.filter(c => c.status === 'atrasado').length,
+    cobrancas: cobrancasAtrasadas,
     repasses:  repasses.filter(r => r.status === 'pendente').length,
     extrato:   0,
     chamados:  0,
@@ -444,7 +450,7 @@ export default function ERPClient({
 
       {aba === 'comissoes' && <ComissoesERP />}
       {aba === 'cobrancas' && (
-        <ERPCobrancas cobrancas={cobrancas} corretorId={corretorId} mesInicial={mesAtual()} />
+        <ERPCobrancas mesInicial={mesAtual()} />
       )}
       {aba === 'repasses' && (
         <ERPRepasses repasses={repasses} corretorId={corretorId} mesInicial={mesAtual()} />

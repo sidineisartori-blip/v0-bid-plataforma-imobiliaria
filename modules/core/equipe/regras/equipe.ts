@@ -80,7 +80,7 @@ const PALAVRAS: Record<string, string> = {
   nao: 'não', situacao: 'situação', participacao: 'participação', propria: 'própria', unico: 'único',
   organizacao: 'organização', Comissao: 'Comissão', comissao: 'comissão', peca: 'peça', So: 'Só', imovel: 'imóvel', anuncio: 'anúncio', ve: 'vê',
   lanca: 'lança', lancado: 'lançado', Lancamento: 'Lançamento', lancamento: 'lançamento', imobiliaria: 'imobiliária', saida: 'saída',
-  ate: 'até', Recorrencia: 'Recorrência',
+  ate: 'até', Recorrencia: 'Recorrência', cobranca: 'cobrança', Cobranca: 'Cobrança', maximo: 'máximo', Ha: 'Há',
 }
 const FRASES: [string, string][] = [['Você e o ', 'Você é o '], ['Esta e a ', 'Esta é a '], ['pessoa esta ', 'pessoa está '], ['De um nome', 'Dê um nome'], ['A data e ', 'A data é ']]
 

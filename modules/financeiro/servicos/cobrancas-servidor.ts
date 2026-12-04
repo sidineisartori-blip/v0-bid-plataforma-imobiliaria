@@ -1,0 +1,56 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { fimDoMes } from '../regras/razao'
+import type { CobrancaTela, StatusCobranca } from '../regras/cobrancas'
+
+/**
+ * Cobrancas de aluguel do mes, pelo cliente do usuario. A RLS decide o que aparece:
+ * o corretor ve as dos seus contratos; dono, gestor e financeiro veem as da imobiliaria.
+ * Receber, isentar e desfazer: so dono e financeiro (o banco confere de novo).
+ */
+
+export interface DadosCobrancas {
+  mes: string
+  cobrancas: CobrancaTela[]
+  podeReceber: boolean
+}
+
+type Linha = Record<string, unknown> & {
+  contrato?: (Record<string, unknown> & { imovel?: { titulo?: string } | null }) | null
+}
+
+const num = (v: unknown) => (v === null || v === undefined ? 0 : Number(v))
+
+export async function dadosDasCobrancas(sb: SupabaseClient, userId: string, mes: string): Promise<DadosCobrancas> {
+  const { data: m } = await sb.from('membros').select('papel').eq('usuario_id', userId).eq('status', 'ativo').maybeSingle()
+  const { data, error } = await sb.from('contrato_parcelas')
+    .select(`id, contrato_id, competencia, data_vencimento, valor, status, data_pagamento, valor_pago, valor_multa,
+      valor_juros, valor_desconto, forma_recebimento, isencao_motivo,
+      contrato:contratos(cliente_nome, cliente_whatsapp, multa_pct, juros_mes_pct, portal_token, imovel:imoveis(titulo))`)
+    .eq('tipo', 'aluguel')
+    .gte('competencia', `${mes}-01`).lte('competencia', fimDoMes(mes))
+    .order('data_vencimento', { ascending: true })
+    .limit(1000)
+  if (error) throw new Error(error.message)
+  const cobrancas: CobrancaTela[] = ((data || []) as unknown as Linha[]).map((p) => ({
+    id: p.id as string,
+    contratoId: p.contrato_id as string,
+    competencia: p.competencia as string,
+    vencimento: (p.data_vencimento as string) || null,
+    valor: num(p.valor),
+    status: p.status as StatusCobranca,
+    dataPagamento: (p.data_pagamento as string) || null,
+    valorPago: p.valor_pago === null || p.valor_pago === undefined ? null : num(p.valor_pago),
+    multa: num(p.valor_multa),
+    juros: num(p.valor_juros),
+    desconto: num(p.valor_desconto),
+    forma: (p.forma_recebimento as string) || null,
+    isencaoMotivo: (p.isencao_motivo as string) || null,
+    cliente: (p.contrato?.cliente_nome as string) || '—',
+    whatsapp: (p.contrato?.cliente_whatsapp as string) || null,
+    imovel: p.contrato?.imovel?.titulo || null,
+    multaPct: p.contrato ? num(p.contrato.multa_pct) : 2,
+    jurosMesPct: p.contrato ? num(p.contrato.juros_mes_pct) : 1,
+    portalToken: (p.contrato?.portal_token as string) || null,
+  }))
+  return { mes, cobrancas, podeReceber: m?.papel === 'dono' || m?.papel === 'financeiro' }
+}

@@ -9,6 +9,7 @@ import { notificarMembroEntrou } from './consumidores/notificar-membro-entrou'
 import { notificarAceite } from './consumidores/notificar-aceite'
 import { gerarComissao } from './consumidores/gerar-comissao'
 import { notificarComissaoConferida } from './consumidores/notificar-comissao'
+import { notificarCobranca } from './consumidores/notificar-cobranca'
 
 /**
  * Processador do outbox (plano 13.3). Roda no servidor com o cliente admin:
@@ -26,6 +27,9 @@ export const CONSUMIDORES: Record<string, Consumidor[]> = {
   'aceite.recusado': [notificarAceite],
   'negocio.fechado': [gerarComissao],
   'comissao.conferida': [notificarComissaoConferida],
+  'cobranca.vencendo': [notificarCobranca],
+  'cobranca.atrasada': [notificarCobranca],
+  'pagamento.recebido': [notificarCobranca],
 }
 
 export interface ResultadoProcessamento {

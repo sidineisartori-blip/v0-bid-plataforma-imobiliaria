@@ -180,7 +180,8 @@ export function montarExtrato(mes: string, contasAntes: ContaSaldo[], lancamento
   return { saldoAnterior: cent(saldoAnterior), entradas: cent(entradas), saidas: cent(saidas), saldoFinal: saldo, linhas }
 }
 
-/** Pode estornar: realizado, nao e estorno e ainda nao foi estornado. */
-export function podeEstornar(l: Pick<LancamentoRazao, 'estornoDe' | 'estornadoEm'>): boolean {
-  return !l.estornoDe && !l.estornadoEm
+/** Pode estornar pelo Extrato: lancamento manual, nao e estorno e ainda nao foi estornado.
+ * O que veio de uma cobranca se corrige na cobranca ("Desfazer recebimento", 0031). */
+export function podeEstornar(l: Pick<LancamentoRazao, 'estornoDe' | 'estornadoEm' | 'origem'>): boolean {
+  return l.origem === 'manual' && !l.estornoDe && !l.estornadoEm
 }
