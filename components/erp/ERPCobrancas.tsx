@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { calcVencimento, formatarMes, fmtBRLFull } from '@/lib/vencimento'
 import NavegadorMes, { ListaCarregando } from './NavegadorMes'
 import { cn } from '@/lib/utils'
@@ -44,6 +45,7 @@ const plural = (n: number) => (n === 1 ? '1 cobrança' : `${n} cobranças`)
  * financeiro registram o recebimento (multa e juros calculados), isentam ou desfazem.
  */
 export default function ERPCobrancas({ mesInicial }: { mesInicial: string }) {
+  const router = useRouter()
   const [mes, setMes] = useState(mesInicial)
   const [dados, setDados] = useState<Dados | null>(null)
   const [erro, setErro] = useState<string | null>(null)
@@ -73,6 +75,7 @@ export default function ERPCobrancas({ mesInicial }: { mesInicial: string }) {
   async function feito(msg: string) {
     setAviso(msg)
     await carregar()
+    router.refresh() // badge de atrasadas da aba
   }
 
   return (
@@ -121,6 +124,7 @@ function LinhaCobranca({ c, ultima, podeReceber, onFeito }: {
   c: CobrancaTela; ultima: boolean; podeReceber: boolean; onFeito: (msg: string) => void
 }) {
   const [painel, setPainel] = useState<'receber' | 'isentar' | 'desfazer' | null>(null)
+  const concluir = (msg: string) => { setPainel(null); onFeito(msg) }
   const venc = calcVencimento(c.vencimento)
   const aberta = emAberto(c.status)
   const faixa = c.status === 'atrasado' ? 'border-l-destructive' : c.status === 'pago' ? 'border-l-[var(--color-green)]' : 'border-l-transparent'
@@ -179,9 +183,9 @@ function LinhaCobranca({ c, ultima, podeReceber, onFeito }: {
         </div>
       </div>
 
-      {painel === 'receber' && <PainelReceber c={c} onFechar={() => setPainel(null)} onFeito={onFeito} />}
-      {painel === 'isentar' && <PainelIsentar c={c} onFechar={() => setPainel(null)} onFeito={onFeito} />}
-      {painel === 'desfazer' && <PainelDesfazer c={c} onFechar={() => setPainel(null)} onFeito={onFeito} />}
+      {painel === 'receber' && <PainelReceber c={c} onFechar={() => setPainel(null)} onFeito={concluir} />}
+      {painel === 'isentar' && <PainelIsentar c={c} onFechar={() => setPainel(null)} onFeito={concluir} />}
+      {painel === 'desfazer' && <PainelDesfazer c={c} onFechar={() => setPainel(null)} onFeito={concluir} />}
     </div>
   )
 }
