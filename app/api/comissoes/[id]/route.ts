@@ -32,7 +32,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     if (origem === 'manual' && valor === null) return NextResponse.json({ error: 'Digite o valor do negócio.' }, { status: 400 })
     r = await supabase.rpc('comissao_informar', { p_id: id, p_origem: origem as string, p_valor: valor as number, p_percentual: percentual as number })
   } else if (b.acao === 'pagar') {
-    if (b.data !== undefined && (typeof b.data !== 'string' || !/^d{4}-d{2}-d{2}$/.test(b.data))) {
+    if (b.data !== undefined && (typeof b.data !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.data))) {
       return NextResponse.json({ error: 'Escolha a data do pagamento.' }, { status: 400 })
     }
     r = await supabase.rpc('comissao_pagar', { p_id: id, ...(typeof b.data === 'string' ? { p_data: b.data } : {}) })
