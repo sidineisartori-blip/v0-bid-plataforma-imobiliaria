@@ -4,7 +4,7 @@
 >
 > **Regra de manutenção:** é atualizado ao fim de **cada etapa**, no mesmo commit da etapa. Cada item novo traz a origem (fase/etapa). Itens resolvidos passam para a §9 com data e evidência.
 >
-> Última atualização: **2026-12-04 — Fase 3, Etapa 5 (0028/0028b: comissões — regra da imobiliária em modelos prontos, comissão prevista no fechamento, conferir/pagar/reabrir/cancelar, ERP → Comissões e seção Comissão no painel do negócio)**.
+> Última atualização: **2026-12-04 — Fase 3, Etapa 6 (0029: painel do gestor em Relatórios → Equipe, função `painel_equipe` com a RLS de quem chama, só dono e gestor)**.
 
 **Legenda**
 
@@ -81,6 +81,7 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | NAV-30 | **Texto novo na tela de parceria** (ModalParceria, sem Certisign) visto num match real | F3 E4 | Só texto; conferido no código e no build |
 | NAV-31 | **Comissão em parceria no navegador** (dois lados, 60/40, regras diferentes em cada organização; o parceiro informa "valor do anúncio" e o outro lado vê o valor mudar) | F3 E5 | Banco coberto (21/21 com a parceria real c6258001). Precisa da 2ª conta ou da parceria do Sidinei |
 | NAV-32 | **Comissão numa imobiliária com equipe** (corretor vê só as dele e não confere; financeiro/gestor confere e paga; captador diferente do vendedor) | F3 E5 | Banco coberto (corretora Ana simulada na org do Sidinei). Navegador só com o dono solo (João) |
+| NAV-33 | **Painel do gestor com equipe no navegador** (dono e gestor veem a mesma coisa; corretor e financeiro não veem a aba nem o número pela API) | F3 E6 | Banco coberto (11/11 com Ana e Marcos simulados na org do Sidinei). Navegador só com o dono solo (João): números conferidos com as tabelas |
 
 ## 4. Riscos e limitações conhecidos
 
@@ -146,6 +147,9 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | RSK-72 | **Reabrir uma comissão e conferir de novo não gera 2º aviso** "Comissão conferida" (o evento tem chave por comissão) | F3 E5 | Aceitável; o valor certo aparece no ERP |
 | RSK-73 | **Cancelada é final**: um negócio desfeito depois de concluído não gera nova comissão se voltar a fechar (mesma chave) | F3 E5 | Se acontecer, tratar manualmente; avaliar "Reativar" numa etapa futura |
 | RSK-74 | **Comissão é controle, não pagamento**: "Marcar como paga" só registra; não move dinheiro nem gera repasse/extrato | F3 E5 | Integração com Repasses/Extrato fica para depois, se pedido |
+| RSK-75 | **"Fechados no mês" conta as comissões geradas** (uma por negócio e imobiliária), não o histórico do kanban. Fechamentos anteriores à 0028 não entram (eram 0) | F3 E6 | Fonte única e auditável; se quiser contar pelo histórico, criar política de leitura em `negociacao_historico` |
+| RSK-76 | **Funil é o retrato de hoje** (negócios abertos por etapa), não do mês escolhido | F3 E6 | Texto explicativo na tela; funil histórico exigiria guardar etapas por data |
+| RSK-77 | **Painel recusa o financeiro** (plano: dono e gestor). O financeiro segue vendo os valores em ERP → Comissões | F3 E6 | Mudar é só trocar a lista de papéis na função |
 | RSK-45 | A divisão continua sendo texto combinado (`60/40` = Proponente/Receptor, proponente = autor da proposta inicial); nenhum cálculo de comissão usa esse valor | F2 E8 | Fase 3 (comissões) deve ler `parcerias.comissao_split` com esse sentido |
 
 ## 5. Pendências de implementação (planejadas)
@@ -196,6 +200,7 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | 0027 aceites | `antes-0027-2026-12-04.json` (só cria tabela, gatilho e políticas; nenhum dado existente muda) | `supabase/reversao/0027_aceites.sql` (recusa reverter se houver aceite registrado: é prova jurídica, exportar antes) |
 | 0028 comissões | `antes-0028-2026-12-04.json` (só cria 3 tabelas, funções e políticas; 0 negócios fechados, sem backfill) | `supabase/reversao/0028_comissoes.sql` (recusa se houver comissão: é registro financeiro, exportar antes) |
 | 0028b reabrir | (mesmo backup; só cria `comissao_reabrir` e troca a mensagem de `comissao_informar`) | `supabase/reversao/0028b_comissao_reabrir.sql` |
+| 0029 painel | `antes-0029-2026-12-04.json` (só cria a função `painel_equipe`, leitura; nenhuma tabela nem dado muda) | `supabase/reversao/0029_painel_gestor.sql` |
 
 ## 9. Resolvidos (com evidência)
 
