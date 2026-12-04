@@ -708,6 +708,194 @@ export type Database = {
         }
         Relationships: []
       }
+      comissoes: {
+        Row: {
+          cancelada_em: string | null
+          captador_id: string | null
+          chave_negocio: string
+          conferida_em: string | null
+          conferida_por: string | null
+          created_at: string
+          id: string
+          imovel_id: string | null
+          lado: string | null
+          negociacao_id: string | null
+          org_id: string
+          paga_em: string | null
+          parceria_id: string | null
+          pendencia: string | null
+          percentual: number | null
+          percentual_lado: number
+          regra: NonNullable<Json>
+          status: string
+          updated_at: string
+          valor_honorarios: number | null
+          valor_lado: number | null
+          valor_negocio: number | null
+          valor_origem: string | null
+          valor_outro_lado: number | null
+          vendedor_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cancelada_em?: string | null
+          captador_id?: string | null
+          chave_negocio: string
+          conferida_em?: string | null
+          conferida_por?: string | null
+          created_at?: string
+          id?: string
+          imovel_id?: string | null
+          lado?: string | null
+          negociacao_id?: string | null
+          org_id: string
+          paga_em?: string | null
+          parceria_id?: string | null
+          pendencia?: string | null
+          percentual?: number | null
+          percentual_lado?: number
+          regra: NonNullable<Json>
+          status?: string
+          updated_at?: string
+          valor_honorarios?: number | null
+          valor_lado?: number | null
+          valor_negocio?: number | null
+          valor_origem?: string | null
+          valor_outro_lado?: number | null
+          vendedor_id?: string | null
+        }
+        Update: {
+          cancelada_em?: string | null
+          captador_id?: string | null
+          chave_negocio?: string
+          conferida_em?: string | null
+          conferida_por?: string | null
+          created_at?: string
+          id?: string
+          imovel_id?: string | null
+          lado?: string | null
+          negociacao_id?: string | null
+          org_id?: string
+          paga_em?: string | null
+          parceria_id?: string | null
+          pendencia?: string | null
+          percentual?: number | null
+          percentual_lado?: number
+          regra?: NonNullable<Json>
+          status?: string
+          updated_at?: string
+          valor_honorarios?: number | null
+          valor_lado?: number | null
+          valor_negocio?: number | null
+          valor_origem?: string | null
+          valor_outro_lado?: number | null
+          vendedor_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comissoes_captador_id_fkey"
+            columns: ["captador_id"]
+            isOneToOne: false
+            referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comissoes_conferida_por_fkey"
+            columns: ["conferida_por"]
+            isOneToOne: false
+            referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comissoes_imovel_id_fkey"
+            columns: ["imovel_id"]
+            isOneToOne: false
+            referencedRelation: "imoveis"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comissoes_negociacao_id_fkey"
+            columns: ["negociacao_id"]
+            isOneToOne: false
+            referencedRelation: "negociacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comissoes_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comissoes_parceria_id_fkey"
+            columns: ["parceria_id"]
+            isOneToOne: false
+            referencedRelation: "parcerias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comissoes_vendedor_id_fkey"
+            columns: ["vendedor_id"]
+            isOneToOne: false
+            referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comissoes_partes: {
+        Row: {
+          comissao_id: string
+          corretor_id: string | null
+          id: string
+          org_id: string
+          papel: string
+          percentual: number
+          valor: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          comissao_id: string
+          corretor_id?: string | null
+          id?: string
+          org_id: string
+          papel: string
+          percentual: number
+          valor?: number | null
+        }
+        Update: {
+          comissao_id?: string
+          corretor_id?: string | null
+          id?: string
+          org_id?: string
+          papel?: string
+          percentual?: number
+          valor?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comissoes_partes_comissao_id_fkey"
+            columns: ["comissao_id"]
+            isOneToOne: false
+            referencedRelation: "comissoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comissoes_partes_corretor_id_fkey"
+            columns: ["corretor_id"]
+            isOneToOne: false
+            referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comissoes_partes_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contrato_encargos: {
         Row: {
           ativo: boolean
@@ -3490,6 +3678,52 @@ export type Database = {
           },
         ]
       }
+      regras_comissao: {
+        Row: {
+          atualizado_por: string | null
+          modelo: string
+          org_id: string
+          pct_captador: number
+          pct_imobiliaria: number
+          pct_vendedor: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_por?: string | null
+          modelo: string
+          org_id: string
+          pct_captador: number
+          pct_imobiliaria: number
+          pct_vendedor: number
+          updated_at?: string
+        }
+        Update: {
+          atualizado_por?: string | null
+          modelo?: string
+          org_id?: string
+          pct_captador?: number
+          pct_imobiliaria?: number
+          pct_vendedor?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "regras_comissao_atualizado_por_fkey"
+            columns: ["atualizado_por"]
+            isOneToOne: false
+            referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "regras_comissao_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: true
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       repasses: {
         Row: {
           agencia: string | null
@@ -4301,6 +4535,29 @@ export type Database = {
     }
     Functions: {
       aceitar_convite: { Args: { p_token: string }; Returns: Json }
+      comissao_cancelar: { Args: { p_id: string }; Returns: undefined }
+      comissao_conferir: { Args: { p_id: string }; Returns: undefined }
+      comissao_definir_regra: {
+        Args: {
+          p_captador?: number
+          p_imobiliaria?: number
+          p_modelo: string
+          p_vendedor?: number
+        }
+        Returns: undefined
+      }
+      comissao_gerar: { Args: { p_negociacao: string }; Returns: number }
+      comissao_informar: {
+        Args: {
+          p_id: string
+          p_origem: string
+          p_percentual: number
+          p_valor: number
+        }
+        Returns: undefined
+      }
+      comissao_marcar_paga: { Args: { p_id: string }; Returns: undefined }
+      comissao_reabrir: { Args: { p_id: string }; Returns: undefined }
       equipe_alterar_membro: {
         Args: { p_membro: string; p_papel?: string; p_status?: string }
         Returns: undefined

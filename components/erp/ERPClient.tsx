@@ -21,6 +21,7 @@ import ERPRepasses,  { type Repasse }  from './ERPRepasses'
 import ERPExtrato,   { type MovimentacaoExtrato } from './ERPExtrato'
 import ERPChamados from './ERPChamados'
 import ERPVistorias from './ERPVistorias'
+import ComissoesERP from '@/modules/comissoes/componentes/ComissoesERP'
 
 export interface Contrato {
   id: string
@@ -82,10 +83,11 @@ function formatData(iso: string | null) {
 }
 
 const PAGE_SIZE = 10
-type Aba = 'contratos' | 'cobrancas' | 'repasses' | 'extrato' | 'chamados' | 'vistorias'
+type Aba = 'contratos' | 'comissoes' | 'cobrancas' | 'repasses' | 'extrato' | 'chamados' | 'vistorias'
 
 const ABAS: { key: Aba; label: string }[] = [
   { key: 'contratos', label: 'Contratos' },
+  { key: 'comissoes', label: 'Comissões' },
   { key: 'cobrancas', label: 'Cobranças' },
   { key: 'repasses',  label: 'Repasses'  },
   { key: 'extrato',   label: 'Extrato'   },
@@ -148,6 +150,7 @@ export default function ERPClient({
   // Badge de notificação por aba
   const badges: Record<Aba, number> = {
     contratos: kpis.aReajustar,
+    comissoes: 0,
     cobrancas: cobrancas.filter(c => c.status === 'atrasado').length,
     repasses:  repasses.filter(r => r.status === 'pendente').length,
     extrato:   0,
@@ -190,7 +193,7 @@ export default function ERPClient({
 
       <PageHeader
         titulo="ERP Imobiliário"
-        descricao="Contratos, cobranças, repasses e extrato financeiro."
+        descricao="Contratos, comissões, cobranças, repasses e extrato financeiro."
         acoes={
           aba === 'contratos' && (
             <Button onClick={() => { setContratoEditando(null); setModalAberto(true) }}>
@@ -441,6 +444,7 @@ export default function ERPClient({
         </div>
       )}
 
+      {aba === 'comissoes' && <ComissoesERP />}
       {aba === 'cobrancas' && (
         <ERPCobrancas cobrancas={cobrancas} corretorId={corretorId} mesInicial={mesAtual()} />
       )}

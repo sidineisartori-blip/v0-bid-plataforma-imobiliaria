@@ -58,7 +58,12 @@ export async function moverNegociacao(admin: Admin, ctx: NegCtx, etapa: Etapa, u
   }
 
   let imovelInativado = false
-  if (etapa === ETAPA_FINAL) imovelInativado = await concluirNegocio(admin, ctx)
+  if (etapa === ETAPA_FINAL) {
+    imovelInativado = await concluirNegocio(admin, ctx)
+    // Comissao prevista na hora (o consumidor gerar_comissao do negocio.fechado faz o mesmo, sem duplicar)
+    const { error: eCom } = await admin.rpc('comissao_gerar', { p_negociacao: ctx.id })
+    if (eCom) console.error('[concluir] comissao:', eCom.message)
+  }
   return { imovelInativado }
 }
 

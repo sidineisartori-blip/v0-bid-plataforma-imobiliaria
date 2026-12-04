@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { normalizarEtapa } from '@/lib/kanban'
+import { ETAPA_FINAL, normalizarEtapa } from '@/lib/kanban'
 import PropostasNegocio from '@/components/crm/PropostasNegocio'
 import PainelDetalhe, { DadosPainel } from './PainelDetalhe'
 import LinhaDoTempo from './LinhaDoTempo'
@@ -11,6 +11,7 @@ import VisitasDoNegocio from './VisitasDoNegocio'
 import EtapaNegociacao from './EtapaNegociacao'
 import DocumentosNegocio from './DocumentosNegocio'
 import PainelAceites from '@/components/aceites/PainelAceites'
+import ComissaoNegocio from '@/modules/comissoes/componentes/ComissaoNegocio'
 import { SecaoPainel } from './PainelDetalhe'
 import type { Negociacao } from './tipos'
 
@@ -129,6 +130,8 @@ export default function DetalheNegociacao({ card, corretorId, onClose, onMovido 
 
       <EtapaNegociacao etapaAtual={etapaAtual} etapa={etapa} onEtapa={setEtapa} onMover={mover} carregando={carregando} />
       <DocumentosNegocio negociacaoId={card.id} mostrarChecklist={etapa === 'Proposta'} onConcluir={concluir} carregando={carregando} />
+      {/* Comissao (0028): nasce no fechamento; o corretor escolhe valor e percentual em botoes */}
+      <ComissaoNegocio negociacaoId={card.id} fechado={etapaAtual === ETAPA_FINAL} />
 
       {parceria?.id && (
         <SecaoPainel
