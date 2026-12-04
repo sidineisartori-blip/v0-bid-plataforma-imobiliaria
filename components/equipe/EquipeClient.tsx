@@ -232,7 +232,11 @@ export default function EquipeClient({ orgNome, meuPapel, orgPropria, membros, c
                   <p className="text-[12px] text-[var(--bid-muted)]">{rotuloPapel(c.papel)} · vence em {data(c.expira_em)}</p>
                 </div>
                 <button type="button" disabled={ocupado}
-                  onClick={() => chamar(`/api/equipe/convites/${c.id}`, { method: 'DELETE' }, 'Convite cancelado.')}
+                  onClick={async () => {
+                    const j = await chamar(`/api/equipe/convites/${c.id}`, { method: 'DELETE' }, 'Convite cancelado.')
+                    // O link mostrado acima deixa de valer: some junto
+                    if (j && gerado && c.email.toLowerCase() === email.trim().toLowerCase()) fecharConvite()
+                  }}
                   className="min-h-[36px] text-[13px] font-medium text-red-700 hover:underline">
                   Cancelar convite
                 </button>
