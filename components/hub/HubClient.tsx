@@ -223,12 +223,6 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
                           {canal.nome}
                         </span>
                         <div className="flex items-center gap-2 mt-0.5">
-                          <span
-                            className="text-[10px] px-1.5 py-0.5 rounded-sm"
-                            style={{ backgroundColor: 'rgba(29,78,216,0.08)', color: 'var(--color-muted)' }}
-                          >
-                            {canal.plano}
-                          </span>
                           {canal.rastreavel && canal.leads > 0 && (
                             <span className="text-[10px]" style={{ color: 'var(--color-green)' }}>
                               {canal.leads} leads (30d)

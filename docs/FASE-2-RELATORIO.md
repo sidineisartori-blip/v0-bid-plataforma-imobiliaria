@@ -97,7 +97,7 @@ Dados de teste criados no banco real foram apagados com a confirmação do usuá
 
 Tudo está no inventário [FINAL-RELEASE-READINESS.md](FINAL-RELEASE-READINESS.md). Os principais:
 
-- **Valor da mensalidade única** e tela de assinatura (RSK-49, IMP-10).
+- **Mensalidade única de R$ 487,00** (0024): checkout não testado (RSK-50) e sem regra para quem não paga (RSK-51).
 - **Teste no navegador ainda pendente:** celular 375 px (NAV-09), chat entre parceiros (NAV-22), card de dados divergentes (NAV-21), lado do imóvel na contraproposta (NAV-23), resposta/recusa de proposta e resultado de visita com as novas escolhas (NAV-24).
 - **Verificação com dado real:** primeiro `demanda.criada` / `negocio.fechado` em Admin → Eventos (RSK-38).
 - **Limpeza ao fim da fase seguinte:** fallback `metadata.redirect` (RSK-39); políticas antigas do chat (RSK-41) e por `corretor_id` (decisão separada).

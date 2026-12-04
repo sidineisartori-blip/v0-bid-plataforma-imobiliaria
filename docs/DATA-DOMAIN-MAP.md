@@ -274,7 +274,7 @@ Representante Master ── papel de plataforma com escopo de região (cidades) 
 - **Sigilo:** os dados de contato só são liberados com o aceite mútuo.
 - **Autorização do proprietário:** obrigatória para ativar o imóvel.
 - **Atribuição por slug:** o cookie `bid_ref` vale 90 dias.
-- **Sem planos por enquanto** (usuário, 03/12, migração 0023): mensalidade única, acesso livre a todos os módulos e **sem limite de uso**. Os limites da tabela `planos` estão em -1 e as travas da 0017–0019 ficam inertes (a regra antiga — imóvel recebe no máximo N leads, lead tenta parceria com no máximo M imóveis — volta só se o usuário decidir ter planos).
+- **Sem planos por enquanto** (usuário, 03/12, migrações 0023–0024): mensalidade única de **R$ 487,00** (linha `bid` em `planos`; Pro/Premium/Imobiliária desativados; valor no código em `modules/core/planos/regras/assinatura.ts`), acesso livre a todos os módulos e **sem limite de uso**. Os limites da tabela `planos` estão em -1 e as travas da 0017–0019 ficam inertes (a regra antiga — imóvel recebe no máximo N leads, lead tenta parceria com no máximo M imóveis — volta só se o usuário decidir ter planos).
 - **Contraproposta de parceria:** no máximo 2 rodadas; depois só aceitar ou recusar. A divisão é o que os corretores combinam (sem cálculo).
 
 ## 8. Escolhas padronizadas (onde ficam gravadas)
