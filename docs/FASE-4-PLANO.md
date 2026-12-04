@@ -258,3 +258,4 @@ O recebimento continua sendo marcado pelo financeiro. O lembrete ao inquilino sa
 | Etapa | Migração | Observações |
 |---|---|---|
 | — | — | Plano escrito e **aprovado em 04/12** (D1–D8 conforme a recomendação) |
+| 1 | 0030, 0030b | Livro-razão: `contas_financeiras` ("Conta principal" em todas as 7 orgs), `lancamentos` com status/conta/estorno/categoria fixa, gravação só por função (D8), leitura só dono/gestor/financeiro. 0030b: conta com saldo 0 conta desde 2000-01-01 e data anterior ao saldo inicial é recusada (achado na revisão: "Ontem" sumiria do saldo). Teste em transação 33/33. API `/api/financeiro/{extrato,lancamentos,contas}`, ERP → Extrato lendo o razão ("+ Lançamento", "Estornar" com motivo, "+ Adicionar conta"). Vitest 163/163. Navegador (dono): lançar, ontem, estornar, conta Caixa e filtro conferidos. **Aguardando aprovação** |

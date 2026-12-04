@@ -4,7 +4,7 @@
 >
 > **Regra de manutenção:** é atualizado ao fim de **cada etapa**, no mesmo commit da etapa. Cada item novo traz a origem (fase/etapa). Itens resolvidos passam para a §9 com data e evidência.
 >
-> Última atualização: **2026-12-04 — Fase 3 aprovada pelo usuário** (Etapa 7 + testes com 2 contas: NAV-25/26/27/29/31/33 feitos, NAV-32 parcial; dados de teste em RSK-78).
+> Última atualização: **2026-12-04 — Fase 4, Etapa 1 (livro-razão, 0030/0030b) entregue para aprovação.** Fase 3 aprovada; testes com 2 contas: NAV-25/26/27/29/31/33 feitos, NAV-32 parcial; dados de teste em RSK-78 e RSK-80.
 
 **Legenda**
 
@@ -58,6 +58,8 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | NAV-07 | **Propostas** no lead e na negociação | F2 E3 | Nova proposta, contraproposta (lado alterna), aceitar (sugere Fechamento no seletor, não move), recusar com motivo, retirar; valor com vírgula ("500.000,50") |
 | NAV-08 | Parceria: os dois lados | F2 E2/E3 | Com dois corretores reais: B vê visita/proposta de A só após dados liberados; B faz contraproposta e responde; avisos chegam ao outro lado |
 | NAV-09 | Painéis do CRM em celular (375 px) | F2 E2/E3/E5 | **Pendente** (03/12: a janela do Chrome não redimensionou no teste). Painel lateral em tela cheia no celular: rolagem, botão × de 40 px, Esc fecha, fundo não rola |
+| NAV-34 | ERP → Extrato com **gestor, financeiro e corretor** de uma mesma equipe | F4 E1 | Testado só em transação no banco (financeiro lança, gestor só lê, corretor não vê). No navegador foi testado o dono (conta de teste): lançar entrada/saída, "Ontem", estornar com motivo, "+ Adicionar conta", filtro por conta |
+| NAV-35 | ERP → Extrato em celular (375 px) | F4 E1 | Botões de categoria quebram linha; linha do extrato com valor e saldo |
 | NAV-11 | CRM → Leads: filtros **Quadro / Para reativar / Perdidos** | F2 E4 | Perdido sai do quadro; contadores; lista "Para reativar" mostra o motivo (perdido há X / sem contato desde) |
 | NAV-12 | Modal do lead: **Marcar como perdido** e **Reativar lead** | F2 E4 | Motivo obrigatório em botões; detalhe sempre opcional, inclusive em "Outro" (E9; formulário conferido em 03/12 sem confirmar); reativado volta para "Em Contato"; perdido esconde "Mover para" e "Agendar visita" |
 | NAV-13 | Solicitações → aba **Compatíveis** | F2 E4 | "Enviei ao cliente", "Cliente recusou" (motivo), recusado some e volta com "Mostrar recusados", "Desfazer recusa"; **score igual antes e depois** |
@@ -151,7 +153,12 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | RSK-76 | **Funil é o retrato de hoje** (negócios abertos por etapa), não do mês escolhido | F3 E6 | Texto explicativo na tela; funil histórico exigiria guardar etapas por data |
 | RSK-77 | **Painel recusa o financeiro** (plano: dono e gestor). O financeiro segue vendo os valores em ERP → Comissões | F3 E6 | Mudar é só trocar a lista de papéis na função |
 | RSK-78 | **Dados de teste da parceria no banco real (04/12)**, todos marcados [TESTE BID] na "Cidade Teste BID", com matching automático desligado: imóvel `d9e71439` (João, já concluído/inativo), pedido `12a1e79f` (conta nova), match `7b4aadfa`, parceria `f6a1bc44`, negociações `43930219`/`9d2bdf9a`, comissões `f2944d6a`/`daae3311`, 2 aceites, 1 documento (arquivo no bucket `documentos`), pedidos de avaliação do fechamento e notificações; regra de comissão da org `08bcd497` em "Corretor 50%" | F3 E7 | Apagar ao fim dos testes, com a confirmação do usuário (como R-18/R-23) |
-| RSK-79 | **ERP sem motor financeiro:** ERP → Cobranças e Repasses só listam e marcam status; nenhuma cobrança de aluguel nem repasse é gerado, `lancamentos` nunca foi usada e "Confirmar recebimento"/"Repasse realizado" gravam direto do navegador, sem regra de papel nem cálculo de multa/juros | F4 (plano) | Plano da Fase 4 ([FASE-4-PLANO.md](FASE-4-PLANO.md)), aguardando aprovação |
+| RSK-79 | **ERP sem motor financeiro:** ERP → Cobranças e Repasses só listam e marcam status; nenhuma cobrança de aluguel nem repasse é gerado, `lancamentos` nunca foi usada e "Confirmar recebimento"/"Repasse realizado" gravam direto do navegador, sem regra de papel nem cálculo de multa/juros | F4 (plano) | Fase 4 em andamento ([FASE-4-PLANO.md](FASE-4-PLANO.md)): **Etapa 1 feita** (livro-razão, gravação só por função); cobranças e repasses entram no razão nas Etapas 2 e 3 |
+| RSK-80 | **Dados de teste do livro-razão (04/12)** na org da conta de teste `08bcd497`: 3 lançamentos (saída 150,50 "Marketing e portais" de 03/12, entrada 1.000 "Honorários de venda" e o estorno dela) e a conta "Caixa" (saldo inicial 50) | F4 E1 | Apagar junto com RSK-78, com a confirmação do usuário (o razão não deixa apagar pela tela: só por SQL do dono do banco) |
+| RSK-81 | **Cobranças e Repasses ainda gravam direto do navegador** e não alimentam o razão até as Etapas 2 e 3. O Extrato deixou de montar movimentos a partir delas (havia 0 cobranças pagas e 0 repasses realizados: nada some) | F4 E1 | Etapas 2 (0031) e 3 (0032) trocam esses botões por funções que lançam no razão |
+| RSK-82 | **Corretor de equipe não vê o Extrato** (mensagem "O caixa da imobiliária fica com o dono, o gestor e o financeiro"); antes via um extrato montado das próprias cobranças (vazio). Corretor autônomo é dono da própria org e vê tudo | F4 E1 | Decisão do plano (§1.1); o portal/painel do corretor mostra as comissões dele |
+| RSK-83 | **Saldo inicial:** a tela só aceita saldo inicial positivo (conta negativa no dia da abertura precisa de um lançamento de saída). Conta criada com saldo recusa lançamentos com data anterior a esse saldo (mensagem explica). Conta com saldo 0 conta desde 2000-01-01 | F4 E1 (0030b) | Etapa 5 (fechamento) pode oferecer "Ajustar saldo" se o uso pedir |
+| RSK-84 | **Teste de isolamento** (`supabase/tests/isolamento_organizacoes.sql`) ainda não inclui `contas_financeiras` e as colunas novas de `lancamentos`; a separação por organização foi testada no teste próprio `supabase/tests/livro_razao.sql` (33 verificações) | F4 E1 | Etapa 7 da Fase 4 acrescenta as tabelas novas ao teste geral |
 | RSK-45 | A divisão continua sendo texto combinado (`60/40` = Proponente/Receptor, proponente = autor da proposta inicial); nenhum cálculo de comissão usa esse valor | F2 E8 | Fase 3 (comissões) deve ler `parcerias.comissao_split` com esse sentido |
 
 ## 5. Pendências de implementação (planejadas)
@@ -203,6 +210,8 @@ O plano da Fase 2 (§5) prevê smoke test do CRM em produção a cada etapa com 
 | 0028 comissões | `antes-0028-2026-12-04.json` (só cria 3 tabelas, funções e políticas; 0 negócios fechados, sem backfill) | `supabase/reversao/0028_comissoes.sql` (recusa se houver comissão: é registro financeiro, exportar antes) |
 | 0028b reabrir | (mesmo backup; só cria `comissao_reabrir` e troca a mensagem de `comissao_informar`) | `supabase/reversao/0028b_comissao_reabrir.sql` |
 | 0029 painel | `antes-0029-2026-12-04.json` (só cria a função `painel_equipe`, leitura; nenhuma tabela nem dado muda) | `supabase/reversao/0029_painel_gestor.sql` |
+| 0030 livro-razão | `antes-0030-2026-12-04.json` (lancamentos vazia, políticas, colunas, constraints, ids das orgs) | `supabase/reversao/0030_livro_razao.sql` (recusa se houver lançamento com conta: é registro financeiro, exportar antes) |
+| 0030b datas do saldo inicial | `antes-0030b-2026-12-04.json` (7 contas principais, saldo 0, data 04/12) | `supabase/reversao/0030b_livro_razao_datas.sql` (volta as 4 funções ao texto da 0030) |
 
 ## 9. Resolvidos (com evidência)
 
