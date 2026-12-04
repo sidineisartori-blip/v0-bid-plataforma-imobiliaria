@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { clienteAdmin } from '@/shared/supabase/admin'
+import { assinarCampo, canonizarUrls } from '@/shared/supabase/arquivos-privados'
 
 function admin() {
   return clienteAdmin()
@@ -29,7 +30,7 @@ export async function GET(
     .order('created_at', { ascending: false })
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json(data)
+  return NextResponse.json(await assinarCampo(admin(), data || [], 'midia_urls'))
 }
 
 export async function POST(
@@ -58,7 +59,7 @@ export async function POST(
       status: 'aberto',
       aberto_por: 'inquilino',
       aberto_por_nome: contrato.cliente_nome,
-      midia_urls: midia_urls || [],
+      midia_urls: canonizarUrls(midia_urls, `${contrato.id}/`),
     })
     .select()
     .single()

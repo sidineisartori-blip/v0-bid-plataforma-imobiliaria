@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { clienteAdmin } from '@/shared/supabase/admin'
+import { assinarCampo, canonizarUrls } from '@/shared/supabase/arquivos-privados'
 
 export async function GET(req: NextRequest) {
   const supabase = await createClient()
@@ -28,7 +30,8 @@ export async function GET(req: NextRequest) {
 
   const { data, error } = await query
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json(data)
+  // Fotos em bucket privado (0026): URL assinada so depois do filtro por corretor
+  return NextResponse.json(await assinarCampo(clienteAdmin(), data || [], 'midia_urls'))
 }
 
 export async function POST(req: NextRequest) {
@@ -63,7 +66,7 @@ export async function POST(req: NextRequest) {
       urgencia: urgencia || 'media',
       status: 'aberto',
       aberto_por: 'corretor',
-      midia_urls: midia_urls || [],
+      midia_urls: canonizarUrls(midia_urls, `${contrato_id}/`),
     })
     .select()
     .single()

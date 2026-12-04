@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { clienteAdmin } from '@/shared/supabase/admin'
+import { assinarCampo } from '@/shared/supabase/arquivos-privados'
 
 export async function GET(
   _req: NextRequest,
@@ -32,7 +34,7 @@ export async function GET(
   ])
 
   if (!vistoria) return NextResponse.json({ error: 'Não encontrada' }, { status: 404 })
-  return NextResponse.json({ ...vistoria, itens: itens || [] })
+  return NextResponse.json({ ...vistoria, itens: await assinarCampo(clienteAdmin(), itens || [], 'foto_urls') })
 }
 
 export async function PATCH(

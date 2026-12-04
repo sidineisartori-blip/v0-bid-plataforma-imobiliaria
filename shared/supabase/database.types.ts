@@ -1253,6 +1253,104 @@ export type Database = {
         }
         Relationships: []
       }
+      documentos: {
+        Row: {
+          caminho: string
+          contrato_id: string | null
+          created_at: string
+          enviado_por: string
+          hash_sha256: string
+          id: string
+          mime: string
+          negociacao_id: string | null
+          nome_original: string
+          org_id: string
+          parceria_id: string | null
+          removido_em: string | null
+          removido_por: string | null
+          tamanho: number
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          caminho: string
+          contrato_id?: string | null
+          created_at?: string
+          enviado_por?: string
+          hash_sha256: string
+          id?: string
+          mime: string
+          negociacao_id?: string | null
+          nome_original: string
+          org_id: string
+          parceria_id?: string | null
+          removido_em?: string | null
+          removido_por?: string | null
+          tamanho: number
+          tipo: string
+        }
+        Update: {
+          caminho?: string
+          contrato_id?: string | null
+          created_at?: string
+          enviado_por?: string
+          hash_sha256?: string
+          id?: string
+          mime?: string
+          negociacao_id?: string | null
+          nome_original?: string
+          org_id?: string
+          parceria_id?: string | null
+          removido_em?: string | null
+          removido_por?: string | null
+          tamanho?: number
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documentos_contrato_id_fkey"
+            columns: ["contrato_id"]
+            isOneToOne: false
+            referencedRelation: "contratos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documentos_enviado_por_fkey"
+            columns: ["enviado_por"]
+            isOneToOne: false
+            referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documentos_negociacao_id_fkey"
+            columns: ["negociacao_id"]
+            isOneToOne: false
+            referencedRelation: "negociacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documentos_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documentos_parceria_id_fkey"
+            columns: ["parceria_id"]
+            isOneToOne: false
+            referencedRelation: "parcerias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documentos_removido_por_fkey"
+            columns: ["removido_por"]
+            isOneToOne: false
+            referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       eventos_entregas: {
         Row: {
           consumidor: string

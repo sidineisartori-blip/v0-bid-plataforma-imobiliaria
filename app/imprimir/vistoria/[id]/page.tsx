@@ -1,4 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
+import { clienteAdmin } from '@/shared/supabase/admin'
+import { assinarCampo } from '@/shared/supabase/arquivos-privados'
 import { redirect } from 'next/navigation'
 import { PrintTrigger, PrintButton } from './PrintClient'
 
@@ -71,6 +73,8 @@ export default async function VistoriaImprimirPage({
   ])
 
   if (!vistoria) redirect('/erp')
+  // Fotos em bucket privado (0026): assinadas depois do filtro por corretor
+  const itensFoto = await assinarCampo(clienteAdmin(), (itens || []) as Item[], 'foto_urls')
 
   // Para vistoria de saída, carrega a entrada correspondente para comparativo
   let itensEntrada: Item[] | null = null
@@ -303,11 +307,11 @@ export default async function VistoriaImprimirPage({
         </div>
 
         {/* Fotos — URLs listadas */}
-        {(itens || []).some((it: Item) => it.foto_urls.length > 0) && (
+        {itensFoto.some((it: Item) => it.foto_urls.length > 0) && (
           <>
             <div className="section-title">Registro Fotográfico</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8, pageBreakBefore: 'always' }}>
-              {(itens || [])
+              {itensFoto
                 .filter((it: Item) => it.foto_urls.length > 0)
                 .map((it: Item) =>
                   it.foto_urls.map((url, idx) => (

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { clienteAdmin } from '@/shared/supabase/admin'
+import { assinarCampo, canonizarUrls } from '@/shared/supabase/arquivos-privados'
 
 export async function GET(
   _req: NextRequest,
@@ -29,7 +30,7 @@ export async function GET(
     .order('item')
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json(data)
+  return NextResponse.json(await assinarCampo(clienteAdmin(), data || [], 'foto_urls'))
 }
 
 // PATCH: atualiza múltiplos itens em batch
@@ -66,7 +67,7 @@ export async function PATCH(
       .update({
         ...(item.estado !== undefined && { estado: item.estado }),
         ...(item.observacao !== undefined && { observacao: item.observacao }),
-        ...(item.foto_urls !== undefined && { foto_urls: item.foto_urls }),
+        ...(item.foto_urls !== undefined && { foto_urls: canonizarUrls(item.foto_urls, `${id}/`) }),
         updated_at: new Date().toISOString(),
       })
       .eq('id', item.id)

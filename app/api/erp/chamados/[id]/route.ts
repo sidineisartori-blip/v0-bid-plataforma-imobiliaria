@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { clienteAdmin } from '@/shared/supabase/admin'
+import { assinarUrls, canonizarUrls } from '@/shared/supabase/arquivos-privados'
 
 export async function GET(
   _req: NextRequest,
@@ -32,7 +34,8 @@ export async function GET(
   ])
 
   if (!chamado) return NextResponse.json({ error: 'Não encontrado' }, { status: 404 })
-  return NextResponse.json({ ...chamado, historico: historico || [] })
+  const midia_urls = await assinarUrls(clienteAdmin(), chamado.midia_urls)
+  return NextResponse.json({ ...chamado, midia_urls, historico: historico || [] })
 }
 
 export async function PATCH(
@@ -48,6 +51,11 @@ export async function PATCH(
   const allowed = ['titulo', 'descricao', 'categoria', 'urgencia', 'midia_urls']
   const payload: Record<string, unknown> = { updated_at: new Date().toISOString() }
   for (const k of allowed) if (body[k] !== undefined) payload[k] = body[k]
+  if (body.midia_urls !== undefined) {
+    const { data: atual } = await supabase.from('chamados').select('contrato_id').eq('id', id).eq('corretor_id', user.id).maybeSingle()
+    if (!atual) return NextResponse.json({ error: 'Não encontrado' }, { status: 404 })
+    payload.midia_urls = canonizarUrls(body.midia_urls, `${atual.contrato_id}/`)
+  }
 
   const { data, error } = await supabase
     .from('chamados')

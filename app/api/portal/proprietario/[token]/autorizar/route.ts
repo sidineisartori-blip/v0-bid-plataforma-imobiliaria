@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { clienteAdmin } from '@/shared/supabase/admin'
+import { assinarUrls } from '@/shared/supabase/arquivos-privados'
 
 function admin() {
   return clienteAdmin()
@@ -84,5 +85,5 @@ export async function GET(
     .single()
 
   if (!chamado) return NextResponse.json({ error: 'Link inválido ou expirado' }, { status: 404 })
-  return NextResponse.json(chamado)
+  return NextResponse.json({ ...chamado, midia_urls: await assinarUrls(admin(), chamado.midia_urls) })
 }

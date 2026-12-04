@@ -60,14 +60,16 @@ export default function ModalChamado({ chamado, contratos, onClose, onSucesso }:
   const contratoLocacao = contratos.filter((c) => c.tipo === 'locacao')
 
   async function handleUpload(files: FileList) {
+    // A pasta e a do contrato: sem contrato, a foto nao fica no chamado
+    if (!contratoId) { setErro('Selecione o contrato antes das fotos.'); return }
     setUploading(true)
     const urls: string[] = []
     for (const file of Array.from(files)) {
       const path = `${contratoId || 'geral'}/${Date.now()}-${file.name.replace(/\s/g, '_')}`
       const { data, error } = await supabase.storage.from('chamados').upload(path, file)
       if (!error && data) {
-        const { data: { publicUrl } } = supabase.storage.from('chamados').getPublicUrl(data.path)
-        urls.push(publicUrl)
+        const { data: assinada } = await supabase.storage.from('chamados').createSignedUrl(data.path, 3600)
+        if (assinada?.signedUrl) urls.push(assinada.signedUrl)
       }
     }
     setMidiaUrls((prev) => [...prev, ...urls])

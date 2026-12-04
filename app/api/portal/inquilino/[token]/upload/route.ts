@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { clienteAdmin } from '@/shared/supabase/admin'
+import { urlCanonica } from '@/shared/supabase/arquivos-privados'
 
 function admin() {
   return clienteAdmin()
@@ -50,6 +51,7 @@ export async function POST(
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
-  const { data: { publicUrl } } = admin().storage.from('chamados').getPublicUrl(data.path)
-  return NextResponse.json({ url: publicUrl })
+  // Bucket privado (0026): a tela recebe URL assinada para a previa; ao salvar o chamado ela volta a forma canonica
+  const { data: assinada } = await admin().storage.from('chamados').createSignedUrl(data.path, 3600)
+  return NextResponse.json({ url: assinada?.signedUrl ?? urlCanonica('chamados', data.path) })
 }

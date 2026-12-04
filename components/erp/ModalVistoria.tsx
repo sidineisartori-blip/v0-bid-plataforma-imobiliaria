@@ -82,8 +82,8 @@ export default function ModalVistoria({ vistoria, onClose, onSucesso }: Props) {
       const path = `${vistoria.id}/${itemId}/${Date.now()}-${file.name.replace(/\s/g, '_')}`
       const { data, error } = await supabase.storage.from('vistorias').upload(path, file)
       if (!error && data) {
-        const { data: { publicUrl } } = supabase.storage.from('vistorias').getPublicUrl(data.path)
-        urls.push(publicUrl)
+        const { data: assinada } = await supabase.storage.from('vistorias').createSignedUrl(data.path, 3600)
+        if (assinada?.signedUrl) urls.push(assinada.signedUrl)
       }
     }
     atualizarItem(itemId, 'foto_urls', [
