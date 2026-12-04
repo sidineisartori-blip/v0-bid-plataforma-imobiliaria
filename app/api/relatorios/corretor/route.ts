@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
 
-const PLANOS_PERMITIDOS = ['pro', 'premium', 'enterprise']
+// Acesso livre para todo assinante (decisao do usuario em 03/12).
 
 export async function GET() {
   const supabase = await createClient()
@@ -16,9 +16,7 @@ export async function GET() {
     .eq('id', user.id)
     .single()
 
-  if (!corretor || !PLANOS_PERMITIDOS.includes(corretor.plano)) {
-    return NextResponse.json({ error: 'Plano insuficiente', planoAtual: corretor?.plano || 'free' }, { status: 403 })
-  }
+  if (!corretor) return NextResponse.json({ error: 'Corretor não encontrado' }, { status: 404 })
 
   const [
     { data: imoveis },

@@ -4,7 +4,7 @@ import RelatoriosCorretorClient from '@/components/relatorios/RelatoriosCorretor
 
 export const dynamic = 'force-dynamic'
 
-const PLANOS_PERMITIDOS = ['pro', 'premium', 'enterprise']
+// Acesso livre para todo assinante (decisao do usuario em 03/12).
 
 export default async function RelatoriosPage() {
   const supabase = await createClient()
@@ -17,13 +17,11 @@ export default async function RelatoriosPage() {
     .eq('id', user.id)
     .single()
 
-  const plano = corretor?.plano || 'free'
-  const temAcesso = PLANOS_PERMITIDOS.includes(plano)
 
   return (
     <RelatoriosCorretorClient
-      planoAtual={plano}
-      temAcesso={temAcesso}
+      planoAtual={corretor?.plano || 'free'}
+      temAcesso
     />
   )
 }

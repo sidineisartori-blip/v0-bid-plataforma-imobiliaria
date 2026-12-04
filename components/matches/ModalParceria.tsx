@@ -39,13 +39,6 @@ interface ModalParceiraProps {
   nomeReceptor?: string
 }
 
-const SELOS: Record<string, string> = {
-  platinum: 'Platinum',
-  premium: 'Gold',
-  pro: 'Silver',
-  basico: 'Standard',
-}
-
 export default function ModalParceria({
   match, parceiro, corretorId, onClose, modo = 'propor', termosAtuais, rodadaNova = 1,
   nomeProponente = 'você', nomeReceptor,
@@ -72,7 +65,6 @@ export default function ModalParceria({
     match.imovel?.titulo ||
     `Solicitação de ${match.solicitacao?.cliente_nome || '—'}`
 
-  const selo = SELOS[parceiro.plano] || 'Standard'
 
   async function handleEnviar() {
     setLoading(true)
@@ -140,15 +132,6 @@ export default function ModalParceria({
           <div className="flex items-start justify-between mb-1">
             <span className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
               {parceiro.full_name}
-            </span>
-            <span
-              className="text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-sm font-semibold"
-              style={{
-                backgroundColor: 'rgba(29,78,216,0.12)',
-                color: 'var(--color-gold)',
-              }}
-            >
-              {selo}
             </span>
           </div>
           <p className="text-[11px] mb-2" style={{ color: 'var(--color-muted)' }}>

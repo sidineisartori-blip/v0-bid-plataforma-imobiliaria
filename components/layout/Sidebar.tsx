@@ -53,8 +53,8 @@ export const GRUPOS_NAV: { titulo: string; itens: ItemNav[]; soAdmin?: boolean }
     titulo: 'Gestão',
     itens: [
       { id: 'erp', href: '/erp', label: 'ERP imobiliário', icon: Landmark, badge: 'erpAlertas' },
-      { id: 'relatorios', href: '/relatorios', label: 'Relatórios', icon: BarChart3, badge: 'plano' },
-      { id: 'demanda', href: '/demanda', label: 'Mapa de demanda', icon: Map, badge: 'plano' },
+      { id: 'relatorios', href: '/relatorios', label: 'Relatórios', icon: BarChart3 },
+      { id: 'demanda', href: '/demanda', label: 'Mapa de demanda', icon: Map },
     ],
   },
   {
@@ -63,7 +63,7 @@ export const GRUPOS_NAV: { titulo: string; itens: ItemNav[]; soAdmin?: boolean }
       { id: 'avaliacoes', href: '/avaliacoes', label: 'Avaliações', icon: Star },
       { id: 'credenciamento', href: '/credenciamento', label: 'Credenciamento', icon: BadgeCheck },
       { id: 'matching', href: '/matching', label: 'Motor de matching', icon: Cpu },
-      { id: 'plano', href: '/plano', label: 'Meu plano', icon: CreditCard, badge: 'plano' },
+      { id: 'plano', href: '/plano', label: 'Assinatura', icon: CreditCard },
     ],
   },
   {

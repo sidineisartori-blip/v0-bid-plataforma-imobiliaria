@@ -48,12 +48,8 @@ export default async function DashboardLayout({
 
   const corretorNome = corretor?.full_name || user.email || 'Corretor'
   const corretorCreci = corretor?.creci || '—'
-  const corretorSelo =
-    corretor?.plano === 'premium'
-      ? 'Membro Premium'
-      : corretor?.plano === 'pro'
-      ? 'Membro Pro'
-      : 'Membro Básico'
+  // Sem planos por enquanto (03/12): mensalidade unica com acesso livre
+  const corretorSelo = 'Membro BID'
 
   return (
     <DashboardShell

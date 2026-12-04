@@ -1,5 +1,4 @@
 import { redirect } from 'next/navigation'
-import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { clienteAdmin } from '@/lib/supabase/rota'
 import { normalizar } from '@/lib/matching'
@@ -7,8 +6,8 @@ import MapaDemandaClient, { type CelulaDemanda } from '@/components/demanda/Mapa
 
 export const dynamic = 'force-dynamic'
 
-// PRD 9.1: Mapa de Calor da demanda reprimida — modulo premium
-const PLANOS_PREMIUM = ['premium', 'enterprise']
+// PRD 9.1: Mapa de Calor da demanda reprimida. Acesso livre para todo assinante
+// (decisao do usuario em 03/12: mensalidade unica, todos os modulos, sem limite).
 
 export default async function DemandaPage() {
   const supabase = await createClient()
@@ -16,23 +15,6 @@ export default async function DemandaPage() {
   if (!user) redirect('/login')
 
   const { data: eu } = await supabase.from('corretores').select('plano, role, city').eq('id', user.id).single()
-  const temAcesso = PLANOS_PREMIUM.includes(eu?.plano || '') || ['admin', 'admin_completo'].includes(eu?.role || '')
-
-  if (!temAcesso) {
-    return (
-      <div className="bid-pagina" style={{ padding: 32, maxWidth: 720 }}>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 24, margin: '0 0 8px', color: 'var(--color-text)' }}>Mapa de Demanda</h1>
-        <p style={{ color: 'var(--color-muted)', fontSize: 14, lineHeight: 1.6 }}>
-          Veja onde estão os compradores e locatários e o que eles procuram antes mesmo de captar o imóvel:
-          pedidos ativos por bairro comparados com a oferta disponível. Recurso do plano Premium.
-        </p>
-        <Link href="/plano" style={{ display: 'inline-block', marginTop: 12, background: 'var(--color-gold)', color: '#FFFFFF', padding: '12px 20px', borderRadius: 8, fontWeight: 600, fontSize: 15, textDecoration: 'none' }}>
-          Conhecer o plano Premium
-        </Link>
-      </div>
-    )
-  }
-
   // Agregado de todo o ecossistema, sem dados pessoais
   const admin = clienteAdmin()
   const [{ data: sols }, { data: ims }] = await Promise.all([

@@ -67,7 +67,6 @@ interface MatchesClientProps {
   corretorId: string
 }
 
-const SELOS: Record<string, string> = { platinum: 'Platinum', premium: 'Gold', pro: 'Silver', basico: 'Standard' }
 
 const STATUS_BADGE: Record<string, { label: string; tom: Tom }> = {
   pendente: { label: 'Pendente', tom: 'aviso' },
@@ -273,7 +272,6 @@ export default function MatchesClient({ matches, corretores, corretorId }: Match
                         <Handshake className="mr-1 inline h-3.5 w-3.5 text-[var(--bid-muted)]" />
                         {parceiro?.full_name || 'Corretor parceiro'}
                         {parceiro?.creci && <span className="text-[var(--bid-muted)]"> · CRECI {parceiro.creci}</span>}
-                        {parceiro && <span className="text-[var(--bid-muted)]"> · {SELOS[parceiro.plano] || SELOS.basico}</span>}
                       </p>
                     )}
                     {!interno && match.status === 'pendente' && estado.tipo !== 'propor' && (

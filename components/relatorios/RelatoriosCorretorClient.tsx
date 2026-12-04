@@ -221,18 +221,6 @@ export default function RelatoriosCorretorClient({
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{
-            fontSize: 12,
-            padding: '4px 12px',
-            borderRadius: 8,
-            backgroundColor: `${CORES.azul}20`,
-            color: CORES.azul,
-            textTransform: 'uppercase',
-            fontWeight: 600,
-            letterSpacing: '0.08em',
-          }}>
-            Plano {dados.plano}
-          </span>
           <span style={{ fontSize: 12, color: CORES.cinza }}>
             {new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}
           </span>
