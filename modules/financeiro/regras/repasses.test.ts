@@ -52,3 +52,12 @@ describe('mensagemExtrato', () => {
     expect(m).toMatch(/Repassado em 10\/12\/2026/)
   })
 })
+
+describe('descrições do banco no Extrato', () => {
+  it('ganham acento na tela', async () => {
+    const { acentuar } = await import('@/modules/core/equipe/regras/equipe')
+    expect(acentuar('Taxa de administracao 12/2026 - Ana')).toBe('Taxa de administração 12/2026 - Ana')
+    expect(acentuar('IPTU (proprietario de Ana)')).toBe('IPTU (proprietário de Ana)')
+    expect(acentuar('O repasse deste aluguel ja foi feito. Desfaca o repasse antes.')).toBe('O repasse deste aluguel já foi feito. Desfaça o repasse antes.')
+  })
+})

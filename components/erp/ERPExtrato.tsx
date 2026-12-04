@@ -6,6 +6,7 @@ import NavegadorMes, { ListaCarregando } from './NavegadorMes'
 import { StatCard } from '@/components/cockpit/StatCard'
 import { Escolhas, DetalheOpcional } from '@/components/ui/Escolhas'
 import { lerValor } from '@/modules/comissoes/regras/comissoes'
+import { acentuar } from '@/modules/core/equipe/regras/equipe'
 import {
   CATEGORIAS_MANUAIS, MOTIVOS_ESTORNO, montarExtrato, podeEstornar, rotuloCategoria,
   type ContaSaldo, type LancamentoRazao, type LinhaExtrato, type TipoLancamento,
@@ -195,7 +196,7 @@ function LinhaRazao({ l, novaData, conta, podeLancar, onAlterado }: {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-[var(--bid-border)] px-4 py-2.5">
         <span className={`w-5 text-[14px] font-bold ${entra ? 'text-green-700' : 'text-red-600'}`} aria-hidden>{entra ? '↙' : '↗'}</span>
         <div className="min-w-[160px] flex-1">
-          <p className={`text-[13px] text-[var(--bid-text)] ${l.estornado ? 'line-through opacity-60' : ''}`}>{l.descricao}</p>
+          <p className={`text-[13px] text-[var(--bid-text)] ${l.estornado ? 'line-through opacity-60' : ''}`}>{acentuar(l.descricao)}</p>
           <p className="text-[11px] text-[var(--bid-muted)]">
             {l.saldoInicial ? 'Saldo inicial' : rotuloCategoria(l.categoria)}
             {conta && ` · ${conta}`}

@@ -50,6 +50,7 @@ export async function dadosDoExtrato(sb: SupabaseClient, userId: string, mes: st
     .eq('org_id', m.org_id as string).eq('status', 'realizado')
     .gte('realizado_em', `${mes}-01`).lte('realizado_em', fimDoMes(mes))
     .order('realizado_em', { ascending: true }).order('created_at', { ascending: true })
+    .order('tipo', { ascending: true }) // mesmo instante (ex.: recebimento com taxa e repasse): entradas antes das saidas
     .limit(2000)
   if (error) throw new Error(error.message)
   const inicio = new Map(contas.map((c) => [c.id, c.saldoInicialEm]))
