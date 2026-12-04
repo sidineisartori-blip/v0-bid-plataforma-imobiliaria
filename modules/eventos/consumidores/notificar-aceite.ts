@@ -23,10 +23,15 @@ export const notificarAceite: Consumidor = {
       if (!parc) return
       let dois = false
       if (aceitou) {
-        const { data: aceitos } = await admin.from('aceites').select('parte')
+        const { data: aceitos } = await admin.from('aceites').select('parte, aceito_em')
           .eq('documento_tipo', 'termo_parceria').eq('documento_id', parc.id).not('aceito_em', 'is', null)
-        const partes = new Set((aceitos || []).map((a) => a.parte))
-        dois = partes.has('proponente') && partes.has('receptor')
+        // "Os dois aceitaram" so no aviso de quem aceitou por ultimo: se os dois eventos forem
+        // processados juntos (cron a cada 5 min), o primeiro aceite nao repete o mesmo aviso.
+        const quando = (parte: string) => (aceitos || []).filter((a) => a.parte === parte)
+          .map((a) => a.aceito_em as string).sort().pop()
+        const meu = quando(p.parte || '')
+        const outro = quando(p.parte === 'proponente' ? 'receptor' : 'proponente')
+        dois = !!meu && !!outro && outro <= meu
       }
       const titulo = !aceitou ? 'Termo de parceria recusado' : dois ? 'Termo aceito pelos dois corretores' : 'Termo de parceria aceito'
       const mensagem = !aceitou
