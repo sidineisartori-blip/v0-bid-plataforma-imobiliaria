@@ -1,6 +1,6 @@
 # BID — Relatório da Fase 3 (Gestão empresarial)
 
-> **Aguardando a revisão do usuário.**
+> **Aprovada pelo usuário em 2026-12-04**, depois dos testes com duas contas (NAV-25..33, §4).
 > Período: 2026-12-03 a 2026-12-04. Plano: [FASE-3-PLANO.md](FASE-3-PLANO.md) (decisões D1–D6 conforme a recomendação; registro de execução na §8).
 > Ambiente: banco atual `glybcgawwsmztrkrnajx` (decisão do usuário), app em produção na Vercel.
 > O site antigo (www.bid.app.br / `zdlbgciogphjsbmjudze`) **não foi tocado**.
@@ -70,7 +70,7 @@ O que passou a existir:
 | Advisors do Supabase | Só os avisos esperados das funções `security definer` novas (mesmo padrão das funções de equipe) |
 | Build, tipos e lint | Sem erros; avisos antigos registrados |
 
-**Não testado no navegador** (precisa de duas contas na mesma equipe ou em parceria): NAV-25, 26, 27, 29, 31, 32 e 33. O banco de cada um está coberto pelos testes em transação acima. A segunda conta de teste foi criada pelo usuário em 04/12 ("CORRETOR TESTE BID"); os testes com ela são o próximo passo da revisão.
+**Testes com duas contas (04/12, depois deste relatório):** conta nova "CORRETOR TESTE BID" criada pelo usuário. Equipe (convite, papéis, sair, painel por papel) e parceria de teste (documento do parceiro, aceite do termo pelos dois, comissão 60/40 com regras diferentes em cada imobiliária) testados no navegador: NAV-25/26/27/29/31/33 feitos, NAV-32 parcial. Três achados corrigidos: link do convite cancelado na tela (`8f3ed10`), regra de comissão repetida (`3777a61`), aviso "termo aceito pelos dois" duplicado (`448b150`). Dados de teste no banco: RSK-78.
 
 ---
 

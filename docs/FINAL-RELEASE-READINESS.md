@@ -4,7 +4,7 @@
 >
 > **Regra de manutenção:** é atualizado ao fim de **cada etapa**, no mesmo commit da etapa. Cada item novo traz a origem (fase/etapa). Itens resolvidos passam para a §9 com data e evidência.
 >
-> Última atualização: **2026-12-04 — Fase 3, Etapa 7 (isolamento com as 6 tabelas novas: 0 vazamentos em 19 tabelas; ARCHITECTURE, DATA-DOMAIN-MAP, DEVELOPMENT-STANDARDS e [FASE-3-RELATORIO](FASE-3-RELATORIO.md)). Segunda conta de teste criada pelo usuário ("CORRETOR TESTE BID").**
+> Última atualização: **2026-12-04 — Fase 3 aprovada pelo usuário** (Etapa 7 + testes com 2 contas: NAV-25/26/27/29/31/33 feitos, NAV-32 parcial; dados de teste em RSK-78).
 
 **Legenda**
 
