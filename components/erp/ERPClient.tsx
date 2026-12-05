@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { ChevronLeft, ChevronRight, Clock, FileText, Plus, TriangleAlert, Wallet, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { formatCurrency } from '@/lib/format'
-import { calcVencimento, calcReajuste, mesAtual } from '@/lib/vencimento'
+import { calcVencimento, calcReajuste, mesAtual, mesAnterior } from '@/lib/vencimento'
 import { cn } from '@/lib/utils'
 import ModalContrato from './ModalContrato'
 import ModalAceiteContrato from './ModalAceiteContrato'
@@ -20,6 +20,7 @@ import ERPCobrancas from './ERPCobrancas'
 import ERPRepasses from './ERPRepasses'
 import ERPExtrato from './ERPExtrato'
 import ERPContas from './ERPContas'
+import ERPFechamento from './ERPFechamento'
 import ERPChamados from './ERPChamados'
 import ERPVistorias from './ERPVistorias'
 import ComissoesERP from '@/modules/comissoes/componentes/ComissoesERP'
@@ -89,7 +90,7 @@ function formatData(iso: string | null) {
 }
 
 const PAGE_SIZE = 10
-type Aba = 'contratos' | 'comissoes' | 'cobrancas' | 'repasses' | 'contas' | 'extrato' | 'chamados' | 'vistorias'
+type Aba = 'contratos' | 'comissoes' | 'cobrancas' | 'repasses' | 'contas' | 'extrato' | 'fechamento' | 'chamados' | 'vistorias'
 
 const ABAS: { key: Aba; label: string }[] = [
   { key: 'contratos', label: 'Contratos' },
@@ -98,6 +99,7 @@ const ABAS: { key: Aba; label: string }[] = [
   { key: 'repasses',  label: 'Repasses'  },
   { key: 'contas',    label: 'A pagar e receber' },
   { key: 'extrato',   label: 'Extrato'   },
+  { key: 'fechamento', label: 'Fechamento' },
   { key: 'chamados',  label: 'Chamados'  },
   { key: 'vistorias', label: 'Vistorias' },
 ]
@@ -162,6 +164,7 @@ export default function ERPClient({
     repasses:  repassesPendentes,
     contas:    0,
     extrato:   0,
+    fechamento: 0,
     chamados:  0,
     vistorias: 0,
   }
@@ -464,6 +467,9 @@ export default function ERPClient({
       )}
       {aba === 'extrato' && (
         <ERPExtrato mesInicial={mesAtual()} />
+      )}
+      {aba === 'fechamento' && (
+        <ERPFechamento mesInicial={mesAnterior(mesAtual())} />
       )}
       {aba === 'chamados' && (
         <ERPChamados corretorId={corretorId} contratos={contratos} />
