@@ -1,6 +1,6 @@
 # BID — Plano técnico da Fase 5 (Intelligence)
 
-> Status: **aguardando aprovação** (decisões D1–D8 na §6).
+> Status: **aprovado em 2026-12-05** com as recomendações D1–D8 (D1: o usuário cria a conta na Anthropic e cadastra a chave na Vercel; o agente não manuseia a chave).
 > Base: [ARCHITECTURE §7](ARCHITECTURE.md#7-roadmap) (Fase 5: gateway de IA, geração de anúncio, assistente do corretor, próximos passos, análise de mercado e preço), [DATA-DOMAIN-MAP §4](DATA-DOMAIN-MAP.md) (módulo `intelligence`, tabela `ia_uso`), [DEVELOPMENT-STANDARDS §8](DEVELOPMENT-STANDARDS.md) (regras de IA) e [FASE-4-RELATORIO](FASE-4-RELATORIO.md) §7.
 > Mesmo protocolo das Fases 1 a 4: cada etapa com backup lógico, migração aditiva testada em transação desfeita, script de reversão, relatório e **sua aprovação antes da próxima**.
 > Princípio de produto: fluxo simples, com **escolhas padronizadas** em vez de campos editáveis ([DEVELOPMENT-STANDARDS §0](DEVELOPMENT-STANDARDS.md)).
@@ -47,7 +47,7 @@
 ### 1.1 Gateway e uso de IA (0036)
 
 - **Tabela `ia_uso`:**
-  - campos: `id`, `org_id`, `usuario_id`, `caso` (`anuncio`, `mensagem`, `resumo`), `modelo`, `tokens_entrada`, `tokens_saida`, `custo_centavos`, `situacao` (`ok`, `recusado`, `erro`, `limite`), `created_at`;
+  - campos: `id`, `org_id`, `usuario_id`, `caso` (`anuncio`, `mensagem`, `resumo`, `teste`), `modelo`, `tokens_entrada`, `tokens_saida`, `custo_usd` (dólar, 5 casas; o real varia com o câmbio), `situacao` (`ok`, `recusado`, `erro`, `limite`), `created_at`;
   - **não guarda o texto enviado nem o gerado** (D5).
 - **Leitura:** dono e gestor veem o uso da imobiliária; o corretor vê o dele. A gravação é só pela função.
 - **Funções:**
@@ -162,4 +162,5 @@ Os próximos passos (item 3) e o resumo do atendimento (item 4) **não precisam 
 
 | Etapa | Migração | Observações |
 |---|---|---|
-| — | — | Plano escrito em 05/12, aguardando aprovação (D1–D8) |
+| — | — | Plano escrito e **aprovado em 05/12** (D1–D8 conforme a recomendação) |
+| 1 | 0036 | 05/12: `ia_uso` + `organizacoes.ia_limite_mes` (100) + `ia_uso_mes()` + `ia_registrar()`; teste em transação 20/20 antes e depois de aplicar. Gateway `modules/intelligence/servicos/gateway.ts` (Opus 5.5, JSON com formato fixo, corte de dados pessoais, registro sem texto) e `GET /api/ia/uso`; Vitest 21 (cliente falso). **Chamada real pendente**: a chave ainda não foi cadastrada na Vercel (RSK-117) |
