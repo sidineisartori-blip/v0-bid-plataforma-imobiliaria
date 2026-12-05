@@ -356,6 +356,8 @@ A sequência foi ajustada em relação à proposta original. Os motivos:
 
 **Status da Fase 4 (2026-12-05):** concluída nas etapas 1–7 e **aprovada pelo usuário** ([relatório](FASE-4-RELATORIO.md); plano com D1–D8 em [FASE-4-PLANO.md](FASE-4-PLANO.md)). Feito: livro-razão único gravado só por funções do banco (D8), contas da imobiliária, cobrança de aluguel automática com multa e juros (D2) e taxa de administração (D1), repasse ao proprietário com despesas descontadas (D3), contas a pagar e receber com recorrência, comissão paga no razão (D4), parcelas de venda, fechamento do mês com trava e reabertura só pelo dono (D5), relatórios e CSV, conferência com o extrato do banco por OFX (D6). **Ficou para depois:** extratos OFX reais de cada banco (NAV-47), boleto/PIX gerado pelo BID (não contratado), integração bancária por API, apagar os dados de teste (RSK-78…115), índice legado `lancamentos_origem_uniq` (RSK-85, precisa de autorização).
 
+**Fase 5 (Intelligence):** plano escrito em 2026-12-05, aguardando aprovação (D1–D8): [FASE-5-PLANO.md](FASE-5-PLANO.md). IA só para texto (anúncio, mensagem, resumo) por um gateway no servidor; análise de preço e próximos passos por regra, porque a base ainda é pequena (58 imóveis).
+
 **Pode ser antecipado, por ser barato e de alto valor:** a FASE 5 "geração de descrição de anúncio" depende só do gateway de IA, e o Hub já monta o prompt.
 
 ---
