@@ -21,3 +21,6 @@ begin
   end if;
 end $$;
 commit;
+-- 0034b so troca public.mes_fechar (filtro de conta que comeca depois do fim do mes):
+-- a reversao acima ja apaga a funcao. Para desfazer so a 0034b, reaplicar mes_fechar da 0034
+-- (sem "where s.saldo_inicial_em <= v_fim").

@@ -41,13 +41,16 @@ async function papelAtivo(sb: SupabaseClient, userId: string): Promise<{ org: st
 
 export async function dadosDoFechamento(sb: SupabaseClient, userId: string, mes: string, hoje: string): Promise<DadosFechamento> {
   const { org, papel } = await papelAtivo(sb, userId)
-  const [res, flu, ina, fec, saldosFim] = await Promise.all([
+  const ate = fimDoMes(mes) < hoje ? fimDoMes(mes) : hoje
+  const [res, flu, ina, fec, saldosAte] = await Promise.all([
     sb.rpc('financeiro_resumo', { p_mes: `${mes}-01` }),
     sb.rpc('financeiro_fluxo', { p_inicio: `${inicioDoFluxo(mes)}-01`, p_meses: 6 }),
     sb.rpc('financeiro_inadimplencia'),
     sb.from('fechamentos').select('fechado, fechado_em, saldos, historico').eq('org_id', org).eq('competencia', `${mes}-01`).maybeSingle(),
-    saldosDasContas(sb, fimDoMes(mes) < hoje ? fimDoMes(mes) : hoje),
+    saldosDasContas(sb, ate),
   ])
+  // financeiro_contas soma o saldo inicial de conta que so comeca depois: ela fica fora (como no fechamento)
+  const saldosFim = saldosAte.filter((c) => c.saldoInicialEm <= ate)
   if (res.error) erroDoBanco(res.error)
   if (flu.error) erroDoBanco(flu.error)
   if (ina.error) erroDoBanco(ina.error)
