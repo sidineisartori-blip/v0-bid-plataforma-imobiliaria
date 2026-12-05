@@ -21,6 +21,7 @@ import ERPRepasses from './ERPRepasses'
 import ERPExtrato from './ERPExtrato'
 import ERPContas from './ERPContas'
 import ERPFechamento from './ERPFechamento'
+import ERPConciliacao from './ERPConciliacao'
 import ERPChamados from './ERPChamados'
 import ERPVistorias from './ERPVistorias'
 import ComissoesERP from '@/modules/comissoes/componentes/ComissoesERP'
@@ -90,7 +91,7 @@ function formatData(iso: string | null) {
 }
 
 const PAGE_SIZE = 10
-type Aba = 'contratos' | 'comissoes' | 'cobrancas' | 'repasses' | 'contas' | 'extrato' | 'fechamento' | 'chamados' | 'vistorias'
+type Aba = 'contratos' | 'comissoes' | 'cobrancas' | 'repasses' | 'contas' | 'extrato' | 'fechamento' | 'conciliacao' | 'chamados' | 'vistorias'
 
 const ABAS: { key: Aba; label: string }[] = [
   { key: 'contratos', label: 'Contratos' },
@@ -99,6 +100,7 @@ const ABAS: { key: Aba; label: string }[] = [
   { key: 'repasses',  label: 'Repasses'  },
   { key: 'contas',    label: 'A pagar e receber' },
   { key: 'extrato',   label: 'Extrato'   },
+  { key: 'conciliacao', label: 'Conferir banco' },
   { key: 'fechamento', label: 'Fechamento' },
   { key: 'chamados',  label: 'Chamados'  },
   { key: 'vistorias', label: 'Vistorias' },
@@ -164,6 +166,7 @@ export default function ERPClient({
     repasses:  repassesPendentes,
     contas:    0,
     extrato:   0,
+    conciliacao: 0,
     fechamento: 0,
     chamados:  0,
     vistorias: 0,
@@ -468,6 +471,7 @@ export default function ERPClient({
       {aba === 'extrato' && (
         <ERPExtrato mesInicial={mesAtual()} />
       )}
+      {aba === 'conciliacao' && <ERPConciliacao />}
       {aba === 'fechamento' && (
         <ERPFechamento mesInicial={mesAnterior(mesAtual())} />
       )}

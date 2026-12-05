@@ -10,6 +10,7 @@ import { notificarAceite } from './consumidores/notificar-aceite'
 import { gerarComissao } from './consumidores/gerar-comissao'
 import { notificarComissaoConferida, notificarComissaoPaga } from './consumidores/notificar-comissao'
 import { notificarCobranca } from './consumidores/notificar-cobranca'
+import { notificarMesFechado } from './consumidores/notificar-fechamento'
 
 /**
  * Processador do outbox (plano 13.3). Roda no servidor com o cliente admin:
@@ -32,6 +33,7 @@ export const CONSUMIDORES: Record<string, Consumidor[]> = {
   'cobranca.atrasada': [notificarCobranca],
   'pagamento.recebido': [notificarCobranca],
   'repasse.realizado': [notificarCobranca],
+  'mes.fechado': [notificarMesFechado],
 }
 
 export interface ResultadoProcessamento {
