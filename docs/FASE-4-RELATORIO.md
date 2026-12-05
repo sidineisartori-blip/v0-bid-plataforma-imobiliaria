@@ -1,6 +1,6 @@
 # BID — Relatório da Fase 4 (ERP financeiro)
 
-> **Etapas 1 a 6 aprovadas pelo usuário (04/12 e 05/12); este relatório fecha a Etapa 7 e aguarda revisão.**
+> **Fase 4 aprovada pelo usuário em 2026-12-05** (etapas 1 a 7).
 > Período: 2026-12-04 a 2026-12-05. Plano: [FASE-4-PLANO.md](FASE-4-PLANO.md) (decisões D1–D8 conforme a recomendação; registro de execução na §8).
 > Ambiente: banco atual `glybcgawwsmztrkrnajx` (decisão do usuário), app em produção na Vercel.
 > O site antigo (www.bid.app.br / `zdlbgciogphjsbmjudze`) **não foi tocado**.
