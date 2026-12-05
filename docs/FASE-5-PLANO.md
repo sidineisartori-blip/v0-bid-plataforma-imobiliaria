@@ -163,4 +163,4 @@ Os próximos passos (item 3) e o resumo do atendimento (item 4) **não precisam 
 | Etapa | Migração | Observações |
 |---|---|---|
 | — | — | Plano escrito e **aprovado em 05/12** (D1–D8 conforme a recomendação) |
-| 1 | 0036 | 05/12: `ia_uso` + `organizacoes.ia_limite_mes` (100) + `ia_uso_mes()` + `ia_registrar()`; teste em transação 20/20 antes e depois de aplicar. Gateway `modules/intelligence/servicos/gateway.ts` (Opus 5.5, JSON com formato fixo, corte de dados pessoais, registro sem texto) e `GET /api/ia/uso`; Vitest 21 (cliente falso). **Chamada real pendente**: a chave ainda não foi cadastrada na Vercel (RSK-117) |
+| 1 | 0036 | 05/12: `ia_uso` + `organizacoes.ia_limite_mes` (100) + `ia_uso_mes()` + `ia_registrar()`; teste em transação 20/20 antes e depois de aplicar. Gateway `modules/intelligence/servicos/gateway.ts` (Opus 5.5, JSON com formato fixo, corte de dados pessoais, registro sem texto) e `GET /api/ia/uso`; Vitest 21 (cliente falso). Em produção `/api/ia/uso` responde `ativa: true`, 0/100 (chave já na Vercel). **Chamada real fica para a Etapa 2**, no primeiro botão (RSK-117) |
