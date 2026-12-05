@@ -295,11 +295,11 @@ function Fluxo({ fluxo, mesEscolhido }: { fluxo: MesFluxo[]; mesEscolhido: strin
               <div className="space-y-1" aria-hidden>
                 <div className="flex h-2.5">
                   <div className="rounded-l-sm bg-[var(--color-green)]" style={{ width: pct(m.entradas) }} />
-                  <div className="rounded-r-sm border border-dashed border-[var(--color-green)]" style={{ width: pct(m.entradasPrevistas) }} />
+                  {m.entradasPrevistas > 0 && <div className="rounded-r-sm border border-dashed border-[var(--color-green)]" style={{ width: pct(m.entradasPrevistas) }} />}
                 </div>
                 <div className="flex h-2.5">
                   <div className="rounded-l-sm bg-[var(--color-red)]" style={{ width: pct(m.saidas) }} />
-                  <div className="rounded-r-sm border border-dashed border-[var(--color-red)]" style={{ width: pct(m.saidasPrevistas) }} />
+                  {m.saidasPrevistas > 0 && <div className="rounded-r-sm border border-dashed border-[var(--color-red)]" style={{ width: pct(m.saidasPrevistas) }} />}
                 </div>
               </div>
               <span className={`text-right text-[13px] tabular-nums ${saldo < 0 ? 'text-[var(--color-red)]' : ''}`}
