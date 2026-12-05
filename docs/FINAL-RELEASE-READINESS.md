@@ -4,7 +4,7 @@
 >
 > **Regra de manutenção:** é atualizado ao fim de **cada etapa**, no mesmo commit da etapa. Cada item novo traz a origem (fase/etapa). Itens resolvidos passam para a §9 com data e evidência.
 >
-> Última atualização: **2026-12-05 — Fase 4 (ERP financeiro) concluída e aprovada pelo usuário ([relatório](FASE-4-RELATORIO.md)).** dados de teste em RSK-78, RSK-80, RSK-93, RSK-99, RSK-105, RSK-110 e RSK-115.
+> Última atualização: **2026-12-05 — Fase 4 (ERP financeiro) concluída e aprovada pelo usuário ([relatório](FASE-4-RELATORIO.md)).** Dados de teste em RSK-78, RSK-80, RSK-93, RSK-99, RSK-105, RSK-110 e RSK-115.
 
 **Legenda**
 
