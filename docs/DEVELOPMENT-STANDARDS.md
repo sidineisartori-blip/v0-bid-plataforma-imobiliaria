@@ -2,7 +2,7 @@
 
 > Regras obrigatórias para qualquer código novo e para todo código antigo que for alterado.
 > Princípio: **crescer em funcionalidades sem crescer em complexidade.**
-> Última revisão: 2026-12-03 (fim da Fase 2).
+> Última revisão: 2026-12-05 (fim da Fase 4).
 
 ---
 
@@ -152,7 +152,7 @@
 
 ---
 
-## 8.1 Banco: migrações, gatilhos e políticas (aprendido nas Fases 1, 2 e 3)
+## 8.1 Banco: migrações, gatilhos e políticas (aprendido nas Fases 1 a 4)
 
 - **Toda migração:** só aditiva; backup lógico JSON local antes; teste em transação desfeita (`DO` que termina em `raise exception 'RESULTADO …'`); script de reversão em `supabase/reversao/` testado; tipos regenerados em `shared/supabase/database.types.ts`.
 - **Simular usuário no teste:** `set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated')::text, true)` + `set local role authenticated`; `reset role` depois.
@@ -169,12 +169,24 @@
 - **Fixture de teste:** confira os `check` da tabela antes (ex.: `propostas.autor` só aceita `cliente`/`proprietario`; etapa antiga `Visita Agendada` com espaço) e use registros existentes do usuário autorizado dentro da transação desfeita.
 - **Nome do corretor:** `corretores.nome` pode ser nulo; use `nome || full_name`.
 
+**Dinheiro (Fase 4):**
+
+- **Livro-razão único:** toda entrada e saída da imobiliária é uma linha de `lancamentos`. Nenhuma tela grava nela direto (política restrictive `with check (false)`); só as funções `public.<acao>(...)` do financeiro (D8). Valor em `numeric(14,2)`, sempre positivo; o sinal vem do `tipo`.
+- **Nunca apagar nem editar o realizado:** corrigir é **estornar** (lançamento inverso com `estorno_de`, motivo em botões). Previsto pode ser cancelado. O mês fechado é travado por gatilho para todos, inclusive o service role, pelo mês do caixa (`realizado_em`).
+- **Efeitos em cadeia na mesma transação:** receber o aluguel lança aluguel, taxa e encargos e cria o repasse na mesma função; desfazer volta tudo junto. Evento é só para avisar (notificação), não para mover dinheiro.
+- **Idempotência por origem:** cada lançamento automático tem `origem_tabela` + `origem_id`; a mesma origem não lança duas vezes. Linha do extrato do banco: único por conta + FITID.
+- **Datas em São Paulo:** "hoje" é `privado.hoje_sp()` no banco e `hojeSP()` na tela; nada com data futura entra como realizado.
+- **Saldo numa data passada:** filtre `saldo_inicial_em <= data` (a conta que ainda não existia não soma — RSK-108).
+- **Relatório financeiro:** função `security definer` que confere o papel por dentro (`org_financeira`) e filtra `org_id`; a tela e o CSV leem a mesma função, para os números baterem com o Extrato.
+- **CSV para o Excel brasileiro:** BOM UTF-8, separador `;`, vírgula decimal, e texto que começa com `=`, `+`, `-` ou `@` escapado (injeção de fórmula).
+- **Arquivo do usuário (OFX):** lido no servidor com limite de tamanho e de linhas, nunca guardado; só o resultado conferido vai para o banco.
+
 ## 9. Testes
 
 | Nível | O que | Ferramenta |
 |---|---|---|
 | Unidade | Regras puras: matching, score, distribuição, tipos de imóvel, comissão, reajuste, identidades, backoff de eventos | Vitest (`lib/**/*.test.ts`, `modules/**/*.test.ts`; roda no CI) |
-| Banco | Isolamento de RLS (simula `auth.uid()` de usuários diferentes; `isolamento_organizacoes.sql` cobre 19 tabelas e todos os donos × outras organizações nas tabelas da Fase 3), gatilhos, funções de ação (equipe, carteira, papéis, documentos, aceites, comissões, painel) | Scripts SQL em `supabase/tests/` (terminam sempre em rollback) |
+| Banco | Isolamento de RLS (simula `auth.uid()` de usuários diferentes; `isolamento_organizacoes.sql` cobre 23 tabelas, todos os donos × outras organizações nas tabelas das Fases 3 e 4 e corretor/assistente sem acesso ao financeiro da própria organização), gatilhos, funções de ação (equipe, carteira, papéis, documentos, aceites, comissões, painel) | Scripts SQL em `supabase/tests/` (terminam sempre em rollback) |
 | Integração | Rotas críticas: lead, autorização, aceite, mover funil | Vitest + Supabase de homologação |
 | Ponta a ponta | Fluxos principais: cadastro de imóvel, pedido pela home, CRM | Playwright, poucos e estáveis |
 

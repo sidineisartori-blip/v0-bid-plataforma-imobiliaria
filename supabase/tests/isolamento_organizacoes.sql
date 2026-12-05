@@ -10,6 +10,10 @@
 -- parceiros, "vazou" nessas tabelas pode ser a parceria; conferir antes de concluir.
 -- Resultado em 2026-12-04 (apos 0029): 0 vazamentos nas 19 tabelas; restritas ok; cenario (5)
 -- todos os donos x outras orgs: 0 de 8 linhas nas tabelas novas.
+-- Fase 4 (2026-12-05, apos 0035): + contas_financeiras, despesas_proprietario, fechamentos e
+-- conciliacoes (23 tabelas); cenario (6) financeiro de todos os donos x outras orgs sem excecao
+-- de parceria; cenario (7) corretor e assistente da propria org nao leem razao, contas,
+-- fechamento nem extrato do banco. Resultado: ver docs/FASE-4-RELATORIO.md.
 --
 -- Cenarios: (1) dono de A nao ve dados privados de B; (2) dono de B nao ve de A;
 -- (3) visitante sem login nao ve dados privados; (4) usuario logado nao le
@@ -23,7 +27,9 @@ declare
   privadas text[] := array['solicitacoes', 'contratos', 'contrato_parcelas', 'fichas_cadastrais',
                            'vistorias', 'chamados', 'pessoas', 'pessoas_revisao', 'repasses', 'lancamentos', 'interacoes', 'visitas', 'propostas',
                            -- Fase 3 (0025-0028)
-                           'convites', 'documentos', 'aceites', 'regras_comissao', 'comissoes', 'comissoes_partes'];
+                           'convites', 'documentos', 'aceites', 'regras_comissao', 'comissoes', 'comissoes_partes',
+                           -- Fase 4 (0030-0035)
+                           'contas_financeiras', 'despesas_proprietario', 'fechamentos', 'conciliacoes'];
   restritas text[] := array['identidades', 'pessoas_identidades', 'eventos_outbox', 'eventos_entregas', 'eventos_erros_publicacao'];
   res text;
 begin
@@ -89,6 +95,52 @@ begin
         vistos := vistos + proprio;
       end loop;
       saida := saida || format(E'\n%s (todos os donos x outras orgs): vazou=%s de %s linhas', t, vistos, total);
+    end loop;
+  end;
+
+  -- (6) Fase 4: cada dono contra o financeiro das OUTRAS organizacoes, sem excecao de parceria
+  -- (parceiro nao ve razao, cobranca, repasse, fechamento nem extrato do banco do outro).
+  declare
+    d record; total int; vistos int;
+    fin text[] := array['lancamentos', 'contas_financeiras', 'contrato_parcelas', 'repasses', 'despesas_proprietario', 'fechamentos', 'conciliacoes'];
+  begin
+    foreach t in array fin loop
+      execute format('select count(*) from public.%I where org_id is not null', t) into total;
+      vistos := 0;
+      for d in select m.usuario_id, m.org_id from public.membros m where m.papel = 'dono' and m.status = 'ativo' loop
+        perform set_config('request.jwt.claims', json_build_object('sub', d.usuario_id, 'role', 'authenticated')::text, true);
+        execute 'set local role authenticated';
+        execute format('select count(*) from public.%I x where x.org_id is not null and x.org_id <> $1', t) into proprio using d.org_id;
+        execute 'reset role';
+        vistos := vistos + proprio;
+      end loop;
+      saida := saida || format(E'\n%s (financeiro, todos os donos x outras orgs): vazou=%s de %s linhas', t, vistos, total);
+    end loop;
+  end;
+
+  -- (7) Fase 4: dentro da MESMA organizacao, corretor e assistente nao leem o razao, as contas,
+  -- o fechamento nem o extrato do banco (so dono/gestor/financeiro). O papel do dono da org com
+  -- mais lancamentos e trocado so dentro desta transacao (desfeita no fim).
+  declare
+    u uuid; o uuid; p text; n int; total_org int;
+    so_fin text[] := array['lancamentos', 'contas_financeiras', 'fechamentos', 'conciliacoes'];
+  begin
+    select m.usuario_id, m.org_id into u, o from public.membros m
+     where m.papel = 'dono' and m.status = 'ativo'
+     order by (select count(*) from public.lancamentos l where l.org_id = m.org_id) desc limit 1;
+    foreach p in array array['corretor', 'assistente'] loop
+      update public.membros set papel = p where usuario_id = u and org_id = o and status = 'ativo';
+      foreach t in array so_fin loop
+        perform set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated')::text, true);
+        execute 'set local role authenticated';
+        begin
+          execute format('select count(*) from public.%I where org_id = $1', t) into n using o;
+        exception when insufficient_privilege then n := 0;
+        end;
+        execute 'reset role';
+        execute format('select count(*) from public.%I where org_id = $1', t) into total_org using o;
+        saida := saida || format(E'\n%s (%s da propria org): leu=%s de %s', t, p, n, total_org);
+      end loop;
     end loop;
   end;
 

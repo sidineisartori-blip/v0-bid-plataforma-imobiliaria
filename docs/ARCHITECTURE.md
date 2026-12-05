@@ -1,7 +1,7 @@
 # BID — Arquitetura
 
 > Documento vivo. Atualize sempre que um módulo, fluxo ou fronteira mudar.
-> Última revisão: 2026-12-04 (fim da Fase 3 — Gestão empresarial; ver [FASE-3-RELATORIO.md](FASE-3-RELATORIO.md), [FASE-2-RELATORIO.md](FASE-2-RELATORIO.md) e [FASE-1-RELATORIO.md](FASE-1-RELATORIO.md)). Riscos, pendências e itens a validar: [FINAL-RELEASE-READINESS.md](FINAL-RELEASE-READINESS.md).
+> Última revisão: 2026-12-05 (fim da Fase 4 — ERP financeiro; ver [FASE-4-RELATORIO.md](FASE-4-RELATORIO.md), [FASE-3-RELATORIO.md](FASE-3-RELATORIO.md), [FASE-2-RELATORIO.md](FASE-2-RELATORIO.md) e [FASE-1-RELATORIO.md](FASE-1-RELATORIO.md)). Riscos, pendências e itens a validar: [FINAL-RELEASE-READINESS.md](FINAL-RELEASE-READINESS.md).
 > Documentos irmãos: [DATA-DOMAIN-MAP.md](DATA-DOMAIN-MAP.md), [DEVELOPMENT-STANDARDS.md](DEVELOPMENT-STANDARDS.md) e o plano técnico da Fase 1 [FASE-1-PLANO.md](FASE-1-PLANO.md).
 > Direção aprovada pelo usuário em 2026-12-02. Fase 1 executada no mesmo dia (etapas 1–8, migrações 0001–0009).
 
@@ -85,7 +85,7 @@ Os motivos:
 |---|---|---|
 | `follow_ups` (2 usos) × `solicitacao_eventos` (4 usos) | Os dois registram contato com o cliente | Unificar no **histórico de atendimento** (`solicitacao_eventos`, a ser generalizado em `interacoes`) |
 | `avaliacoes` (corretor avalia corretor) × `avaliacoes_cliente` | Propósitos diferentes, mas o nome confunde | Manter as duas e documentar; renomear a primeira para `avaliacoes_parceria` numa evolução |
-| `contrato_parcelas` × `lancamentos` (0 usos) × `pagamentos` (mensalidade BID) | `lancamentos` não é usada; `pagamentos` é a cobrança da plataforma, não do ERP | ERP financeiro: `lancamentos` vira o livro-razão único (FASE 4); `pagamentos` passa a `cobrancas_plataforma` |
+| `contrato_parcelas` × `lancamentos` × `pagamentos` (mensalidade BID) | ✅ Fase 4: `lancamentos` é o livro-razão único (toda entrada e saída da imobiliária, gravada só por função); `contrato_parcelas` é a cobrança (aluguel ou parcela de venda) que gera lançamento ao ser recebida; `pagamentos` segue sendo a cobrança da plataforma, não do ERP | Renomear `pagamentos` para `cobrancas_plataforma` numa evolução |
 | Kanban de leads (`solicitacoes.kanban_coluna`) × Kanban de negociações (`negociacoes.coluna`) | Dois funis em dois lugares | Um **pipeline comercial** com estágios configuráveis e dois tipos de cartão (lead e negócio) |
 | `mensagens.negociacao_id` × `mensagens.parceria_id` | Chat com duas chaves | Canal de conversa único, `conversas` com participantes |
 | `corretores.full_name/phone` × `nome/whatsapp` | Colunas legadas em paralelo | Ficam `full_name` e `phone`; as outras são marcadas como obsoletas e migradas |
@@ -171,7 +171,7 @@ Status e local atual entre parênteses. A tabela completa (funcionalidades, tela
 | | parcerias | Aceite mútuo, termo de parceria, chat, avaliação entre corretores | ✅ `api/matches/*`, `lib/termo`, `lib/negociacao`, `hooks/useChat` |
 | | comissoes | Divisão de honorários (parceria, equipe, captador) | ✅ `modules/comissoes` (0028: comissão gerada no fechamento, modelos prontos por organização, conferir/pagar) |
 | **ERP** | locacoes | Contratos, reajustes, vistorias, chamados, portais de inquilino e proprietário | 🟡 `components/erp`, `api/erp/*` |
-| | financeiro | Parcelas, repasses, extrato, contas a pagar e receber, conciliação | 🟡 parcelas e repasses; `lancamentos` sem uso |
+| | financeiro | Parcelas, repasses, extrato, contas a pagar e receber, conciliação | ✅ `modules/financeiro` (0030–0035: razão, cobrança de aluguel, repasse, a pagar e receber, comissão paga, fechamento com trava, relatórios/CSV, conciliação OFX) |
 | | documentos | Ficha cadastral, termos, anexos, assinatura | ✅ `documentos` + bucket privado (0026), checklist salvo, aceite eletrônico próprio (0027, `modules/core/aceites`); `fichas_cadastrais`, `app/imprimir` |
 | | equipe | Membros, papéis e permissões dentro da organização | ✅ `modules/core/equipe` (0025 convites e papéis, 0025b passar carteira, 0029 painel do gestor) |
 | **Intelligence** | intelligence | Gateway de IA, descrição de anúncio, assistente, análise | 🔴 nada integrado (o Hub abre o claude.ai) |
@@ -231,7 +231,7 @@ flowchart TD
 
 Para evitar ciclos: **as setas sólidas (importação) só descem**, e a comunicação "para cima" ou entre ambientes acontece **por evento** (setas pontilhadas). Exemplo: o matching publica `match.criado`, e o CRM e as notificações consomem. O matching nunca importa o CRM.
 
-### 3.3.1 O que já existe em `modules/` (fim da Fase 3)
+### 3.3.1 O que já existe em `modules/` (fim da Fase 4)
 
 | Pasta | Conteúdo | Fase |
 |---|---|---|
@@ -247,6 +247,8 @@ Para evitar ciclos: **as setas sólidas (importação) só descem**, e a comunic
 | `modules/core/aceites/` | aceite eletrônico próprio (D1): regras do texto aceito, hash, serviço do servidor | 3 |
 | `modules/crm/regras/documentos.ts` + `servicos/documentos-servidor.ts` + `componentes/DocumentosNegocio.tsx` | documentos do negócio e checklist salvo | 3 |
 | `modules/comissoes/` | regras (modelos prontos, divisão, pendências, ações por papel), serviço que lê pela RLS e telas (cartão, ERP → Comissões, regra da imobiliária) | 3 |
+| `modules/financeiro/regras/` | razão e extrato (`razao.ts`: categorias, sinal, extrato do mês), cobranças (encargos de multa e juros), repasses, a pagar e receber (`contas.ts`), fechamento e CSV (`fechamento.ts`), leitor OFX e sugestões da conferência (`ofx.ts`) — todas puras e com teste | 4 |
+| `modules/financeiro/servicos/` | leitura pelo servidor com a sessão do usuário (RLS): razão e saldos, cobranças, repasses, a pagar e receber, fechamento, conciliação | 4 |
 
 Componentes de tela da Fase 2 ainda em `components/crm/` e `components/matches/` (formato antigo); migram para `modules/crm/componentes/` quando forem tocados. Botões de escolha padronizada: `components/ui/Escolhas.tsx` (`Escolhas` e `DetalheOpcional`).
 
@@ -305,8 +307,9 @@ A estratégia completa está em [DATA-DOMAIN-MAP §6](DATA-DOMAIN-MAP.md#6-event
   - `demanda.reativada` → `notificar_demanda_reativada` (0014);
   - `negocio.fechado` (0020) → `gerar_comissao` (Fase 3; idempotente, a rota de fechamento já gera na hora);
   - `membro.entrou` (0025) → `notificar_membro_entrou`; `aceite.registrado`/`aceite.recusado` (0027) → `notificar_aceite`; `comissao.conferida` (0028) → `notificar_comissao`;
+  - Fase 4: `cobranca.vencendo`/`cobranca.atrasada`/`pagamento.recebido`/`repasse.realizado` (0031/0032) → `notificar_cobranca`; `comissao.paga` (0033) → `notificar_comissao_paga`; `mes.fechado` (0035) → `notificar_mes_fechado` (avisa os outros donos);
   - `demanda.criada` (0020) segue publicado **sem consumidor** (previsto: distribuição/matching).
-- **Agendador:** desde a Fase 2, `pg_cron` + `pg_net` no próprio Supabase (0011): 7 jobs `bid-*` chamam `/api/cron/<rota>` com o `CRON_SECRET` lido do Vault. O `schedule:` do GitHub Actions foi desligado.
+- **Agendador:** desde a Fase 2, `pg_cron` + `pg_net` no próprio Supabase (0011): 7 jobs `bid-*` chamam `/api/cron/<rota>` com o `CRON_SECRET` lido do Vault; a Fase 4 somou `bid-cobrancas` (0031, 06:00 de SP), que roda direto no banco (`privado.job_cobrancas()`: gera as cobranças do mês, marca atrasos e publica os avisos). O `schedule:` do GitHub Actions foi desligado.
 - **Novo consumidor:** criar em `modules/eventos/consumidores/`, idempotente, e registrar em `CONSUMIDORES` (`modules/eventos/processador.ts`). Novo tipo de evento: gatilho em migração nova, no padrão de `privado.tg_evento_match_criado`.
 - **Sem fila externa** (Inngest, QStash, SQS) até o volume justificar. A troca futura é local: só o processador muda.
 
@@ -351,7 +354,7 @@ A sequência foi ajustada em relação à proposta original. Os motivos:
 
 **Status da Fase 3 (2026-12-04):** concluída nas etapas 1–7 e **aprovada pelo usuário** ([relatório](FASE-3-RELATORIO.md); plano com D1–D6 em [FASE-3-PLANO.md](FASE-3-PLANO.md)). Feito: equipe com convites e papéis (uma organização ativa por usuário, registros ficam com a imobiliária), passar carteira, documentos do negócio em bucket privado + checklist salvo, aceite eletrônico próprio (termo de parceria e contrato), comissões geradas no fechamento com modelos prontos e conferência/pagamento, painel do gestor. **Ficou para depois:** captador ≠ vendedor numa equipe no navegador (NAV-32), apagar os dados de teste (RSK-78), filiais (D4), assinatura com certificado (ICP-Brasil) se o usuário quiser.
 
-**Fase 4 (ERP financeiro):** plano escrito em 2026-12-04, aguardando aprovação (D1–D8): [FASE-4-PLANO.md](FASE-4-PLANO.md). Achado: as telas de Cobranças e Repasses existem, mas nada gera a cobrança do aluguel nem o repasse; `lancamentos` nunca foi usada.
+**Status da Fase 4 (2026-12-05):** concluída nas etapas 1–7, etapas 1–6 **aprovadas pelo usuário** ([relatório](FASE-4-RELATORIO.md); plano com D1–D8 em [FASE-4-PLANO.md](FASE-4-PLANO.md)). Feito: livro-razão único gravado só por funções do banco (D8), contas da imobiliária, cobrança de aluguel automática com multa e juros (D2) e taxa de administração (D1), repasse ao proprietário com despesas descontadas (D3), contas a pagar e receber com recorrência, comissão paga no razão (D4), parcelas de venda, fechamento do mês com trava e reabertura só pelo dono (D5), relatórios e CSV, conferência com o extrato do banco por OFX (D6). **Ficou para depois:** extratos OFX reais de cada banco (NAV-47), boleto/PIX gerado pelo BID (não contratado), integração bancária por API, apagar os dados de teste (RSK-78…115), índice legado `lancamentos_origem_uniq` (RSK-85, precisa de autorização).
 
 **Pode ser antecipado, por ser barato e de alto valor:** a FASE 5 "geração de descrição de anúncio" depende só do gateway de IA, e o Hub já monta o prompt.
 

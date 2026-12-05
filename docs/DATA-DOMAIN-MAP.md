@@ -1,7 +1,7 @@
 # BID — Mapa de Domínio e Dados
 
 > Entidades, relacionamentos, responsabilidade de cada domínio, regras multi-tenant e permissões.
-> Última revisão: 2026-12-04 (fim da Fase 3; o inventário da §1 é o retrato de 02/12, as tabelas e colunas novas das Fases 2 e 3 estão na §3). Banco de referência: Supabase `glybcgawwsmztrkrnajx` (BID novo).
+> Última revisão: 2026-12-05 (fim da Fase 4; o inventário da §1 é o retrato de 02/12, as tabelas e colunas novas das Fases 2 a 4 estão na §3). Banco de referência: Supabase `glybcgawwsmztrkrnajx` (BID novo).
 > Legenda: ✅ implementado · 🟡 parcial · 🔴 necessário · 🔵 futuro
 
 ---
@@ -90,6 +90,12 @@ Consequência: a mesma pessoa que pede um imóvel, depois vende o seu e depois a
 | Aceite eletrônico (termo de parceria, contrato) | `aceites` (0027; texto aceito + hash, IP, data; link por token) | core/aceites | parcerias, locacoes | ✅ |
 | Convite para a equipe | `convites` (0025; token, papel, expira) | core/tenancy | equipe | ✅ |
 | Comissão | `comissoes` + `comissoes_partes` + `regras_comissao` (0028; gerada no fechamento, um lado por organização, modelo pronto por organização) | comissoes | financeiro, relatórios | ✅ |
+| Lançamento (livro-razão) | `lancamentos` (0030; entrada ou saída, previsto ou realizado, conta, categoria fixa por tipo, estorno por lançamento inverso — nunca apaga; gravado só pelas funções do banco, D8) | financeiro | relatórios, comissões, locações | ✅ |
+| Conta da imobiliária | `contas_financeiras` (0030; "Conta principal" em toda organização + outras; saldo inicial com data) | financeiro | — | ✅ |
+| Cobrança (aluguel ou parcela de venda) | `contrato_parcelas` (0031/0033; gerada pelo contrato e pelo job `bid-cobrancas`; multa 2% + juros 1% a.m. calculados na data do recebimento, D2) | financeiro | locacoes, portal do inquilino | ✅ |
+| Repasse ao proprietário e despesa dele | `repasses` + `despesas_proprietario` (0032; nasce no recebimento: aluguel − taxa de administração − despesas; encargos vão ao proprietário, D1–D3) | financeiro | portal do proprietário | ✅ |
+| Fechamento do mês | `fechamentos` (0034; saldos de cada conta no fim do mês + histórico de reaberturas; trava por gatilho no razão, D5) | financeiro | relatórios | ✅ |
+| Conferência com o banco | `conciliacoes` (0035; só a marca de cada linha do extrato OFX conferida — conta + FITID único; o arquivo não é guardado, D6) | financeiro | — | ✅ |
 | Interação (contato, envio, visita, proposta) | `interacoes` (0010; absorve `solicitacao_eventos` e `negociacao_historico` por gatilho de gravação dupla; só acréscimo, notas editáveis) | crm | intelligence, analytics | 🟢 |
 | Visita | `visitas` (0012; parceiro lê com dados liberados) | crm | marketplace (parceria), analytics | 🟢 |
 | Proposta e contraproposta | `propostas` (0013; cadeia por `proposta_anterior_id`; os dois lados da parceria respondem) | crm | erp (fechamento, Fase 3), analytics | 🟢 |
@@ -151,7 +157,7 @@ Cada passo é reversível e aplicado primeiro em homologação. Nenhum passo apa
 | 8b | ✅ `0017`–`0019` limites do plano (matches e cadastro) · `0020` sincronização pessoa ↔ pedido/imóvel + `demanda.criada`/`negocio.fechado` · `0021` `rota` + chat por parceria · `0022` contraproposta de parceria | Aditiva | 2 |
 | 9 | ✅ `0028`/`0028b`: `comissoes`, `comissoes_partes`, `regras_comissao` · `0025`/`0025b` convites e carteira · `0027` aceites · `0029` painel do gestor | Aditiva | 3 |
 | 10 | ✅ `0026`: `documentos` (Storage privado + metadados) e checklist salvo | Aditiva | 3 |
-| 11 | `lancamentos` como livro-razão; contas | Reuso | 4 |
+| 11 | ✅ `0030`/`0030b` razão e contas · `0031` cobrança de aluguel · `0032` repasse e despesas do proprietário · `0033` a pagar e receber, comissão paga, parcelas de venda · `0034`/`0034b` fechamento e relatórios · `0035` conciliação OFX | Reuso + aditiva | 4 |
 | 12 | `ia_uso` (log de uso e custo) | Aditiva | 5 |
 | 13 | Limpeza: colunas `prop_*`, `cliente_*`, `nome/whatsapp` de corretores, `follow_ups` | Destrutiva, **só com aprovação** | depois de 2 |
 
@@ -181,7 +187,7 @@ As tabelas listadas por módulo são as tabelas-alvo. Ⓔ marca eventos publicad
 | Módulo | Funcionalidades | Tabelas | Permissões | Eventos |
 |---|---|---|---|---|
 | locacoes | Contratos, reajustes (índices BCB), vistorias, chamados, garantias, portais | contratos, contrato_*, vistorias, chamados | contrato.* (responsável, financeiro) | Ⓔ contrato.vencendo, reajuste.devido |
-| financeiro | Parcelas, repasses, contas a pagar e receber, conciliação, extrato | lancamentos, contrato_parcelas, repasses | financeiro.* (papel financeiro, dono) | Ⓒ comissao.gerada · Ⓔ pagamento.recebido, repasse.realizado |
+| financeiro ✅ | Extrato (razão), contas, cobranças de aluguel, repasses, a pagar e receber, parcelas de venda, fechamento do mês, relatórios/CSV, conferência com o banco (OFX) | lancamentos, contas_financeiras, contrato_parcelas, repasses, despesas_proprietario, fechamentos, conciliacoes | ler: dono, gestor, financeiro; registrar: dono e financeiro; reabrir mês: só dono; corretor e assistente não leem | Ⓔ cobranca.vencendo, cobranca.atrasada, pagamento.recebido, repasse.realizado, comissao.paga, mes.fechado |
 | documentos ✅ | Fichas, termos, anexos, checklist salvo, aceite eletrônico próprio (D1) | documentos, aceites, fichas_cadastrais | conforme a entidade dona (negócio ou contrato; parceiro lê os da parceria) | Ⓔ aceite.registrado, aceite.recusado |
 | equipe ✅ | Membros, papéis, convites, passar carteira, painel do gestor (sem filiais, D4) | membros, convites | dono e gestor (gestor não mexe no dono) | Ⓔ membro.entrou |
 
@@ -233,7 +239,7 @@ Representante Master ── papel de plataforma com escopo de região (cidades) 
 - **`org_id`** é preenchido pelo banco (gatilho `privado.tg_org_responsavel`): código novo pode omitir. Usuário logado não troca `org_id`; responsável tem de ser membro ativo da organização; só a plataforma (service role) move registro entre organizações, trocando o responsável.
 - **Funções de gatilho** não podem ser chamadas por `anon`/`authenticated` (migração 0002). Função nova: `set search_path = ''` + `revoke execute ... from public, anon, authenticated`.
 - **Admin da plataforma:** unificar em `corretores.role = 'admin_plataforma'` com Supabase Auth, mais 2FA. `admin_users` e o JWT próprio saem no fim da FASE 1. Todo acesso de admin a dados de uma organização é registrado em `audit_log`.
-- **Teste de isolamento obrigatório** em cada migração de RLS: o script simula `auth.uid()` de dois usuários de organizações diferentes e confere que cada um vê 0 registros do outro. Rodado em 02/12 para corretores: aprovado. Em 04/12 (fim da Fase 3): 19 tabelas, incluindo convites, documentos, aceites e comissões, e todos os donos contra as outras organizações: 0 vazamentos.
+- **Teste de isolamento obrigatório** em cada migração de RLS: o script simula `auth.uid()` de dois usuários de organizações diferentes e confere que cada um vê 0 registros do outro. Rodado em 02/12 para corretores: aprovado. Em 04/12 (fim da Fase 3): 19 tabelas, incluindo convites, documentos, aceites e comissões, e todos os donos contra as outras organizações: 0 vazamentos. Em 05/12 (fim da Fase 4): 23 tabelas; o financeiro (7 tabelas) de todos os donos contra as outras organizações, sem exceção de parceria, e corretor/assistente da própria organização sem leitura do razão, contas, fechamento e conferência: 0 vazamentos.
 
 ---
 
@@ -252,7 +258,10 @@ Representante Master ── papel de plataforma com escopo de região (cidades) 
 | `demanda.reativada` ✅ (0014) | crm | ✅ notificacoes (avisa o responsável) |
 | `negocio.fechado` ✅ publicado (0020, um por parceria) | crm | ✅ comissoes (`gerar_comissao`, 0028); imoveis (inativa), avaliacoes_cliente: feitos pela rota de fechamento |
 | `contrato.vencendo` / `reajuste.devido` | locacoes (cron) | notificacoes |
-| `pagamento.recebido` | financeiro / integrações | financeiro (repasse), notificacoes |
+| `cobranca.vencendo` / `cobranca.atrasada` ✅ (0031, job `bid-cobrancas`) | financeiro | ✅ notificacoes (`notificar_cobranca`) |
+| `pagamento.recebido` ✅ (0031) / `repasse.realizado` ✅ (0032) | financeiro | ✅ notificacoes; o repasse nasce na própria função de recebimento (mesma transação), não pelo evento |
+| `comissao.paga` ✅ (0033) | financeiro / comissoes | ✅ notificacoes (corretores da comissão) |
+| `mes.fechado` ✅ (0035) | financeiro | ✅ notificacoes (os outros donos da organização) |
 | `comissao.conferida` ✅ (0028) | comissoes | ✅ notificacoes (avisa os corretores da comissão) |
 | `membro.entrou` ✅ (0025) | core/tenancy | ✅ notificacoes (dono e gestores) |
 | `aceite.registrado` / `aceite.recusado` ✅ (0027) | core/aceites | ✅ notificacoes (a outra parte) |
@@ -280,6 +289,7 @@ Representante Master ── papel de plataforma com escopo de região (cidades) 
 - **Atribuição por slug:** o cookie `bid_ref` vale 90 dias.
 - **Sem planos por enquanto** (usuário, 03/12, migrações 0023–0024): mensalidade única de **R$ 487,00** (linha `bid` em `planos`; Pro/Premium/Imobiliária desativados; valor no código em `modules/core/planos/regras/assinatura.ts`), acesso livre a todos os módulos e **sem limite de uso**. Os limites da tabela `planos` estão em -1 e as travas da 0017–0019 ficam inertes (a regra antiga — imóvel recebe no máximo N leads, lead tenta parceria com no máximo M imóveis — volta só se o usuário decidir ter planos).
 - **Contraproposta de parceria:** no máximo 2 rodadas; depois só aceitar ou recusar. A divisão é o que os corretores combinam (sem cálculo).
+- **ERP financeiro (Fase 4, D1–D8):** taxa de administração padrão 10% (botões 6/8/10/12); multa 2% + juros 1% a.m. pró-rata, que vão para o proprietário; repasse 5 dias após o recebimento; comissão paga entra no razão (entrada do lado da imobiliária e saída de cada corretor); lançamento realizado nunca é apagado nem editado — corrige-se por estorno; mês fechado não aceita lançamento (fecha dono ou financeiro, reabre só o dono, com motivo); conferência com o banco casa por mesmo valor e até 3 dias; tudo gravado pelas funções do banco.
 
 ## 8. Escolhas padronizadas (onde ficam gravadas)
 
@@ -293,3 +303,8 @@ Princípio em [DEVELOPMENT-STANDARDS §0](DEVELOPMENT-STANDARDS.md#0-princípio-
 | Agendar visita | `LOCAIS_ENCONTRO` (padrão "No imóvel"), `COMBINADOS_VISITA` | `visitas.local_encontro`, `visitas.observacoes` |
 | Resultado / cancelamento da visita | `RESULTADOS_VISITA` / `MOTIVOS_CANCELAMENTO_VISITA` | `visitas.feedback_cliente` / `motivo_cancelamento` |
 | Perda do lead / imóvel recusado | `MOTIVOS_PERDA` / `MOTIVOS_RECUSA` (chave com check) | `solicitacoes.motivo_perda` (+ detalhe opcional) / `interacoes.resultado` |
+| ERP: categoria do lançamento | `CATEGORIAS` / `CATEGORIAS_MANUAIS` (`modules/financeiro/regras/razao.ts`; check por tipo no banco) | `lancamentos.categoria` |
+| ERP: estorno / reabrir o mês | `MOTIVOS_ESTORNO` / `MOTIVOS_REABERTURA` | descrição do estorno / `fechamentos.motivo_reabertura` + `historico` |
+| ERP: recebimento / isenção / parâmetros da locação | `FORMAS_RECEBIMENTO`, `MOTIVOS_ISENCAO`, `TAXAS_ADMINISTRACAO`, `REPASSE_OPCOES` (`cobrancas.ts`) | `contrato_parcelas` (forma, isenção) / `contratos` (taxa, dias do repasse) |
+| ERP: despesa do proprietário / vencimento da conta | `CATEGORIAS_DESPESA` (`repasses.ts`) / `OPCOES_VENCIMENTO` (`contas.ts`) | `despesas_proprietario.categoria` / `lancamentos.vencimento` |
+| ERP: conferir com o banco | origem da sugestão e categoria já marcada pela descrição (`ofx.ts`) | `conciliacoes.situacao`/`origem` |
