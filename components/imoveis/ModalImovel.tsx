@@ -10,6 +10,7 @@ import BairroCombobox from '@/components/localidades/BairroCombobox'
 import { useOpcoes } from '@/lib/opcoes-client'
 import { mensagemLimitePlano } from '@/modules/core/planos/regras/limite-plano'
 import { cliqueFora } from '@/components/ui/clique-fora'
+import TextosAnuncio from '@/modules/intelligence/componentes/TextosAnuncio'
 
 interface ModalImovelProps {
   imovel?: Imovel | null
@@ -116,6 +117,7 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [toast, setToast] = useState('')
+  const [textosIA, setTextosIA] = useState(false)
   const [cepLoading, setCepLoading] = useState(false)
   const [cepError, setCepError] = useState('')
   const [cepOk, setCepOk] = useState(false)
@@ -718,6 +720,28 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
               onChange={(e) => set('descricao', e.target.value)}
               placeholder="Descrição do imóvel..."
             />
+            {imovel?.id ? (
+              <div style={{ marginTop: '8px' }}>
+                {!textosIA ? (
+                  <button type="button" onClick={() => setTextosIA(true)}
+                    className="text-[12px] font-medium text-[var(--bid-primary)] underline-offset-2 hover:underline">
+                    + Gerar textos do anúncio com IA
+                  </button>
+                ) : (
+                  <div className="rounded-md border border-[var(--bid-border)] p-3">
+                    <TextosAnuncio
+                      imovelId={imovel.id}
+                      onUsar={(texto) => set('descricao', texto)}
+                      avisoUsar="Texto colocado na descrição. Clique em Salvar para gravar."
+                    />
+                  </div>
+                )}
+              </div>
+            ) : (
+              <p style={{ marginTop: '6px', fontSize: '11px', color: '#64748B' }}>
+                Depois de salvar o imóvel, você pode gerar os textos do anúncio com IA.
+              </p>
+            )}
           </div>
 
           {/* Fotos */}

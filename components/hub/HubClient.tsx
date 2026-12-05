@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useCallback } from 'react'
+import TextosAnuncio from '@/modules/intelligence/componentes/TextosAnuncio'
 
 interface Imovel {
   id: string
@@ -27,50 +28,6 @@ export interface Canal {
   ativo: boolean
   leads: number
   rastreavel: boolean
-}
-
-function gerarPromptIA(imovel: Imovel): string {
-  const valor = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
-    imovel.valor
-  )
-  return `Você é um copywriter especialista em mercado imobiliário com foco em storytelling e linguagem humana. Fuja completamente das frases clichês do setor imobiliário.
-
-DADOS DO IMÓVEL:
-- Tipo: ${imovel.tipo_negocio} de ${imovel.tipo_imovel}
-- Localização: ${imovel.bairro ? imovel.bairro + ', ' : ''}${imovel.cidade}
-- Quartos: ${imovel.quartos} | Banheiros: ${imovel.banheiros} | Vagas: ${imovel.vagas}
-${imovel.area_total ? `- Área: ${imovel.area_total}m²` : ''}
-- Valor: ${valor}
-${imovel.aceita_animal ? '- Aceita pet' : ''}
-${imovel.lancamento ? '- É um lançamento' : ''}
-${imovel.descricao ? `- Descrição do corretor: ${imovel.descricao}` : ''}
-
-GERE 3 VERSÕES DE COPY:
-
-1. **POST PARA INSTAGRAM** (máx. 150 palavras)
-   - Começa com uma frase impactante que NÃO seja "Venha morar em..." ou "Oportunidade imperdível"
-   - Conta uma micro-história ou evoca uma sensação/estilo de vida
-   - Usa emojis com moderação (máx. 5)
-   - Termina com CTA criativo (não "Entre em contato")
-   - Hashtags relevantes no final
-
-2. **DESCRIÇÃO PARA PORTAL** (máx. 200 palavras)
-   - Tom profissional mas humano
-   - Destaca o que torna este imóvel único (não apenas liste características)
-   - Menciona o bairro/região de forma contextualizada
-   - CTA direto no final
-
-3. **MENSAGEM PARA WHATSAPP** (máx. 60 palavras)
-   - Muito direta e pessoal
-   - Como se estivesse contando para um amigo
-   - Sem formatações excessivas
-   - CTA com senso de urgência natural (não fake)
-
-REGRAS ABSOLUTAS:
-❌ Nunca use: "oportunidade imperdível", "venha realizar seu sonho", "localização privilegiada", "imóvel dos sonhos", "não perca essa chance", "acabamento de qualidade", "amplos ambientes"
-✅ Sempre use linguagem que uma pessoa real usaria numa conversa
-✅ Conecte o imóvel a um estilo de vida específico e real
-✅ Seja específico — detalhes concretos vencem generalidades`
 }
 
 function Toggle({ ativo, onChange, loading }: { ativo: boolean; onChange: () => void; loading: boolean }) {
@@ -113,7 +70,6 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
   const [canais, setCanais] = useState<Canal[]>(canaisIniciais)
   const [toggling, setToggling] = useState<string | null>(null)
   const [imovelSelecionado, setImovelSelecionado] = useState<string>('')
-  const [copied, setCopied] = useState(false)
 
   const toggleCanal = useCallback(async (key: string) => {
     const canal = canais.find((c) => c.key === key)
@@ -139,13 +95,16 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
   }, [canais, toggling])
 
   const imovel = imoveis.find((i) => i.id === imovelSelecionado) || null
-  const promptGerado = imovel ? gerarPromptIA(imovel) : ''
 
-  const handleCopiar = () => {
-    if (!promptGerado) return
-    navigator.clipboard.writeText(promptGerado)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+  // "Usar no anuncio": grava a descricao so com o clique (Fase 5, Etapa 2)
+  const usarNoAnuncio = async (texto: string) => {
+    if (!imovel) return
+    const r = await fetch(`/api/imoveis/${imovel.id}/descricao`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ descricao: texto }),
+    })
+    if (!r.ok) throw new Error((await r.json().catch(() => null))?.error || 'Não foi possível salvar.')
   }
 
   // Métricas
@@ -166,7 +125,7 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
           Hub de Publicação
         </h1>
         <p className="text-sm mt-0.5" style={{ color: 'var(--color-muted)' }}>
-          Gerencie a distribuição dos seus imóveis e gere copy com IA.
+          Gerencie a distribuição dos seus imóveis e gere os textos do anúncio com IA.
         </p>
       </div>
 
@@ -270,10 +229,10 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
           style={{ backgroundColor: 'var(--color-dark-2)', borderColor: 'rgba(29,78,216,0.12)' }}
         >
           <h2 className="font-serif text-base font-semibold" style={{ color: 'var(--color-text)' }}>
-            Gerador de Copy com IA
+            Textos do anúncio com IA
           </h2>
           <p className="text-[12px] mt-1 mb-4 leading-relaxed" style={{ color: 'var(--color-muted)' }}>
-            Gere o prompt perfeito para criar uma copy única no Claude — sem as legendas manjadas do mercado.
+            Escolha o imóvel, o tom e o tamanho: a IA escreve os textos do Portal, do Instagram e do WhatsApp.
           </p>
 
           <div className="mb-4">
@@ -300,87 +259,19 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
           </div>
 
           {imovel ? (
-            <div className="flex flex-col gap-3 flex-1">
-              <div className="rounded-sm border overflow-hidden" style={{ borderColor: 'rgba(29,78,216,0.2)' }}>
-                <div
-                  className="flex items-center gap-2 px-4 py-2.5 border-b"
-                  style={{ backgroundColor: 'rgba(29,78,216,0.07)', borderColor: 'rgba(29,78,216,0.14)' }}
-                >
-                  <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--color-gold)' }}>
-                    Prompt Gerado para o Claude
-                  </span>
-                  <span className="text-[10px]" style={{ color: 'var(--color-muted)' }}>
-                    — {imovel.titulo}{imovel.bairro ? ', ' + imovel.bairro : ''}
-                  </span>
-                </div>
-
-                <textarea
-                  readOnly
-                  value={promptGerado}
-                  className="w-full resize-none text-[12px] leading-relaxed px-4 py-3 outline-none"
-                  style={{
-                    height: 260,
-                    backgroundColor: 'var(--color-dark-4)',
-                    color: 'var(--color-text)',
-                    fontFamily: 'inherit',
-                    borderBottom: '1px solid rgba(29,78,216,0.12)',
-                  }}
-                />
-
-                <div className="flex items-center gap-3 px-4 py-3" style={{ backgroundColor: 'var(--color-dark-3)' }}>
-                  <button
-                    onClick={handleCopiar}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-sm text-[12px] font-semibold transition-colors"
-                    style={{ backgroundColor: copied ? 'var(--color-green)' : 'var(--color-gold)', color: 'var(--color-dark)' }}
-                  >
-                    {copied ? 'Copiado!' : 'Copiar Prompt'}
-                  </button>
-                  <button
-                    onClick={() => window.open('https://claude.ai', '_blank')}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-sm text-[12px] font-medium border transition-colors"
-                    style={{ borderColor: 'rgba(29,78,216,0.3)', color: 'var(--color-gold)', backgroundColor: 'transparent' }}
-                  >
-                    Abrir Claude.ai
-                  </button>
-                </div>
-              </div>
-
-              <div
-                className="rounded-sm border p-3"
-                style={{ backgroundColor: 'rgba(3,105,161,0.07)', borderColor: 'rgba(3,105,161,0.2)' }}
-              >
-                <p className="text-[11px] font-semibold mb-2" style={{ color: 'var(--color-blue)' }}>
-                  Como usar:
-                </p>
-                <ol className="flex flex-col gap-1">
-                  {[
-                    'Clique em "Copiar Prompt" acima',
-                    'Acesse o Claude.ai (botão ao lado)',
-                    'Cole o prompt no chat (Ctrl+V)',
-                    'O Claude vai gerar 3 versões de copy para Instagram, Portal e WhatsApp',
-                    'Escolha a que mais combina com o imóvel e publique!',
-                  ].map((passo, i) => (
-                    <li key={i} className="text-[11px] leading-relaxed" style={{ color: 'var(--color-muted)' }}>
-                      {i + 1}. {passo}
-                    </li>
-                  ))}
-                </ol>
-              </div>
-
-              <p
-                className="text-[11px] leading-relaxed px-3 py-2 rounded-sm border"
-                style={{ backgroundColor: 'rgba(29,78,216,0.04)', borderColor: 'rgba(29,78,216,0.12)', color: 'var(--color-muted)' }}
-              >
-                <span style={{ color: 'var(--color-gold)' }}>Dica:</span> Quanto mais detalhes você adicionar na descrição do imóvel ao cadastrá-lo, melhor será a copy gerada.
-              </p>
-            </div>
+            <TextosAnuncio
+              key={imovel.id}
+              imovelId={imovel.id}
+              onUsar={usarNoAnuncio}
+              avisoUsar="Descrição do imóvel atualizada com o texto do portal."
+            />
           ) : (
             <div
               className="flex-1 flex items-center justify-center rounded-sm border"
               style={{ minHeight: 200, borderColor: 'rgba(29,78,216,0.1)', backgroundColor: 'var(--color-dark-3)' }}
             >
               <p className="text-[13px]" style={{ color: 'var(--color-muted)' }}>
-                Selecione um imóvel para gerar o prompt.
+                Selecione um imóvel para gerar os textos.
               </p>
             </div>
           )}
