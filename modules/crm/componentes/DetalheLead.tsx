@@ -6,6 +6,7 @@ import PerdaReativacao from '@/components/crm/PerdaReativacao'
 import PainelDetalhe, { DadosPainel, SecaoPainel } from './PainelDetalhe'
 import LinhaDoTempo from './LinhaDoTempo'
 import VisitasDoNegocio from './VisitasDoNegocio'
+import AssistenteLead from '@/modules/intelligence/componentes/AssistenteLead'
 import { COLUNAS_LEAD, formatarMoeda, type ColunaLead, type Lead } from './tipos'
 
 interface Props {
@@ -50,6 +51,7 @@ export default function DetalheLead({ lead, onClose, onMover, onAlterado }: Prop
             Abrir WhatsApp
           </a>
       )}
+      <AssistenteLead key={lead.id} solicitacaoId={lead.id} telefone={lead.cliente_phone} />
       <PerdaReativacao lead={lead} onAlterado={onAlterado} />
 
       {!perdido && (
