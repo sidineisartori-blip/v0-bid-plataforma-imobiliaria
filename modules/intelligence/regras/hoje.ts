@@ -62,7 +62,8 @@ export function diasEntre(de: string, ate: string): number {
 
 const horaSP = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })
 const reais = (v: number | null) => (v == null ? '' : new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(Number(v)))
-const primeiroNome = (n: string | null | undefined) => (n || '').trim().split(/\s+/)[0] || 'cliente'
+/** Primeira palavra com letras do nome ("[TESTE] Ana" -> "TESTE", "  maria " -> "maria"). */
+export const primeiroNome = (n: string | null | undefined, padrao = 'cliente') => (n || '').match(/\p{L}[\p{L}'-]*/u)?.[0] || padrao
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
 
 export function montarItens(d: DadosHoje, agora: Date = new Date()): ItemHoje[] {

@@ -6,6 +6,7 @@
  */
 import { z } from 'zod'
 import { limparDadosPessoais } from '../regras/dados-pessoais'
+import { primeiroNome } from '../regras/hoje'
 
 export const OBJETIVOS = ['Retomar contato', 'Confirmar visita', 'Pedir retorno da visita', 'Enviar imóveis novos', 'Lembrar proposta'] as const
 export type Objetivo = (typeof OBJETIVOS)[number]
@@ -108,7 +109,7 @@ export function promptCopiar(tipo: 'mensagem' | 'resumo', c: ContextoLead, nomes
 
 /** Troca o marcador pelo primeiro nome; garante a saudacao se a IA esqueceu. */
 export function personalizar(texto: string, nomeCompleto: string | null | undefined): string {
-  const nome = (nomeCompleto || '').trim().split(/\s+/)[0] || ''
+  const nome = primeiroNome(nomeCompleto, '')
   let t = texto.trim()
   if (!t.includes(MARCADOR_NOME)) t = `Olá, ${MARCADOR_NOME}! ${t}`
   t = t.split(MARCADOR_NOME).join(nome)

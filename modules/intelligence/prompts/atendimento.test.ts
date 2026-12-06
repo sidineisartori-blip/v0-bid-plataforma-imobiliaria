@@ -55,6 +55,10 @@ describe('personalizar', () => {
   it('poe a saudacao se a IA esqueceu', () => {
     expect(personalizar('Tudo bem com a busca?', 'Ana')).toBe('Olá, Ana! Tudo bem com a busca?')
   })
+  it('ignora simbolos antes do nome', () => {
+    expect(personalizar('Olá, {nome}! Oi', '[TESTE E3] Lead')).toBe('Olá, TESTE! Oi')
+    expect(personalizar('Olá, {nome}! Oi', "  d'Ávila Souza")).toBe("Olá, d'Ávila! Oi")
+  })
   it('sem nome cadastrado fica so "Olá!"', () => {
     expect(personalizar('Olá, {nome}! Tudo bem?', null)).toBe('Olá! Tudo bem?')
   })
