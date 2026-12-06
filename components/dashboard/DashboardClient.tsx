@@ -11,6 +11,7 @@ import { formatCurrency, STATUS_LABELS, KANBAN_COLUNAS, getImovelEmoji } from '@
 import { normalizarEtapa, ETAPA_FINAL } from '@/lib/kanban'
 import { calcReajuste, calcVencimento } from '@/lib/vencimento'
 import ScoreBID from './ScoreBID'
+import OQueFazerHoje from '@/modules/intelligence/componentes/OQueFazerHoje'
 import { Pagina, Card, CardCabecalho, Indicador, Alerta, Badge, BotaoLink, EstadoVazio, type Tom } from '@/components/bid/ui'
 
 interface ContratoResumido {
@@ -113,6 +114,9 @@ export default function DashboardClient({
           <BotaoLink href="/solicitacoes?novo=1" variante="secundario"><Search className="h-4 w-4" /> Nova solicitação</BotaoLink>
         </div>
       </header>
+
+      {/* Fase 5, Etapa 3: lista do dia por regra */}
+      <OQueFazerHoje />
 
       {/* Alertas: o que precisa de acao hoje */}
       {temAlertas && (

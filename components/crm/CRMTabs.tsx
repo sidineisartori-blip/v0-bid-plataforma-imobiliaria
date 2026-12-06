@@ -7,6 +7,7 @@ import type { Lead } from './LeadKanbanClient'
 import RevisaoContatos, { type ItemRevisao } from './RevisaoContatos'
 import AgendaVisitas, { type PropostaVencendo, type VisitaAgenda } from './AgendaVisitas'
 import { agruparFollowUps, type FollowUpAgenda } from '@/modules/crm/regras/agenda'
+import OQueFazerHoje from '@/modules/intelligence/componentes/OQueFazerHoje'
 
 interface Negociacao {
   id: string
@@ -38,6 +39,7 @@ interface Props {
   visitas: VisitaAgenda[]
   propostas: PropostaVencendo[]
   followUps?: FollowUpAgenda[]
+  abaInicial?: string
 }
 
 const TABS = [
@@ -49,9 +51,10 @@ const TABS = [
 
 type TabKey = typeof TABS[number]['key']
 
-export default function CRMTabs({ negociacoes, leads, corretorId, revisoes, visitas, propostas, followUps = [] }: Props) {
+export default function CRMTabs({ negociacoes, leads, corretorId, revisoes, visitas, propostas, followUps = [], abaInicial }: Props) {
   const fu = agruparFollowUps(followUps)
-  const [aba, setAba] = useState<TabKey>('negociacoes')
+  // ?aba= vindo de outras telas (ex.: "O que fazer hoje")
+  const [aba, setAba] = useState<TabKey>(TABS.some((t) => t.key === abaInicial) ? (abaInicial as TabKey) : 'negociacoes')
 
   return (
     <div>
@@ -88,7 +91,12 @@ export default function CRMTabs({ negociacoes, leads, corretorId, revisoes, visi
       {aba === 'leads' && (
         <LeadKanbanClient leads={leads} corretorId={corretorId} />
       )}
-      {aba === 'agenda' && <AgendaVisitas visitas={visitas} propostas={propostas} followUps={followUps} corretorId={corretorId} />}
+      {aba === 'agenda' && (
+        <>
+          <div className="px-4 pt-6 sm:px-6 lg:px-8"><OQueFazerHoje compacto /></div>
+          <AgendaVisitas visitas={visitas} propostas={propostas} followUps={followUps} corretorId={corretorId} />
+        </>
+      )}
       {aba === 'revisar' && <RevisaoContatos itens={revisoes} />}
     </div>
   )

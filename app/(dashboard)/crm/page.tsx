@@ -8,7 +8,8 @@ import type { FollowUpAgenda } from '@/modules/crm/regras/agenda'
 
 export const dynamic = 'force-dynamic'
 
-export default async function CRMPage() {
+export default async function CRMPage({ searchParams }: { searchParams: Promise<{ aba?: string }> }) {
+  const { aba } = await searchParams
   const supabase = await createServerSupabaseClient()
   const {
     data: { user },
@@ -92,6 +93,7 @@ export default async function CRMPage() {
       visitas={(visitas || []) as unknown as VisitaAgenda[]}
       propostas={(propostas || []) as unknown as PropostaVencendo[]}
       followUps={(followUps || []) as FollowUpAgenda[]}
+      abaInicial={aba}
     />
   )
 }

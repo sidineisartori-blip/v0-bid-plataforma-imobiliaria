@@ -4,7 +4,8 @@ import ERPClient from '@/components/erp/ERPClient'
 
 export const dynamic = 'force-dynamic'
 
-export default async function ERPPage() {
+export default async function ERPPage({ searchParams }: { searchParams: Promise<{ aba?: string }> }) {
+  const { aba } = await searchParams
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
@@ -50,6 +51,7 @@ export default async function ERPPage() {
       repassesPendentes={repassesPendentes || 0}
       imoveis={imoveis || []}
       corretorId={user.id}
+      abaInicial={aba}
     />
   )
 }

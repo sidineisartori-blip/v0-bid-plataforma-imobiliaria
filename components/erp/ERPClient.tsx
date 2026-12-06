@@ -63,6 +63,7 @@ export interface Contrato {
 }
 
 interface ERPClientProps {
+  abaInicial?: string
   contratos: Contrato[]
   /** Cobranças de aluguel atrasadas que o usuário vê (badge da aba). */
   cobrancasAtrasadas: number
@@ -107,11 +108,12 @@ const ABAS: { key: Aba; label: string }[] = [
 ]
 
 export default function ERPClient({
-  contratos, cobrancasAtrasadas, repassesPendentes, imoveis, corretorId
+  contratos, cobrancasAtrasadas, repassesPendentes, imoveis, corretorId, abaInicial
 }: ERPClientProps) {
   const router = useRouter()
   const supabase = createClient()
-  const [aba, setAba] = useState<Aba>('contratos')
+  // ?aba= vindo de outras telas (ex.: "O que fazer hoje")
+  const [aba, setAba] = useState<Aba>(ABAS.some((a) => a.key === abaInicial) ? (abaInicial as Aba) : 'contratos')
   const [filtroStatus, setFiltroStatus] = useState('')
   const [filtroTipo, setFiltroTipo]     = useState('')
   const [busca, setBusca]               = useState('')
