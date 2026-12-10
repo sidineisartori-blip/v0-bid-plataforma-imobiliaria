@@ -134,7 +134,7 @@ function LinhaCobranca({ c, ultima, podeReceber, onFeito }: {
 
   return (
     <div className={cn('border-l-[3px] px-4 py-3', !ultima && 'border-b border-b-border', faixa)}>
-      <div className="grid grid-cols-[1fr_auto] items-start gap-3">
+      <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-[1fr_auto]">
         <div className="min-w-0">
           <div className="mb-1 flex flex-wrap items-center gap-2">
             <span className="text-sm font-semibold text-foreground">{c.cliente}</span>
@@ -161,7 +161,7 @@ function LinhaCobranca({ c, ultima, podeReceber, onFeito }: {
           </div>
         </div>
 
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flex flex-wrap gap-2 sm:justify-end">
           {aberta && (
             <a
               href={linkWhatsApp(mensagemLembrete(c, hoje, portal), c.whatsapp)}

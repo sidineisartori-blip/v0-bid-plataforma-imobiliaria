@@ -170,7 +170,7 @@ function LinhaRepasse({ r, mes, ultima, podeRepassar, despesas, onFeito }: {
 
   return (
     <div className={cn('border-l-[3px] px-4 py-3', !ultima && 'border-b border-b-border', faixa)}>
-      <div className="grid grid-cols-[1fr_auto] items-start gap-3">
+      <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-[1fr_auto]">
         <div className="min-w-0">
           <div className="mb-1 flex flex-wrap items-center gap-2">
             <span className="text-sm font-semibold text-foreground">{quem(r)}</span>
@@ -189,7 +189,7 @@ function LinhaRepasse({ r, mes, ultima, podeRepassar, despesas, onFeito }: {
           </div>
         </div>
 
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flex flex-wrap gap-2 sm:justify-end">
           <button type="button" className={secundario} onClick={() => setAberto((v) => !v)}>{aberto ? 'Fechar' : 'Ver contas'}</button>
           {r.proprietarioWhatsapp && (
             <a href={linkWhatsApp(mensagemExtrato(r, despesas, link), r.proprietarioWhatsapp)} target="_blank" rel="noopener noreferrer"
