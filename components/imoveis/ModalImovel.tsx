@@ -11,6 +11,7 @@ import { useOpcoes } from '@/lib/opcoes-client'
 import { mensagemLimitePlano } from '@/modules/core/planos/regras/limite-plano'
 import { cliqueFora } from '@/components/ui/clique-fora'
 import TextosAnuncio from '@/modules/intelligence/componentes/TextosAnuncio'
+import PrecoMercado from '@/modules/intelligence/componentes/PrecoMercado'
 
 interface ModalImovelProps {
   imovel?: Imovel | null
@@ -1042,6 +1043,10 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
               <CampoReais required style={inputStyle} value={form.valor} onChange={(v) => set('valor', v)} placeholder="Ex.: 290.000" />
             </div>
           </div>
+          <PrecoMercado dados={{
+            cidade: form.cidade, tipoImovel: form.tipo_imovel, tipoNegocio: form.tipo_negocio, bairro: form.bairro,
+            quartos: regras.quartos ? form.quartos : null, valor: parseFloat(form.valor || '0') || null, imovelId: imovel?.id ?? null,
+          }} />
 
           {/* Flags */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px' }}>

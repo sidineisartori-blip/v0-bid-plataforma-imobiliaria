@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Download, Lock, LockOpen } from 'lucide-react'
 import { formatarMes, fmtBRLFull } from '@/lib/vencimento'
 import NavegadorMes, { ListaCarregando } from './NavegadorMes'
+import ERPPrevisao from './ERPPrevisao'
 import { StatCard } from '@/components/cockpit/StatCard'
 import { StatusBadge } from '@/components/cockpit/StatusBadge'
 import { Escolhas } from '@/components/ui/Escolhas'
@@ -150,6 +151,8 @@ export default function ERPFechamento({ mesInicial }: { mesInicial: string }) {
           </div>
 
           <Fluxo fluxo={atual.fluxo} mesEscolhido={mes} />
+
+          <ERPPrevisao />
 
           <Inadimplencia lista={atual.inadimplencia} />
 
