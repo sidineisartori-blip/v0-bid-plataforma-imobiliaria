@@ -1,6 +1,6 @@
 # BID — Relatório da Fase 5 (Intelligence)
 
-> **Fase 5 entregue em 2026-12-10** (etapas 1 a 6), aguardando a aprovação do usuário.
+> **Fase 5 aprovada pelo usuário em 2026-12-10** (etapas 1 a 6).
 > Período: 2026-12-05 a 2026-12-10. Plano: [FASE-5-PLANO.md](FASE-5-PLANO.md) (decisões D1–D8 conforme a recomendação; registro de execução na §8).
 > Ambiente: banco atual `glybcgawwsmztrkrnajx` (decisão do usuário), app em produção na Vercel.
 > O site antigo (www.bid.app.br / `zdlbgciogphjsbmjudze`) **não foi tocado**.
@@ -138,6 +138,6 @@ Tudo está no inventário [FINAL-RELEASE-READINESS.md](FINAL-RELEASE-READINESS.m
 
 ## 7. Próximo passo sugerido
 
-1. **Revisão do usuário da Fase 5.** Conferir os termos e o teto de gasto da Anthropic.
+1. Conferir os termos e o teto de gasto da Anthropic (RSK-133).
 2. **Rodada de testes com equipe e no celular** (NAV-34..50) e limpeza dos dados de teste, com confirmação.
 3. **Antes da virada do domínio:** regenerar os tipos do banco, decidir sobre o índice legado, trocar credenciais, ligar o 2FA e a proteção de senha vazada.

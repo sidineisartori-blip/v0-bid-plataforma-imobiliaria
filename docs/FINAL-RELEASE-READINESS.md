@@ -4,7 +4,7 @@
 >
 > **Regra de manutenção:** é atualizado ao fim de **cada etapa**, no mesmo commit da etapa. Cada item novo traz a origem (fase/etapa). Itens resolvidos passam para a §9 com data e evidência.
 >
-> Última atualização: **2026-12-10 — Fase 5 (IA) concluída: Etapa 6 (isolamento com `ia_uso`, documentos e [relatório](FASE-5-RELATORIO.md)) entregue, aguardando aprovação da fase.** Etapas 1 a 5 aprovadas.
+> Última atualização: **2026-12-10 — Fase 5 (IA) APROVADA pelo usuário** (etapas 1 a 6; [relatório](FASE-5-RELATORIO.md)).
 
 **Legenda**
 
