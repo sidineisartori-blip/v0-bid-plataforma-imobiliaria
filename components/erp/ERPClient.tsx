@@ -73,6 +73,8 @@ interface ERPClientProps {
   corretorId: string
   /** Papel na imobiliaria. O corretor nao ve as abas do caixa da imobiliaria. */
   papel?: string | null
+  /** Nome do corretor dos contratos da equipe que nao sao do usuario. */
+  nomesCorretores?: Record<string, string>
 }
 
 const TIPO_LABEL: Record<string, string> = {
@@ -117,9 +119,11 @@ function abasDoPapel(papel?: string | null) {
 }
 
 export default function ERPClient({
-  contratos, cobrancasAtrasadas, repassesPendentes, imoveis, corretorId, abaInicial, papel
+  contratos, cobrancasAtrasadas, repassesPendentes, imoveis, corretorId, abaInicial, papel, nomesCorretores = {}
 }: ERPClientProps) {
   const abas = abasDoPapel(papel)
+  // Contrato de outro corretor: dono e financeiro alteram (RLS org_alterar); gestor so le.
+  const alteraDaEquipe = papel === 'dono' || papel === 'financeiro'
   const router = useRouter()
   const supabase = createClient()
   // ?aba= vindo de outras telas (ex.: "O que fazer hoje")
@@ -396,6 +400,9 @@ export default function ERPClient({
                         )}
                       </div>
                       <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-[13px] text-muted-foreground">
+                        {c.corretor_id !== corretorId && (
+                          <span>Corretor: {nomesCorretores[c.corretor_id] || 'da equipe'}</span>
+                        )}
                         {c.imovel && (
                           <span>{c.imovel.titulo} · {[c.imovel.bairro, c.imovel.cidade].filter(Boolean).join(', ')}</span>
                         )}
@@ -409,6 +416,7 @@ export default function ERPClient({
                         )}
                       </div>
                     </div>
+                    {(c.corretor_id === corretorId || alteraDaEquipe) && (
                     <div className="flex shrink-0 gap-2">
                       <Button variant="outline" size="sm" onClick={() => setAceiteDe(c)}>
                         Aceite
@@ -420,6 +428,7 @@ export default function ERPClient({
                       >
                         Editar
                       </Button>
+                      {c.corretor_id === corretorId && (
                       <Button
                         variant="ghost"
                         size="sm"
@@ -429,7 +438,9 @@ export default function ERPClient({
                       >
                         {deletandoId === c.id ? '…' : 'Excluir'}
                       </Button>
+                      )}
                     </div>
+                    )}
                   </div>
                 )
               })}
@@ -501,7 +512,11 @@ export default function ERPClient({
       {modalAberto && (
         <ModalContrato
           contrato={contratoEditando}
-          imoveis={imoveis}
+          imoveis={
+            contratoEditando?.imovel_id && contratoEditando.imovel && !imoveis.some((i) => i.id === contratoEditando.imovel_id)
+              ? [...imoveis, { id: contratoEditando.imovel_id, ...contratoEditando.imovel }]
+              : imoveis
+          }
           corretorId={corretorId}
           onClose={() => setModalAberto(false)}
           onSucesso={(msg) => addToast('sucesso', msg)}

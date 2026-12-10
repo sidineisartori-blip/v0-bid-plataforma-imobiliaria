@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import ERPClient from '@/components/erp/ERPClient'
+import { clienteAdmin } from '@/shared/supabase/admin'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,6 +14,14 @@ export default async function ERPPage({ searchParams }: { searchParams: Promise<
   // Fase 3, Etapa 2: assistente nao usa o ERP financeiro (o banco ja nao libera os dados da equipe)
   const { data: membro } = await supabase.from('membros').select('papel').eq('usuario_id', user.id).eq('status', 'ativo').maybeSingle()
   if (membro?.papel === 'assistente') redirect('/dashboard')
+  // Dono, gestor e financeiro veem os contratos da imobiliaria (a RLS org_ler decide o alcance);
+  // o corretor, so os dele.
+  const verEquipe = ['dono', 'gestor', 'financeiro'].includes(membro?.papel ?? '')
+  let consultaContratos = supabase
+    .from('contratos')
+    .select('*, imovel:imoveis(titulo,cidade,bairro)')
+    .order('created_at', { ascending: false })
+  if (!verEquipe) consultaContratos = consultaContratos.eq('corretor_id', user.id)
 
   const [
     { data: contratos },
@@ -20,11 +29,7 @@ export default async function ERPPage({ searchParams }: { searchParams: Promise<
     { count: cobrancasAtrasadas },
     { count: repassesPendentes },
   ] = await Promise.all([
-    supabase
-      .from('contratos')
-      .select('*, imovel:imoveis(titulo,cidade,bairro)')
-      .eq('corretor_id', user.id)
-      .order('created_at', { ascending: false }),
+    consultaContratos,
     supabase
       .from('imoveis')
       .select('id,titulo,cidade,bairro')
@@ -43,6 +48,17 @@ export default async function ERPPage({ searchParams }: { searchParams: Promise<
       .eq('status', 'pendente'),
   ])
 
+  // Nome do corretor de cada contrato da equipe. A RLS de corretores so mostra o proprio
+  // cadastro; aqui so se busca o nome dos donos dos contratos que a RLS ja liberou.
+  const outros = [...new Set((contratos || []).map((c) => c.corretor_id as string).filter((id) => id && id !== user.id))]
+  const nomesCorretores: Record<string, string> = {}
+  if (outros.length) {
+    const { data: cs } = await clienteAdmin().from('corretores').select('id, nome, full_name').in('id', outros)
+    for (const c of (cs || []) as { id: string; nome: string | null; full_name: string | null }[]) {
+      nomesCorretores[c.id] = c.nome || c.full_name || 'Corretor'
+    }
+  }
+
   // Fase 4: o Extrato le o livro-razao pela API (/api/financeiro/extrato); nao e mais montado aqui.
   return (
     <ERPClient
@@ -52,6 +68,7 @@ export default async function ERPPage({ searchParams }: { searchParams: Promise<
       imoveis={imoveis || []}
       corretorId={user.id}
       papel={membro?.papel ?? null}
+      nomesCorretores={nomesCorretores}
       abaInicial={aba}
     />
   )

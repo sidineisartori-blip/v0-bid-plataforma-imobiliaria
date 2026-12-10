@@ -150,12 +150,16 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
 
     try {
       if (isEdicao) {
-        const { error: e } = await supabase
+        // Contrato da equipe: o dono do contrato continua o mesmo; quem pode alterar a RLS decide.
+        const { corretor_id: _dono, ...alteracao } = payload
+        void _dono
+        const { data: gravado, error: e } = await supabase
           .from('contratos')
-          .update(payload)
+          .update(alteracao)
           .eq('id', contrato!.id)
-          .eq('corretor_id', corretorId)
+          .select('id')
         if (e) throw e
+        if (!gravado?.length) throw new Error('Você não tem permissão para alterar este contrato.')
       } else {
         const { error: e } = await supabase.from('contratos').insert(payload)
         if (e) throw e
