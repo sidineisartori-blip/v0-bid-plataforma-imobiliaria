@@ -51,6 +51,7 @@ export default async function ERPPage({ searchParams }: { searchParams: Promise<
       repassesPendentes={repassesPendentes || 0}
       imoveis={imoveis || []}
       corretorId={user.id}
+      papel={membro?.papel ?? null}
       abaInicial={aba}
     />
   )

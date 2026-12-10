@@ -71,6 +71,8 @@ interface ERPClientProps {
   repassesPendentes: number
   imoveis: { id: string; titulo: string; cidade: string; bairro: string | null }[]
   corretorId: string
+  /** Papel na imobiliaria. O corretor nao ve as abas do caixa da imobiliaria. */
+  papel?: string | null
 }
 
 const TIPO_LABEL: Record<string, string> = {
@@ -107,13 +109,21 @@ const ABAS: { key: Aba; label: string }[] = [
   { key: 'vistorias', label: 'Vistorias' },
 ]
 
+/** Abas do caixa da imobiliaria: o corretor so veria o aviso "fica com o dono...". */
+const ABAS_DO_CAIXA: Aba[] = ['contas', 'extrato', 'conciliacao', 'fechamento']
+
+function abasDoPapel(papel?: string | null) {
+  return papel === 'corretor' ? ABAS.filter((a) => !ABAS_DO_CAIXA.includes(a.key)) : ABAS
+}
+
 export default function ERPClient({
-  contratos, cobrancasAtrasadas, repassesPendentes, imoveis, corretorId, abaInicial
+  contratos, cobrancasAtrasadas, repassesPendentes, imoveis, corretorId, abaInicial, papel
 }: ERPClientProps) {
+  const abas = abasDoPapel(papel)
   const router = useRouter()
   const supabase = createClient()
   // ?aba= vindo de outras telas (ex.: "O que fazer hoje")
-  const [aba, setAba] = useState<Aba>(ABAS.some((a) => a.key === abaInicial) ? (abaInicial as Aba) : 'contratos')
+  const [aba, setAba] = useState<Aba>(abas.some((a) => a.key === abaInicial) ? (abaInicial as Aba) : 'contratos')
   const [filtroStatus, setFiltroStatus] = useState('')
   const [filtroTipo, setFiltroTipo]     = useState('')
   const [busca, setBusca]               = useState('')
@@ -235,7 +245,7 @@ export default function ERPClient({
 
       {/* Abas */}
       <div role="tablist" className="mt-6 flex gap-0 overflow-x-auto border-b border-border">
-        {ABAS.map((a) => (
+        {abas.map((a) => (
           <button
             key={a.key}
             role="tab"
