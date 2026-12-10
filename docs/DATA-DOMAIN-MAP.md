@@ -1,7 +1,7 @@
 # BID — Mapa de Domínio e Dados
 
 > Entidades, relacionamentos, responsabilidade de cada domínio, regras multi-tenant e permissões.
-> Última revisão: 2026-12-05 (fim da Fase 4; o inventário da §1 é o retrato de 02/12, as tabelas e colunas novas das Fases 2 a 4 estão na §3). Banco de referência: Supabase `glybcgawwsmztrkrnajx` (BID novo).
+> Última revisão: 2026-12-10 (fim da Fase 5; o inventário da §1 é o retrato de 02/12, as tabelas e colunas novas das Fases 2 a 5 estão na §3). Banco de referência: Supabase `glybcgawwsmztrkrnajx` (BID novo).
 > Legenda: ✅ implementado · 🟡 parcial · 🔴 necessário · 🔵 futuro
 
 ---
@@ -158,7 +158,7 @@ Cada passo é reversível e aplicado primeiro em homologação. Nenhum passo apa
 | 9 | ✅ `0028`/`0028b`: `comissoes`, `comissoes_partes`, `regras_comissao` · `0025`/`0025b` convites e carteira · `0027` aceites · `0029` painel do gestor | Aditiva | 3 |
 | 10 | ✅ `0026`: `documentos` (Storage privado + metadados) e checklist salvo | Aditiva | 3 |
 | 11 | ✅ `0030`/`0030b` razão e contas · `0031` cobrança de aluguel · `0032` repasse e despesas do proprietário · `0033` a pagar e receber, comissão paga, parcelas de venda · `0034`/`0034b` fechamento e relatórios · `0035` conciliação OFX | Reuso + aditiva | 4 |
-| 12 | `ia_uso` (log de uso e custo) | Aditiva | 5 |
+| 12 | ✅ `0036`: `ia_uso` (só metadados: quem, quando, caso, modelo, tokens, custo, situação — nunca o texto) + `organizacoes.ia_limite_mes` (100) · `0037`: funções `mercado_comparaveis`, `mercado_demanda` (só agregados, 5+) e `financeiro_previsao` | Aditiva | 5 |
 | 13 | Limpeza: colunas `prop_*`, `cliente_*`, `nome/whatsapp` de corretores, `follow_ups` | Destrutiva, **só com aprovação** | depois de 2 |
 
 ---
@@ -194,7 +194,7 @@ As tabelas listadas por módulo são as tabelas-alvo. Ⓔ marca eventos publicad
 ### Intelligence
 | Módulo | Funcionalidades | Tabelas | Regras de acesso |
 |---|---|---|---|
-| intelligence | Gateway único de IA; descrição de anúncio; assistente do corretor; próximos passos; análise de preço | ia_uso | A IA recebe só o que o serviço chamador já leu **com o cliente do usuário** (RLS); nunca a service role |
+| intelligence | Gateway único de IA; textos do anúncio; mensagem e resumo do lead; "O que fazer hoje" (regra); preço e mercado (regra); previsão de caixa (regra) | ia_uso (+ funções da 0037 sobre imoveis, solicitacoes e lancamentos) | A IA recebe só o que o serviço chamador já leu **com o cliente do usuário** (RLS), sem telefone, e-mail, documento nem endereço; nunca a service role. `ia_uso`: membro lê a própria org, grava só `ia_registrar`. Mercado: agregados de todas as orgs, nunca linha individual, só com 5+. Previsão: dono, gestor e financeiro |
 | analytics | Indicadores, produtividade, funil, previsão | (consultas e visões) | por papel |
 | integracoes | WhatsApp Meta, Mercado Pago, Resend, BCB, portais, API v1, webhooks | whatsapp_mensagens, webhooks_saida | chaves por organização |
 
@@ -239,7 +239,7 @@ Representante Master ── papel de plataforma com escopo de região (cidades) 
 - **`org_id`** é preenchido pelo banco (gatilho `privado.tg_org_responsavel`): código novo pode omitir. Usuário logado não troca `org_id`; responsável tem de ser membro ativo da organização; só a plataforma (service role) move registro entre organizações, trocando o responsável.
 - **Funções de gatilho** não podem ser chamadas por `anon`/`authenticated` (migração 0002). Função nova: `set search_path = ''` + `revoke execute ... from public, anon, authenticated`.
 - **Admin da plataforma:** unificar em `corretores.role = 'admin_plataforma'` com Supabase Auth, mais 2FA. `admin_users` e o JWT próprio saem no fim da FASE 1. Todo acesso de admin a dados de uma organização é registrado em `audit_log`.
-- **Teste de isolamento obrigatório** em cada migração de RLS: o script simula `auth.uid()` de dois usuários de organizações diferentes e confere que cada um vê 0 registros do outro. Rodado em 02/12 para corretores: aprovado. Em 04/12 (fim da Fase 3): 19 tabelas, incluindo convites, documentos, aceites e comissões, e todos os donos contra as outras organizações: 0 vazamentos. Em 05/12 (fim da Fase 4): 23 tabelas; o financeiro (7 tabelas) de todos os donos contra as outras organizações, sem exceção de parceria, e corretor/assistente da própria organização sem leitura do razão, contas, fechamento e conferência: 0 vazamentos.
+- **Teste de isolamento obrigatório** em cada migração de RLS: o script simula `auth.uid()` de dois usuários de organizações diferentes e confere que cada um vê 0 registros do outro. Rodado em 02/12 para corretores: aprovado. Em 04/12 (fim da Fase 3): 19 tabelas, incluindo convites, documentos, aceites e comissões, e todos os donos contra as outras organizações: 0 vazamentos. Em 05/12 (fim da Fase 4): 23 tabelas; o financeiro (7 tabelas) de todos os donos contra as outras organizações, sem exceção de parceria, e corretor/assistente da própria organização sem leitura do razão, contas, fechamento e conferência: 0 vazamentos. Em 10/12 (fim da Fase 5): 24 tabelas (+ `ia_uso`, 0 de 9 linhas de outras orgs); `ia_uso_mes` e `financeiro_previsao` de cada dono batem só com a própria organização; funções de mercado sem coluna `uuid` na saída: 0 vazamentos.
 
 ---
 
@@ -290,6 +290,7 @@ Representante Master ── papel de plataforma com escopo de região (cidades) 
 - **Sem planos por enquanto** (usuário, 03/12, migrações 0023–0024): mensalidade única de **R$ 487,00** (linha `bid` em `planos`; Pro/Premium/Imobiliária desativados; valor no código em `modules/core/planos/regras/assinatura.ts`), acesso livre a todos os módulos e **sem limite de uso**. Os limites da tabela `planos` estão em -1 e as travas da 0017–0019 ficam inertes (a regra antiga — imóvel recebe no máximo N leads, lead tenta parceria com no máximo M imóveis — volta só se o usuário decidir ter planos).
 - **Contraproposta de parceria:** no máximo 2 rodadas; depois só aceitar ou recusar. A divisão é o que os corretores combinam (sem cálculo).
 - **ERP financeiro (Fase 4, D1–D8):** taxa de administração padrão 10% (botões 6/8/10/12); multa 2% + juros 1% a.m. pró-rata, que vão para o proprietário; repasse 5 dias após o recebimento; comissão paga entra no razão (entrada do lado da imobiliária e saída de cada corretor); lançamento realizado nunca é apagado nem editado — corrige-se por estorno; mês fechado não aceita lançamento (fecha dono ou financeiro, reabre só o dono, com motivo); conferência com o banco casa por mesmo valor e até 3 dias; tudo gravado pelas funções do banco.
+- **Intelligence (Fase 5, D1–D8):** modelo `claude-opus-5-5`; 100 usos de IA por mês por imobiliária (contam `ok` e `recusado`); nada de telefone, e-mail, CPF/CNPJ ou endereço para a IA e nome do cliente trocado por "o cliente"; texto gerado não é guardado; preço e mercado só com 5+ parecidos e com o aviso "referência da base do BID, não é avaliação"; sem assistente de conversa livre; a IA nunca envia, assina, muda negócio nem move dinheiro sozinha.
 
 ## 8. Escolhas padronizadas (onde ficam gravadas)
 

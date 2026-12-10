@@ -14,6 +14,8 @@
 -- conciliacoes (23 tabelas); cenario (6) financeiro de todos os donos x outras orgs sem excecao
 -- de parceria; cenario (7) corretor e assistente da propria org nao leem razao, contas,
 -- fechamento nem extrato do banco. Resultado: ver docs/FASE-4-RELATORIO.md.
+-- Fase 5 (2026-12-10, apos 0037): + ia_uso (24 tabelas); cenario (8) uso de IA, previsao de caixa
+-- e funcoes de mercado (so agregados). Resultado: ver docs/FASE-5-RELATORIO.md.
 --
 -- Cenarios: (1) dono de A nao ve dados privados de B; (2) dono de B nao ve de A;
 -- (3) visitante sem login nao ve dados privados; (4) usuario logado nao le
@@ -29,7 +31,9 @@ declare
                            -- Fase 3 (0025-0028)
                            'convites', 'documentos', 'aceites', 'regras_comissao', 'comissoes', 'comissoes_partes',
                            -- Fase 4 (0030-0035)
-                           'contas_financeiras', 'despesas_proprietario', 'fechamentos', 'conciliacoes'];
+                           'contas_financeiras', 'despesas_proprietario', 'fechamentos', 'conciliacoes',
+                           -- Fase 5 (0036)
+                           'ia_uso'];
   restritas text[] := array['identidades', 'pessoas_identidades', 'eventos_outbox', 'eventos_entregas', 'eventos_erros_publicacao'];
   res text;
 begin
@@ -116,6 +120,46 @@ begin
       end loop;
       saida := saida || format(E'\n%s (financeiro, todos os donos x outras orgs): vazou=%s de %s linhas', t, vistos, total);
     end loop;
+  end;
+
+  -- (8) Fase 5 (roda antes do (7), que rebaixa um dono): uso de IA e funcoes de mercado/previsao.
+  --   ia_uso de todos os donos x outras orgs; ia_uso_mes conta so a propria org;
+  --   financeiro_previsao de cada dono = previstos so da propria org;
+  --   mercado_* devolvem 1 linha so de agregados (nenhuma coluna uuid, nenhum id de imovel/pedido).
+  declare
+    d record; total int; vistos int := 0; uso_errado int := 0; prev_errado int := 0; r record; v numeric; n int;
+    hoje date := privado.hoje_sp();
+  begin
+    select count(*) into total from public.ia_uso;
+    for d in select m.usuario_id, m.org_id from public.membros m where m.papel = 'dono' and m.status = 'ativo' loop
+      perform set_config('request.jwt.claims', json_build_object('sub', d.usuario_id, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      select count(*) into n from public.ia_uso x where x.org_id <> d.org_id;
+      vistos := vistos + n;
+      select * into r from public.ia_uso_mes();
+      select coalesce(sum(saidas + entradas), 0) into v from public.financeiro_previsao(90);
+      execute 'reset role';
+      if r.usados <> (select count(*) from public.ia_uso u where u.org_id = d.org_id and u.situacao in ('ok', 'recusado')
+                        and u.created_at >= date_trunc('month', now() at time zone 'America/Sao_Paulo') at time zone 'America/Sao_Paulo')
+        then uso_errado := uso_errado + 1; end if;
+      if v <> (select coalesce(sum(l.valor), 0) from public.lancamentos l where l.org_id = d.org_id and l.status = 'previsto'
+                 and l.estorno_de is null and l.vencimento <= hoje + 89)
+        then prev_errado := prev_errado + 1; end if;
+    end loop;
+    saida := saida || format(E'\nia_uso (todos os donos x outras orgs): vazou=%s de %s linhas', vistos, total);
+    saida := saida || format(E'\nia_uso_mes (todos os donos): contagem diferente da propria org em %s', uso_errado);
+    saida := saida || format(E'\nfinanceiro_previsao (todos os donos): soma diferente dos previstos da propria org em %s', prev_errado);
+
+    select count(*) into n from pg_proc p join pg_namespace s on s.oid = p.pronamespace
+     where s.nspname = 'public' and p.proname in ('mercado_comparaveis', 'mercado_demanda')
+       and exists (select 1 from unnest(p.proallargtypes, p.proargmodes) as x(tipo, modo)
+                   where x.modo = 't' and x.tipo = 'uuid'::regtype);
+    perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
+    execute 'set local role authenticated';
+    select count(*) into total from public.mercado_comparaveis('Jacarezinho', 'Casa', 'Venda');
+    select count(*) into vistos from public.mercado_demanda('Jacarezinho', 'Casa', 'Venda');
+    execute 'reset role';
+    saida := saida || format(E'\nmercado_* : colunas uuid na saida=%s; linhas comparaveis=%s demanda=%s (esperado 0, 1, 1)', n, total, vistos);
   end;
 
   -- (7) Fase 4: dentro da MESMA organizacao, corretor e assistente nao leem o razao, as contas,

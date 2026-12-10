@@ -1,7 +1,7 @@
 # BID — Arquitetura
 
 > Documento vivo. Atualize sempre que um módulo, fluxo ou fronteira mudar.
-> Última revisão: 2026-12-05 (fim da Fase 4 — ERP financeiro; ver [FASE-4-RELATORIO.md](FASE-4-RELATORIO.md), [FASE-3-RELATORIO.md](FASE-3-RELATORIO.md), [FASE-2-RELATORIO.md](FASE-2-RELATORIO.md) e [FASE-1-RELATORIO.md](FASE-1-RELATORIO.md)). Riscos, pendências e itens a validar: [FINAL-RELEASE-READINESS.md](FINAL-RELEASE-READINESS.md).
+> Última revisão: 2026-12-10 (fim da Fase 5 — Intelligence; ver [FASE-5-RELATORIO.md](FASE-5-RELATORIO.md), [FASE-4-RELATORIO.md](FASE-4-RELATORIO.md), [FASE-3-RELATORIO.md](FASE-3-RELATORIO.md), [FASE-2-RELATORIO.md](FASE-2-RELATORIO.md) e [FASE-1-RELATORIO.md](FASE-1-RELATORIO.md)). Riscos, pendências e itens a validar: [FINAL-RELEASE-READINESS.md](FINAL-RELEASE-READINESS.md).
 > Documentos irmãos: [DATA-DOMAIN-MAP.md](DATA-DOMAIN-MAP.md), [DEVELOPMENT-STANDARDS.md](DEVELOPMENT-STANDARDS.md) e o plano técnico da Fase 1 [FASE-1-PLANO.md](FASE-1-PLANO.md).
 > Direção aprovada pelo usuário em 2026-12-02. Fase 1 executada no mesmo dia (etapas 1–8, migrações 0001–0009).
 
@@ -174,7 +174,7 @@ Status e local atual entre parênteses. A tabela completa (funcionalidades, tela
 | | financeiro | Parcelas, repasses, extrato, contas a pagar e receber, conciliação | ✅ `modules/financeiro` (0030–0035: razão, cobrança de aluguel, repasse, a pagar e receber, comissão paga, fechamento com trava, relatórios/CSV, conciliação OFX) |
 | | documentos | Ficha cadastral, termos, anexos, assinatura | ✅ `documentos` + bucket privado (0026), checklist salvo, aceite eletrônico próprio (0027, `modules/core/aceites`); `fichas_cadastrais`, `app/imprimir` |
 | | equipe | Membros, papéis e permissões dentro da organização | ✅ `modules/core/equipe` (0025 convites e papéis, 0025b passar carteira, 0029 painel do gestor) |
-| **Intelligence** | intelligence | Gateway de IA, descrição de anúncio, assistente, análise | 🔴 nada integrado (o Hub abre o claude.ai) |
+| **Intelligence** | intelligence | Gateway de IA, descrição de anúncio, assistente, análise | ✅ `modules/intelligence` (0036 `ia_uso` + limite mensal; gateway no servidor com corte de dados pessoais; textos do anúncio, mensagem e resumo do lead com IA; "O que fazer hoje", preço e mercado e previsão de caixa por regra — 0037) |
 | | analytics | Indicadores, relatórios, previsões | 🟡 `api/relatorios/*`, `ScoreBID`, painel da equipe (`painel_equipe`, 0029) |
 | | integracoes | Meta WhatsApp, Mercado Pago, Resend, BCB, portais, API pública | 🟡 Meta pronta mas não configurada; sem API pública |
 | **Núcleo** | core/pessoas | Pessoa por organização (cliente, proprietário, locatário) + identidade técnica entre organizações | ✅ `modules/core/pessoas` (0007–0008) |
@@ -231,7 +231,7 @@ flowchart TD
 
 Para evitar ciclos: **as setas sólidas (importação) só descem**, e a comunicação "para cima" ou entre ambientes acontece **por evento** (setas pontilhadas). Exemplo: o matching publica `match.criado`, e o CRM e as notificações consomem. O matching nunca importa o CRM.
 
-### 3.3.1 O que já existe em `modules/` (fim da Fase 4)
+### 3.3.1 O que já existe em `modules/` (fim da Fase 5)
 
 | Pasta | Conteúdo | Fase |
 |---|---|---|
@@ -249,6 +249,10 @@ Para evitar ciclos: **as setas sólidas (importação) só descem**, e a comunic
 | `modules/comissoes/` | regras (modelos prontos, divisão, pendências, ações por papel), serviço que lê pela RLS e telas (cartão, ERP → Comissões, regra da imobiliária) | 3 |
 | `modules/financeiro/regras/` | razão e extrato (`razao.ts`: categorias, sinal, extrato do mês), cobranças (encargos de multa e juros), repasses, a pagar e receber (`contas.ts`), fechamento e CSV (`fechamento.ts`), leitor OFX e sugestões da conferência (`ofx.ts`) — todas puras e com teste | 4 |
 | `modules/financeiro/servicos/` | leitura pelo servidor com a sessão do usuário (RLS): razão e saldos, cobranças, repasses, a pagar e receber, fechamento, conciliação | 4 |
+| `modules/intelligence/servicos/gateway.ts` | gateway único de IA: limite do mês (`ia_uso_mes`), corte de dados pessoais antes de enviar, chamada à Anthropic (`claude-opus-5-5`, saída em JSON validada por zod), registro em `ia_uso` (só metadados); cliente injetável para teste | 5 |
+| `modules/intelligence/regras/` | corte de dados pessoais, custo, "O que fazer hoje" (`hoje.ts`), preço e mercado e previsão (`mercado.ts`) — todas puras e com teste | 5 |
+| `modules/intelligence/prompts/` | textos fixos e montagem do contexto: anúncio (sem endereço nem proprietário) e atendimento (nome trocado por `{nome}` só depois da resposta) | 5 |
+| `modules/intelligence/componentes/` | `TextosAnuncio`, `OQueFazerHoje`, `AssistenteLead`, `PrecoMercado` (botões dentro das telas existentes, D8) | 5 |
 
 Componentes de tela da Fase 2 ainda em `components/crm/` e `components/matches/` (formato antigo); migram para `modules/crm/componentes/` quando forem tocados. Botões de escolha padronizada: `components/ui/Escolhas.tsx` (`Escolhas` e `DetalheOpcional`).
 
@@ -356,7 +360,7 @@ A sequência foi ajustada em relação à proposta original. Os motivos:
 
 **Status da Fase 4 (2026-12-05):** concluída nas etapas 1–7 e **aprovada pelo usuário** ([relatório](FASE-4-RELATORIO.md); plano com D1–D8 em [FASE-4-PLANO.md](FASE-4-PLANO.md)). Feito: livro-razão único gravado só por funções do banco (D8), contas da imobiliária, cobrança de aluguel automática com multa e juros (D2) e taxa de administração (D1), repasse ao proprietário com despesas descontadas (D3), contas a pagar e receber com recorrência, comissão paga no razão (D4), parcelas de venda, fechamento do mês com trava e reabertura só pelo dono (D5), relatórios e CSV, conferência com o extrato do banco por OFX (D6). **Ficou para depois:** extratos OFX reais de cada banco (NAV-47), boleto/PIX gerado pelo BID (não contratado), integração bancária por API, apagar os dados de teste (RSK-78…115), índice legado `lancamentos_origem_uniq` (RSK-85, precisa de autorização).
 
-**Fase 5 (Intelligence):** plano escrito e **aprovado em 2026-12-05** (D1–D8): [FASE-5-PLANO.md](FASE-5-PLANO.md). IA só para texto (anúncio, mensagem, resumo) por um gateway no servidor; análise de preço e próximos passos por regra, porque a base ainda é pequena (58 imóveis).
+**Status da Fase 5 (2026-12-10):** concluída nas etapas 1–6, aguardando aprovação ([relatório](FASE-5-RELATORIO.md); plano com D1–D8 em [FASE-5-PLANO.md](FASE-5-PLANO.md)). Feito: gateway de IA no servidor com limite de 100 usos/mês por imobiliária (D3), sem telefone, e-mail, documento nem endereço e com o nome do cliente trocado (D4), sem guardar o texto (D5); textos do anúncio no Hub e no imóvel; mensagem de retorno e resumo no painel do lead; "O que fazer hoje" por regra na Visão geral e na Agenda; preço e mercado pela base do BID com 5+ parecidos (D6) e previsão de caixa de 30/60/90 dias. **Ficou de fora de propósito:** assistente de conversa livre (D7), IA na negociação em parceria (RSK-129), dados de mercado externos.
 
 **Pode ser antecipado, por ser barato e de alto valor:** a FASE 5 "geração de descrição de anúncio" depende só do gateway de IA, e o Hub já monta o prompt.
 

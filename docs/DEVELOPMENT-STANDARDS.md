@@ -2,7 +2,7 @@
 
 > Regras obrigatórias para qualquer código novo e para todo código antigo que for alterado.
 > Princípio: **crescer em funcionalidades sem crescer em complexidade.**
-> Última revisão: 2026-12-05 (fim da Fase 4).
+> Última revisão: 2026-12-10 (fim da Fase 5).
 
 ---
 
@@ -146,13 +146,17 @@
 - **URL absoluta** sempre por `SITE_URL` (`lib/site-url.ts`). Nunca escreva domínio fixo no código.
 - Mensagem a cliente (WhatsApp, e-mail) só com opt-in registrado, respeitando o opt-out.
 - **IA:**
-  - só pelo gateway (`modules/intelligence`, a ser criado);
+  - só pelo gateway (`gerarComIA` em `modules/intelligence/servicos/gateway.ts`); nenhuma rota chama a Anthropic direto;
   - recebe apenas dados que o usuário pode ler;
-  - nunca executa sozinha envio, assinatura, mudança de negócio ou movimentação financeira: sempre exige confirmação humana.
+  - nunca executa sozinha envio, assinatura, mudança de negócio ou movimentação financeira: sempre exige confirmação humana;
+  - o contexto é montado com o cliente do usuário (RLS) e passa por `limparDadosPessoais` (telefone, e-mail, documento) + troca do nome do cliente; endereço não entra no prompt;
+  - saída sempre em JSON com esquema (`output_config.format`) e validada por zod; falha, recusa ou limite mostram "Copiar prompt" em vez de erro seco;
+  - o texto gerado não é guardado: `ia_uso` registra só metadados e custo; o limite do mês é conferido antes de cada chamada;
+  - a chave `ANTHROPIC_API_KEY` fica só na Vercel; depois de trocar, redeploy e testar só com o deploy pronto.
 
 ---
 
-## 8.1 Banco: migrações, gatilhos e políticas (aprendido nas Fases 1 a 4)
+## 8.1 Banco: migrações, gatilhos e políticas (aprendido nas Fases 1 a 5)
 
 - **Toda migração:** só aditiva; backup lógico JSON local antes; teste em transação desfeita (`DO` que termina em `raise exception 'RESULTADO …'`); script de reversão em `supabase/reversao/` testado; tipos regenerados em `shared/supabase/database.types.ts`.
 - **Simular usuário no teste:** `set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated')::text, true)` + `set local role authenticated`; `reset role` depois.
@@ -167,7 +171,10 @@
 - **Leitura na tela:** dados vêm do cliente do usuário (RLS). O cliente admin só completa o que a RLS esconde de propósito e não é sigiloso (nome do corretor parceiro, título do imóvel), depois de a linha já ter vindo pela RLS.
 - **Consumidor de evento que repete uma ação da rota** (ex.: `gerar_comissao` no `negocio.fechado`): a função do banco é idempotente; quem chegar segundo não duplica.
 - **Fixture de teste:** confira os `check` da tabela antes (ex.: `propostas.autor` só aceita `cliente`/`proprietario`; etapa antiga `Visita Agendada` com espaço) e use registros existentes do usuário autorizado dentro da transação desfeita.
+- **Testar outro papel:** todo usuário em `corretores` já tem membresia (FK de `membros`), então não dá para criar um corretor novo no teste; troque o papel de um membro existente **dentro** da transação desfeita.
 - **Nome do corretor:** `corretores.nome` pode ser nulo; use `nome || full_name`.
+
+**Agregados entre organizações (Fase 5):** função `security definer` que só devolve contagem, mediana e quartis, nunca `id`, nome, endereço ou valor de um registro, e só com 5+ na amostra (abaixo disso, só a quantidade). O teste de isolamento confere que a saída não tem coluna `uuid`.
 
 **Dinheiro (Fase 4):**
 
@@ -186,7 +193,7 @@
 | Nível | O que | Ferramenta |
 |---|---|---|
 | Unidade | Regras puras: matching, score, distribuição, tipos de imóvel, comissão, reajuste, identidades, backoff de eventos | Vitest (`lib/**/*.test.ts`, `modules/**/*.test.ts`; roda no CI) |
-| Banco | Isolamento de RLS (simula `auth.uid()` de usuários diferentes; `isolamento_organizacoes.sql` cobre 23 tabelas, todos os donos × outras organizações nas tabelas das Fases 3 e 4 e corretor/assistente sem acesso ao financeiro da própria organização), gatilhos, funções de ação (equipe, carteira, papéis, documentos, aceites, comissões, painel) | Scripts SQL em `supabase/tests/` (terminam sempre em rollback) |
+| Banco | Isolamento de RLS (simula `auth.uid()` de usuários diferentes; `isolamento_organizacoes.sql` cobre 24 tabelas, todos os donos × outras organizações nas tabelas das Fases 3 a 5, corretor/assistente sem acesso ao financeiro da própria organização e as funções de IA, mercado e previsão), gatilhos, funções de ação (equipe, carteira, papéis, documentos, aceites, comissões, painel) | Scripts SQL em `supabase/tests/` (terminam sempre em rollback) |
 | Integração | Rotas críticas: lead, autorização, aceite, mover funil | Vitest + Supabase de homologação |
 | Ponta a ponta | Fluxos principais: cadastro de imóvel, pedido pela home, CRM | Playwright, poucos e estáveis |
 
