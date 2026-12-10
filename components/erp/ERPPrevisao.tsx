@@ -74,26 +74,28 @@ export default function ERPPrevisao() {
             </p>
           )}
 
-          <table className="w-full text-[13px]">
+          <div className="-mx-1 overflow-x-auto px-1">
+          <table className="w-full min-w-[340px] text-[13px]">
             <thead>
               <tr className="text-left text-[12px] text-[var(--bid-text-2)]">
                 <th className="py-1 font-medium">Semana</th>
-                <th className="py-1 text-right font-medium">Entra</th>
-                <th className="py-1 text-right font-medium">Sai</th>
-                <th className="py-1 text-right font-medium">Saldo previsto</th>
+                <th className="whitespace-nowrap py-1 pl-3 text-right font-medium">Entra</th>
+                <th className="whitespace-nowrap py-1 pl-3 text-right font-medium">Sai</th>
+                <th className="whitespace-nowrap py-1 pl-3 text-right font-medium">Saldo previsto</th>
               </tr>
             </thead>
             <tbody>
               {futuras.map((s) => (
                 <tr key={s.semana} className="border-t border-[var(--bid-border)]">
-                  <td className="py-1.5">{dataCurta(s.inicio || s.fim)} a {dataCurta(s.fim)}</td>
-                  <td className="py-1.5 text-right tabular-nums">{s.entradas > 0 ? fmtBRLFull(s.entradas) : '—'}</td>
-                  <td className="py-1.5 text-right tabular-nums">{s.saidas > 0 ? fmtBRLFull(s.saidas) : '—'}</td>
-                  <td className={`py-1.5 text-right font-medium tabular-nums ${s.saldoProjetado < 0 ? 'text-[var(--color-red)]' : ''}`}>{fmtBRLFull(s.saldoProjetado)}</td>
+                  <td className="whitespace-nowrap py-1.5">{dataCurta(s.inicio || s.fim)} a {dataCurta(s.fim)}</td>
+                  <td className="whitespace-nowrap py-1.5 pl-3 text-right tabular-nums">{s.entradas > 0 ? fmtBRLFull(s.entradas) : '—'}</td>
+                  <td className="whitespace-nowrap py-1.5 pl-3 text-right tabular-nums">{s.saidas > 0 ? fmtBRLFull(s.saidas) : '—'}</td>
+                  <td className={`whitespace-nowrap py-1.5 pl-3 text-right font-medium tabular-nums ${s.saldoProjetado < 0 ? 'text-[var(--color-red)]' : ''}`}>{fmtBRLFull(s.saldoProjetado)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
           <p className="mt-3 text-[12px] text-[var(--bid-text-2)]">
             Conta só o que já está lançado como previsto no caixa (a receber e a pagar). O que ainda não foi lançado não aparece.
           </p>
