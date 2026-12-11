@@ -327,3 +327,16 @@ organização e papel; nenhuma duplica `pessoas`, `imoveis`, `contratos` ou `org
 **Lacunas de dados hoje** (bloqueiam DIMOB): proprietário do contrato sem CPF/CNPJ (só nome/e-mail/telefone),
 contrato de locação pode existir sem imóvel, `pessoas` sem endereço, município sem código IBGE, venda com um
 único cliente. Detalhe: [DIMOB-DATA-REQUIREMENTS.md §4](DIMOB-DATA-REQUIREMENTS.md).
+
+## 10. Sites — entidades planejadas (11/12/2026, aguardando aprovação)
+
+| Tabela | Papel | Liga-se a |
+|---|---|---|
+| `sites` | Um site por organização, unidade ou corretor (modelo, tema, SEO, status) | organizacoes, unidades, corretores |
+| `site_versoes` | Conteúdo em seções; rascunho × publicado | sites |
+| `site_imoveis_publicacao` | Autorização de exibir imóvel em um site (destaque, ordem, quem autorizou) | sites, imoveis |
+| `site_dominios` | Domínio único global → site, com verificação | sites |
+| `site_metricas_diarias` | Visitas, cliques no WhatsApp, leads, por dia/página/imóvel (agregado) | sites, imoveis |
+| Ampliações | `solicitacoes`/`imoveis`: `origem_site_id`, `origem_pagina`, `origem_imovel_id`, `utm`; `imoveis`: `slug_publico`, `codigo`, `video_url`, `suites`, `endereco_publico` | — |
+
+Os campos `corretores.site_*` continuam válidos até a migração para `sites`. Detalhe: [WEBSITE-BUILDER-ARCHITECTURE.md](WEBSITE-BUILDER-ARCHITECTURE.md).

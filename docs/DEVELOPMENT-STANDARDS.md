@@ -243,3 +243,13 @@ Regra: **antes de alterar uma regra de negócio, escreva o teste que fixa o comp
 8. **Ambiente**: integração nova começa em homologação/produção restrita; produção só com autorização explícita.
    Nada simulado é apresentado como funcional — registro manual é rotulado como manual.
 9. **Exportação** (CSV/Excel/PDF) é ação auditada.
+
+## 13. Páginas públicas e sites
+
+1. Visitante (`anon`) **nunca** lê tabela privada inteira: só funções públicas que devolvem colunas da vitrine
+   (sem CPF, telefone ou documentos do proprietário; endereço conforme a escolha do corretor).
+2. Página pública é Server Component com cache por site e revalidação por tag; JavaScript de cliente só em ilhas.
+3. Toda página pública tem título, descrição, canônica e dados estruturados reais (nada de avaliação inventada).
+4. Formulário público: limite por IP/site guardado no banco, campo armadilha, validação no servidor e origem completa
+   (site, página, imóvel, UTM).
+5. Personalização só por escolhas padronizadas (modelos, paletas, fontes, seções); sem CSS ou HTML livre do usuário.

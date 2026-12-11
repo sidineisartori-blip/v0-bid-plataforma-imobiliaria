@@ -386,3 +386,11 @@ Seguros, NFS-e, DIMOB e BI entram como módulos do mesmo monólito — `modules/
 chamadas, webhooks, retentativa pela fila de eventos da Fase 5). Nenhum cria cadastro próprio de pessoas, imóveis,
 contratos ou organizações. Chamadas externas **nunca** dentro da requisição do usuário. Detalhe, riscos, custos e
 roadmap E1–E10: [ECOSYSTEM-INTEGRATIONS-AND-BI.md](ECOSYSTEM-INTEGRATIONS-AND-BI.md). Status: planejamento aprovado em 11/12/2026; E1 logo depois do lançamento.
+
+## 10. Sites personalizáveis (planejamento de 11/12/2026, aguardando aprovação)
+
+Sites de imobiliária, filial e corretor dentro da mesma aplicação: tabela `sites` (dono = organização, unidade ou
+corretor), versões rascunho/publicado, biblioteca de seções com 3 modelos, rotas `/s/[site]/…`, domínio próprio
+resolvido no `middleware` pelo host, leitura pública só por funções que devolvem colunas da vitrine, leads pela
+rota existente com origem completa. Achado P1: o catálogo do site atual aparece vazio para visitantes (sem política
+de leitura pública em `imoveis`). Detalhe e roadmap W0–W8: [WEBSITE-BUILDER-ARCHITECTURE.md](WEBSITE-BUILDER-ARCHITECTURE.md).
