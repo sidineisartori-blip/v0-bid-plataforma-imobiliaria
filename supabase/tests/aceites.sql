@@ -53,7 +53,7 @@ begin
 
   perform set_config('request.jwt.claims', json_build_object('sub', v_joao, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
-  select count(*) into v_n from public.aceites;
+  select count(*) into v_n from public.aceites where id in (v_a, v_c); -- H8: Joao tem aceites proprios desde 04/12
   if v_n = 0 then ok := ok + 1; r := r || ' 9.terceiro_nao_le'; else falhas := falhas + 1; r := r || ' 9.FALHA_' || v_n; end if;
   execute 'reset role';
 
