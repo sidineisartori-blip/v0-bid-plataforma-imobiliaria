@@ -8,6 +8,46 @@
 
 ---
 
+## 0. Piloto: Sartori Imóveis (decisão do usuário em 11/12/2026)
+
+O BID roda **só para a Sartori Imóveis** até estar testado com dados reais; depois abre para outras imobiliárias,
+marketplace da cidade, região e Brasil. O site que o BID precisa substituir é **www.imoveisjacarezinho.com.br**.
+
+### 0.1 Site atual (lido em 11/12, sem login)
+| Item | Hoje (Superlógica / Arbo, Next.js atrás de CloudFront) |
+|---|---|
+| Endereço do imóvel | `/imovel/{tipo}/{negocio}/{cidade}/{uf}/{bairro}/{CODIGO}` — ex.: `/imovel/casa/venda/jacarezinho/pr/pompeia/CA0014_SSDF` |
+| Indexação | sitemap com **47 imóveis**, canônica por imóvel, dados estruturados `RealEstateListing`, `Offer`, `House`, `GeoCoordinates`, `RealEstateAgent` |
+| Páginas | início com busca, imóvel, `/fale-conosco`, `/cadastre-seu-imovel`, `/nossotime`, `/anunciar-imovel`, proposta de compra/locação |
+| Contato | 2 WhatsApp, telefone, Instagram e Facebook `sartori.imoveiss` |
+| Ligação externa | links para `imobi.superlogica.com` (sistema de gestão da Superlógica) |
+
+### 0.2 Dados do BID para a Sartori (53 imóveis públicos)
+| Lacuna | Quantidade |
+|---|---|
+| Sem bairro | 51 |
+| Sem foto | 21 (uma com link quebrado) |
+| Título de teste publicado ("TESTE") | 2 |
+| Código do imóvel (CA0014_SSDF) | não existe campo no BID |
+
+### 0.3 Conclusão de compatibilidade
+- **Compatível no desenho**: o site de imobiliária (W4) cobre todas as páginas de hoje; a página do imóvel (W2)
+  terá o mesmo nível de dados estruturados.
+- **Não pode trocar o domínio ainda**: trocar hoje derrubaria 47 endereços indexados (erro 404) e mostraria
+  imóveis sem foto/bairro.
+- **Migração sem perder Google**: o site da Sartori no BID usa **o mesmo formato de endereço** do site atual
+  (`/imovel/{tipo}/{negocio}/{cidade}/{uf}/{bairro}/{codigo}`) e guarda o código antigo (`imoveis.codigo`, já
+  previsto na §3). Endereços antigos sem correspondente → redirecionamento 301 para a busca da cidade.
+- **Ordem ajustada para o piloto**: W0 → W1 → W2 → W3 → **W4 (site da Sartori)** → **W7 (domínio próprio
+  imoveisjacarezinho.com.br)**. W6 (subdomínios) só quando abrir para outras imobiliárias.
+- **Antes da troca**: importar/completar código, bairro e fotos dos imóveis (confirmar se há exportação na
+  Superlógica), despublicar os 2 de teste, comparar lado a lado as 47 páginas e testar com o domínio de
+  homologação. A troca do DNS é ação do usuário, com autorização separada.
+- 🟡 Confirmar: a Sartori usa a Superlógica também para administrar aluguéis? Se sim, a troca do site não
+  desliga o sistema de gestão; a migração do ERP é decisão separada.
+
+---
+
 ## 1. Diagnóstico da página pública atual (`/corretor/[slug]`)
 
 Referência analisada: `/corretor/gestor-mxiwzwgm` e `/corretor/sidinei-sartori` (abertas sem login em 11/12).
