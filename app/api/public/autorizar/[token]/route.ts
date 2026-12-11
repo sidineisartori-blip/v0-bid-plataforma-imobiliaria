@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import { clienteAdmin } from '@/lib/supabase/rota'
 import { hashAceite } from '@/lib/autorizacao'
 import { normalizar } from '@/lib/matching'
@@ -71,6 +71,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
     mensagem: `"${im.titulo}" foi autorizado por ${nomeDigitado} e já está ativo no matching.`,
     imovel_id: im.id, rota: '/imoveis', lida: false,
   })
-  await gerarMatchesAutomaticos(admin, { imovelIds: [im.id] }).catch((e) => console.error('[autorizar] matching:', e))
+  // Matching e avisos depois da resposta ao proprietario (N-19): mesmo trabalho, fora do caminho da resposta.
+  const imovelId = im.id
+  after(() => gerarMatchesAutomaticos(admin, { imovelIds: [imovelId] })
+    .then(() => undefined).catch((e) => console.error('[autorizar] matching:', e)))
   return NextResponse.json({ ok: true, status: 'autorizada', hash })
 }

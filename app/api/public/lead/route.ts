@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import { z } from 'zod'
 import { randomUUID } from 'crypto'
 import { candidatosParaLead, alertarRedirecionamento } from '@/lib/distribuicao'
@@ -212,27 +212,29 @@ export async function POST(request: NextRequest) {
 
       // Email para o corretor
       if (corretor.email) {
-        sendEmail({
+        after(() => sendEmail({
           to: corretor.email,
           subject: `🏠 Novo imóvel captado: ${d.tipo_imovel} em ${d.cidade}`,
           html: emailNovaCapitacao({ corretorNome: corretor.nome, propNome: d.nome, propPhone: d.whatsapp, tipoNegocio: d.tipo_negocio, tipoImovel: d.tipo_imovel, cidade: d.cidade, bairro: d.bairro || null, valor: d.valor, appUrl }),
-        })
+        }))
       }
 
       // Email de confirmação para o proprietário
       if (d.email) {
-        sendEmail({
-          to: d.email,
+        const emailProp = d.email
+        after(() => sendEmail({
+          to: emailProp,
           subject: 'Captação registrada — BID Imobiliário',
           html: emailConfirmacaoProprietario({ propNome: d.nome, corretorNome: corretor.nome ?? 'nosso corretor', corretorPhone: corretor.whatsapp || null, tipoNegocio: d.tipo_negocio, tipoImovel: d.tipo_imovel, cidade: d.cidade, bairro: d.bairro || null }),
           replyTo: corretor.email,
-        })
+        }))
       }
 
-      // WhatsApp para o corretor (modelo aprovado pela Meta)
+      // WhatsApp para o corretor (modelo aprovado pela Meta). Depois da resposta (N-19).
       if (corretor.whatsapp) {
-        await notificarWhatsApp(supabase, corretor.whatsapp, 'novo_lead_corretor',
-          [d.nome, `quer anunciar ${d.tipo_imovel} para ${d.tipo_negocio.toLowerCase()}`, d.cidade], { imovel_id: imovelCriado.id })
+        const numero = corretor.whatsapp
+        after(() => notificarWhatsApp(supabase, numero, 'novo_lead_corretor',
+          [d.nome, `quer anunciar ${d.tipo_imovel} para ${d.tipo_negocio.toLowerCase()}`, d.cidade], { imovel_id: imovelCriado.id }).then(() => undefined))
       }
 
       return NextResponse.json({
@@ -323,29 +325,34 @@ export async function POST(request: NextRequest) {
         // Notifica o corretor por email + WhatsApp
         const appUrl = SITE_URL
         if (corretor.email) {
-          sendEmail({
+          after(() => sendEmail({
             to: corretor.email,
             subject: `🔔 Novo lead: ${d.nome} quer ${d.tipo_imovel} em ${d.cidade}`,
             html: emailNovoLead({ corretorNome: corretor.nome, clienteNome: d.nome, clientePhone: d.whatsapp, tipoNegocio: d.tipo_negocio, tipoImovel: d.tipo_imovel, cidade: d.cidade, valorMax: d.valor_max, quartos: d.quartos, appUrl }),
-          })
+          }))
         }
         if (d.email) {
-          sendEmail({
-            to: d.email,
+          const emailCliente = d.email
+          after(() => sendEmail({
+            to: emailCliente,
             subject: 'Solicitação recebida — BID Imobiliário',
             html: emailConfirmacaoLead({ clienteNome: d.nome, corretorNome: corretor.nome ?? 'nosso corretor', tipoNegocio: d.tipo_negocio, tipoImovel: d.tipo_imovel, cidade: d.cidade }),
             replyTo: corretor.email,
-          })
+          }))
         }
         if (corretor.whatsapp) {
-          await notificarWhatsApp(supabase, corretor.whatsapp, 'novo_lead_corretor',
-            [d.nome, `procura ${d.tipo_imovel} para ${d.tipo_negocio.toLowerCase()}`, d.cidade], { solicitacao_id: solCriada.id })
+          const numero = corretor.whatsapp
+          after(() => notificarWhatsApp(supabase, numero, 'novo_lead_corretor',
+            [d.nome, `procura ${d.tipo_imovel} para ${d.tipo_negocio.toLowerCase()}`, d.cidade], { solicitacao_id: solCriada.id }).then(() => undefined))
         }
       }
 
+      // Matching, avisos e fila de eventos depois da resposta ao cliente (N-19):
+      // mesmo trabalho e mesmo algoritmo, so fora do caminho da resposta.
       if (solCriada) {
-        await gerarMatchesAutomaticos(supabase, { solicitacaoIds: [solCriada.id] })
-          .catch((e) => console.error('[lead] matching:', e))
+        const solId = solCriada.id
+        after(() => gerarMatchesAutomaticos(supabase, { solicitacaoIds: [solId] })
+          .then(() => undefined).catch((e) => console.error('[lead] matching:', e)))
       }
 
       return NextResponse.json({ ok: true, message: 'Solicitacao cadastrada com sucesso' })

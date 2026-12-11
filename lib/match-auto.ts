@@ -122,11 +122,11 @@ export async function gerarMatchesAutomaticos(
     }
   }
 
-  // match_count dos imoveis envolvidos
-  for (const imId of new Set(novos.map((p) => p.im.id))) {
+  // match_count dos imoveis envolvidos (em paralelo: cada imovel e independente)
+  await Promise.all([...new Set(novos.map((p) => p.im.id))].map(async (imId) => {
     const { count } = await admin.from('matches').select('id', { count: 'exact', head: true }).eq('imovel_id', imId)
     await admin.from('imoveis').update({ match_count: count ?? 0 }).eq('id', imId)
-  }
+  }))
 
   return { criados: inseridos?.length || 0, avisos }
 }
