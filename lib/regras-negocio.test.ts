@@ -115,3 +115,18 @@ describe('kanban', () => {
     expect(normalizarEtapa('Concluído')).toBe('Fechamento')
   })
 })
+
+describe('vencimento no fuso de Brasilia (RSK-10)', () => {
+  // 22h de 10/12 em Brasilia = 01h de 11/12 em UTC (o servidor da Vercel)
+  const as22h = new Date('2026-12-11T01:00:00Z')
+  it('hoje e o dia de Brasilia, nao o de UTC', () => {
+    expect(calcVencimento('2026-12-10', as22h).status).toBe('vence_hoje')
+    expect(calcVencimento('2026-12-11', as22h).status).toBe('vence_amanha')
+    expect(calcVencimento('2026-12-09', as22h)).toMatchObject({ status: 'atrasado_leve', dias: -1 })
+  })
+  it('reajuste conta dias pelo calendario de Brasilia', () => {
+    expect(calcReajuste('2024-12-20', 'IPCA', as22h)).toMatchObject({ precisaReajuste: true, diasParaAniversario: 10 })
+    expect(calcReajuste('2024-12-10', 'IPCA', as22h)).toMatchObject({ diasParaAniversario: 0, label: 'Reajuste hoje (IPCA)' })
+    expect(calcReajuste('2024-12-09', 'IPCA', as22h).diasParaAniversario).toBe(364)
+  })
+})

@@ -23,14 +23,32 @@ export interface VencimentoInfo {
   bgCor: string
 }
 
-export function calcVencimento(dataISO: string | null | undefined): VencimentoInfo {
+// RSK-10: "hoje" e sempre o dia em Brasilia, mesmo no servidor (Vercel roda em UTC).
+// Antes, das 21h a meia-noite o vencimento aparecia com 1 dia de diferenca.
+/** Dia (AAAA-MM-DD) em America/Sao_Paulo. */
+export function diaSP(agora: Date = new Date()): string {
+  return agora.toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })
+}
+
+/** Data do valor: AAAA-MM-DD fica como esta; data-hora vira o dia em Brasilia. */
+function diaDe(valor: string): string {
+  return valor.length === 10 ? valor : diaSP(new Date(valor))
+}
+
+function utc(dia: string): number {
+  const [a, m, d] = dia.slice(0, 10).split('-').map(Number)
+  return Date.UTC(a, m - 1, d)
+}
+
+/** Dias de calendario de `de` ate `ate` (AAAA-MM-DD). */
+export function diasEntre(de: string, ate: string): number {
+  return Math.round((utc(ate) - utc(de)) / 86400000)
+}
+
+export function calcVencimento(dataISO: string | null | undefined, agora: Date = new Date()): VencimentoInfo {
   if (!dataISO) return { status: 'sem_data', label: '—', dias: 0, cor: '#64748B', bgCor: 'rgba(100,116,139,0.1)' }
 
-  const hoje = new Date()
-  hoje.setHours(0, 0, 0, 0)
-  const data = new Date(dataISO + (dataISO.length === 10 ? 'T00:00:00' : ''))
-  data.setHours(0, 0, 0, 0)
-  const diff = Math.round((data.getTime() - hoje.getTime()) / 86400000)
+  const diff = diasEntre(diaSP(agora), diaDe(dataISO))
 
   // Vencido primeiro: antes, um diff negativo caia em 'diff <= 7' ("Vence em -3d")
   // e os estados de atraso nunca apareciam (bug achado pelos testes em 2026-12-02)
@@ -54,23 +72,22 @@ export function calcVencimento(dataISO: string | null | undefined): VencimentoIn
 }
 
 /** Calcula se um contrato de locação precisa de reajuste (aniversário nos próximos 30 dias) */
-export function calcReajuste(dataInicioISO: string | null | undefined, indice: string | null): {
+export function calcReajuste(dataInicioISO: string | null | undefined, indice: string | null, agora: Date = new Date()): {
   precisaReajuste: boolean
   diasParaAniversario: number
   label: string
 } {
   if (!dataInicioISO) return { precisaReajuste: false, diasParaAniversario: Infinity, label: '' }
 
-  const inicio = new Date(dataInicioISO + 'T00:00:00')
-  const hoje = new Date()
-  hoje.setHours(0, 0, 0, 0)
+  const hoje = diaSP(agora)
+  const [, mi, di] = diaDe(dataInicioISO).split('-')
+  const anoHoje = Number(hoje.slice(0, 4))
+  // Proximo aniversario anual (29/02 vira 01/03 em ano comum, como antes)
+  const noAno = (ano: number) => { const d = new Date(Date.UTC(ano, Number(mi) - 1, Number(di))); return d.toISOString().slice(0, 10) }
+  let proximo = noAno(anoHoje)
+  if (diasEntre(hoje, proximo) < 0) proximo = noAno(anoHoje + 1)
 
-  // Próximo aniversário anual
-  const proximo = new Date(inicio)
-  proximo.setFullYear(hoje.getFullYear())
-  if (proximo < hoje) proximo.setFullYear(hoje.getFullYear() + 1)
-
-  const dias = Math.round((proximo.getTime() - hoje.getTime()) / 86400000)
+  const dias = diasEntre(hoje, proximo)
   const precisaReajuste = dias <= 30
 
   return {
@@ -107,9 +124,8 @@ export function mesSeguinte(mes: string): string {
   const d = new Date(ano, m, 1)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
 }
-export function mesAtual(): string {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+export function mesAtual(agora: Date = new Date()): string {
+  return diaSP(agora).slice(0, 7)
 }
 export function formatarMes(mes: string): string {
   const [ano, m] = mes.split('-').map(Number)
