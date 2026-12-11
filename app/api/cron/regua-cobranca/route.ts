@@ -18,6 +18,7 @@ type Contrato = {
 }
 type Parcela = {
   id: string; created_at: string; data_vencimento: string; status: string; competencia: string; valor: number
+  tipo: string; numero_parcela: number | null; total_parcelas: number | null
   contrato: Contrato | null
 }
 
@@ -49,8 +50,8 @@ export async function GET(req: NextRequest) {
     const imobiliaria = r.organizacao?.nome || 'imobiliária'
 
     const { data: parcelas } = await admin.from('contrato_parcelas')
-      .select('id, created_at, data_vencimento, status, competencia, valor, contrato:contratos(status, cliente_nome, cliente_whatsapp, cliente_email, multa_pct, juros_mes_pct, portal_token)')
-      .eq('org_id', r.org_id).eq('tipo', 'aluguel').in('status', ['aberto', 'atrasado'])
+      .select('id, created_at, data_vencimento, status, competencia, valor, tipo, numero_parcela, total_parcelas, contrato:contratos(status, cliente_nome, cliente_whatsapp, cliente_email, multa_pct, juros_mes_pct, portal_token)')
+      .eq('org_id', r.org_id).in('tipo', ['aluguel', 'acordo']).in('status', ['aberto', 'atrasado'])
       .gte('data_vencimento', de).lte('data_vencimento', ate)
       .limit(2000)
 
@@ -77,6 +78,8 @@ export async function GET(req: NextRequest) {
       const mes = `${p.competencia.slice(5, 7)}/${p.competencia.slice(0, 4)}`
       const link = c.portal_token ? `${SITE_URL}/portal/inquilino/${c.portal_token}` : null
       const linkTxt = link || 'responda esta mensagem'
+      // 0043: parcela de acordo tem texto próprio ("parcela 2 de 3 do seu acordo")
+      const acordo = p.tipo === 'acordo' ? `${p.numero_parcela ?? 1} de ${p.total_parcelas ?? 1}` : null
 
       let status: 'enviada' | 'erro' | 'sem_contato' | 'optout' = 'sem_contato'
       let canal: 'whatsapp' | 'email' | null = null
@@ -84,10 +87,10 @@ export async function GET(req: NextRequest) {
 
       if (c.cliente_whatsapp) {
         const w = await notificarWhatsApp(admin, c.cliente_whatsapp,
-          atrasado ? 'cobranca_atraso' : 'cobranca_lembrete',
+          acordo ? (atrasado ? 'cobranca_acordo_atraso' : 'cobranca_acordo_lembrete') : atrasado ? 'cobranca_atraso' : 'cobranca_lembrete',
           atrasado
-            ? [nome, imobiliaria, mes, dataBR(p.data_vencimento), brl(dia.total), linkTxt]
-            : [nome, imobiliaria, mes, brl(Number(p.valor)), dataBR(p.data_vencimento), linkTxt])
+            ? [nome, imobiliaria, acordo ?? mes, dataBR(p.data_vencimento), brl(dia.total), linkTxt]
+            : [nome, imobiliaria, acordo ?? mes, brl(Number(p.valor)), dataBR(p.data_vencimento), linkTxt])
         if (w.ok) { status = 'enviada'; canal = 'whatsapp' }
         else if (w.motivo === 'optout') status = 'optout'
         else { status = 'erro'; erro = String(w.motivo).slice(0, 300) }
@@ -96,10 +99,12 @@ export async function GET(req: NextRequest) {
       if (status !== 'enviada' && status !== 'optout' && c.cliente_email) {
         const ok = await sendEmail({
           to: c.cliente_email,
-          subject: atrasado ? `Aluguel de ${mes} em aberto` : `Lembrete: aluguel de ${mes}`,
+          subject: acordo
+            ? (atrasado ? `Parcela ${acordo} do acordo em aberto` : `Lembrete: parcela ${acordo} do acordo`)
+            : atrasado ? `Aluguel de ${mes} em aberto` : `Lembrete: aluguel de ${mes}`,
           html: emailCobrancaAluguel({
             nome, imobiliaria, competencia: mes, vencimento: dataBR(p.data_vencimento),
-            valorDoDia: brl(atrasado ? dia.total : Number(p.valor)), atrasado, link,
+            valorDoDia: brl(atrasado ? dia.total : Number(p.valor)), atrasado, link, parcelaAcordo: acordo,
           }),
         })
         if (ok) { status = 'enviada'; canal = 'email'; erro = null }

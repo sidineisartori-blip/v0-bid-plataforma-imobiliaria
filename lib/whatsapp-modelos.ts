@@ -65,6 +65,20 @@ export const MODELOS = {
     corpo: 'Olá, {{1}}! A {{2}} informa que o aluguel de {{3}} venceu em {{4}}. Valor para pagamento hoje: {{5}}, já com a multa e os juros do contrato. Veja como pagar: {{6}}. Se já pagou, desconsidere. Para não receber mais avisos, responda SAIR.',
     exemplo: ['Maria', 'Sartori Imóveis', '12/2026', '10/12/2026', 'R$ 1.531,50', 'https://bid.app.br/portal/inquilino/abc'],
   },
+  // Régua de cobrança (0043): parcela de acordo de parcelamento, antes e no dia
+  cobranca_acordo_lembrete: {
+    nome: 'bid_cobranca_acordo_lembrete',
+    categoria: 'UTILITY',
+    corpo: 'Olá, {{1}}! A {{2}} lembra: a parcela {{3}} do seu acordo, no valor de {{4}}, vence em {{5}}. Veja como pagar: {{6}}. Se já pagou, desconsidere. Para não receber mais avisos, responda SAIR.',
+    exemplo: ['Maria', 'Sartori Imóveis', '2 de 3', 'R$ 340,00', '18/01/2027', 'https://bid.app.br/portal/inquilino/abc'],
+  },
+  // Régua de cobrança (0043): parcela de acordo depois do vencimento
+  cobranca_acordo_atraso: {
+    nome: 'bid_cobranca_acordo_atraso',
+    categoria: 'UTILITY',
+    corpo: 'Olá, {{1}}! A {{2}} informa que a parcela {{3}} do seu acordo venceu em {{4}}. Valor para pagamento hoje: {{5}}, já com a multa e os juros do contrato. Manter as parcelas em dia garante o acordo. Veja como pagar: {{6}}. Se já pagou, desconsidere. Para não receber mais avisos, responda SAIR.',
+    exemplo: ['Maria', 'Sartori Imóveis', '2 de 3', '18/01/2027', 'R$ 347,03', 'https://bid.app.br/portal/inquilino/abc'],
+  },
 } as const satisfies Record<string, ModeloWhatsApp>
 
 export type ChaveModelo = keyof typeof MODELOS

@@ -222,15 +222,18 @@ export function emailCobrancaAluguel(opts: {
   valorDoDia: string // R$ ...
   atrasado: boolean
   link: string | null
+  /** 0043: parcela de acordo ("2 de 3") muda o texto */
+  parcelaAcordo?: string | null
 }) {
   const nome = escHtml(opts.nome)
+  const oque = opts.parcelaAcordo ? `a parcela ${escHtml(opts.parcelaAcordo)} do seu acordo` : `o aluguel de ${opts.competencia}`
   const imob = escHtml(opts.imobiliaria)
   return base(`
-    <h2>${opts.atrasado ? 'Aluguel em aberto' : 'Lembrete de aluguel'}</h2>
+    <h2>${opts.parcelaAcordo ? (opts.atrasado ? 'Parcela do acordo em aberto' : 'Lembrete da parcela do acordo') : opts.atrasado ? 'Aluguel em aberto' : 'Lembrete de aluguel'}</h2>
     <p>Olá${nome ? `, <strong style="color:#f0ede6">${nome}</strong>` : ''}!</p>
     ${opts.atrasado
-      ? `<p>A ${imob} informa que o aluguel de ${opts.competencia} venceu em ${opts.vencimento}.</p>`
-      : `<p>A ${imob} lembra que o aluguel de ${opts.competencia} vence em ${opts.vencimento}.</p>`}
+      ? `<p>A ${imob} informa que ${oque} venceu em ${opts.vencimento}.${opts.parcelaAcordo ? ' Manter as parcelas em dia garante o acordo.' : ''}</p>`
+      : `<p>A ${imob} lembra que ${oque} vence em ${opts.vencimento}.</p>`}
     <div class="card">
       <div class="row"><span class="label">${opts.atrasado ? 'Valor para pagamento hoje' : 'Valor'}</span><span class="value">${opts.valorDoDia}</span></div>
       <div class="row"><span class="label">Vencimento</span><span class="value">${opts.vencimento}</span></div>

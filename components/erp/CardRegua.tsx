@@ -121,6 +121,8 @@ export default function CardRegua() {
         <div className="mt-2 space-y-2 text-[13px] text-[var(--bid-text-2)]">
           <p className="rounded-md bg-[var(--bid-surface-3)] px-3 py-2"><strong>Antes ou no dia:</strong> {renderizarModelo('cobranca_lembrete', [...MODELOS.cobranca_lembrete.exemplo])}</p>
           <p className="rounded-md bg-[var(--bid-surface-3)] px-3 py-2"><strong>Depois do vencimento:</strong> {renderizarModelo('cobranca_atraso', [...MODELOS.cobranca_atraso.exemplo])}</p>
+          <p className="rounded-md bg-[var(--bid-surface-3)] px-3 py-2"><strong>Parcela de acordo (antes ou no dia):</strong> {renderizarModelo('cobranca_acordo_lembrete', [...MODELOS.cobranca_acordo_lembrete.exemplo])}</p>
+          <p className="rounded-md bg-[var(--bid-surface-3)] px-3 py-2"><strong>Parcela de acordo atrasada:</strong> {renderizarModelo('cobranca_acordo_atraso', [...MODELOS.cobranca_acordo_atraso.exemplo])}</p>
           <p>Não envia para cobrança paga ou isenta, para contrato encerrado, para cobrança criada há menos de 3 dias, nem para quem respondeu SAIR.</p>
         </div>
       )}

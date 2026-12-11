@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { MODELOS, renderizarModelo } from '@/lib/whatsapp-modelos'
 import { avaliarCobranca, emHorarioComercial, etapaDeHoje, janelaDeVencimentos, rotuloEtapa } from './regua'
 
 const base = { parcelaId: 'p', criadaEm: '2026-11-01T12:00:00Z', vencimento: '2026-12-10', status: 'aberto', contratoAtivo: true }
@@ -39,5 +40,13 @@ describe('régua de cobrança', () => {
     expect(rotuloEtapa('antes_3')).toBe('Aviso automático 3 dias antes')
     expect(rotuloEtapa('no_dia')).toBe('Aviso automático no dia')
     expect(rotuloEtapa('depois_15')).toBe('Aviso automático 15 dias depois')
+  })
+
+  it('parcela de acordo tem texto próprio, com todas as variáveis preenchidas', () => {
+    for (const k of ['cobranca_acordo_lembrete', 'cobranca_acordo_atraso'] as const) {
+      const t = renderizarModelo(k, [...MODELOS[k].exemplo])
+      expect(t).toContain('do seu acordo')
+      expect(t).not.toMatch(/\{\{\d\}\}/)
+    }
   })
 })
