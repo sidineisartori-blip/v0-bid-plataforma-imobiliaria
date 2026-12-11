@@ -91,7 +91,7 @@ begin
   begin perform public.lancamento_criar('entrada', 'outra_receita', 'x', 1, current_date, true, caixa); falhas := falhas + 1; msg := msg || ' |8d usou conta alheia';
   exception when others then ok := ok + 1; end;
   -- a propria conta principal nasce na primeira leitura
-  select count(*) into n from public.financeiro_contas();
+  select count(*) into n from public.financeiro_contas() fc join public.contas_financeiras c on c.id = fc.id where c.principal; -- H8: a org ja tem outras contas
   if n = 1 then ok := ok + 1; else falhas := falhas + 1; msg := msg || ' |8e contas propria=' || n; end if;
   execute 'reset role';
 

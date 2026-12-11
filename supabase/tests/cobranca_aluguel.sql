@@ -5,7 +5,7 @@ do $$
 declare
   joao uuid := 'd802cf6f-ce25-464a-8782-5dc80922e78e'; org_j uuid := 'c1014f11-2513-487e-99e3-42810137a6cd';
   nova uuid := '4d47142c-96a6-4183-a2e1-2ffaee2b1676'; org_n uuid := '08bcd497-882e-48e9-99e7-16aeea7e4566';
-  hoje date := privado.hoje_sp();
+  hoje date := privado.hoje_sp(); n_real int;
   ok int := 0; falhas int := 0; msg text := '';
   ct uuid; pa uuid; pb uuid; pc uuid; n int; esperado int; s numeric; s0 numeric; r jsonb; v numeric; st text; st2 text;
 begin
@@ -89,10 +89,11 @@ begin
   exception when others then ok := ok + 1; end;
 
   -- 7. Desfazer B: estorna aluguel e encargos, volta a atrasado com previsto novo, saldo volta
+  select count(*) into n_real from public.lancamentos where parcela_id = pb and status = 'realizado' and estorno_de is null; -- H8: 0032 separa a taxa
   perform public.cobranca_desfazer(pb);
   select status into st from public.contrato_parcelas where id = pb;
   select count(*) into n from public.lancamentos where parcela_id = pb and estorno_de is not null;
-  if st = 'atrasado' and n = 2 then ok := ok + 1; else falhas := falhas + 1; msg := msg || ' |7a ' || st || ' estornos=' || n; end if;
+  if st = 'atrasado' and n = n_real then ok := ok + 1; else falhas := falhas + 1; msg := msg || ' |7a ' || st || ' estornos=' || n; end if;
   select count(*) into n from public.lancamentos where parcela_id = pb and status = 'previsto';
   if n = 1 then ok := ok + 1; else falhas := falhas + 1; msg := msg || ' |7b previstos=' || n; end if;
   select coalesce(sum(saldo), 0) into s from public.financeiro_contas();

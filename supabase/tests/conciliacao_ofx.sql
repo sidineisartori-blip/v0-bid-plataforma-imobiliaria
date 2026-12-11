@@ -10,7 +10,7 @@ declare
   locacao uuid := '7016dbeb-0000-0000-0000-000000000000';
   venda_parc uuid := '78bfbc3b-8d88-4061-a488-89fe5394c94c';
   hoje date := privado.hoje_sp();
-  ok int := 0; falhas int := 0; log text := '';
+  ok int := 0; falhas int := 0; log text := ''; b_eventos int;
   v_prev uuid; v_real uuid; v_aluguel uuid; v_rep uuid; v_n numeric; v_i int; v_txt text; s jsonb; r record;
 begin
   select id into locacao from public.contratos where org_id = org_n and tipo = 'locacao' order by created_at limit 1;
@@ -106,11 +106,13 @@ begin
   select count(*) into v_i from public.conciliacoes where conta_id = conta and fitid in ('T9', 'T10');
   if v_i = 0 then ok := ok + 1; else falhas := falhas + 1; log := log || ' [9c marca ficou]'; end if;
 
-  -- 10. mes.fechado publicado ao fechar
+  -- 10. mes.fechado publicado ao fechar (H8: relativo aos eventos que ja existem)
+  select count(*) into v_i from public.eventos_outbox where tipo = 'mes.fechado' and org_id = org_n;
+  b_eventos := v_i;
   perform public.mes_fechar((date_trunc('month', hoje) - interval '1 month')::date);
   execute 'reset role';
   select count(*) into v_i from public.eventos_outbox where tipo = 'mes.fechado' and org_id = org_n;
-  if v_i = 1 then ok := ok + 1; else falhas := falhas + 1; log := log || ' [10 evento ' || v_i || ']'; end if;
+  if v_i = b_eventos + 1 then ok := ok + 1; else falhas := falhas + 1; log := log || ' [10 evento ' || v_i || ']'; end if;
 
   -- 11. outra org: nao sugere, nao resolve, nao le; anon nao executa
   perform set_config('request.jwt.claims', json_build_object('sub', joao, 'role', 'authenticated')::text, true);

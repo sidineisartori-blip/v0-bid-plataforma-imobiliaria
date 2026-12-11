@@ -7,7 +7,13 @@ declare
   joao uuid := 'd802cf6f-ce25-464a-8782-5dc80922e78e';
   outro uuid := gen_random_uuid();
   ok int := 0; falhas text := ''; r record; n int; v_id uuid; e text;
+  -- H8 (N-12): a org de teste ja tem uso real; os numeros abaixo somam a esta base
+  b_usados int; b_meus int; b_total int; b_nova int;
 begin
+  select count(*) filter (where situacao in ('ok','recusado') and created_at >= date_trunc('month', now())),
+         count(*) filter (where situacao in ('ok','recusado') and created_at >= date_trunc('month', now()) and usuario_id = nova),
+         count(*), count(*) filter (where usuario_id = nova)
+    into b_usados, b_meus, b_total, b_nova from public.ia_uso where org_id = org_n;
   -- 0. todas as orgs nascem com limite 100
   select count(*) into n from public.organizacoes where ia_limite_mes <> 100;
   if n = 0 then ok := ok + 1; else falhas := falhas || ' limite_padrao'; end if;
@@ -21,7 +27,7 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', nova, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
   select * into r from public.ia_uso_mes();
-  if r.usados = 1 and r.limite = 100 and r.meus = 0 then ok := ok + 1; else falhas := falhas || format(' uso_inicial(%s,%s,%s)', r.usados, r.limite, r.meus); end if;
+  if r.usados = b_usados + 1 and r.limite = 100 and r.meus = b_meus then ok := ok + 1; else falhas := falhas || format(' uso_inicial(%s,%s,%s)', r.usados, r.limite, r.meus); end if;
 
   -- 2. registrar ok, recusado, erro, limite: contam so ok e recusado
   v_id := public.ia_registrar('teste', 'claude-opus-5-5', 1500, 2500, 0.056, 'ok');
@@ -29,7 +35,7 @@ begin
   perform public.ia_registrar('teste', 'claude-opus-5-5', 0, 0, 0, 'erro');
   perform public.ia_registrar('teste', 'claude-opus-5-5', 0, 0, 0, 'limite');
   select * into r from public.ia_uso_mes();
-  if r.usados = 3 and r.meus = 2 then ok := ok + 1; else falhas := falhas || format(' contagem(%s,%s)', r.usados, r.meus); end if;
+  if r.usados = b_usados + 3 and r.meus = b_meus + 2 then ok := ok + 1; else falhas := falhas || format(' contagem(%s,%s)', r.usados, r.meus); end if;
   select custo_usd::text into e from public.ia_uso where id = v_id;
   if e = '0.05600' then ok := ok + 1; else falhas := falhas || ' custo=' || coalesce(e, 'null'); end if;
 
@@ -55,7 +61,7 @@ begin
 
   -- 5. dona le as 6 linhas da org (inclusive a do outro e a do mes passado)
   select count(*) into n from public.ia_uso where org_id = org_n;
-  if n = 6 then ok := ok + 1; else falhas := falhas || ' dona_le=' || n; end if;
+  if n = b_total + 6 then ok := ok + 1; else falhas := falhas || ' dona_le=' || n; end if;
   execute 'reset role';
 
   -- 6. Joao (outra org) nao ve nada da org_n e o uso dele e 0
@@ -72,9 +78,9 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', nova, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
   select count(*) into n from public.ia_uso where org_id = org_n;
-  if n = 5 then ok := ok + 1; else falhas := falhas || ' corretor_le=' || n; end if;
+  if n = b_nova + 5 then ok := ok + 1; else falhas := falhas || ' corretor_le=' || n; end if;
   select * into r from public.ia_uso_mes();
-  if r.usados = 3 then ok := ok + 1; else falhas := falhas || ' corretor_usados=' || r.usados; end if;
+  if r.usados = b_usados + 3 then ok := ok + 1; else falhas := falhas || ' corretor_usados=' || r.usados; end if;
   execute 'reset role';
   update public.membros set papel = 'dono' where usuario_id = nova and org_id = org_n and status = 'ativo';
 

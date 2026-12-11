@@ -119,7 +119,7 @@ begin
     get diagnostics v_n = row_count;
     if v_n = 1 then ok := ok + 1; r := r || ' 12b.antigo_ok'; else falhas := falhas + 1; r := r || ' 12b.FALHA'; end if;
   end if;
-  select count(*) into v_n from public.equipe_listar();
+  select count(*) into v_n from public.equipe_listar() where status = 'ativo'; -- H8: ha ex-membro suspenso de teste anterior
   if v_n = 1 then ok := ok + 1; r := r || ' 12c.lista_pessoal'; else falhas := falhas + 1; r := r || ' 12c.FALHA_' || v_n; end if;
   execute 'reset role';
 
