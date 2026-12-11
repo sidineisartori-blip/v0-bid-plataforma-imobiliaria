@@ -1,7 +1,7 @@
 # BID — Plano da etapa final: conclusão, auditoria e homologação
 
 > Revisão: 2026-12-10. Origem: "Prompt mestre de conclusão, auditoria final e homologação para lançamento" enviado pelo usuário em 10/12.
-> Status: **aguardando aprovação do plano e das decisões D1–D6.** Nada desta etapa começa antes disso.
+> Status: **plano APROVADO pelo usuário em 2026-12-10, com D1–D6 conforme a recomendação** (Fase 6 fora do escopo deste lançamento; org de homologação no banco atual; 3 contas novas criadas pelo usuário; admin pelo roteiro do usuário; clientes pelos links; envio real só com autorização na hora). H1 entregue em 10/12 (inventário consolidado na §0 do FINAL-RELEASE-READINESS); aguardando aprovação para a H2.
 
 ## 1. Ponto de partida (estado real em 10/12)
 

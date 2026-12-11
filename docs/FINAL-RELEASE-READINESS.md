@@ -4,7 +4,7 @@
 >
 > **Regra de manutenção:** é atualizado ao fim de **cada etapa**, no mesmo commit da etapa. Cada item novo traz a origem (fase/etapa). Itens resolvidos passam para a §9 com data e evidência.
 >
-> Última atualização: **2026-12-10 — Fase 5 (IA) APROVADA pelo usuário** (etapas 1 a 6; [relatório](FASE-5-RELATORIO.md)).
+> Última atualização: **2026-12-10 — Homologação H1: inventário consolidado na §0** (Fase 5 aprovada; plano em [HOMOLOGACAO-PLANO.md](HOMOLOGACAO-PLANO.md)).
 
 **Legenda**
 
@@ -16,6 +16,112 @@
 | 🔍 Verificar | Verificação com dados reais depois do deploy |
 | 🛠️ Implementar | Ainda precisa de código (etapa futura ou correção) |
 | ⚠️ Risco | Limitação ou risco conhecido, aceito por ora |
+
+---
+
+## 0. Inventário consolidado da homologação (H1, 10/12)
+
+Esta seção é a **visão de trabalho** da homologação ([plano](HOMOLOGACAO-PLANO.md)). Cada item aberto das §1 a §7 aparece aqui uma vez, com prioridade e status. As §1 a §9 continuam valendo como detalhe e histórico de cada ID.
+
+**Fontes revisadas na H1:** as 4 conversas gravadas (03/12 a 10/12, só mensagens de relatório), os 5 planos e os 5 relatórios de fase, `CHECKLIST-PRD.md`, `CHECKLIST-LANCAMENTO.md`, `AUDITORIA-UX-UI.md`, o código (0 `TODO`/`FIXME`/`console.log`), o histórico do git (varredura de padrões de chave, sem imprimir valores), o advisor de segurança do Supabase e consultas ao banco em 10/12.
+
+**Prioridade**
+
+| P | Quer dizer |
+|---|---|
+| P0 | Bloqueia o lançamento: credencial exposta, vazamento de dado, perda de dado ou dinheiro errado |
+| P1 | Precisa estar resolvido ou testado antes do lançamento |
+| P2 | Deve ser corrigido; há contorno e não impede uma imobiliária de operar |
+| P3 | Limitação conhecida ou melhoria; vai para `KNOWN-LIMITATIONS.md` com aceite formal |
+
+**Status:** `pendente` · `corrigido` (código feito, falta validar) · `testado` (com evidência) · `bloqueado` (depende de terceiro, de autorização ou de decisão) · `aceito formalmente` (o usuário decidiu ou aprovou num plano). Um item que eu chamei de "aceito" num relatório, sem decisão do usuário, ficou `pendente` com a ação "aceite formal na H9".
+
+**Etapa:** em que etapa da homologação o item é tratado (H2 configuração · H3 segurança · H4 fluxos · H5 perfis e telas · H6 desempenho · H7 correções · H9 documentos e aceite).
+
+### 0.1 P0 — bloqueiam o lançamento
+
+| ID | Descrição | Fase | Módulo | Impacto | Dependência | Ação | Teste de validação | Status | Evidência |
+|---|---|---|---|---|---|---|---|---|---|
+| **N-01** (novo) | Chaves reais do Resend e da Evolution API no histórico **público** do GitHub (commit `98eaa37`, `.env.example`). O arquivo atual só tem exemplos | Jul/2026 | Infra / e-mail / WhatsApp | Terceiros podem mandar e-mail pelo domínio e usar a instância de WhatsApp | Usuário (painel do Resend e da Evolution) | Revogar as duas chaves e gerar novas; atualizar a Vercel. Não reescrever o histórico do git (seria destrutivo) | Chamada com a chave antiga recusada; 1 e-mail de teste com a nova chave, só para o próprio usuário (D6) | pendente | Varredura de 10/12: padrão `re_…` e valor não-exemplo de `EVOLUTION_API_KEY` em `98eaa37`; repositório responde 200 sem login (público) |
+| SEG-01 | Senha do admin e senha do banco foram coladas no chat (não usadas) | F0 | Admin / banco | Acesso total se o histórico vazar | Usuário | Trocar as duas | Login com a senha nova; antiga recusada | pendente | — |
+
+### 0.2 P1 — antes do lançamento
+
+| ID | Descrição | Fase | Módulo | Impacto | Dependência | Ação | Teste de validação | Status | Etapa | Evidência |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **N-02** (novo) | 154 das 163 fotos de imóveis apontam para o Vercel Blob do **projeto antigo**; só 8 estão no Supabase | Migração | Imóveis / site público | As fotos somem quando o projeto antigo for desligado | Autorização para rodar `migracao/05-migrar-fotos.mjs` (grava no storage e muda `image_urls`) | Copiar para o bucket `imoveis` antes de desligar o antigo | Contagem por host = 0 no Blob; fotos abrem no site público | pendente | H2 / virada | Consulta de 10/12 por host em `imoveis.image_urls` |
+| N-03 (novo) | 43 funções `security definer` chamáveis por usuário logado (advisor WARN). Por desenho: cada uma confere o papel por dentro | F3–F5 | Financeiro / equipe / IA | Se alguma conferência faltar, um papel sem permissão grava | — | Teste negativo de cada função com corretor, gestor, outra org e anon | 0 gravações indevidas | pendente | H3 | Advisor de 10/12 |
+| RSK-05 | Gatilho `automatic_email_confirm` (`confirmar_usuario_teste`) confirma o e-mail de **todo** cadastro | F1 | Autenticação | Conta criada com e-mail de outra pessoa entra sem verificação | Decisão do usuário | Remover o gatilho no lançamento (migração com reversão) ou aceitar | Cadastro novo fica "não confirmado" até clicar no e-mail | pendente | H7 (com autorização) | Gatilho ativo em `auth.users` (consulta de 10/12) |
+| CFG-06 | 2FA na conta da Vercel | F0 | Infra | Conta da Vercel controla o deploy e as chaves | Usuário | Ativar | Painel da Vercel sem o aviso | pendente | H2 | — |
+| CFG-08 | Virada de www.bid.app.br + migração guiada dos dados do site antigo | Projeto | Infra | É o lançamento | Autorização própria (fora desta homologação) | Seguir `DEPLOYMENT-CHECKLIST.md` (H2) | Roteiro do checklist | bloqueado | — | — |
+| CFG-04 | `privado.cron_base_url()` aponta para o domínio da Vercel | F2 | Agendador | Jobs chamariam o endereço antigo depois da virada | CFG-08 | Trocar na virada | 1 chamada 200 no domínio novo | bloqueado | virada | — |
+| **N-04** (novo) | Na virada: `NEXT_PUBLIC_SITE_URL` e Site URL/Redirect URLs do Supabase Auth com o domínio novo | Checklist 02/12 | Autenticação / links | Login, recuperação de senha e links enviados a clientes quebram | CFG-08 | Incluir no `DEPLOYMENT-CHECKLIST.md` | Recuperar senha pelo domínio novo | bloqueado | H2 | `CHECKLIST-LANCAMENTO.md` |
+| RSK-50 | Checkout da mensalidade (R$ 487,00) nunca testado | F2 E10 | Assinatura | Cobrança pode não ativar a assinatura | Usuário (conta própria ou credencial de teste do Mercado Pago) | Teste do usuário: assinar, ver "Assinatura ativa", cancelar | Webhook recebido e assinatura ativa no banco | bloqueado | H4 | — |
+| RSK-133 | Termos de dados e teto de gasto da Anthropic não conferidos | F5 | IA | Custo sem teto; dados de clientes sob termos não conferidos | Usuário (console da Anthropic) | Conferir retenção/treino e definir teto | Print ou confirmação do usuário | pendente | H2 | — |
+| Dados de teste: RSK-78, 80, 93, 99, 105, 110, 115, 122, 127, 136, SEG-02, SEG-03 | Registros `[TESTE…]` na org `08bcd497`, conta de equipe, perfis públicos `admin`/`corretor-teste` no sitemap, pedido "Teste" R$ 500.000 | F2–F5 | Vários | Dados falsos no site público e nos relatórios | Confirmação do usuário na tela (exclusão) | Apagar ao fim da homologação, com backup JSON | Contagem `[TESTE` = 0; sitemap sem perfis de teste | pendente | H9 | Detalhe de cada ID nas §4 e §6 |
+| NAV-01..08, 10..18 | Fluxos do CRM ainda não vistos no navegador: contatos para revisar, eventos (admin), linha do tempo, Agenda, visitas, propostas, parceria nos dois lados, notificações, perder/reativar, Compatíveis, painéis | F1–F2 | CRM | Fluxo principal do corretor sem teste de tela | Contas de homologação (D3) | Roteiro dos fluxos A–C | Cada roteiro da §3 com print e conferência no banco | pendente | H4 / H5 | Banco coberto por testes em transação (R-04..R-08) |
+| NAV-21, 22, 23, 24 | Dados divergentes, chat entre parceiros, lado do imóvel na contraproposta e recusa pela tela, escolhas padronizadas gravando | F2 | CRM / chat | Idem | D3 | Idem | Idem | pendente | H4 | Parcial em 03/12 (§3) |
+| NAV-09 | Painéis do CRM em celular | F2 | CRM | Uso no celular | — | Teste a 390 e 360 px | Sem rolagem lateral; × e Esc fecham | pendente | H5 | — |
+| NAV-28 | Foto em chamado e vistoria depois de privar os buckets | F3 | ERP | Anexo pode falhar | Contrato de locação de homologação | Anexar e abrir no portal | Foto abre por URL assinada | pendente | H4 | — |
+| NAV-36 (parte), 40 (parte), 43, 46 (parte), 48, 49, 38 | Receber cobrança em aberto pelo financeiro; extrato pelo WhatsApp; comissão com 2 corretores; inadimplência real e CSV no Excel; "É este" em aluguel/repasse; "O que fazer hoje" com cobrança e follow-up; avisos do sino | F4–F5 | ERP / financeiro | Dinheiro e avisos sem teste de tela | Locação de homologação com parcela vencida | Fluxo D (H4) | Razão = tela = banco | pendente | H4 | Testados em transação (§3) |
+| NAV-32 (parte) | Captador diferente do vendedor; conferir/pagar pelo gestor/financeiro | F3 | Comissões | Divisão errada | D3 | Fluxo C | Valores batem com a regra | pendente | H4 | Parcial em 04/12 |
+| VER-03 | Retentativa da fila de eventos | F1 | Eventos | Aviso perdido se o 1º envio falhar | — | Forçar uma falha numa transação ou conferir `eventos_entregas` | Entrega repetida até sucesso | pendente | H3 | 84/84 chamadas do cron com 200 em 24 h (10/12) |
+
+### 0.3 P2 — corrigir, há contorno
+
+| ID | Descrição | Módulo | Impacto | Dependência | Ação | Teste | Status | Etapa |
+|---|---|---|---|---|---|---|---|---|
+| RSK-10 | `calcVencimento`/`calcReajuste` usam o fuso do servidor (UTC): das 21h à meia-noite o vencimento aparece com 1 dia de diferença no layout | ERP | Data errada no aviso | — | Calcular "hoje" em America/Sao_Paulo | Vitest com relógio às 22h de Brasília | pendente | H7 |
+| RSK-91 | Contrato grava direto do navegador (formulário antigo); a RLS protege, mas não há função única | ERP | Regra de negócio fora do banco | — | Avaliar; não bloqueia | Teste de RLS da H3 | pendente | H3 / H7 |
+| RSK-12 | Avisos de lint antigos (0 erros) | Código | Qualidade | — | Contar e reduzir nos arquivos tocados | `npm run lint` | pendente | H8 |
+| RSK-116 | Tipos do banco não regenerados | Código | Nenhum código importa hoje | — | Regenerar pela ferramenta do Supabase | tsc 0 erros | pendente | H7 |
+| RSK-120 | `pnpm-lock.yaml` antigo | Build | Instalação diferente se a Vercel usar pnpm | Autorização para apagar | Conferir o gerenciador do deploy | Log do build | pendente | H2 |
+| RSK-85 | Índice antigo `lancamentos_origem_uniq` | Financeiro | Contornado com sufixo | Autorização (exclusão de estrutura) | Pedir autorização | Teste da 0030 | bloqueado | — |
+| RSK-95 | `repasses.valor_liquido` é coluna calculada antiga | Financeiro | Contornado | Autorização (exclusão de estrutura) | Manter | Teste da 0032 | bloqueado | — |
+| RSK-02, RSK-41 | Políticas antigas por `corretor_id` e do chat continuam junto com as novas | Segurança | Acesso mais largo que o desenho em casos de borda | Autorização ("não remover políticas antigas sem aprovação") | Medir na H3; propor RESTRICTIVE onde vazar | Testes negativos | pendente | H3 |
+| RSK-54 | Ex-membro lê imóveis/pedidos no nome dele até passar a carteira | Equipe | Leitura indevida | — | Testar na H3 | Ex-membro lê 0 depois de passar | pendente | H3 |
+| RSK-118 | `ia_registrar` chamável direto (gasta a cota da org, não dinheiro) | IA | Cota falsa | — | Coberto por N-03 | — | pendente | H3 |
+| RSK-16, 32, 40, 43 | Ajustes de tela pequenos: "Enviei ao cliente" repetível; botão de Matches não atualiza; chat sem erro visível; nome "Corretor" no card | CRM | Confusão de tela | — | Corrigir os que aparecerem nos testes da H5 | Tela | pendente | H7 |
+| CFG-07 | Proteção de senha vazada (Supabase Auth) | Autenticação | Senha fraca/vazada aceita | Provavelmente exige plano pago (não autorizado) | Conferir o plano; senão registrar | Advisor limpo | bloqueado | H2 |
+| SEG-04 | Validar o CRECI do Sidinei | Admin | Selo "Pendente" no perfil | Usuário (admin) | Validar em Admin → Corretores | Perfil sem "Pendente" | pendente | H4 |
+| NAV-47 | OFX reais de cada banco | Financeiro | Leitor pode falhar em variação | Usuário (arquivo do próprio banco) | Testar com 1 extrato real | Arquivo lido sem erro | bloqueado | H4 |
+| NAV-50 | Faixa de preço vista na tela do imóvel | Mercado | — | Imóvel de homologação em cidade com 5+ | Fluxo E | Faixa = API | pendente | H4 |
+| N-05 (novo) | Corretores sem `bairros_atuacao` preenchido: a sugestão por proximidade cai para a cidade | Distribuição | Sugestão menos precisa | Corretores reais | Registrar; pedir no onboarding | Contagem | pendente | H9 |
+| RSK-03 | Sem monitoramento de erros (Sentry ou similar) nem ambiente separado | Infra | Erro em produção só aparece se alguém relatar | Contratação (Sentry tem plano gratuito, mas é serviço novo: autorização) | Propor na H2; homologação usa a org `[HML]` (D2) | Erro forçado aparece no painel | bloqueado | H2 |
+| CFG-05 | Apagar `NEXT_PUBLIC_APP_URL` na Vercel (aponta para outro projeto; o código ignora) | Infra | Nenhum hoje | Usuário | Apagar | Build e links iguais | pendente | H2 |
+| RSK-51 | Quem não paga continua usando tudo | Assinatura | Receita | Decisão de produto | Decidir carência/aviso/bloqueio | — | bloqueado | H9 |
+
+### 0.4 P3 — limitações conhecidas (vão para `KNOWN-LIMITATIONS.md`)
+
+**Já aceitas formalmente** (decisão do usuário ou de plano aprovado): RSK-08 (proposta aceita não move o card), RSK-11 (avisos de visita/proposta só no app, D5), RSK-48 (sem planos, 0023), RSK-82 (corretor não vê o Extrato), RSK-100 (pagar comissão só dono/financeiro), RSK-106 (trava pelo mês do caixa), RSK-125 (Feito/Adiar no aparelho), RSK-129 (IA só no painel do lead), RSK-65 (aceite eletrônico simples, D1 da Fase 3), RSK-68 (WhatsApp manual até as chaves oficiais), **Fase 6 fora deste lançamento** (D1 da homologação), **captação por WhatsApp + IA adiada** (decisão de 01/12, `CHECKLIST-PRD` R4).
+
+**Para aceite formal na H9** (eu registrei como limitação, sem decisão do usuário): RSK-01, 04, 07, 09, 13, 15, 17, 18, 19, 22, 23, 24, 28, 31, 34, 35, 36, 37, 38, 39, 45, 46, 47, 52, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 66, 67, 69, 70, 71, 72, 73, 74, 75, 76, 77, 83, 86, 87, 88, 90, 92, 94, 96, 97, 98, 101, 102, 103, 104, 107, 108, 109, 111, 112, 113, 114, 119, 121, 123, 124, 126, 128, 130, 131, 132, 134. Destaques que pedem decisão de produto: RSK-62 (retenção de documentos, com o jurídico), RSK-64 (exclusão de conta e LGPD), RSK-88 (reajuste automático depende de fonte paga), RSK-61 (arquivos órfãos), RSK-74/102 (o que fica para depois no financeiro). Itens de "não contratado": boleto/PIX pelo BID, integração bancária por API, nota fiscal, certificado ICP-Brasil, WhatsApp oficial com envio automático (R10/R16 do PRD prontos no código, esperando as chaves).
+
+**Aceite formal na H9, só texto:** NAV-30 (texto sem Certisign conferido no código e no build).
+
+**Obsoletos:** NAV-19, NAV-20, RSK-44 (desde a 0023, sem limites); CFG-09 (conta de teste: substituída pelas contas de homologação da D3).
+
+### 0.5 Mudanças de status nesta revisão (com evidência)
+
+| ID | Antes | Agora | Evidência (consulta de 10/12) |
+|---|---|---|---|
+| VER-01 | pendente (0 de 124) | **testado** | `identidades` = 127, `pessoas_identidades` = 135 para 133 pessoas **Testado em 10/12 (H1):** 127 identidades, 135 ligações para 133 pessoas. |
+| VER-02 | pendente (fila vazia) | **testado** | `eventos_outbox`: 34 processados, 0 parados, 13 tipos (incl. `match.criado`, `visita.agendada`, `proposta.criada`, `demanda.criada`, `negocio.fechado`); 30 entregas **Testado em 10/12 (H1):** 34 eventos processados, 0 parados, 30 entregas. |
+| VER-05 | pendente | **testado** | 1 proposta com status `expirada` pelo job **Testado em 10/12 (H1):** 1 proposta expirada pelo job. |
+| CFG-03 | informado pelo usuário | **testado** | Consequência de VER-01 |
+| RSK-38 | conferir `demanda.criada` | **testado** | `demanda.criada` e `negocio.fechado` processados sem erro (sem consumidor, por desenho) |
+| NAV-25, 26, 27, 29, 31, 33, 34, 35, 37, 39, 41, 42, 44, 45 | navegador pendente | **testado** (com as ressalvas escritas em cada linha da §3) | Testes de 04/12 e de 10/12 com 2 contas |
+| RSK-135 | — | **testado** | Commit 8f49cf7 (§4) |
+| RSK-79 | ERP sem motor financeiro | **testado** | Fase 4 inteira (R-29 a R-34) |
+| SEG-05 | reconferir | pendente (H3) | Será reconferido na varredura de segurança |
+| VER-04, 06, 07 | — | pendente (H4) | Precisam de dados reais da homologação |
+
+### 0.6 O que não foi possível recuperar
+
+- **Conversa de junho e julho (`1f8d1ac9`, `2da70f34`, era v0):** li só as mensagens de relatório. O que foi feito ali antes do BID novo (scripts `*.sql` da raiz do repositório, como `bid-erp-fase2.sql` e `hub-canais-setup.sql`) não tem teste nem reversão registrados. Os scripts da raiz **não criam as tabelas centrais**: o esquema real só existe no banco e nas migrações 0001+ (`CHECKLIST-PRD`, "Fora do PRD").
+- **Configuração do WhatsApp oficial (Meta):** o passo a passo existe (`PASSO-A-PASSO-WHATSAPP-META.md`), mas nenhuma conversa registra se as chaves `WHATSAPP_*` foram cadastradas. Fica para a matriz da H2.
+- **Ensaio da migração do site antigo** (`MIGRACAO-PLANO.md`, scripts 01–08): nunca foi executado; não há registro de backup guiado. Fica para a virada (CFG-08).
+- **Resultados dos testes de junho/julho** (anteriores ao Vitest e ao CI): sem registro.
 
 ---
 
@@ -35,13 +141,13 @@
 
 | ID | Item | Tipo | Origem | Status / como validar |
 |---|---|---|---|---|
-| VER-01 | Identidades HMAC geradas | 🔍 | F1 E6 | **Pendente: 0 de 124 pessoas** (02/12). Depende de CFG-01 (o job `bid-identidades` roda no minuto 25). Validar: `select count(*) from pessoas_identidades` ≈ nº de pessoas com documento/telefone |
-| VER-02 | Primeiro evento real processado | 🔍 | F1 E7 | **Pendente: fila vazia** (nenhum match, visita ou proposta desde 0009). Validar em Admin → Eventos: `match.criado`, `visita.agendada`, `proposta.criada` como "Processado"; aviso chega uma vez só a cada destinatário |
+| VER-01 | Identidades HMAC geradas | 🔍 | F1 E6 | **Pendente: 0 de 124 pessoas** (02/12). Depende de CFG-01 (o job `bid-identidades` roda no minuto 25). Validar: `select count(*) from pessoas_identidades` ≈ nº de pessoas com documento/telefone **Testado em 10/12 (H1):** 127 identidades, 135 ligações para 133 pessoas. |
+| VER-02 | Primeiro evento real processado | 🔍 | F1 E7 | **Pendente: fila vazia** (nenhum match, visita ou proposta desde 0009). Validar em Admin → Eventos: `match.criado`, `visita.agendada`, `proposta.criada` como "Processado"; aviso chega uma vez só a cada destinatário **Testado em 10/12 (H1):** 34 eventos processados, 0 parados, 30 entregas. |
 | VER-03 | Retentativa da fila de eventos | 🔍 | F1 E7 / F2 | O envio imediato acontece no Instant Match e no POST de visita/proposta; **retentativas dependem do cron** (CFG-01). Validar forçando uma falha ou conferindo `eventos_entregas` |
 | VER-04 | Gravação dupla `interacoes` × tabelas antigas sem divergência | 🔍 | F2 E1 | Conferido em 02/12 (9/9 e 2/2). Repetir a contagem no fim da Fase 2 |
 | VER-06 | Lead perdido encerra os follow-ups pendentes e não recebe mais WhatsApp automático | 🔍 | F2 E4 | Testado em transação desfeita (pendentes = 0). Validar no primeiro lead real marcado como perdido: `follow_ups` dele `encerrado` e nenhum envio depois |
 | VER-07 | `demanda.reativada` avisa o responsável quando dono/gestor reativa | 🔍 | F2 E4 | Sem equipe com gestor hoje (cada corretor é org de 1), o caso real ainda não acontece. Quando quem reativa é o próprio responsável, não há aviso (por desenho) |
-| VER-05 | Expiração diária de propostas (`bid-propostas-expirar`, 03:10 UTC) | 🔍 | F2 E3 | Testado em transação desfeita. Validar após a primeira proposta com validade vencida: status `expirada` + linha no histórico |
+| VER-05 | Expiração diária de propostas (`bid-propostas-expirar`, 03:10 UTC) | 🔍 | F2 E3 | Testado em transação desfeita. Validar após a primeira proposta com validade vencida: status `expirada` + linha no histórico **Testado em 10/12 (H1):** 1 proposta expirada pelo job. |
 
 ## 3. Teste no navegador pendente
 
