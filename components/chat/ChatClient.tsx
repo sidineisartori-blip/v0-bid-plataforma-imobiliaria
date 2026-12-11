@@ -84,7 +84,7 @@ export default function ChatClient({ negociacoes, naoLidas, corretorId }: ChatCl
   const parceria = negociacaoAtiva?.parceria || null
   const parceriaId = parceria?.id || ''
 
-  const { mensagens, loading, enviar, fixar, endRef } = useChat(
+  const { mensagens, loading, enviar, fixar, endRef, erroEnvio } = useChat(
     negociacaoAtiva?.id || null,
     corretorId,
     parceriaId || null
@@ -394,6 +394,9 @@ export default function ChatClient({ negociacoes, naoLidas, corretorId }: ChatCl
             <div ref={endRef} />
           </div>
 
+          {erroEnvio && (
+            <p role="alert" className="px-5 py-2 text-[13px] text-red-700">{erroEnvio}</p>
+          )}
           {/* Input de envio */}
           <div
             className="flex items-center gap-3 px-5 py-3 border-t flex-shrink-0"

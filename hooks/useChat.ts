@@ -28,6 +28,8 @@ export function useChat(negociacaoId: string | null, corretorId: string, parceri
     ? ['parceria_id', parceriaId]
     : negociacaoId ? ['negociacao_id', negociacaoId] : null
   const [mensagens, setMensagens] = useState<Mensagem[]>([])
+  // RSK-40: o envio e otimista; se o banco recusar, a mensagem sai da tela e o aviso aparece
+  const [erroEnvio, setErroEnvio] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const supabase = createClient()
   const endRef = useRef<HTMLDivElement>(null)
@@ -121,14 +123,19 @@ export function useChat(negociacaoId: string | null, corretorId: string, parceri
         created_at: new Date().toISOString(),
       }
 
+      setErroEnvio(null)
       setMensagens((prev) => [...prev, msg])
 
-      await supabase.from('mensagens').insert({
+      const { error } = await supabase.from('mensagens').insert({
         negociacao_id: negociacaoId,
         parceria_id: parceriaId,
         remetente_id: corretorId,
         conteudo: conteudo.trim(),
       })
+      if (error) {
+        setMensagens((prev) => prev.filter((m) => m.id !== tempId))
+        setErroEnvio('A mensagem não foi enviada. Esta conversa pode estar encerrada; tente de novo ou recarregue a página.')
+      }
     },
     [negociacaoId, corretorId, supabase]
   )
@@ -141,5 +148,5 @@ export function useChat(negociacaoId: string | null, corretorId: string, parceri
     [supabase]
   )
 
-  return { mensagens, loading, enviar, fixar, endRef }
+  return { mensagens, loading, enviar, fixar, endRef, erroEnvio }
 }
