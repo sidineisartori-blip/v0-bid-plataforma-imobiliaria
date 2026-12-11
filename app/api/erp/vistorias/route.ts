@@ -1,39 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { clienteAdmin } from '@/shared/supabase/admin'
+import { ehModeloVistoria, modeloSugerido, montarItensVistoria, type DadosImovelVistoria } from '@/modules/financeiro/regras/vistoria-modelos'
 
-const TEMPLATE_ITENS = [
-  { ambiente: 'Sala', item: 'Paredes' },
-  { ambiente: 'Sala', item: 'Piso' },
-  { ambiente: 'Sala', item: 'Teto' },
-  { ambiente: 'Sala', item: 'Portas e Janelas' },
-  { ambiente: 'Sala', item: 'Iluminação' },
-  { ambiente: 'Cozinha', item: 'Paredes e Azulejos' },
-  { ambiente: 'Cozinha', item: 'Piso' },
-  { ambiente: 'Cozinha', item: 'Teto' },
-  { ambiente: 'Cozinha', item: 'Armários e Bancada' },
-  { ambiente: 'Cozinha', item: 'Torneira e Pia' },
-  { ambiente: 'Cozinha', item: 'Iluminação' },
-  { ambiente: 'Quarto Principal', item: 'Paredes' },
-  { ambiente: 'Quarto Principal', item: 'Piso' },
-  { ambiente: 'Quarto Principal', item: 'Teto' },
-  { ambiente: 'Quarto Principal', item: 'Portas e Janelas' },
-  { ambiente: 'Quarto Principal', item: 'Closet / Armário' },
-  { ambiente: 'Banheiro', item: 'Paredes e Azulejos' },
-  { ambiente: 'Banheiro', item: 'Piso' },
-  { ambiente: 'Banheiro', item: 'Teto' },
-  { ambiente: 'Banheiro', item: 'Box e Chuveiro' },
-  { ambiente: 'Banheiro', item: 'Vaso e Pia' },
-  { ambiente: 'Banheiro', item: 'Torneira' },
-  { ambiente: 'Área de Serviço', item: 'Paredes' },
-  { ambiente: 'Área de Serviço', item: 'Piso' },
-  { ambiente: 'Área de Serviço', item: 'Tanque' },
-  { ambiente: 'Área de Serviço', item: 'Instalação para Máquina' },
-  { ambiente: 'Geral', item: 'Instalações Elétricas' },
-  { ambiente: 'Geral', item: 'Instalações Hidráulicas' },
-  { ambiente: 'Geral', item: 'Portão / Entrada' },
-  { ambiente: 'Geral', item: 'Área Externa / Garagem' },
-]
+// Benchmark P3 item 10: os itens vêm do modelo (Casa, Apartamento, Comercial, Terreno)
+// montado com os quartos, banheiros e vagas do cadastro do imóvel.
 
 export async function GET(req: NextRequest) {
   const supabase = await createClient()
@@ -67,7 +38,7 @@ export async function POST(req: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
 
-  const { contrato_id, tipo, data_vistoria } = await req.json()
+  const { contrato_id, tipo, data_vistoria, modelo } = await req.json()
 
   if (!contrato_id || !tipo) {
     return NextResponse.json({ error: 'Campos obrigatórios: contrato_id, tipo' }, { status: 400 })
@@ -79,7 +50,7 @@ export async function POST(req: NextRequest) {
   // IDOR: verificar que contrato pertence ao corretor
   const { data: contrato } = await supabase
     .from('contratos')
-    .select('id')
+    .select('id, imovel:imoveis(tipo_imovel, quartos, suites, banheiros, vagas, piscina, mobiliado)')
     .eq('id', contrato_id)
     .eq('corretor_id', user.id)
     .single()
@@ -103,7 +74,9 @@ export async function POST(req: NextRequest) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
   // Gerar itens a partir do template
-  const itens = TEMPLATE_ITENS.map((t) => ({
+  const imovel = ((contrato as { imovel?: DadosImovelVistoria | null }).imovel) || {}
+  const escolhido = ehModeloVistoria(modelo) ? modelo : modeloSugerido(imovel.tipo_imovel)
+  const itens = montarItensVistoria(escolhido, imovel).map((t) => ({
     vistoria_id: vistoria.id,
     ambiente: t.ambiente,
     item: t.item,
@@ -114,5 +87,5 @@ export async function POST(req: NextRequest) {
 
   await admin.from('vistoria_itens').insert(itens)
 
-  return NextResponse.json(vistoria, { status: 201 })
+  return NextResponse.json({ ...vistoria, total_itens: itens.length }, { status: 201 })
 }

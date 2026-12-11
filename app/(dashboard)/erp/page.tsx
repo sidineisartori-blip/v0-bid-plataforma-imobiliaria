@@ -21,7 +21,7 @@ export default async function ERPPage({ searchParams }: { searchParams: Promise<
   const verEquipe = ['dono', 'gestor', 'financeiro'].includes(membro?.papel ?? '')
   let consultaContratos = supabase
     .from('contratos')
-    .select('*, imovel:imoveis(titulo,cidade,bairro)')
+    .select('*, imovel:imoveis(titulo,cidade,bairro,logradouro,numero,complemento,codigo,tipo_imovel,quartos,suites,banheiros,vagas,piscina,mobiliado)')
     .order('created_at', { ascending: false })
   if (!verEquipe) consultaContratos = consultaContratos.eq('corretor_id', user.id)
 

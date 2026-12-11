@@ -103,6 +103,12 @@ export default function ModalChecklistContrato({ contratoId, cliente, faseInicia
                     <span className="text-[12px] text-[var(--bid-muted)]">Responsável: {ROTULO_RESPONSAVEL[i.responsavel]}</span>
                   </span>
                 </button>
+                {(i.chave === 'entrega_chaves' || i.chave === 'chaves_devolvidas') && (
+                  <a href={`/imprimir/contrato/${contratoId}?doc=${i.chave === 'entrega_chaves' ? 'entrega' : 'devolucao'}`} target="_blank" rel="noopener"
+                    className="mt-1 inline-block pl-8 text-[13px] font-medium text-[var(--bid-primary)] underline-offset-2 hover:underline">
+                    Imprimir termo de {i.chave === 'entrega_chaves' ? 'entrega' : 'devolução'} das chaves
+                  </a>
+                )}
               </li>
             )
           })}

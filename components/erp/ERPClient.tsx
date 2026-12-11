@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
-import { ChevronLeft, ChevronRight, Clock, FileText, ListChecks, Plus, TriangleAlert, Wallet, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock, FileText, ListChecks, Plus, Printer, TriangleAlert, Wallet, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { formatCurrency } from '@/lib/format'
 import { mesAtual, mesAnterior } from '@/lib/vencimento'
@@ -64,7 +64,12 @@ export interface Contrato {
   repasse_dias?: number | null
   primeiro_vencimento?: string | null
   created_at: string
-  imovel?: { titulo: string; cidade: string; bairro: string | null } | null
+  imovel?: {
+    titulo: string; cidade: string; bairro: string | null
+    logradouro?: string | null; numero?: string | null; complemento?: string | null; codigo?: string | null
+    tipo_imovel?: string | null; quartos?: number | null; suites?: number | null; banheiros?: number | null
+    vagas?: number | null; piscina?: boolean | null; mobiliado?: boolean | null
+  } | null
 }
 
 interface ERPClientProps {
@@ -491,6 +496,7 @@ export default function ERPClient({
                           <ListChecks /> <span className="tabular-nums">{feitosFase}/{totalFase}</span>
                         </Button>
                       )}
+                      <MenuImprimir id={c.id} locacao={c.tipo === 'locacao'} />
                     {podeAlterar && (<>
                       <Button variant="outline" size="sm" onClick={() => setAceiteDe(c)}>
                         Aceite
@@ -617,5 +623,28 @@ export default function ERPClient({
         />
       )}
     </div>
+  )
+}
+
+/** Impressões rápidas do contrato (benchmark P3 item 11): escolhas prontas, abre em nova aba. */
+function MenuImprimir({ id, locacao }: { id: string; locacao: boolean }) {
+  const opcoes = [
+    ...(locacao ? [{ doc: 'entrega', rotulo: 'Termo de entrega de chaves' }, { doc: 'devolucao', rotulo: 'Termo de devolução de chaves' }] : []),
+    { doc: 'etiqueta', rotulo: 'Etiquetas do chaveiro' },
+  ]
+  return (
+    <details className="relative">
+      <summary className="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-md border border-input bg-background px-3 text-sm font-medium hover:bg-accent [&::-webkit-details-marker]:hidden" aria-label="Imprimir">
+        <Printer className="size-4" /> Imprimir
+      </summary>
+      <div className="absolute right-0 z-20 mt-1 w-60 overflow-hidden rounded-md border border-border bg-card shadow-lg">
+        {opcoes.map((o) => (
+          <a key={o.doc} href={`/imprimir/contrato/${id}?doc=${o.doc}`} target="_blank" rel="noopener"
+            className="block px-3 py-2.5 text-[14px] text-[var(--bid-text)] hover:bg-[var(--bid-surface-3)]">
+            {o.rotulo}
+          </a>
+        ))}
+      </div>
+    </details>
   )
 }
