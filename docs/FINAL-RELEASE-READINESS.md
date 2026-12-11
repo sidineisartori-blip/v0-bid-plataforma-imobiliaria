@@ -4,7 +4,7 @@
 >
 > **Regra de manutenção:** é atualizado ao fim de **cada etapa**, no mesmo commit da etapa. Cada item novo traz a origem (fase/etapa). Itens resolvidos passam para a §9 com data e evidência.
 >
-> Última atualização: **2026-12-10 — Homologação H1: inventário consolidado na §0** (Fase 5 aprovada; plano em [HOMOLOGACAO-PLANO.md](HOMOLOGACAO-PLANO.md)).
+> Última atualização: **2026-12-11 — Homologação H2: matriz de configuração em [DEPLOYMENT-CHECKLIST.md](DEPLOYMENT-CHECKLIST.md)** (H1: inventário consolidado na §0) (Fase 5 aprovada; plano em [HOMOLOGACAO-PLANO.md](HOMOLOGACAO-PLANO.md)).
 
 **Legenda**
 
@@ -50,6 +50,7 @@ Esta seção é a **visão de trabalho** da homologação ([plano](HOMOLOGACAO-P
 | ID | Descrição | Fase | Módulo | Impacto | Dependência | Ação | Teste de validação | Status | Etapa | Evidência |
 |---|---|---|---|---|---|---|---|---|---|---|
 | **N-02** (novo) | 154 das 163 fotos de imóveis apontam para o Vercel Blob do **projeto antigo**; só 8 estão no Supabase | Migração | Imóveis / site público | As fotos somem quando o projeto antigo for desligado | Autorização para rodar `migracao/05-migrar-fotos.mjs` (grava no storage e muda `image_urls`) | Copiar para o bucket `imoveis` antes de desligar o antigo | Contagem por host = 0 no Blob; fotos abrem no site público | pendente | H2 / virada | Consulta de 10/12 por host em `imoveis.image_urls` |
+| **N-06** (H2) | WhatsApp não chega a ninguém: a Evolution está configurada, mas o servidor não responde (15 de 15 envios com `fetch failed`, 02/12 a 10/12); a Meta oficial não tem nenhuma variável | Infra | WhatsApp | Follow-up e aviso de match ao cliente não saem; só o e-mail e o app funcionam | Usuário (servidor da Evolution ou contas da Meta) | Decidir: religar a Evolution, ligar a Meta, ou desligar as variáveis e assumir só app + e-mail | 1 mensagem para o próprio número (D6) com status `enviada` | pendente | H2 / H9 | `whatsapp_mensagens` em 11/12; lista de variáveis da Vercel |
 | N-03 (novo) | 43 funções `security definer` chamáveis por usuário logado (advisor WARN). Por desenho: cada uma confere o papel por dentro | F3–F5 | Financeiro / equipe / IA | Se alguma conferência faltar, um papel sem permissão grava | — | Teste negativo de cada função com corretor, gestor, outra org e anon | 0 gravações indevidas | pendente | H3 | Advisor de 10/12 |
 | RSK-05 | Gatilho `automatic_email_confirm` (`confirmar_usuario_teste`) confirma o e-mail de **todo** cadastro | F1 | Autenticação | Conta criada com e-mail de outra pessoa entra sem verificação | Decisão do usuário | Remover o gatilho no lançamento (migração com reversão) ou aceitar | Cadastro novo fica "não confirmado" até clicar no e-mail | pendente | H7 (com autorização) | Gatilho ativo em `auth.users` (consulta de 10/12) |
 | CFG-06 | 2FA na conta da Vercel | F0 | Infra | Conta da Vercel controla o deploy e as chaves | Usuário | Ativar | Painel da Vercel sem o aviso | pendente | H2 | — |
@@ -89,6 +90,9 @@ Esta seção é a **visão de trabalho** da homologação ([plano](HOMOLOGACAO-P
 | N-05 (novo) | Corretores sem `bairros_atuacao` preenchido: a sugestão por proximidade cai para a cidade | Distribuição | Sugestão menos precisa | Corretores reais | Registrar; pedir no onboarding | Contagem | pendente | H9 |
 | RSK-03 | Sem monitoramento de erros (Sentry ou similar) nem ambiente separado | Infra | Erro em produção só aparece se alguém relatar | Contratação (Sentry tem plano gratuito, mas é serviço novo: autorização) | Propor na H2; homologação usa a org `[HML]` (D2) | Erro forçado aparece no painel | bloqueado | H2 |
 | CFG-05 | Apagar `NEXT_PUBLIC_APP_URL` na Vercel (aponta para outro projeto; o código ignora) | Infra | Nenhum hoje | Usuário | Apagar | Build e links iguais | pendente | H2 |
+| N-07 (H2) | O follow-up fica "enviado" mesmo quando o e-mail falha: `sendEmail` não informa erro e a rota conta como sucesso | Follow-up | Status mente; o corretor acha que o cliente recebeu | — | `sendEmail` devolver ok/erro; rota usar o resultado | Vitest com Resend recusando | pendente | H7 |
+| N-08 (H2) | Vercel: 12 variáveis sem uso (`API_KEY*`, `CRON_SECRET_2/3`, `EVOLUTION_*_2`, `NEXT_PUBLIC_APP_*`) e 21 marcadas "Needs Attention" (legíveis por quem acessa o projeto; a Vercel sugere salvar como Secret) | Infra | Quem tiver acesso ao projeto lê as chaves | Usuário | Apagar as sobras e `ADMIN_SETUP_KEY`; trocar e salvar as sensíveis como Secret | Lista da Vercel igual à matriz | pendente | H2 (👤) |
+| N-09 (H2) | `MERCADOPAGO_WEBHOOK_SECRET` ausente: o webhook aceita aviso sem assinatura | Assinatura | Baixo: a rota confere a assinatura direto no Mercado Pago antes de ativar | Usuário | Cadastrar o segredo junto com o teste do RSK-50 | Aviso sem assinatura recusado (401) | pendente | H2 (👤) |
 | RSK-51 | Quem não paga continua usando tudo | Assinatura | Receita | Decisão de produto | Decidir carência/aviso/bloqueio | — | bloqueado | H9 |
 
 ### 0.4 P3 — limitações conhecidas (vão para `KNOWN-LIMITATIONS.md`)
