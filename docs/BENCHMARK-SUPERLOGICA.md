@@ -136,7 +136,7 @@ Hoje o ERP do BID tem as abas Contratos · Comissões · Cobranças · Repasses 
 
 Todas seguem o princípio de **escolhas padronizadas**.
 
-### P1: alto valor, pouco esforço (sugestão para logo após o lançamento)
+### P1: alto valor, pouco esforço — **feito em 11/12/2026 (R-49, migração 0041)**
 1. **Checklist do contrato de locação (entrada e saída).**
    - Lista fixa de 10 a 12 itens, cada um com responsável pré-definido (inquilino / proprietário / imobiliária).
    - O corretor só marca a caixa. Não cria item nem digita nada.
