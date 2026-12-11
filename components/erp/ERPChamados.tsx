@@ -5,6 +5,7 @@ import { useState, useEffect, useCallback } from 'react'
 import ModalChamado from './ModalChamado'
 import { useToastSimples, ToastContainer } from '@/components/ui/ToastSimples'
 import type { Contrato } from './ERPClient'
+import { ordenarPorPrazo, prazoChamado } from '@/modules/financeiro/regras/chamados'
 
 export interface Chamado {
   id: string
@@ -140,11 +141,13 @@ export default function ERPChamados({ contratos }: Props) {
     })
   }
 
-  const filtrados = chamados.filter((c) => {
+  // Atrasados primeiro, depois o prazo mais perto (o prazo sai da urgência)
+  const filtrados = ordenarPorPrazo(chamados.filter((c) => {
     if (filtroStatus && c.status !== filtroStatus) return false
     if (filtroContrato && c.contrato_id !== filtroContrato) return false
     return true
-  })
+  }))
+  const atrasados = chamados.filter((c) => prazoChamado(c).atrasado).length
 
   const pendentes = chamados.filter((c) => ['aberto', 'aprovado_proprietario'].includes(c.status)).length
 
@@ -160,6 +163,7 @@ export default function ERPChamados({ contratos }: Props) {
           <p style={{ fontSize: 13, color: '#64748B' }}>
             Chamados de serviço durante o contrato de locação.
             {pendentes > 0 && <span style={{ marginLeft: 8, color: '#1D4ED8', fontWeight: 600 }}>{pendentes} pendentes</span>}
+            {atrasados > 0 && <span style={{ marginLeft: 8, color: '#DC2626', fontWeight: 600 }}>{atrasados === 1 ? '1 atrasado' : `${atrasados} atrasados`}</span>}
           </p>
         </div>
         <button
@@ -223,6 +227,7 @@ export default function ERPChamados({ contratos }: Props) {
             const sm = STATUS_MAP[c.status]
             const urg = URGENCIA_MAP[c.urgencia]
             const exp = expandido === c.id
+            const prazo = prazoChamado(c)
             return (
               <div key={c.id} style={{ borderBottom: i < filtrados.length - 1 ? '1px solid #E2E8F0' : 'none' }}>
                 {/* Linha principal */}
@@ -234,7 +239,10 @@ export default function ERPChamados({ contratos }: Props) {
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 4 }}>
                       <span style={{ fontSize: 14, fontWeight: 600, color: '#0F172A' }}>{c.titulo}</span>
                       <span style={{ fontSize: 11, padding: '2px 7px', borderRadius: 8, fontWeight: 600, background: sm.bg, color: sm.cor }}>{sm.label}</span>
-                      <span style={{ fontSize: 11, padding: '2px 7px', borderRadius: 8, fontWeight: 600, color: urg.cor, background: 'rgba(0,0,0,0.2)', border: `1px solid ${urg.cor}33` }}>{urg.label}</span>
+                      <span style={{ fontSize: 11, padding: '2px 7px', borderRadius: 8, fontWeight: 600, color: urg.cor, background: '#FFFFFF', border: `1px solid ${urg.cor}33` }}>{urg.label}</span>
+                      {prazo.rotulo && (
+                        <span style={{ fontSize: 11, padding: '2px 7px', borderRadius: 8, fontWeight: 600, color: prazo.atrasado ? '#DC2626' : '#475569', background: prazo.atrasado ? 'rgba(220,38,38,0.1)' : 'rgba(100,116,139,0.1)' }}>{prazo.rotulo}</span>
+                      )}
                       {c.aberto_por === 'inquilino' && (
                         <span style={{ fontSize: 11, padding: '2px 7px', borderRadius: 8, background: 'rgba(124,58,237,0.12)', color: '#7C3AED' }}>Inquilino</span>
                       )}

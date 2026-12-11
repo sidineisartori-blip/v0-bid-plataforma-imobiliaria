@@ -179,10 +179,10 @@ export default function ModalChamado({ chamado, contratos, onClose, onSucesso }:
           </Field>
           <Field label="Urgência">
             <select value={urgencia} onChange={(e) => setUrgencia(e.target.value as 'urgente' | 'alta' | 'media' | 'baixa')} style={INPUT}>
-              <option value="baixa">Baixa</option>
-              <option value="media">Média</option>
-              <option value="alta">Alta</option>
-              <option value="urgente">Urgente</option>
+              <option value="baixa">Baixa (prazo 15 dias)</option>
+              <option value="media">Média (prazo 7 dias)</option>
+              <option value="alta">Alta (prazo 3 dias)</option>
+              <option value="urgente">Urgente (prazo 1 dia)</option>
             </select>
           </Field>
         </div>

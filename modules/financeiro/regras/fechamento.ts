@@ -79,6 +79,24 @@ export function totalInadimplencia(l: Inadimplente[]): number {
   return cent(l.reduce((s, x) => s + x.total, 0))
 }
 
+/** Faixas de atraso (benchmark Superlógica, P2): o primeiro grupo e os "pequenos atrasos". */
+export const FAIXAS_ATRASO = [
+  { chave: 'ate5', rotulo: '1 a 5 dias', ate: 5 },
+  { chave: 'ate30', rotulo: '6 a 30 dias', ate: 30 },
+  { chave: 'ate90', rotulo: '31 a 90 dias', ate: 90 },
+  { chave: 'mais90', rotulo: 'Mais de 90 dias', ate: Infinity },
+] as const
+
+export interface FaixaAtraso { chave: string; rotulo: string; qtd: number; total: number }
+
+export function faixasInadimplencia(l: Inadimplente[]): FaixaAtraso[] {
+  return FAIXAS_ATRASO.map((f, i) => {
+    const de = i === 0 ? -Infinity : FAIXAS_ATRASO[i - 1].ate
+    const dentro = l.filter((x) => x.dias > de && x.dias <= f.ate)
+    return { chave: f.chave, rotulo: f.rotulo, qtd: dentro.length, total: cent(dentro.reduce((s, x) => s + x.total, 0)) }
+  })
+}
+
 // ---------- CSV ----------
 
 export interface LinhaCsv {

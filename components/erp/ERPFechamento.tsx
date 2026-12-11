@@ -8,9 +8,10 @@ import ERPPrevisao from './ERPPrevisao'
 import { StatCard } from '@/components/cockpit/StatCard'
 import { StatusBadge } from '@/components/cockpit/StatusBadge'
 import { Escolhas } from '@/components/ui/Escolhas'
-import type { ContaSaldo } from '@/modules/financeiro/regras/razao'
+import { rotuloCategoria, type ContaSaldo } from '@/modules/financeiro/regras/razao'
+import { variacao, type ResumoGanhos } from '@/modules/financeiro/regras/ganhos'
 import {
-  MOTIVOS_REABERTURA, maiorDoFluxo, montarRelatorio, nomeDoCsv, rotuloMotivoReabertura, totalInadimplencia,
+  MOTIVOS_REABERTURA, faixasInadimplencia, maiorDoFluxo, montarRelatorio, nomeDoCsv, rotuloMotivoReabertura, totalInadimplencia,
   type GrupoResumo, type Inadimplente, type LinhaResumo, type MesFluxo,
 } from '@/modules/financeiro/regras/fechamento'
 
@@ -20,6 +21,7 @@ interface Dados {
   historico: { acao: 'fechado' | 'reaberto'; em: string; motivo: string | null }[]
   saldosFim: ContaSaldo[]
   resumo: LinhaResumo[]; fluxo: MesFluxo[]; inadimplencia: Inadimplente[]
+  ganhos?: { atual: ResumoGanhos; anterior: ResumoGanhos; ateDia: number | null }
   podeFechar: boolean; podeReabrir: boolean
 }
 
@@ -131,6 +133,8 @@ export default function ERPFechamento({ mesInicial }: { mesInicial: string }) {
               apoio={rel.despesasEmAberto > 0 ? `+ ${fmtBRLFull(rel.despesasEmAberto)} a pagar` : undefined} />
             <StatCard rotulo="Resultado" valor={fmtBRLFull(rel.resultado)} tom={rel.resultado < 0 ? 'critico' : 'positivo'} />
           </div>
+
+          {atual.ganhos && <Ganhos g={atual.ganhos} mes={mes} />}
 
           {atual.fechado && atual.saldosFechados.length > 0 && (
             <div className={`${caixaCls} mb-5`}>
@@ -326,6 +330,7 @@ function Inadimplencia({ lista }: { lista: Inadimplente[] }) {
         <p className={titulo}>Inadimplência hoje</p>
         {lista.length > 0 && <span className="text-[14px] font-semibold text-[var(--color-red)] tabular-nums">{fmtBRLFull(total)}</span>}
       </div>
+      {lista.length > 0 && <FaixasAtraso lista={lista} />}
       {lista.length === 0 ? <p className="py-3 text-[13px] text-[var(--bid-text-2)]">Nenhuma cobrança vencida. Tudo em dia.</p> : (
         <ul className="divide-y divide-[var(--bid-border)]">
           {lista.map((x) => (
@@ -347,6 +352,87 @@ function Inadimplencia({ lista }: { lista: Inadimplente[] }) {
         </ul>
       )}
       {lista.length > 0 && <p className="mt-2 text-[12px] text-[var(--bid-text-2)]">Para receber, use a aba Cobranças.</p>}
+    </div>
+  )
+}
+
+function FaixasAtraso({ lista }: { lista: Inadimplente[] }) {
+  const faixas = faixasInadimplencia(lista)
+  const maior = Math.max(1, ...faixas.map((f) => f.total))
+  return (
+    <div className="mb-3 rounded-lg bg-[var(--bid-surface-3)] p-3">
+      <p className="mb-2 text-[12px] font-semibold text-[var(--bid-text-2)]">Por tempo de atraso</p>
+      <ul className="space-y-1.5">
+        {faixas.map((f, i) => (
+          <li key={f.chave} className="grid grid-cols-[110px_1fr_auto] items-center gap-3 text-[13px]">
+            <span>{f.rotulo}</span>
+            <div className="h-2.5 rounded-sm bg-[var(--bid-border)]" aria-hidden>
+              <div className={`h-2.5 rounded-sm ${i === 0 ? 'bg-[var(--color-amber,#B45309)]' : 'bg-[var(--color-red)]'}`} style={{ width: `${(f.total / maior) * 100}%` }} />
+            </div>
+            <span className="text-right tabular-nums">{f.qtd > 0 ? `${fmtBRLFull(f.total)} · ${f.qtd}` : '—'}</span>
+          </li>
+        ))}
+      </ul>
+      {faixas[0].qtd > 0 && (
+        <p className="mt-2 text-[12px] text-[var(--bid-text-2)]">
+          {faixas[0].qtd === 1 ? '1 pequeno atraso' : `${faixas[0].qtd} pequenos atrasos`} (até 5 dias): um lembrete pelo WhatsApp costuma resolver.
+        </p>
+      )}
+    </div>
+  )
+}
+
+function Ganhos({ g, mes }: { g: { atual: ResumoGanhos; anterior: ResumoGanhos; ateDia: number | null }; mes: string }) {
+  const periodo = g.ateDia ? `Dia 1 a ${g.ateDia}` : 'Mês inteiro'
+  const linhas: { rotulo: string; atual: number; anterior: number; destaque?: boolean; despesa?: boolean }[] = [
+    { rotulo: 'Receita da imobiliária', atual: g.atual.receitaPropria, anterior: g.anterior.receitaPropria },
+    { rotulo: 'Despesas da imobiliária', atual: g.atual.despesaPropria, anterior: g.anterior.despesaPropria, despesa: true },
+    { rotulo: 'Sobrou para a imobiliária', atual: g.atual.resultado, anterior: g.anterior.resultado, destaque: true },
+  ]
+  return (
+    <div className={`${caixaCls} mb-5`}>
+      <p className={titulo}>Quanto a imobiliária ganhou</p>
+      <p className="mb-3 text-[12px] text-[var(--bid-text-2)]">
+        Só o que é da imobiliária (taxa de administração, honorários). Aluguel, multa e juros dos proprietários ficam de fora. {periodo}, comparado com o mesmo período do mês anterior.
+      </p>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[420px] text-[14px]">
+          <thead>
+            <tr className="text-left text-[12px] text-[var(--bid-text-2)]">
+              <th className="py-1 font-medium" />
+              <th className="py-1 text-right font-medium capitalize">{formatarMes(mes)}</th>
+              <th className="py-1 text-right font-medium">Mês anterior</th>
+              <th className="py-1 text-right font-medium">Variação</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[var(--bid-border)]">
+            {linhas.map((l) => {
+              const v = variacao(l.atual, l.anterior)
+              const bom = v === null ? null : l.despesa ? v <= 0 : v >= 0
+              return (
+                <tr key={l.rotulo} className={l.destaque ? 'font-semibold' : ''}>
+                  <td className="py-2">{l.rotulo}</td>
+                  <td className={`py-2 text-right tabular-nums ${l.destaque && l.atual < 0 ? 'text-[var(--color-red)]' : ''}`}>{fmtBRLFull(l.atual)}</td>
+                  <td className="py-2 text-right tabular-nums text-[var(--bid-text-2)]">{fmtBRLFull(l.anterior)}</td>
+                  <td className={`py-2 text-right tabular-nums ${bom === null ? 'text-[var(--bid-text-2)]' : bom ? 'text-[var(--color-green)]' : 'text-[var(--color-red)]'}`}>
+                    {v === null ? '—' : `${v > 0 ? '+' : ''}${v.toLocaleString('pt-BR')}%`}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+      {g.atual.receitas.length > 0 && (
+        <p className="mt-3 text-[13px] text-[var(--bid-text-2)]">
+          De onde veio: {g.atual.receitas.map((r) => `${rotuloCategoria(r.categoria)} ${fmtBRLFull(r.valor)}`).join(' · ')}
+        </p>
+      )}
+      {(g.atual.entradaTerceiros > 0 || g.atual.saidaTerceiros > 0) && (
+        <p className="mt-1 text-[13px] text-[var(--bid-text-2)]">
+          Dinheiro dos proprietários que passou pela conta: entrou {fmtBRLFull(g.atual.entradaTerceiros)}, saiu {fmtBRLFull(g.atual.saidaTerceiros)}.
+        </p>
+      )}
     </div>
   )
 }

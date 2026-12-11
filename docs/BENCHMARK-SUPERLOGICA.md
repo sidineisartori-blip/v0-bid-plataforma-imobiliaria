@@ -151,7 +151,7 @@ Todas seguem o princípio de **escolhas padronizadas**.
    - Cada lembrete enviado (botão de WhatsApp) grava uma linha "Lembrete enviado em dd/mm por Fulano".
    - É o "CRM de cobrança" sem nenhum campo para preencher.
 
-### P2: médio esforço
+### P2: médio esforço — **6, 7 e 8 feitos em 11/12/2026 (R-50); 5 (régua) aguarda autorização**
 5. **Régua de cobrança automática com 3 opções prontas.**
    - "Suave" (no dia + 3 dias depois), "Padrão" (3 dias antes + no dia + 5 depois) ou "Firme" (+ 15 dias).
    - Sem editor de texto: a mensagem é a do BID, com o valor do dia.

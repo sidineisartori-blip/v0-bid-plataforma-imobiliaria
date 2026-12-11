@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { acentuar } from '@/modules/core/equipe/regras/equipe'
 import { fimDoMes, type ContaSaldo } from '../regras/razao'
+import { periodosComparados, resumirGanhos, type LancamentoGanho, type ResumoGanhos } from '../regras/ganhos'
 import { inicioDoFluxo, podeFecharMes, type Inadimplente, type LinhaCsv, type LinhaResumo, type MesFluxo } from '../regras/fechamento'
 import { SemAcesso, saldosDasContas } from './razao-servidor'
 
@@ -24,6 +25,8 @@ export interface DadosFechamento {
   resumo: LinhaResumo[]
   fluxo: MesFluxo[]
   inadimplencia: Inadimplente[]
+  /** Quanto a imobiliária ganhou: período escolhido x mesmo período do mês anterior (P2). */
+  ganhos: { atual: ResumoGanhos; anterior: ResumoGanhos; ateDia: number | null }
   podeFechar: boolean
   podeReabrir: boolean
 }
@@ -42,13 +45,29 @@ async function papelAtivo(sb: SupabaseClient, userId: string): Promise<{ org: st
 export async function dadosDoFechamento(sb: SupabaseClient, userId: string, mes: string, hoje: string): Promise<DadosFechamento> {
   const { org, papel } = await papelAtivo(sb, userId)
   const ate = fimDoMes(mes) < hoje ? fimDoMes(mes) : hoje
-  const [res, flu, ina, fec, saldosAte] = await Promise.all([
+  const per = periodosComparados(mes, hoje)
+  const [res, flu, ina, fec, saldosAte, lanc] = await Promise.all([
     sb.rpc('financeiro_resumo', { p_mes: `${mes}-01` }),
     sb.rpc('financeiro_fluxo', { p_inicio: `${inicioDoFluxo(mes)}-01`, p_meses: 6 }),
     sb.rpc('financeiro_inadimplencia'),
     sb.from('fechamentos').select('fechado, fechado_em, saldos, historico').eq('org_id', org).eq('competencia', `${mes}-01`).maybeSingle(),
     saldosDasContas(sb, ate),
+    // Lançamentos realizados dos dois períodos (a RLS já limita à imobiliária de quem lê)
+    sb.from('lancamentos').select('tipo, categoria, valor, realizado_em, estorno_de')
+      .eq('org_id', org).eq('status', 'realizado')
+      .gte('realizado_em', per.anterior.de).lte('realizado_em', per.atual.ate).limit(20000),
   ])
+  if (lanc.error) throw new Error(lanc.error.message)
+  const doPeriodo = (p: { de: string; ate: string }): LancamentoGanho[] => ((lanc.data || []) as Record<string, unknown>[])
+    .map((r) => ({
+      tipo: (r.tipo === 'saida' ? 'saida' : 'entrada') as 'entrada' | 'saida',
+      categoria: r.categoria as string,
+      valor: Number(r.valor),
+      realizadoEm: String(r.realizado_em).slice(0, 10),
+      estorno: r.estorno_de != null,
+    }))
+    .filter((x) => x.realizadoEm >= p.de && x.realizadoEm <= p.ate)
+  const ganhos = { atual: resumirGanhos(doPeriodo(per.atual)), anterior: resumirGanhos(doPeriodo(per.anterior)), ateDia: per.ateDia }
   // financeiro_contas soma o saldo inicial de conta que so comeca depois: ela fica fora (como no fechamento)
   const saldosFim = saldosAte.filter((c) => c.saldoInicialEm <= ate)
   if (res.error) erroDoBanco(res.error)
@@ -92,7 +111,7 @@ export async function dadosDoFechamento(sb: SupabaseClient, userId: string, mes:
   const escreve = papel === 'dono' || papel === 'financeiro'
   return {
     mes, hoje, fechado, fechadoEm: fechado ? f?.fechado_em ?? null : null, saldosFechados, historico, saldosFim,
-    resumo, fluxo, inadimplencia,
+    resumo, fluxo, inadimplencia, ganhos,
     podeFechar: escreve && !fechado && podeFecharMes(mes, hoje),
     podeReabrir: papel === 'dono' && fechado,
   }
