@@ -1,0 +1,5 @@
+-- Teste da 0042 (regua de cobranca). Rodar com a migracao ja aplicada, dentro de begin/rollback
+-- (ou como DO block que termina em raise). Fixtures da org [HML]. Resultado em 11/12: ok=15 falhas=vazio
+-- (no teste original as tabelas foram criadas dentro do proprio bloco).
+-- Casos: dono escolhe e troca; dono ve envio mas nao escreve; gestor e corretor veem e nao trocam nem
+-- desligam; outsider nao ve nem insere; dono desliga; etapa nao duplica; anon sem acesso.

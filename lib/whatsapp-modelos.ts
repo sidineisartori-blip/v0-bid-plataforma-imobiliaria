@@ -51,6 +51,20 @@ export const MODELOS = {
     corpo: 'Novo lead no BID: {{1}} — {{2}} em {{3}}. Acesse o painel do BID para ver os detalhes e entrar em contato.',
     exemplo: ['Maria Souza', 'procura casa para comprar', 'Jacareí'],
   },
+  // Régua de cobrança (0042): antes e no dia do vencimento
+  cobranca_lembrete: {
+    nome: 'bid_cobranca_lembrete',
+    categoria: 'UTILITY',
+    corpo: 'Olá, {{1}}! A {{2}} lembra: o aluguel de {{3}}, no valor de {{4}}, vence em {{5}}. Veja como pagar: {{6}}. Se já pagou, desconsidere. Para não receber mais avisos, responda SAIR.',
+    exemplo: ['Maria', 'Sartori Imóveis', '12/2026', 'R$ 1.500,00', '10/12/2026', 'https://bid.app.br/portal/inquilino/abc'],
+  },
+  // Régua de cobrança (0042): depois do vencimento, com o valor do dia
+  cobranca_atraso: {
+    nome: 'bid_cobranca_atraso',
+    categoria: 'UTILITY',
+    corpo: 'Olá, {{1}}! A {{2}} informa que o aluguel de {{3}} venceu em {{4}}. Valor para pagamento hoje: {{5}}, já com a multa e os juros do contrato. Veja como pagar: {{6}}. Se já pagou, desconsidere. Para não receber mais avisos, responda SAIR.',
+    exemplo: ['Maria', 'Sartori Imóveis', '12/2026', '10/12/2026', 'R$ 1.531,50', 'https://bid.app.br/portal/inquilino/abc'],
+  },
 } as const satisfies Record<string, ModeloWhatsApp>
 
 export type ChaveModelo = keyof typeof MODELOS

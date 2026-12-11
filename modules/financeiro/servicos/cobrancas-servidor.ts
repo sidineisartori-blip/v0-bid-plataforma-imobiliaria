@@ -64,6 +64,14 @@ export async function dadosDasCobrancas(sb: SupabaseClient, userId: string, mes:
       else porParcela.set(l.parcela_id, { total: 1, ultimoEm: l.enviado_em, porMim: l.enviado_por === userId })
     }
     for (const c of cobrancas) c.lembretes = porParcela.get(c.id) ?? { total: 0, ultimoEm: null, porMim: false }
+    // 0042: último aviso automático da régua que saiu de fato
+    const { data: autos } = await sb.from('regua_cobranca_envios').select('parcela_id, etapa, canal, criado_em')
+      .in('parcela_id', ids).eq('status', 'enviada').order('criado_em', { ascending: false }).limit(5000)
+    const ultimo = new Map<string, { etapa: string; em: string; canal: string | null }>()
+    for (const a of (autos || []) as { parcela_id: string; etapa: string; canal: string | null; criado_em: string }[]) {
+      if (!ultimo.has(a.parcela_id)) ultimo.set(a.parcela_id, { etapa: a.etapa, em: a.criado_em, canal: a.canal })
+    }
+    for (const c of cobrancas) c.automatico = ultimo.get(c.id) ?? null
   }
   return { mes, cobrancas, podeReceber: m?.papel === 'dono' || m?.papel === 'financeiro' }
 }

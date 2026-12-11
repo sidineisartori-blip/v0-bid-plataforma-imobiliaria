@@ -211,6 +211,36 @@ export function emailAvisoPagamento(opts: {
   `)
 }
 
+const escHtml = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string))
+
+/** Régua de cobrança (0042): aviso ao inquilino. Mesmo conteúdo do WhatsApp. */
+export function emailCobrancaAluguel(opts: {
+  nome: string
+  imobiliaria: string
+  competencia: string // MM/AAAA
+  vencimento: string // dd/mm/aaaa
+  valorDoDia: string // R$ ...
+  atrasado: boolean
+  link: string | null
+}) {
+  const nome = escHtml(opts.nome)
+  const imob = escHtml(opts.imobiliaria)
+  return base(`
+    <h2>${opts.atrasado ? 'Aluguel em aberto' : 'Lembrete de aluguel'}</h2>
+    <p>Olá${nome ? `, <strong style="color:#f0ede6">${nome}</strong>` : ''}!</p>
+    ${opts.atrasado
+      ? `<p>A ${imob} informa que o aluguel de ${opts.competencia} venceu em ${opts.vencimento}.</p>`
+      : `<p>A ${imob} lembra que o aluguel de ${opts.competencia} vence em ${opts.vencimento}.</p>`}
+    <div class="card">
+      <div class="row"><span class="label">${opts.atrasado ? 'Valor para pagamento hoje' : 'Valor'}</span><span class="value">${opts.valorDoDia}</span></div>
+      <div class="row"><span class="label">Vencimento</span><span class="value">${opts.vencimento}</span></div>
+    </div>
+    ${opts.atrasado ? '<p>O valor já inclui a multa e os juros do contrato.</p>' : ''}
+    ${opts.link ? `<a class="btn" href="${opts.link}">Ver como pagar</a>` : '<p>Responda este e-mail para receber os dados de pagamento.</p>'}
+    <p style="font-size:12px;color:#6b6860;margin-top:16px">Se você já pagou, desconsidere este aviso.</p>
+  `)
+}
+
 // Template 5: Proprietário recebe chamado para autorizar
 export function emailChamadoProprietario(opts: {
   propNome: string

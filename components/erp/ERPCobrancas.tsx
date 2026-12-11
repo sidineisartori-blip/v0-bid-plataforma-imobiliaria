@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { calcVencimento, formatarMes, fmtBRLFull } from '@/lib/vencimento'
 import NavegadorMes, { ListaCarregando } from './NavegadorMes'
+import CardRegua from './CardRegua'
+import { rotuloEtapa } from '@/modules/financeiro/regras/regua'
 import { cn } from '@/lib/utils'
 import { StatCard } from '@/components/cockpit/StatCard'
 import { StatusBadge } from '@/components/cockpit/StatusBadge'
@@ -88,6 +90,8 @@ export default function ERPCobrancas({ mesInicial }: { mesInicial: string }) {
         <StatCard rotulo="Em atraso" valor={fmtBRLFull(k.atrasado)} apoio={plural(k.qtdAtrasadas)} tom={k.qtdAtrasadas > 0 ? 'critico' : 'neutro'} />
       </div>
 
+      <CardRegua />
+
       {aviso && (
         <div role="status" className="mb-4 flex items-start justify-between gap-3 rounded-lg border border-[var(--color-green)]/30 bg-[var(--color-green)]/10 px-4 py-3 text-[14px] text-[var(--bid-text)]">
           <span>{aviso}</span>
@@ -166,6 +170,11 @@ function LinhaCobranca({ c, ultima, podeReceber, onFeito }: {
               </span>
             )}
             {c.status === 'isento' && <span>Isenta: {rotuloIsencao(c.isencaoMotivo)}</span>}
+            {c.automatico && (
+              <p className="mt-0.5 text-[12px] text-[var(--bid-text-2)]">
+                {rotuloEtapa(c.automatico.etapa)} · {new Date(c.automatico.em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}{c.automatico.canal === 'email' ? ' (e-mail)' : c.automatico.canal === 'whatsapp' ? ' (WhatsApp)' : ''}
+              </p>
+            )}
             {lembretes.total > 0 && lembretes.ultimoEm && (
               <span className="tabular-nums">
                 Lembrado {lembretes.total === 1 ? '1 vez' : `${lembretes.total} vezes`} · último em {new Date(lembretes.ultimoEm).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}{lembretes.porMim ? ' por você' : ''}

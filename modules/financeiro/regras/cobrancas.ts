@@ -57,6 +57,8 @@ export interface CobrancaTela {
   portalToken: string | null
   /** Lembretes já enviados pelo app (0041). */
   lembretes?: { total: number; ultimoEm: string | null; porMim: boolean }
+  /** 0042: último aviso automático enviado pela régua */
+  automatico?: { etapa: string; em: string; canal: string | null } | null
 }
 
 export interface ValorDoDia { dias: number; multa: number; juros: number; total: number }
