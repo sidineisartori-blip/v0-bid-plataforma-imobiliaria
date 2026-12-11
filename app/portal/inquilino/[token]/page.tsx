@@ -205,7 +205,7 @@ export default function PortalInquilino() {
         <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: '20px' }}>
           <p style={{ fontSize: 11, color: C.gold, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 12 }}>Seu Contrato</p>
           <h2 style={{ fontSize: 18, fontWeight: 700, color: C.text, marginBottom: 4 }}>
-            {contrato?.imovel?.titulo || 'Imóvel'}
+            {contrato?.imovel?.titulo || 'Seu contrato de locação'}
           </h2>
           {contrato?.imovel && (
             <p style={{ fontSize: 13, color: C.muted, marginBottom: 16 }}>

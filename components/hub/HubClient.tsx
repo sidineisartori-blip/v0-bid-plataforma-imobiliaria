@@ -37,6 +37,8 @@ function Toggle({ ativo, onChange, loading }: { ativo: boolean; onChange: () => 
       disabled={loading}
       role="switch"
       aria-checked={ativo}
+      // Area de toque de 40 px em volta da chave de 34x18 (N-22); o visual nao muda
+      className="relative before:absolute before:-inset-x-[3px] before:-inset-y-[11px] before:content-['']"
       style={{
         width: 34, height: 18, borderRadius: 9,
         backgroundColor: ativo ? 'rgba(29,78,216,0.28)' : 'var(--color-dark-4)',
@@ -130,7 +132,7 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
       </div>
 
       {/* Métricas */}
-      <div className="grid grid-cols-3 gap-4 mb-6">
+      <div className="grid grid-cols-1 gap-4 mb-6 sm:grid-cols-3">
         {[
           { label: 'Leads via Site (30d)', valor: leadsTotal, cor: 'var(--color-gold)' },
           { label: 'Canal Mais Eficiente', valor: canalTop?.nome || '—', cor: 'var(--color-green)' },
@@ -151,7 +153,7 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
         ))}
       </div>
 
-      <div className="grid grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Canais de Distribuição */}
         <div
           className="rounded-sm border p-5"

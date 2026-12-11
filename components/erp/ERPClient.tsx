@@ -69,6 +69,10 @@ interface ERPClientProps {
   cobrancasAtrasadas: number
   /** Repasses ao proprietário pendentes que o usuário vê (badge da aba). */
   repassesPendentes: number
+  /** Entradas realizadas no mes (livro-razao), N-18. */
+  entradasMes?: number
+  /** Comissoes previstas + conferidas, N-18. */
+  comissaoPendente?: number
   imoveis: { id: string; titulo: string; cidade: string; bairro: string | null }[]
   corretorId: string
   /** Papel na imobiliaria. O corretor nao ve as abas do caixa da imobiliaria. */
@@ -119,7 +123,8 @@ function abasDoPapel(papel?: string | null) {
 }
 
 export default function ERPClient({
-  contratos, cobrancasAtrasadas, repassesPendentes, imoveis, corretorId, abaInicial, papel, nomesCorretores = {}
+  contratos, cobrancasAtrasadas, repassesPendentes, imoveis, corretorId, abaInicial, papel, nomesCorretores = {},
+  entradasMes = 0, comissaoPendente: comissaoPendenteReal = 0,
 }: ERPClientProps) {
   const abas = abasDoPapel(papel)
   // Contrato de outro corretor: dono e financeiro alteram (RLS org_alterar); gestor so le.
@@ -238,8 +243,8 @@ export default function ERPClient({
         <StatCard rotulo="Contratos ativos"  valor={kpis.locacoes + kpis.vendas} icone={<FileText className="size-[18px]" />} />
         <StatCard rotulo="Locações"          valor={kpis.locacoes} />
         <StatCard rotulo="Vendas"            valor={kpis.vendas} />
-        <StatCard rotulo="Receita do mês"    valor={formatCurrency(kpis.receitaMes)} tom="positivo" icone={<Wallet className="size-[18px]" />} />
-        <StatCard rotulo="Comissão pendente" valor={formatCurrency(kpis.comissaoPendente)} tom="atencao" icone={<Clock className="size-[18px]" />} />
+        <StatCard rotulo="Entradas do mês"   valor={formatCurrency(entradasMes)} tom="positivo" icone={<Wallet className="size-[18px]" />} />
+        <StatCard rotulo="Comissão em aberto" valor={formatCurrency(comissaoPendenteReal)} tom="atencao" icone={<Clock className="size-[18px]" />} />
         <StatCard
           rotulo="A reajustar"
           valor={kpis.aReajustar}

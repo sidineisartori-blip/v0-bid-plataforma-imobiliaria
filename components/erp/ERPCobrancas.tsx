@@ -217,7 +217,7 @@ function PainelReceber({ c, onFechar, onFeito }: { c: CobrancaTela; onFechar: ()
     const enc = res ? Number(res.multa) + Number(res.juros) : 0
     const extra = res && enc > 0 ? ` (multa e juros ${fmtBRLFull(enc)}${Number(res.desconto) > 0 ? `, desconto ${fmtBRLFull(Number(res.desconto))}` : ''})` : ''
     const repasse = res && res.repasse !== undefined && res.repasse !== null && res.repasse_em
-      ? ` Repasse ao proprietário: ${fmtBRLFull(Number(res.repasse))}, previsto para ${dataBR(String(res.repasse_em))} (aba Repasses).`
+      ? ` Repasse ao proprietário: ${fmtBRLFull(Number(res.repasse))}, previsto para ${dataBR(String(res.repasse_em))} (aba Repasses${c.vencimento ? `, mês ${formatarMes(c.vencimento.slice(0, 7))}` : ''}).`
       : ''
     onFeito(`Recebimento de ${c.cliente} registrado: ${fmtBRLFull(res ? Number(res.recebido) : (valor ?? d.total))}${extra}. Já está no Extrato.${repasse}`)
   }

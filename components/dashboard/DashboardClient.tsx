@@ -49,7 +49,7 @@ function tomMatch(score: number): Tom {
   return 'neutro'
 }
 
-const linkCard = 'inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--bid-primary)] hover:underline'
+const linkCard = 'inline-flex min-h-[40px] items-center gap-1 text-[13px] font-semibold text-[var(--bid-primary)] hover:underline'
 
 export default function DashboardClient({
   corretor, imoveis, solicitacoes, matches, negociacoes,

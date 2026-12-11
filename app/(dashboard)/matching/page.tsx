@@ -31,6 +31,7 @@ const BtnPts = ({
 const Toggle = ({ value, onChange }: { value: boolean; onChange: () => void }) => (
   <button
     onClick={onChange}
+    className="relative before:absolute before:-inset-x-[3px] before:-inset-y-[11px] before:content-['']"
     style={{
       width: 34, height: 18, borderRadius: 9, border: 'none', cursor: 'pointer',
       background: value ? '#1D4ED8' : '#EEF2F6',

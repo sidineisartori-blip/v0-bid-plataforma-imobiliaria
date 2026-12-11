@@ -1,6 +1,5 @@
 import { createHash } from 'crypto'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { clienteAdmin } from '@/lib/supabase/rota'
 import { rotuloPapel } from '@/modules/core/equipe/regras/equipe'
@@ -14,15 +13,30 @@ function mascarar(email: string) {
   return `${u.slice(0, 2)}${'•'.repeat(Math.max(1, u.length - 2))}@${d}`
 }
 
+// Link que nao existe (copiado pela metade ou apagado): explica em vez do 404 generico (N-23)
+function ConviteInvalido() {
+  return (
+    <main className="mx-auto flex min-h-screen w-full max-w-[520px] flex-col justify-center gap-5 p-6">
+      <h1 className="text-[24px] font-bold text-[var(--bid-text)]" style={{ fontFamily: 'var(--font-display)' }}>Convite não encontrado</h1>
+      <p role="alert" className="rounded-md bg-amber-50 px-4 py-3 text-[14px] text-amber-900">
+        Este link de convite não vale. Confira se ele veio completo ou peça um novo a quem convidou.
+      </p>
+      <Link href="/login" className="inline-flex min-h-[44px] w-fit items-center rounded-md border border-[var(--bid-border)] px-5 text-[14px] font-semibold text-[var(--bid-text)]">
+        Ir para o BID
+      </Link>
+    </main>
+  )
+}
+
 // Fase 3, Etapa 1: a pessoa convidada abre o link, entra na conta e aceita.
 export default async function ConvitePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params
-  if (!/^[A-Za-z0-9_-]{20,100}$/.test(token)) notFound()
+  if (!/^[A-Za-z0-9_-]{20,100}$/.test(token)) return <ConviteInvalido />
   const hash = createHash('sha256').update(token, 'utf8').digest('hex')
   const { data: c } = await clienteAdmin().from('convites')
     .select('email, papel, expira_em, aceito_em, cancelado_em, organizacoes(nome)')
     .eq('token_hash', hash).maybeSingle()
-  if (!c) notFound()
+  if (!c) return <ConviteInvalido />
 
   const org = (c.organizacoes as unknown as { nome: string } | null)?.nome || 'uma equipe'
   const supabase = await createClient()

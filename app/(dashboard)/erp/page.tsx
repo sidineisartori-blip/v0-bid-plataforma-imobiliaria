@@ -2,6 +2,8 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import ERPClient from '@/components/erp/ERPClient'
 import { clienteAdmin } from '@/shared/supabase/admin'
+import { hojeSP } from '@/modules/crm/regras/propostas'
+import { intervaloDoMes, somarComissaoPendente, somarEntradas } from '@/modules/financeiro/regras/indicadores'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,11 +25,15 @@ export default async function ERPPage({ searchParams }: { searchParams: Promise<
     .order('created_at', { ascending: false })
   if (!verEquipe) consultaContratos = consultaContratos.eq('corretor_id', user.id)
 
+  // N-18: topo do ERP le o livro-razao e as comissoes (a RLS decide o alcance de cada papel)
+  const mes = intervaloDoMes(hojeSP())
   const [
     { data: contratos },
     { data: imoveis },
     { count: cobrancasAtrasadas },
     { count: repassesPendentes },
+    { data: entradasMes },
+    { data: comissoesAbertas },
   ] = await Promise.all([
     consultaContratos,
     supabase
@@ -46,6 +52,15 @@ export default async function ERPPage({ searchParams }: { searchParams: Promise<
       .from('repasses')
       .select('id', { count: 'exact', head: true })
       .eq('status', 'pendente'),
+    supabase
+      .from('lancamentos')
+      .select('valor')
+      .eq('tipo', 'entrada').eq('status', 'realizado').is('estornado_em', null)
+      .gte('realizado_em', mes.inicio).lt('realizado_em', mes.fim),
+    supabase
+      .from('comissoes')
+      .select('status, valor_lado')
+      .in('status', ['prevista', 'conferida']),
   ])
 
   // Nome do corretor de cada contrato da equipe. A RLS de corretores so mostra o proprio
@@ -65,6 +80,8 @@ export default async function ERPPage({ searchParams }: { searchParams: Promise<
       contratos={contratos || []}
       cobrancasAtrasadas={cobrancasAtrasadas || 0}
       repassesPendentes={repassesPendentes || 0}
+      entradasMes={somarEntradas(entradasMes || [])}
+      comissaoPendente={somarComissaoPendente(comissoesAbertas || [])}
       imoveis={imoveis || []}
       corretorId={user.id}
       papel={membro?.papel ?? null}
