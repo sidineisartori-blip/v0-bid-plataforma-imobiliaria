@@ -338,7 +338,7 @@ function Inadimplencia({ lista }: { lista: Inadimplente[] }) {
               <div>
                 <p className="font-medium">{x.cliente}</p>
                 <p className="text-[12px] text-[var(--bid-text-2)]">
-                  {x.tipo === 'aluguel' ? 'Aluguel' : 'Parcela de venda'} · venceu {dataBR(x.vencimento)} · {x.dias === 1 ? '1 dia' : `${x.dias} dias`}
+                  {x.tipo === 'aluguel' ? 'Aluguel' : x.tipo === 'acordo' ? 'Acordo' : 'Parcela de venda'} · venceu {dataBR(x.vencimento)} · {x.dias === 1 ? '1 dia' : `${x.dias} dias`}
                 </p>
               </div>
               <div className="text-right">

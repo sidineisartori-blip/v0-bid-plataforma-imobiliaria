@@ -31,7 +31,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ tok
       .order('data', { ascending: false }).limit(100),
     db.from('contrato_parcelas')
       .select('competencia, data_vencimento, status')
-      .eq('contrato_id', contrato.id).eq('tipo', 'aluguel').in('status', ['aberto', 'atrasado'])
+      .eq('contrato_id', contrato.id).in('tipo', ['aluguel', 'acordo']).in('status', ['aberto', 'atrasado'])
       .order('competencia', { ascending: true }).limit(3),
   ])
   if (rep.error || desp.error) return NextResponse.json({ error: 'Não foi possível carregar.' }, { status: 500 })

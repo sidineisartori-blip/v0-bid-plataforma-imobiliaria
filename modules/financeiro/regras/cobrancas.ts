@@ -27,6 +27,7 @@ export const ehMotivoIsencao = (v: unknown): v is MotivoIsencao =>
 
 export function rotuloIsencao(m: string | null | undefined): string {
   if (m === 'contrato_encerrado') return 'Contrato encerrado'
+  if (m === 'acordo_desfeito') return 'Acordo desfeito'
   return MOTIVOS_ISENCAO.find((x) => x.valor === m)?.rotulo || 'Isenta'
 }
 export function rotuloForma(f: string | null | undefined): string {
@@ -38,6 +39,11 @@ export type StatusCobranca = 'aberto' | 'atrasado' | 'pago' | 'isento'
 export interface CobrancaTela {
   id: string
   contratoId: string
+  /** 0043: 'acordo' = parcela de acordo de parcelamento */
+  tipo?: 'aluguel' | 'acordo'
+  acordoId?: string | null
+  parcelaNumero?: number | null
+  totalParcelas?: number | null
   competencia: string // AAAA-MM-01
   vencimento: string | null
   valor: number

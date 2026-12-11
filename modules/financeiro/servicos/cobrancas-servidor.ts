@@ -23,10 +23,10 @@ const num = (v: unknown) => (v === null || v === undefined ? 0 : Number(v))
 export async function dadosDasCobrancas(sb: SupabaseClient, userId: string, mes: string): Promise<DadosCobrancas> {
   const { data: m } = await sb.from('membros').select('papel').eq('usuario_id', userId).eq('status', 'ativo').maybeSingle()
   const { data, error } = await sb.from('contrato_parcelas')
-    .select(`id, contrato_id, competencia, data_vencimento, valor, status, data_pagamento, valor_pago, valor_multa,
+    .select(`id, contrato_id, tipo, acordo_id, numero_parcela, total_parcelas, competencia, data_vencimento, valor, status, data_pagamento, valor_pago, valor_multa,
       valor_juros, valor_desconto, forma_recebimento, isencao_motivo,
       contrato:contratos(cliente_nome, cliente_whatsapp, multa_pct, juros_mes_pct, portal_token, imovel:imoveis(titulo))`)
-    .eq('tipo', 'aluguel')
+    .in('tipo', ['aluguel', 'acordo'])
     .gte('competencia', `${mes}-01`).lte('competencia', fimDoMes(mes))
     .order('data_vencimento', { ascending: true })
     .limit(1000)
@@ -34,6 +34,10 @@ export async function dadosDasCobrancas(sb: SupabaseClient, userId: string, mes:
   const cobrancas: CobrancaTela[] = ((data || []) as unknown as Linha[]).map((p) => ({
     id: p.id as string,
     contratoId: p.contrato_id as string,
+    tipo: p.tipo === 'acordo' ? 'acordo' : 'aluguel',
+    acordoId: (p.acordo_id as string) || null,
+    parcelaNumero: (p.numero_parcela as number) ?? null,
+    totalParcelas: (p.total_parcelas as number) ?? null,
     competencia: p.competencia as string,
     vencimento: (p.data_vencimento as string) || null,
     valor: num(p.valor),

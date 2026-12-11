@@ -48,7 +48,7 @@ export default async function ERPPage({ searchParams }: { searchParams: Promise<
     supabase
       .from('contrato_parcelas')
       .select('id', { count: 'exact', head: true })
-      .eq('tipo', 'aluguel')
+      .in('tipo', ['aluguel', 'acordo'])
       .eq('status', 'atrasado'),
     // Repasses ao proprietário pendentes (badge). A tela lê pela API /api/financeiro/repasses.
     supabase
@@ -66,7 +66,7 @@ export default async function ERPPage({ searchParams }: { searchParams: Promise<
       .in('status', ['prevista', 'conferida']),
     // Pendências da ficha (0041): checklist marcado, atrasadas por contrato e reajuste já aplicado.
     supabase.from('contrato_checklist').select('contrato_id, fase, item').limit(5000),
-    supabase.from('contrato_parcelas').select('contrato_id').eq('tipo', 'aluguel').eq('status', 'atrasado').limit(2000),
+    supabase.from('contrato_parcelas').select('contrato_id').in('tipo', ['aluguel', 'acordo']).eq('status', 'atrasado').limit(2000),
     supabase.from('contrato_reajustes').select('contrato_id').gte('aplicado_em', new Date(Date.now() - 45 * 86_400_000).toISOString()),
   ])
 

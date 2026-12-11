@@ -49,7 +49,7 @@ export const notificarCobranca: Consumidor = {
     let venda = false
     if (evento.tipo === 'pagamento.recebido' && evento.agregado_id) {
       const { data: parc } = await admin.from('contrato_parcelas').select('tipo').eq('id', evento.agregado_id).maybeSingle()
-      venda = !!parc && parc.tipo !== 'aluguel'
+      venda = !!parc && parc.tipo !== 'aluguel' && parc.tipo !== 'acordo'
     }
     const texto = textoDoAviso(evento.tipo, evento.payload || {}, venda)
     if (!texto) return

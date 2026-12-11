@@ -16,7 +16,7 @@ Formato: `tabela` (linhas em 02/12, políticas RLS). Nenhuma tabela está sem RL
 | Localidades | `cities` (5, 2p) · `neighborhoods` (37, 2p) · `bid_opcoes` (27, 4p) |
 | Marketplace | `imoveis` (56, 1p; 72 colunas) · `solicitacoes` (85, 1p) · `matches` (12, 1p) · `alertas_admin` (0, 0p) |
 | CRM / parcerias | `parcerias` (1, 1p) · `negociacoes` (3, 3p) · `negociacao_historico` (2, 0p) · `mensagens` (0, 4p) · `solicitacao_eventos` (9, 2p) · `follow_ups` (7, 1p) · `avaliacoes` (0, 0p) · `avaliacoes_cliente` (0, 1p) · `notificacoes` (120, 1p) |
-| ERP / locação | `contratos` (1, 1p) · `contrato_parcelas` · `parcela_itens` · `contrato_encargos` · `contrato_reajustes` · `contrato_checklist` (0041) · `cobranca_lembretes` (0041) · `regua_cobranca` (0042) · `regua_cobranca_envios` (0042) · `venda_planos` · `repasses` · `lancamentos` (sem uso) · `chamados` · `chamado_historico` · `vistorias` · `vistoria_itens` · `fichas_cadastrais` · `indices_economicos` (93) |
+| ERP / locação | `contratos` (1, 1p) · `contrato_parcelas` · `parcela_itens` · `contrato_encargos` · `contrato_reajustes` · `contrato_checklist` (0041) · `cobranca_lembretes` (0041) · `regua_cobranca` (0042) · `regua_cobranca_envios` (0042) · `acordos` (0043; parcelas tipo `acordo` em `contrato_parcelas`) · `venda_planos` · `repasses` · `lancamentos` (sem uso) · `chamados` · `chamado_historico` · `vistorias` · `vistoria_itens` · `fichas_cadastrais` · `indices_economicos` (93) |
 | Canais | `hub_canais` · `whatsapp_mensagens` (4, 0p) · `whatsapp_optout` (0, 0p) |
 
 **Funções e gatilhos que existem hoje:**

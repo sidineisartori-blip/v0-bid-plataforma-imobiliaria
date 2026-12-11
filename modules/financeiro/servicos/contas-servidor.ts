@@ -34,7 +34,7 @@ export async function dadosDasContas(sb: SupabaseClient, userId: string, mes: st
 
   let qp = sb.from('contrato_parcelas')
     .select('id, contrato_id, tipo, numero_parcela, total_parcelas, valor, data_vencimento, contratos(cliente_nome)')
-    .eq('org_id', org).neq('tipo', 'aluguel').in('status', ['aberto', 'atrasado']).lte('data_vencimento', fim)
+    .eq('org_id', org).not('tipo', 'in', '(aluguel,acordo)').in('status', ['aberto', 'atrasado']).lte('data_vencimento', fim)
   if (!comAtrasados) qp = qp.gte('data_vencimento', inicio)
   const { data: parc, error: e2 } = await qp.order('data_vencimento', { ascending: true }).limit(1000)
   if (e2) throw new Error(e2.message)

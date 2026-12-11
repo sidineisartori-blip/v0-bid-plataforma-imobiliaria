@@ -166,7 +166,7 @@ Todas seguem o princípio de **escolhas padronizadas**.
    - O BID já tem categoria fixa. Falta a prioridade (Urgente / Normal), também como escolha fixa.
    - Data prevista com o aviso "venceu há X dias".
 
-### P3: depois, ou pede decisão de negócio — **10 e 11 feitos em 11/12/2026 (R-52); 9 e 12 aguardam decisão**
+### P3: depois, ou pede decisão de negócio — **feito em 11/12/2026: 10 e 11 (R-52) e 9, acordos (R-53); 12 (fiscal) aguarda decisão**
 9. Acordos de parcelamento de dívida (é uma mudança financeira e precisa de autorização).
 10. Modelos de vistoria por tipo de imóvel (ambientes pré-cadastrados).
 11. Impressões rápidas a partir do contrato: termo de entrega de chaves e etiqueta.

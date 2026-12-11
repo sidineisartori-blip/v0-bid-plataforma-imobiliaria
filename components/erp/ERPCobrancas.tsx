@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { calcVencimento, formatarMes, fmtBRLFull } from '@/lib/vencimento'
 import NavegadorMes, { ListaCarregando } from './NavegadorMes'
 import CardRegua from './CardRegua'
+import PainelAcordo from './PainelAcordo'
 import { rotuloEtapa } from '@/modules/financeiro/regras/regua'
 import { cn } from '@/lib/utils'
 import { StatCard } from '@/components/cockpit/StatCard'
@@ -127,7 +128,8 @@ export default function ERPCobrancas({ mesInicial }: { mesInicial: string }) {
 function LinhaCobranca({ c, ultima, podeReceber, onFeito }: {
   c: CobrancaTela; ultima: boolean; podeReceber: boolean; onFeito: (msg: string) => void
 }) {
-  const [painel, setPainel] = useState<'receber' | 'isentar' | 'desfazer' | null>(null)
+  const [painel, setPainel] = useState<'receber' | 'isentar' | 'desfazer' | 'acordo' | 'desfazer_acordo' | null>(null)
+  const ehAcordo = c.tipo === 'acordo'
   // 0041: cada lembrete aberto fica no histórico da cobrança, sem o corretor digitar nada
   const [lembretes, setLembretes] = useState(c.lembretes ?? { total: 0, ultimoEm: null, porMim: false })
   function registrarLembrete() {
@@ -157,7 +159,7 @@ function LinhaCobranca({ c, ultima, podeReceber, onFeito }: {
           </div>
           <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
             {c.imovel && <span>{c.imovel}</span>}
-            <span className="font-semibold tabular-nums text-primary">Aluguel {fmtBRLFull(c.valor)}</span>
+            <span className="font-semibold tabular-nums text-primary">{ehAcordo ? `Acordo ${c.parcelaNumero ?? ''}/${c.totalParcelas ?? ''}` : 'Aluguel'} {fmtBRLFull(c.valor)}</span>
             {c.vencimento && <span className="tabular-nums">Vence {dataBR(c.vencimento)}</span>}
             {doDia && doDia.dias > 0 && (
               <span className="font-semibold tabular-nums text-destructive">Hoje: {fmtBRLFull(doDia.total)} (com multa e juros)</span>
@@ -198,6 +200,12 @@ function LinhaCobranca({ c, ultima, podeReceber, onFeito }: {
             <>
               <button type="button" className={primario} onClick={() => setPainel('receber')}>Recebido</button>
               <button type="button" className={secundario} onClick={() => setPainel('isentar')}>Isentar</button>
+              {c.status === 'atrasado' && !ehAcordo && (
+                <button type="button" className={secundario} onClick={() => setPainel('acordo')}>Fazer acordo</button>
+              )}
+              {ehAcordo && c.acordoId && (
+                <button type="button" className={secundario} onClick={() => setPainel('desfazer_acordo')}>Desfazer acordo</button>
+              )}
             </>
           )}
           {c.status === 'pago' && podeReceber && painel === null && (
@@ -209,6 +217,8 @@ function LinhaCobranca({ c, ultima, podeReceber, onFeito }: {
       {painel === 'receber' && <PainelReceber c={c} onFechar={() => setPainel(null)} onFeito={concluir} />}
       {painel === 'isentar' && <PainelIsentar c={c} onFechar={() => setPainel(null)} onFeito={concluir} />}
       {painel === 'desfazer' && <PainelDesfazer c={c} onFechar={() => setPainel(null)} onFeito={concluir} />}
+      {painel === 'acordo' && <PainelAcordo contratoId={c.contratoId} onFechar={() => setPainel(null)} onFeito={concluir} />}
+      {painel === 'desfazer_acordo' && c.acordoId && <PainelDesfazerAcordo acordoId={c.acordoId} onFechar={() => setPainel(null)} onFeito={concluir} />}
     </div>
   )
 }
@@ -333,6 +343,35 @@ function PainelDesfazer({ c, onFechar, onFeito }: { c: CobrancaTela; onFechar: (
       <div className="flex flex-wrap gap-2">
         <button type="button" className={primario} disabled={salvando} onClick={confirmar}>{salvando ? 'Salvando…' : 'Desfazer recebimento'}</button>
         <button type="button" className={secundario} disabled={salvando} onClick={onFechar}>Voltar</button>
+      </div>
+    </div>
+  )
+}
+
+function PainelDesfazerAcordo({ acordoId, onFechar, onFeito }: { acordoId: string; onFechar: () => void; onFeito: (m: string) => void }) {
+  const [salvando, setSalvando] = useState(false)
+  const [erro, setErro] = useState<string | null>(null)
+  async function confirmar() {
+    setSalvando(true)
+    setErro(null)
+    try {
+      const r = await fetch(`/api/financeiro/acordos/${acordoId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'desfazer' }) })
+      const j = await r.json().catch(() => ({}))
+      if (!r.ok) { setErro(j.error || 'Não foi possível desfazer o acordo.'); return }
+      onFeito('Acordo desfeito. As cobranças originais voltaram a ficar em aberto, com multa e juros do contrato.')
+    } catch {
+      setErro('Sem conexão. Tente de novo.')
+    } finally {
+      setSalvando(false)
+    }
+  }
+  return (
+    <div className="mt-3 rounded-lg border border-[var(--bid-border-strong)] bg-[var(--bid-surface-3)] px-3 py-3">
+      <p className="text-[14px] text-[var(--bid-text)]">Desfazer o acordo? Todas as parcelas dele somem da cobrança e as cobranças atrasadas originais voltam. Só funciona se nenhuma parcela do acordo foi recebida.</p>
+      {erro && <p role="alert" className="mt-2 text-[13px] text-destructive">{erro}</p>}
+      <div className="mt-2 flex gap-2">
+        <button type="button" disabled={salvando} onClick={confirmar} className={primario}>{salvando ? 'Desfazendo…' : 'Desfazer acordo'}</button>
+        <button type="button" disabled={salvando} onClick={onFechar} className={secundario}>Cancelar</button>
       </div>
     </div>
   )
