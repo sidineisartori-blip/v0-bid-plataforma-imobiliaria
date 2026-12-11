@@ -53,6 +53,22 @@ marketplace da cidade, região e Brasil. O site que o BID precisa substituir é 
   - Na troca da administração (futura): importar contratos, inquilinos, proprietários e histórico, e conferir DIMOB
     do ano da troca (a Superlógica gera a do período dela).
 
+### 0.4 Planilha exportada da Superlógica (11/12, pasta SUPERLOGICA, fora do Git — contém dados de proprietários)
+| Item | Resultado |
+|---|---|
+| Imóveis | **84 ativos**, **47 publicados** (= os 47 do site atual), 80 em Jacarezinho |
+| Colunas úteis | código (`CA0014_SSDF`), tipo, negócio, endereço, número, bairro (80/84), áreas, dormitórios, suítes, banheiros, vagas, descrição (16), vídeo (16), preço de venda/locação, condomínio, IPTU, proprietário (nome, e-mail, telefone), angariador, matrícula, nº IPTU |
+| **Não tem** | **fotos** (estão no site atual, em `static.arboimoveis.com.br/{código}/…`, só dos 47 publicados) |
+| Lixo de teste | 3 cadastros com endereço/preço de teste (não publicados) |
+| Cruzamento com o BID (51 imóveis no site do corretor) | 28 com par único, 11 ambíguos (mesmo tipo e preço), 12 sem par; 26 publicados na Superlógica não existem no BID |
+
+**Conclusão:** a Superlógica é a fonte verdadeira do catálogo; o BID tem uma cópia antiga e parcial. Proposta de
+importação (aguarda autorização, mexe em dados de produção): migração aditiva com `codigo`, `id_externo`,
+`area_util`, `suites`, `video_url`, `valor_condominio`, `valor_iptu`; atualizar os 28 pares pelo código;
+resolver os 11 ambíguos com o usuário; criar os que faltam; os 12 só do BID ficam fora do site até o usuário
+revisar; fotos copiadas do site atual para o armazenamento do BID (não depender do servidor da Superlógica);
+dados do proprietário nos campos já existentes (`prop_*`/pessoas), nunca na vitrine. Backup antes e reversão.
+
 ---
 
 ## 1. Diagnóstico da página pública atual (`/corretor/[slug]`)
