@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 const ehData = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v))
 
 /**
- * POST { acao: 'receber', forma, data?, valor? } | { acao: 'isentar', motivo } | { acao: 'desfazer' }
+ * POST { acao: 'receber', forma, data?, valor? } | { acao: 'isentar', motivo } | { acao: 'desfazer' } | { acao: 'lembrete' }
  * Tudo pelas funções do banco (D8): multa, juros, razão e evento são calculados lá.
  */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -30,6 +30,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   } else if (b.acao === 'isentar') {
     if (!ehMotivoIsencao(b.motivo)) return NextResponse.json({ error: 'Escolha o motivo.' }, { status: 400 })
     r = await supabase.rpc('cobranca_isentar', { p_id: id, p_motivo: b.motivo })
+  } else if (b.acao === 'lembrete') {
+    // 0041: histórico automático do lembrete pelo WhatsApp (a RLS confere quem vê a cobrança)
+    r = await supabase.from('cobranca_lembretes').insert({ parcela_id: id })
   } else if (b.acao === 'desfazer') {
     r = await supabase.rpc('cobranca_desfazer', { p_id: id })
   } else {

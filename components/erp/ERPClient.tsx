@@ -1,14 +1,19 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
-import { ChevronLeft, ChevronRight, Clock, FileText, Plus, TriangleAlert, Wallet, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock, FileText, ListChecks, Plus, TriangleAlert, Wallet, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { formatCurrency } from '@/lib/format'
-import { calcVencimento, calcReajuste, mesAtual, mesAnterior } from '@/lib/vencimento'
+import { mesAtual, mesAnterior } from '@/lib/vencimento'
 import { cn } from '@/lib/utils'
 import ModalContrato from './ModalContrato'
 import ModalAceiteContrato from './ModalAceiteContrato'
+import ModalChecklistContrato from './ModalChecklistContrato'
+import ModalReajuste from './ModalReajuste'
+import {
+  CHECKLIST_ENTRADA, CHECKLIST_SAIDA, feitosNaFase, pendenciasContrato, type FaseChecklist, type Pendencia,
+} from '@/modules/financeiro/regras/checklist-contrato'
 import { ToastContainer, useToastSimples } from '@/components/ui/ToastSimples'
 import ModalConfirm from '@/components/ui/ModalConfirm'
 import { Button } from '@/components/ui/button'
@@ -79,6 +84,14 @@ interface ERPClientProps {
   papel?: string | null
   /** Nome do corretor dos contratos da equipe que nao sao do usuario. */
   nomesCorretores?: Record<string, string>
+  /** Contrato vindo de outra tela ("O que fazer hoje"): a lista abre nele. */
+  contratoFoco?: string
+  /** Itens do checklist marcados por contrato (0041). */
+  checklistPorContrato?: Record<string, { fase: string; item: string }[]>
+  /** Cobranças de aluguel atrasadas por contrato. */
+  atrasadasPorContrato?: Record<string, number>
+  /** Contratos com reajuste aplicado nos últimos 45 dias. */
+  reajustados?: string[]
 }
 
 const TIPO_LABEL: Record<string, string> = {
@@ -125,6 +138,7 @@ function abasDoPapel(papel?: string | null) {
 export default function ERPClient({
   contratos, cobrancasAtrasadas, repassesPendentes, imoveis, corretorId, abaInicial, papel, nomesCorretores = {},
   entradasMes = 0, comissaoPendente: comissaoPendenteReal = 0,
+  contratoFoco, checklistPorContrato = {}, atrasadasPorContrato = {}, reajustados = [],
 }: ERPClientProps) {
   const abas = abasDoPapel(papel)
   // Contrato de outro corretor: dono e financeiro alteram (RLS org_alterar); gestor so le.
@@ -136,12 +150,33 @@ export default function ERPClient({
   const [filtroStatus, setFiltroStatus] = useState('')
   const [filtroTipo, setFiltroTipo]     = useState('')
   const [busca, setBusca]               = useState('')
-  const [pagina, setPagina]             = useState(1)
+  // Contrato em foco (vindo do "O que fazer hoje"): abre na página dele (sem filtros, a ordem é a de contratos)
+  const [pagina, setPagina]             = useState(() => {
+    const idx = contratoFoco ? contratos.findIndex((c) => c.id === contratoFoco) : -1
+    return idx < 0 ? 1 : Math.floor(idx / PAGE_SIZE) + 1
+  })
   const [modalAberto, setModalAberto]   = useState(false)
   const [contratoEditando, setContratoEditando] = useState<Contrato | null>(null)
   const [deletandoId, setDeletandoId]   = useState<string | null>(null)
   const [confirmarExcluir, setConfirmarExcluir] = useState<string | null>(null)
   const [aceiteDe, setAceiteDe] = useState<Contrato | null>(null)
+  const [checklistDe, setChecklistDe] = useState<{ c: Contrato; fase: FaseChecklist } | null>(null)
+  const [reajusteDe, setReajusteDe] = useState<Contrato | null>(null)
+
+  // Pendências de cada contrato (botão que resolve em cada uma)
+  const pendencias = useMemo(() => {
+    const r: Record<string, Pendencia[]> = {}
+    for (const c of contratos) {
+      const marcados = checklistPorContrato[c.id] || []
+      r[c.id] = pendenciasContrato(c, {
+        atrasadas: atrasadasPorContrato[c.id] || 0,
+        reajusteAplicado: reajustados.includes(c.id),
+        entradaFeitos: feitosNaFase(marcados, 'entrada'),
+        saidaFeitos: feitosNaFase(marcados, 'saida'),
+      })
+    }
+    return r
+  }, [contratos, checklistPorContrato, atrasadasPorContrato, reajustados])
   const [toasts, addToast, removerToast]  = useToastSimples()
 
   const filtrados = useMemo(() => {
@@ -172,12 +207,23 @@ export default function ERPClient({
       .filter((c) => c.status === 'aguardando_assinatura')
       .reduce((s: number, c: Contrato) => s + (c.valor_comissao || 0), 0)
     // Contratos a reajustar nos próximos 30 dias
-    const aReajustar = locacoes.filter((c) => {
-      const { precisaReajuste } = calcReajuste(c.data_inicio, c.indice_reajuste)
-      return precisaReajuste
-    }).length
+    const aReajustar = locacoes.filter((c) => (pendencias[c.id] || []).some((p) => p.chave === 'reajuste')).length
     return { total: contratos.length, locacoes: locacoes.length, vendas: vendas.length, receitaMes, comissaoPendente, aReajustar }
-  }, [contratos])
+  }, [contratos, pendencias])
+
+  // ... e rola até ele na chegada
+  useEffect(() => {
+    if (!contratoFoco) return
+    const t = setTimeout(() => document.getElementById(`contrato-${contratoFoco}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 150)
+    return () => clearTimeout(t)
+  }, [contratoFoco])
+
+  function resolver(p: Pendencia, c: Contrato, podeAlterar: boolean) {
+    if (p.acao === 'cobrancas') setAba('cobrancas')
+    else if (p.acao === 'reajuste') setReajusteDe(c)
+    else if (p.acao === 'checklist_entrada' || p.acao === 'checklist_saida') setChecklistDe({ c, fase: p.acao === 'checklist_saida' ? 'saida' : 'entrada' })
+    else if (p.acao === 'editar' && podeAlterar) { setContratoEditando(c); setModalAberto(true) }
+  }
 
   // Badge de notificação por aba
   const badges: Record<Aba, number> = {
@@ -286,7 +332,7 @@ export default function ERPClient({
               <TriangleAlert className="size-4 shrink-0 text-destructive" />
               <p className="text-sm text-destructive">
                 Você tem <strong className="font-semibold">{kpis.aReajustar}</strong>{' '}
-                {kpis.aReajustar === 1 ? 'contrato' : 'contratos'} com reajuste nos próximos 30 dias.
+                {kpis.aReajustar === 1 ? 'contrato' : 'contratos'} com reajuste nos próximos 30 dias. O botão “Ver reajuste” mostra a conta pronta.
               </p>
             </div>
           )}
@@ -365,25 +411,29 @@ export default function ERPClient({
           ) : (
             <div className="overflow-hidden rounded-xl border border-border bg-card shadow-[var(--bid-shadow-sm)]">
               {visiveis.map((c: Contrato, i: number) => {
-                const vencFim = c.tipo === 'locacao' ? calcVencimento(c.data_fim) : null
-                const reajuste = c.tipo === 'locacao' && c.status === 'ativo'
-                  ? calcReajuste(c.data_inicio, c.indice_reajuste) : null
 
                 // Faixa lateral: sinaliza urgência sem depender só de cor no texto
-                const faixa =
-                  reajuste?.precisaReajuste || vencFim?.status === 'atrasado_grave'
-                    ? 'border-l-destructive'
-                    : vencFim?.status === 'vence_em_breve'
-                    ? 'border-l-primary'
-                    : 'border-l-transparent'
+                const faixa = (pendencias[c.id] || []).some((p) => p.critica)
+                  ? 'border-l-destructive'
+                  : (pendencias[c.id] || []).length
+                  ? 'border-l-primary'
+                  : 'border-l-transparent'
 
+                const podeAlterar = c.corretor_id === corretorId || alteraDaEquipe
+                const pend = pendencias[c.id] || []
+                const marcados = checklistPorContrato[c.id] || []
+                const fasePadrao: FaseChecklist = c.status === 'encerrado' || pend.some((p) => p.chave === 'checklist_saida') ? 'saida' : 'entrada'
+                const feitosFase = feitosNaFase(marcados, fasePadrao)
+                const totalFase = fasePadrao === 'saida' ? CHECKLIST_SAIDA.length : CHECKLIST_ENTRADA.length
                 return (
                   <div
                     key={c.id}
+                    id={`contrato-${c.id}`}
                     className={cn(
                       'grid grid-cols-1 items-center gap-3 border-l-[3px] px-4 py-4 sm:grid-cols-[1fr_auto]',
                       i < visiveis.length - 1 && 'border-b border-b-border',
                       faixa,
+                      contratoFoco === c.id && 'bg-primary/5',
                     )}
                   >
                     <div className="flex min-w-0 flex-col gap-1">
@@ -394,15 +444,6 @@ export default function ERPClient({
                           tom={c.tipo === 'locacao' ? 'info' : 'atencao'}
                         />
                         <StatusBadge status={c.status} label={STATUS_LABEL[c.status]} />
-                        {vencFim && (vencFim.status === 'vence_hoje' || vencFim.status === 'vence_amanha' || vencFim.status === 'vence_em_breve' || vencFim.status.startsWith('atrasado')) && (
-                          <StatusBadge
-                            label={vencFim.label}
-                            tom={vencFim.status.startsWith('atrasado') ? 'critico' : 'atencao'}
-                          />
-                        )}
-                        {reajuste?.precisaReajuste && (
-                          <StatusBadge label={reajuste.label} tom="critico" />
-                        )}
                       </div>
                       <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-[13px] text-muted-foreground">
                         {c.corretor_id !== corretorId && (
@@ -420,9 +461,37 @@ export default function ERPClient({
                           <span className="tabular-nums">Aluguel {formatCurrency(c.valor_aluguel)}/mês</span>
                         )}
                       </div>
+                      {pend.length > 0 && (
+                        <ul aria-label="Pendências do contrato" className="mt-1.5 flex flex-wrap gap-1.5">
+                          {pend.map((p) => {
+                            // reajuste só o corretor do contrato aplica; editar só quem altera
+                            const temBotao = p.acao === 'reajuste' ? c.corretor_id === corretorId : p.acao === 'editar' ? podeAlterar : true
+                            return (
+                              <li key={p.chave} className={cn(
+                                'inline-flex items-center gap-2 rounded-md border px-2.5 py-1 text-[12px]',
+                                p.critica ? 'border-destructive/30 bg-destructive/5 text-destructive' : 'border-[var(--bid-border)] bg-[var(--bid-surface-3)] text-[var(--bid-text)]',
+                              )}>
+                                <span>{p.texto}</span>
+                                {temBotao && (
+                                  <button type="button" onClick={() => resolver(p, c, podeAlterar)}
+                                    className="min-h-[28px] font-semibold text-primary underline-offset-2 hover:underline">
+                                    {p.rotuloAcao}
+                                  </button>
+                                )}
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      )}
                     </div>
-                    {(c.corretor_id === corretorId || alteraDaEquipe) && (
-                    <div className="flex shrink-0 gap-2">
+                    <div className="flex shrink-0 flex-wrap gap-2">
+                      {c.tipo === 'locacao' && (
+                        <Button variant="outline" size="sm" onClick={() => setChecklistDe({ c, fase: fasePadrao })}
+                          aria-label={`Checklist de ${fasePadrao === 'saida' ? 'saída' : 'entrada'}: ${feitosFase} de ${totalFase}`}>
+                          <ListChecks /> <span className="tabular-nums">{feitosFase}/{totalFase}</span>
+                        </Button>
+                      )}
+                    {podeAlterar && (<>
                       <Button variant="outline" size="sm" onClick={() => setAceiteDe(c)}>
                         Aceite
                       </Button>
@@ -444,8 +513,8 @@ export default function ERPClient({
                         {deletandoId === c.id ? '…' : 'Excluir'}
                       </Button>
                       )}
+                    </>)}
                     </div>
-                    )}
                   </div>
                 )
               })}
@@ -508,6 +577,26 @@ export default function ERPClient({
       )}
       {aba === 'vistorias' && (
         <ERPVistorias contratos={contratos} />
+      )}
+
+      {checklistDe && (
+        <ModalChecklistContrato
+          contratoId={checklistDe.c.id}
+          cliente={checklistDe.c.cliente_nome}
+          faseInicial={checklistDe.fase}
+          marcadosIniciais={checklistPorContrato[checklistDe.c.id] || []}
+          podeAlterar={checklistDe.c.corretor_id === corretorId || alteraDaEquipe}
+          onClose={(mudou) => { setChecklistDe(null); if (mudou) router.refresh() }}
+        />
+      )}
+
+      {reajusteDe && (
+        <ModalReajuste
+          contratoId={reajusteDe.id}
+          cliente={reajusteDe.cliente_nome}
+          onClose={() => setReajusteDe(null)}
+          onAplicado={(msg) => { setReajusteDe(null); addToast('sucesso', msg); router.refresh() }}
+        />
       )}
 
       {aceiteDe && (

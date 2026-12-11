@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { hojeSP } from '@/modules/crm/regras/propostas'
 import { ETAPAS_COM_DOCUMENTOS, montarItens, somarDias, type DadosHoje } from '@/modules/intelligence/regras/hoje'
+import { feitosNaFase } from '@/modules/financeiro/regras/checklist-contrato'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,7 +20,7 @@ export async function GET() {
   const hoje = hojeSP(agora)
   const fimSemana = somarDias(hoje, 7)
 
-  const [leads, followUps, visitas, propostas, parcelas, negociacoes] = await Promise.all([
+  const [leads, followUps, visitas, propostas, parcelas, negociacoes, contratos] = await Promise.all([
     supabase.from('solicitacoes')
       .select('id, cliente_nome, cliente_phone, created_at, ultima_interacao_em, perdida_em, reativada_em')
       .eq('corretor_id', user.id).eq('status', 'ativa').limit(300),
@@ -42,7 +43,20 @@ export async function GET() {
     supabase.from('negociacoes')
       .select('id, coluna, titulo, checklist')
       .eq('corretor_id', user.id).in('coluna', ETAPAS_COM_DOCUMENTOS).limit(50),
+    // Locações ativas do corretor: fim do contrato, reajuste e checklist de entrada (0041)
+    supabase.from('contratos')
+      .select('id, cliente_nome, tipo, status, garantia, data_inicio, data_fim, indice_reajuste')
+      .eq('corretor_id', user.id).eq('tipo', 'locacao').eq('status', 'ativo').limit(300),
   ])
+
+  const idsCt = (contratos.data ?? []).map((c) => c.id)
+  const [chk, reaj] = idsCt.length
+    ? await Promise.all([
+        supabase.from('contrato_checklist').select('contrato_id, fase, item').in('contrato_id', idsCt).eq('fase', 'entrada'),
+        supabase.from('contrato_reajustes').select('contrato_id').in('contrato_id', idsCt)
+          .gte('aplicado_em', new Date(agora.getTime() - 45 * 86_400_000).toISOString()),
+      ])
+    : [{ data: [] as { contrato_id: string; fase: string; item: string }[] }, { data: [] as { contrato_id: string }[] }]
 
   const idsNeg = (negociacoes.data ?? []).map((n) => n.id)
   const docs = idsNeg.length
@@ -65,6 +79,11 @@ export async function GET() {
     negociacoes: (negociacoes.data ?? []).map((n) => ({
       ...n,
       tipos_documentos: (docs.data ?? []).filter((d) => d.negociacao_id === n.id).map((d) => d.tipo),
+    })),
+    contratos: (contratos.data ?? []).map((c) => ({
+      ...c,
+      reajusteAplicado: (reaj.data ?? []).some((r) => r.contrato_id === c.id),
+      entradaFeitos: feitosNaFase((chk.data ?? []).filter((m) => m.contrato_id === c.id), 'entrada'),
     })),
   }
 

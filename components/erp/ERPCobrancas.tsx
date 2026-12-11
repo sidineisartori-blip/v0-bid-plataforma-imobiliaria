@@ -124,6 +124,14 @@ function LinhaCobranca({ c, ultima, podeReceber, onFeito }: {
   c: CobrancaTela; ultima: boolean; podeReceber: boolean; onFeito: (msg: string) => void
 }) {
   const [painel, setPainel] = useState<'receber' | 'isentar' | 'desfazer' | null>(null)
+  // 0041: cada lembrete aberto fica no histórico da cobrança, sem o corretor digitar nada
+  const [lembretes, setLembretes] = useState(c.lembretes ?? { total: 0, ultimoEm: null, porMim: false })
+  function registrarLembrete() {
+    setLembretes((l) => ({ total: l.total + 1, ultimoEm: new Date().toISOString(), porMim: true }))
+    fetch(`/api/financeiro/cobrancas/${c.id}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'lembrete' }), keepalive: true,
+    }).catch(() => { /* o WhatsApp abre de qualquer jeito; o histórico é só registro */ })
+  }
   const concluir = (msg: string) => { setPainel(null); onFeito(msg) }
   const venc = calcVencimento(c.vencimento)
   const aberta = emAberto(c.status)
@@ -158,6 +166,11 @@ function LinhaCobranca({ c, ultima, podeReceber, onFeito }: {
               </span>
             )}
             {c.status === 'isento' && <span>Isenta: {rotuloIsencao(c.isencaoMotivo)}</span>}
+            {lembretes.total > 0 && lembretes.ultimoEm && (
+              <span className="tabular-nums">
+                Lembrado {lembretes.total === 1 ? '1 vez' : `${lembretes.total} vezes`} · último em {new Date(lembretes.ultimoEm).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}{lembretes.porMim ? ' por você' : ''}
+              </span>
+            )}
           </div>
         </div>
 
@@ -166,6 +179,7 @@ function LinhaCobranca({ c, ultima, podeReceber, onFeito }: {
             <a
               href={linkWhatsApp(mensagemLembrete(c, hoje, portal), c.whatsapp)}
               target="_blank" rel="noopener noreferrer"
+              onClick={registrarLembrete}
               className={cn(secundario, 'inline-flex items-center')}
             >
               Lembrar pelo WhatsApp

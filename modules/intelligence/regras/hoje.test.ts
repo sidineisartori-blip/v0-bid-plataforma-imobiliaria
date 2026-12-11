@@ -127,3 +127,37 @@ describe('filtrarHoje', () => {
     expect(Object.keys(d)).toEqual(['novo'])
   })
 })
+
+describe('contratos de locação no Hoje (0041)', () => {
+  const ct = { id: 'C1', cliente_nome: 'Maria Lima', tipo: 'locacao', status: 'ativo', garantia: 'Caução', data_inicio: '2025-03-01', data_fim: '2028-03-01', indice_reajuste: 'IPCA' }
+  const itens = (c: Partial<typeof ct> & { reajusteAplicado?: boolean; entradaFeitos?: number }) =>
+    montarItens({ contratos: [{ ...ct, ...c }] }, AGORA)
+
+  it('locação em dia não gera item', () => {
+    expect(itens({})).toEqual([])
+  })
+  it('fim do contrato: entra no Hoje nos últimos 30 dias, antes fica para a data certa', () => {
+    const perto = itens({ data_fim: '2026-12-30' })
+    expect(perto).toHaveLength(1)
+    expect(perto[0]).toMatchObject({ tipo: 'contrato_terminando', titulo: 'Contrato de Maria termina em 20 dias', quando: '2026-12-10' })
+    expect(perto[0].acao.href).toBe('/erp?aba=contratos&contrato=C1')
+    expect(itens({ data_fim: '2027-02-01' })[0].quando).toBe('2027-01-02')
+    expect(itens({ data_fim: '2026-12-01' })[0].titulo).toBe('Contrato de Maria já terminou')
+  })
+  it('reajuste: aparece 15 dias antes e some depois de aplicado', () => {
+    const r = itens({ data_inicio: '2024-12-20' })
+    expect(r).toHaveLength(1)
+    expect(r[0]).toMatchObject({ tipo: 'contrato_reajuste', quando: '2026-12-10', chave: 'contrato_reajuste:C1:2026-12-20' })
+    expect(itens({ data_inicio: '2025-01-05' })[0].quando).toBe('2026-12-21')
+    expect(itens({ data_inicio: '2024-12-20', reajusteAplicado: true })).toEqual([])
+  })
+  it('checklist de entrada só em contrato recente', () => {
+    const r = itens({ data_inicio: '2026-11-15', data_fim: '2029-11-15', entradaFeitos: 7 })
+    expect(r).toHaveLength(1)
+    expect(r[0]).toMatchObject({ tipo: 'contrato_checklist', motivo: 'Faltam 3 itens', chave: 'contrato_checklist:C1:3' })
+  })
+  it('contratos ficam depois das tarefas do dia na prioridade', () => {
+    const lista = filtrarHoje(montarItens({ ...base, contratos: [{ ...ct, data_fim: '2026-12-20' }] }, AGORA), 'hoje', {}, AGORA)
+    expect(lista[lista.length - 1].tipo === 'contrato_terminando' || lista.length === 10).toBe(true)
+  })
+})

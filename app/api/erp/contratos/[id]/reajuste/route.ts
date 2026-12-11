@@ -90,6 +90,21 @@ async function calcular(
   }
 }
 
+/** Ja existe reajuste aplicado para este aniversario? Evita aplicar duas vezes (dobraria o aluguel). */
+async function jaAplicado(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  id: string,
+  competencia: string,
+) {
+  const { data } = await supabase
+    .from('contrato_reajustes')
+    .select('id')
+    .eq('contrato_id', id)
+    .eq('competencia', competencia)
+    .maybeSingle()
+  return !!data
+}
+
 // GET — simula
 export async function GET(
   _req: NextRequest,
@@ -105,7 +120,7 @@ export async function GET(
 
   const r = await calcular(supabase, contrato)
   if ('erro' in r) return NextResponse.json({ error: r.erro }, { status: 400 })
-  return NextResponse.json(r)
+  return NextResponse.json({ ...r, jaAplicado: await jaAplicado(supabase, id, r.competencia) })
 }
 
 // POST — aplica
@@ -123,6 +138,10 @@ export async function POST(
 
   const r = await calcular(supabase, contrato)
   if ('erro' in r) return NextResponse.json({ error: r.erro }, { status: 400 })
+
+  if (await jaAplicado(supabase, id, r.competencia)) {
+    return NextResponse.json({ error: 'O reajuste deste aniversário já foi aplicado.', ...r, jaAplicado: true }, { status: 409 })
+  }
 
   // Aplicar com serie incompleta produz reajuste menor que o devido e
   // dificil de rastrear depois. Exige confirmacao explicita.

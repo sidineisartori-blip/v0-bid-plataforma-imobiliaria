@@ -7,6 +7,8 @@
 import { hojeSP } from '@/modules/crm/regras/propostas'
 import { linkWhatsApp } from '@/modules/crm/regras/agenda'
 import { CHECKLIST, itensFeitos } from '@/modules/crm/regras/documentos'
+import { CHECKLIST_ENTRADA, CHECKLIST_SAIDA, pendenciasContrato } from '@/modules/financeiro/regras/checklist-contrato'
+import { calcReajuste } from '@/lib/vencimento'
 
 export const MAX_ITENS = 10
 export const DIAS_LEAD_PARADO = 3
@@ -16,6 +18,7 @@ export const ETAPAS_COM_DOCUMENTOS = ['Proposta', 'Fechamento']
 export type TipoItem =
   | 'visita_sem_retorno' | 'visita_hoje' | 'proposta_vencendo' | 'cobranca_atrasada'
   | 'retorno_combinado' | 'lead_parado' | 'documento_faltando' | 'visita_proxima'
+  | 'contrato_terminando' | 'contrato_reajuste' | 'contrato_checklist'
 
 // ordem fixa: o que tem hora marcada ou ja passou do prazo vem antes
 const PRIORIDADE: Record<TipoItem, number> = {
@@ -27,7 +30,15 @@ const PRIORIDADE: Record<TipoItem, number> = {
   lead_parado: 6,
   documento_faltando: 7,
   visita_proxima: 8,
+  contrato_terminando: 9,
+  contrato_reajuste: 10,
+  contrato_checklist: 11,
 }
+
+/** Avisar o fim do contrato no "Hoje" com esta antecedência (antes disso, o item fica para a semana certa). */
+export const DIAS_HOJE_FIM = 30
+/** Avisar o reajuste no "Hoje" com esta antecedência. */
+export const DIAS_HOJE_REAJUSTE = 15
 
 export interface ItemHoje {
   chave: string
@@ -46,6 +57,12 @@ export interface DadosHoje {
   propostas?: { id: string; validade: string | null; status: string; valor: number | null; imovel_titulo?: string | null }[]
   parcelas?: { id: string; data_vencimento: string | null; status: string; valor: number | null; contrato_id?: string | null }[]
   negociacoes?: { id: string; coluna: string | null; titulo?: string | null; checklist: unknown; tipos_documentos: string[] }[]
+  /** Locações ativas do corretor, com o que a ficha já sabe (0041). */
+  contratos?: {
+    id: string; cliente_nome: string | null; tipo: string; status: string; garantia: string | null
+    data_inicio: string | null; data_fim: string | null; indice_reajuste: string | null
+    reajusteAplicado?: boolean; entradaFeitos?: number
+  }[]
 }
 
 const DIA_MS = 86_400_000
@@ -165,6 +182,46 @@ export function montarItens(d: DadosHoje, agora: Date = new Date()): ItemHoje[] 
       motivo: `${n.titulo ? n.titulo + ': ' : ''}${faltam[0].rotulo}${faltam.length > 1 ? ' e mais' : ''}`,
       acao: { rotulo: 'Ver documentos', href: '/crm?aba=negociacoes' },
     })
+  }
+
+  for (const c of d.contratos ?? []) {
+    // o checklist de saída fica na ficha do contrato (não entra no Hoje)
+    const pend = pendenciasContrato(c, { reajusteAplicado: c.reajusteAplicado, entradaFeitos: c.entradaFeitos, saidaFeitos: CHECKLIST_SAIDA.length }, agora)
+    const nome = primeiroNome(c.cliente_nome)
+    const href = `/erp?aba=contratos&contrato=${c.id}`
+    if (c.data_fim && pend.some((p) => p.chave === 'fim_contrato')) {
+      const fim = c.data_fim.slice(0, 10)
+      const dias = diasEntre(hoje, fim)
+      itens.push({
+        chave: `contrato_fim:${c.id}:${fim}`, tipo: 'contrato_terminando',
+        quando: dias <= DIAS_HOJE_FIM ? hoje : somarDias(fim, -DIAS_HOJE_FIM),
+        titulo: dias < 0 ? `Contrato de ${nome} já terminou` : dias === 0 ? `Contrato de ${nome} termina hoje` : `Contrato de ${nome} termina em ${plural(dias, 'dia', 'dias')}`,
+        motivo: dias < 0 ? 'Renove ou encerre para as cobranças ficarem certas' : 'Combine a renovação ou a saída',
+        acao: { rotulo: 'Ver contrato', href },
+      })
+    }
+    const reaj = pend.find((p) => p.chave === 'reajuste')
+    if (reaj) {
+      const dias = calcReajuste(c.data_inicio, c.indice_reajuste, agora).diasParaAniversario
+      const aniversario = somarDias(hoje, dias)
+      itens.push({
+        chave: `contrato_reajuste:${c.id}:${aniversario}`, tipo: 'contrato_reajuste',
+        quando: dias <= DIAS_HOJE_REAJUSTE ? hoje : somarDias(aniversario, -DIAS_HOJE_REAJUSTE),
+        titulo: `Reajuste do aluguel de ${nome}`,
+        motivo: reaj.texto,
+        acao: { rotulo: 'Ver reajuste', href },
+      })
+    }
+    const chk = pend.find((p) => p.chave === 'checklist_entrada')
+    if (chk) {
+      const faltam = CHECKLIST_ENTRADA.length - (c.entradaFeitos ?? 0)
+      itens.push({
+        chave: `contrato_checklist:${c.id}:${faltam}`, tipo: 'contrato_checklist', quando: hoje,
+        titulo: `Checklist de entrada de ${nome}`,
+        motivo: `Faltam ${plural(faltam, 'item', 'itens')}`,
+        acao: { rotulo: 'Abrir contrato', href },
+      })
+    }
   }
 
   return itens

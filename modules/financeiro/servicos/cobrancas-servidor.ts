@@ -52,5 +52,18 @@ export async function dadosDasCobrancas(sb: SupabaseClient, userId: string, mes:
     jurosMesPct: p.contrato ? num(p.contrato.juros_mes_pct) : 1,
     portalToken: (p.contrato?.portal_token as string) || null,
   }))
+  // 0041: histórico dos lembretes (quantos, quando foi o último e se fui eu)
+  const ids = cobrancas.map((c) => c.id)
+  if (ids.length) {
+    const { data: lembs } = await sb.from('cobranca_lembretes').select('parcela_id, enviado_em, enviado_por')
+      .in('parcela_id', ids).order('enviado_em', { ascending: false }).limit(5000)
+    const porParcela = new Map<string, { total: number; ultimoEm: string | null; porMim: boolean }>()
+    for (const l of (lembs || []) as { parcela_id: string; enviado_em: string; enviado_por: string }[]) {
+      const atual = porParcela.get(l.parcela_id)
+      if (atual) atual.total += 1
+      else porParcela.set(l.parcela_id, { total: 1, ultimoEm: l.enviado_em, porMim: l.enviado_por === userId })
+    }
+    for (const c of cobrancas) c.lembretes = porParcela.get(c.id) ?? { total: 0, ultimoEm: null, porMim: false }
+  }
   return { mes, cobrancas, podeReceber: m?.papel === 'dono' || m?.papel === 'financeiro' }
 }

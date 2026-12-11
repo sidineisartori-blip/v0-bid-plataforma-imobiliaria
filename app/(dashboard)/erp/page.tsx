@@ -7,8 +7,8 @@ import { intervaloDoMes, somarComissaoPendente, somarEntradas } from '@/modules/
 
 export const dynamic = 'force-dynamic'
 
-export default async function ERPPage({ searchParams }: { searchParams: Promise<{ aba?: string }> }) {
-  const { aba } = await searchParams
+export default async function ERPPage({ searchParams }: { searchParams: Promise<{ aba?: string; contrato?: string }> }) {
+  const { aba, contrato: contratoFoco } = await searchParams
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
@@ -34,6 +34,9 @@ export default async function ERPPage({ searchParams }: { searchParams: Promise<
     { count: repassesPendentes },
     { data: entradasMes },
     { data: comissoesAbertas },
+    { data: checklistMarcados },
+    { data: parcelasAtrasadas },
+    { data: reajustesRecentes },
   ] = await Promise.all([
     consultaContratos,
     supabase
@@ -61,7 +64,17 @@ export default async function ERPPage({ searchParams }: { searchParams: Promise<
       .from('comissoes')
       .select('status, valor_lado')
       .in('status', ['prevista', 'conferida']),
+    // Pendências da ficha (0041): checklist marcado, atrasadas por contrato e reajuste já aplicado.
+    supabase.from('contrato_checklist').select('contrato_id, fase, item').limit(5000),
+    supabase.from('contrato_parcelas').select('contrato_id').eq('tipo', 'aluguel').eq('status', 'atrasado').limit(2000),
+    supabase.from('contrato_reajustes').select('contrato_id').gte('aplicado_em', new Date(Date.now() - 45 * 86_400_000).toISOString()),
   ])
+
+  const checklistPorContrato: Record<string, { fase: string; item: string }[]> = {}
+  for (const m of checklistMarcados || []) (checklistPorContrato[m.contrato_id] ||= []).push({ fase: m.fase, item: m.item })
+  const atrasadasPorContrato: Record<string, number> = {}
+  for (const p of parcelasAtrasadas || []) atrasadasPorContrato[p.contrato_id] = (atrasadasPorContrato[p.contrato_id] || 0) + 1
+  const reajustados = [...new Set((reajustesRecentes || []).map((r) => r.contrato_id as string))]
 
   // Nome do corretor de cada contrato da equipe. A RLS de corretores so mostra o proprio
   // cadastro; aqui so se busca o nome dos donos dos contratos que a RLS ja liberou.
@@ -87,6 +100,10 @@ export default async function ERPPage({ searchParams }: { searchParams: Promise<
       papel={membro?.papel ?? null}
       nomesCorretores={nomesCorretores}
       abaInicial={aba}
+      contratoFoco={contratoFoco}
+      checklistPorContrato={checklistPorContrato}
+      atrasadasPorContrato={atrasadasPorContrato}
+      reajustados={reajustados}
     />
   )
 }
