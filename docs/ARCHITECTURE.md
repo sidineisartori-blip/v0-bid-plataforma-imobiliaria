@@ -387,7 +387,7 @@ chamadas, webhooks, retentativa pela fila de eventos da Fase 5). Nenhum cria cad
 contratos ou organizações. Chamadas externas **nunca** dentro da requisição do usuário. Detalhe, riscos, custos e
 roadmap E1–E10: [ECOSYSTEM-INTEGRATIONS-AND-BI.md](ECOSYSTEM-INTEGRATIONS-AND-BI.md). Status: planejamento aprovado em 11/12/2026; E1 logo depois do lançamento.
 
-## 10. Sites personalizáveis (planejamento de 11/12/2026, aguardando aprovação)
+## 10. Sites personalizáveis (aprovado em 11/12/2026)
 
 Sites de imobiliária, filial e corretor dentro da mesma aplicação: tabela `sites` (dono = organização, unidade ou
 corretor), versões rascunho/publicado, biblioteca de seções com 3 modelos, rotas `/s/[site]/…`, domínio próprio

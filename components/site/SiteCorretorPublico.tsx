@@ -64,9 +64,16 @@ interface Props {
   solicitacoes: SolicitacaoPublica[]
 }
 
+// Modelos visuais escolhidos em "Meu site" (S-2). Mesmo layout; muda a paleta.
+const TEMAS_SITE: Record<string, Record<string, string>> = {
+  '01': { '--site-pri': '#8A6A1F', '--site-pri-esc': '#6B5118', '--site-ink': '#111111', '--site-bg': '#F6F4EF' }, // Noir Luxo
+  '02': { '--site-pri': '#1D4ED8', '--site-pri-esc': '#1E40AF', '--site-ink': '#0F172A', '--site-bg': '#F4F6FA' }, // Branco Premium
+  '03': { '--site-pri': '#C2410C', '--site-pri-esc': '#9A3412', '--site-ink': '#18181B', '--site-bg': '#F5F5F4' }, // Urbano Bold
+}
+
 function getSelo(nota: number, negocios: number): { label: string; cor: string } {
-  if (nota >= 4.5 && negocios >= 20) return { label: 'Platinum', cor: '#1D4ED8' }
-  if (nota >= 4.0 && negocios >= 10) return { label: 'Gold', cor: '#1D4ED8' }
+  if (nota >= 4.5 && negocios >= 20) return { label: 'Platinum', cor: 'var(--site-pri)' }
+  if (nota >= 4.0 && negocios >= 10) return { label: 'Gold', cor: 'var(--site-pri)' }
   if (nota >= 3.5 && negocios >= 5)  return { label: 'Silver', cor: '#64748B' }
   return { label: 'Verificado', cor: '#15803D' }
 }
@@ -75,7 +82,7 @@ function Estrelas({ nota }: { nota: number }) {
   return (
     <span style={{ display: 'inline-flex', gap: '2px' }}>
       {[1,2,3,4,5].map((i) => (
-        <span key={i} style={{ fontSize: '12px', color: i <= Math.round(nota) ? '#1D4ED8' : '#64748B' }}>★</span>
+        <span key={i} style={{ fontSize: '12px', color: i <= Math.round(nota) ? 'var(--site-pri)' : '#64748B' }}>★</span>
       ))}
     </span>
   )
@@ -103,13 +110,13 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
 
   const [formProprietario, setFormProprietario] = useState({
     nome: '', whatsapp: '', email: '', tipo_negocio: 'Venda', tipo_imovel: 'Apartamento',
-    cidade: '', bairro: '', valor: '', observacoes: '',
+    cidade: '', bairro: '', valor: '', observacoes: '', optin: false,
   })
 
   const [formComprador, setFormComprador] = useState({
     nome: '', whatsapp: '', email: '', tipo_negocio: 'Comprar', tipo_imovel: 'Apartamento',
     cidade: '', bairro_desejado: '', valor_min: '', valor_max: '',
-    quartos: '', tem_animal: 'nao',
+    quartos: '', tem_animal: 'nao', optin: false,
   })
 
   const { opcoes: tiposNegocioImovel } = useOpcoes('tipo_negocio_imovel', ['Venda', 'Locação'])
@@ -167,6 +174,7 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
             bairro: formProprietario.bairro || '',
             valor: Number(formProprietario.valor.replace(/\D/g, '')) || 0,
             observacoes: formProprietario.observacoes || '',
+            whatsapp_optin: formProprietario.optin,
           },
         }),
       })
@@ -216,6 +224,7 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
             tipo_imovel: formComprador.tipo_imovel,
             cidade: formComprador.cidade,
             bairro_desejado: formComprador.bairro_desejado || '',
+            whatsapp_optin: formComprador.optin,
             valor_min: Number(formComprador.valor_min.replace(/\D/g, '')) || undefined,
             valor_max: Number(formComprador.valor_max.replace(/\D/g, '')) || undefined,
             quartos: Number(formComprador.quartos) || undefined,
@@ -251,12 +260,12 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
 
   const inputStyle: React.CSSProperties = {
     width: '100%',
-    backgroundColor: 'rgba(15,23,42,0.03)',
-    border: '1px solid rgba(29,78,216,0.12)',
+    backgroundColor: 'color-mix(in srgb, var(--site-ink) 3%, transparent)',
+    border: '1px solid color-mix(in srgb, var(--site-pri) 12%, transparent)',
     borderRadius: '8px',
     padding: '14px 16px',
     fontSize: '14px',
-    color: '#0F172A',
+    color: 'var(--site-ink)',
     outline: 'none',
     boxSizing: 'border-box',
     transition: 'border-color 0.2s, background-color 0.2s',
@@ -273,9 +282,10 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
 
   return (
     <div style={{ 
+      ...(TEMAS_SITE[corretor.site_modelo || '01'] || TEMAS_SITE['01']),
       minHeight: '100vh', 
-      backgroundColor: '#F4F6FA', 
-      color: '#0F172A', 
+      backgroundColor: 'var(--site-bg)', 
+      color: 'var(--site-ink)', 
       fontFamily: 'var(--font-body)',
       overflowX: 'hidden',
     }}>
@@ -298,8 +308,8 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
         <div style={{
           position: 'absolute', inset: 0, pointerEvents: 'none',
           backgroundImage: `
-            linear-gradient(rgba(29,78,216,0.03) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(29,78,216,0.03) 1px, transparent 1px)
+            linear-gradient(color-mix(in srgb, var(--site-pri) 3%, transparent) 1px, transparent 1px),
+            linear-gradient(90deg, color-mix(in srgb, var(--site-pri) 3%, transparent) 1px, transparent 1px)
           `,
           backgroundSize: '60px 60px',
         }} />
@@ -308,7 +318,7 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
         <div style={{
           position: 'absolute', top: 0, left: '50%', transform: 'translateX(-50%)',
           width: '120%', height: '60%', pointerEvents: 'none',
-          background: 'radial-gradient(ellipse 50% 50% at 50% 0%, rgba(29,78,216,0.06) 0%, transparent 70%)',
+          background: 'radial-gradient(ellipse 50% 50% at 50% 0%, color-mix(in srgb, var(--site-pri) 6%, transparent) 0%, transparent 70%)',
         }} />
 
         {/* Content */}
@@ -318,9 +328,9 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
             {corretor.avatar_url ? (
               <div style={{ 
                 width: 100, height: 100, borderRadius: '50%', 
-                border: '3px solid rgba(29,78,216,0.3)', 
+                border: '3px solid color-mix(in srgb, var(--site-pri) 30%, transparent)', 
                 overflow: 'hidden',
-                boxShadow: '0 0 60px rgba(29,78,216,0.15)',
+                boxShadow: '0 0 60px color-mix(in srgb, var(--site-pri) 15%, transparent)',
                 position: 'relative',
               }}>
                 <Image 
@@ -335,13 +345,13 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
             ) : (
               <div style={{ 
                 width: 100, height: 100, borderRadius: '50%', 
-                border: '3px solid rgba(29,78,216,0.3)', 
+                border: '3px solid color-mix(in srgb, var(--site-pri) 30%, transparent)', 
                 backgroundColor: '#FFFFFF', 
                 display: 'flex', alignItems: 'center', justifyContent: 'center', 
-                fontSize: '36px', color: '#1D4ED8', 
+                fontSize: '36px', color: 'var(--site-pri)', 
                 fontFamily: 'var(--font-display)',
                 margin: '0 auto',
-                boxShadow: '0 0 60px rgba(29,78,216,0.15)',
+                boxShadow: '0 0 60px color-mix(in srgb, var(--site-pri) 15%, transparent)',
               }}>
                 {corretor.full_name.charAt(0)}
               </div>
@@ -353,7 +363,7 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
             fontFamily: 'var(--font-display)', 
             fontSize: 'clamp(32px, 6vw, 52px)', 
             fontWeight: 400, 
-            color: '#0F172A', 
+            color: 'var(--site-ink)', 
             margin: '0 0 12px',
             lineHeight: 1.1,
             letterSpacing: '-0.02em',
@@ -364,7 +374,7 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
           {corretor.creci && (
             <p style={{ 
               fontSize: '12px', 
-              color: '#1D4ED8', 
+              color: 'var(--site-pri)', 
               letterSpacing: '0.15em', 
               textTransform: 'uppercase',
               margin: '0 0 24px',
@@ -390,14 +400,14 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
             {corretor.nota_media > 0 && (
               <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: '#64748B' }}>
                 <Estrelas nota={corretor.nota_media} />
-                <span style={{ color: '#0F172A', fontWeight: 500 }}>{corretor.nota_media.toFixed(1)}</span>
+                <span style={{ color: 'var(--site-ink)', fontWeight: 500 }}>{corretor.nota_media.toFixed(1)}</span>
                 <span>({corretor.total_avaliacoes})</span>
               </span>
             )}
 
             {corretor.deals_closed > 0 && (
               <span style={{ fontSize: '13px', color: '#64748B' }}>
-                <span style={{ color: '#0F172A', fontWeight: 500 }}>{corretor.deals_closed}</span> negócios fechados
+                <span style={{ color: 'var(--site-ink)', fontWeight: 500 }}>{corretor.deals_closed}</span> negócios fechados
               </span>
             )}
           </div>
@@ -406,13 +416,13 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
           {(corretor.instagram || corretor.linkedin || corretor.facebook) && (
             <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginBottom: 24 }}>
               {corretor.instagram && (
-                <a href={corretor.instagram.startsWith('http') ? corretor.instagram : `https://instagram.com/${corretor.instagram.replace('@', '')}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: '#1D4ED8', textDecoration: 'none', padding: '5px 12px', border: '1px solid rgba(29,78,216,0.3)', borderRadius: 8 }}>Instagram</a>
+                <a href={corretor.instagram.startsWith('http') ? corretor.instagram : `https://instagram.com/${corretor.instagram.replace('@', '')}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: 'var(--site-pri)', textDecoration: 'none', padding: '5px 12px', border: '1px solid color-mix(in srgb, var(--site-pri) 30%, transparent)', borderRadius: 8 }}>Instagram</a>
               )}
               {corretor.linkedin && (
-                <a href={corretor.linkedin.startsWith('http') ? corretor.linkedin : `https://${corretor.linkedin}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: '#1D4ED8', textDecoration: 'none', padding: '5px 12px', border: '1px solid rgba(29,78,216,0.3)', borderRadius: 8 }}>LinkedIn</a>
+                <a href={corretor.linkedin.startsWith('http') ? corretor.linkedin : `https://${corretor.linkedin}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: 'var(--site-pri)', textDecoration: 'none', padding: '5px 12px', border: '1px solid color-mix(in srgb, var(--site-pri) 30%, transparent)', borderRadius: 8 }}>LinkedIn</a>
               )}
               {corretor.facebook && (
-                <a href={corretor.facebook.startsWith('http') ? corretor.facebook : `https://${corretor.facebook}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: '#1D4ED8', textDecoration: 'none', padding: '5px 12px', border: '1px solid rgba(29,78,216,0.3)', borderRadius: 8 }}>Facebook</a>
+                <a href={corretor.facebook.startsWith('http') ? corretor.facebook : `https://${corretor.facebook}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: 'var(--site-pri)', textDecoration: 'none', padding: '5px 12px', border: '1px solid color-mix(in srgb, var(--site-pri) 30%, transparent)', borderRadius: 8 }}>Facebook</a>
               )}
             </div>
           )}
@@ -435,29 +445,29 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
             <button
               onClick={() => scrollToForm('proprietario')}
               style={{ 
-                backgroundColor: '#1D4ED8', color: '#FFFFFF', 
+                backgroundColor: 'var(--site-pri)', color: '#FFFFFF', 
                 border: 'none', borderRadius: '8px', 
                 padding: '14px 32px', fontSize: '14px', fontWeight: 600, 
                 cursor: 'pointer',
                 transition: 'transform 0.2s, box-shadow 0.2s',
-                boxShadow: '0 4px 24px rgba(29,78,216,0.2)',
+                boxShadow: '0 4px 24px color-mix(in srgb, var(--site-pri) 20%, transparent)',
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 32px rgba(29,78,216,0.3)' }}
-              onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 24px rgba(29,78,216,0.2)' }}
+              onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 32px color-mix(in srgb, var(--site-pri) 30%, transparent)' }}
+              onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 24px color-mix(in srgb, var(--site-pri) 20%, transparent)' }}
             >
               Tenho um imóvel para vender
             </button>
             <button
               onClick={() => scrollToForm('comprador')}
               style={{ 
-                backgroundColor: 'transparent', color: '#1D4ED8', 
-                border: '1px solid rgba(29,78,216,0.4)', borderRadius: '8px', 
+                backgroundColor: 'transparent', color: 'var(--site-pri)', 
+                border: '1px solid color-mix(in srgb, var(--site-pri) 40%, transparent)', borderRadius: '8px', 
                 padding: '14px 32px', fontSize: '14px', fontWeight: 500, 
                 cursor: 'pointer',
                 transition: 'background-color 0.2s, border-color 0.2s',
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(29,78,216,0.08)'; e.currentTarget.style.borderColor = 'rgba(29,78,216,0.6)' }}
-              onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.borderColor = 'rgba(29,78,216,0.4)' }}
+              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'color-mix(in srgb, var(--site-pri) 8%, transparent)'; e.currentTarget.style.borderColor = 'color-mix(in srgb, var(--site-pri) 60%, transparent)' }}
+              onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.borderColor = 'color-mix(in srgb, var(--site-pri) 40%, transparent)' }}
             >
               Estou buscando um imóvel
             </button>
@@ -493,7 +503,7 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
           {/* Section header */}
           <div style={{ textAlign: 'center', marginBottom: '60px' }}>
             <p style={{ 
-              fontSize: '11px', color: '#1D4ED8', letterSpacing: '0.2em', 
+              fontSize: '11px', color: 'var(--site-pri)', letterSpacing: '0.2em', 
               textTransform: 'uppercase', marginBottom: '16px', fontWeight: 600 
             }}>
               Catálogo
@@ -502,7 +512,7 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
               fontFamily: 'var(--font-display)', 
               fontSize: 'clamp(28px, 4vw, 40px)', 
               fontWeight: 400, 
-              color: '#0F172A', 
+              color: 'var(--site-ink)', 
               margin: 0,
               lineHeight: 1.2,
             }}>
@@ -517,16 +527,16 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
           {imoveis.length > 0 && (
             <div style={{
               display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '40px',
-              padding: '20px', backgroundColor: 'rgba(29,78,216,0.04)',
-              border: '1px solid rgba(29,78,216,0.1)', borderRadius: '8px',
+              padding: '20px', backgroundColor: 'color-mix(in srgb, var(--site-pri) 4%, transparent)',
+              border: '1px solid color-mix(in srgb, var(--site-pri) 10%, transparent)', borderRadius: '8px',
             }}>
               <select
                 value={filtroNegocio}
                 onChange={e => setFiltroNegocio(e.target.value)}
                 style={{
                   flex: '1 1 140px', padding: '10px 14px', fontSize: '13px',
-                  backgroundColor: '#FFFFFF', border: '1px solid rgba(29,78,216,0.15)',
-                  borderRadius: '8px', color: '#0F172A', cursor: 'pointer', outline: 'none',
+                  backgroundColor: '#FFFFFF', border: '1px solid color-mix(in srgb, var(--site-pri) 15%, transparent)',
+                  borderRadius: '8px', color: 'var(--site-ink)', cursor: 'pointer', outline: 'none',
                 }}
               >
                 <option value="Todos">Venda e Locação</option>
@@ -539,8 +549,8 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
                 onChange={e => setFiltroTipo(e.target.value)}
                 style={{
                   flex: '1 1 140px', padding: '10px 14px', fontSize: '13px',
-                  backgroundColor: '#FFFFFF', border: '1px solid rgba(29,78,216,0.15)',
-                  borderRadius: '8px', color: '#0F172A', cursor: 'pointer', outline: 'none',
+                  backgroundColor: '#FFFFFF', border: '1px solid color-mix(in srgb, var(--site-pri) 15%, transparent)',
+                  borderRadius: '8px', color: 'var(--site-ink)', cursor: 'pointer', outline: 'none',
                 }}
               >
                 {tiposDisponiveis.map(t => <option key={t} value={t}>{t === 'Todos' ? 'Todos os tipos' : t}</option>)}
@@ -551,8 +561,8 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
                 onChange={e => setFiltroQuartos(e.target.value)}
                 style={{
                   flex: '1 1 120px', padding: '10px 14px', fontSize: '13px',
-                  backgroundColor: '#FFFFFF', border: '1px solid rgba(29,78,216,0.15)',
-                  borderRadius: '8px', color: '#0F172A', cursor: 'pointer', outline: 'none',
+                  backgroundColor: '#FFFFFF', border: '1px solid color-mix(in srgb, var(--site-pri) 15%, transparent)',
+                  borderRadius: '8px', color: 'var(--site-ink)', cursor: 'pointer', outline: 'none',
                 }}
               >
                 <option value="Todos">Quartos</option>
@@ -567,8 +577,8 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
                 onChange={e => setFiltroOrdem(e.target.value)}
                 style={{
                   flex: '1 1 140px', padding: '10px 14px', fontSize: '13px',
-                  backgroundColor: '#FFFFFF', border: '1px solid rgba(29,78,216,0.15)',
-                  borderRadius: '8px', color: '#0F172A', cursor: 'pointer', outline: 'none',
+                  backgroundColor: '#FFFFFF', border: '1px solid color-mix(in srgb, var(--site-pri) 15%, transparent)',
+                  borderRadius: '8px', color: 'var(--site-ink)', cursor: 'pointer', outline: 'none',
                 }}
               >
                 <option value="recente">Mais recentes</option>
@@ -601,7 +611,7 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
               <p style={{ fontSize: '18px', marginBottom: '8px' }}>Nenhum imóvel encontrado com esses filtros.</p>
               <button
                 onClick={() => { setFiltroNegocio('Todos'); setFiltroTipo('Todos'); setFiltroQuartos('Todos') }}
-                style={{ fontSize: '13px', color: '#1D4ED8', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}
+                style={{ fontSize: '13px', color: 'var(--site-pri)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}
               >
                 Limpar filtros
               </button>
@@ -612,11 +622,11 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
           {lancamentos.length > 0 && (
             <div style={{ marginBottom: '60px' }}>
               <p style={{ 
-                fontSize: '11px', color: '#1E40AF', letterSpacing: '0.15em', 
+                fontSize: '11px', color: 'var(--site-pri-esc)', letterSpacing: '0.15em', 
                 marginBottom: '20px', fontWeight: 600, textTransform: 'uppercase',
                 display: 'flex', alignItems: 'center', gap: '8px',
               }}>
-                <span style={{ display: 'inline-block', width: '24px', height: '1px', backgroundColor: '#1E40AF' }} />
+                <span style={{ display: 'inline-block', width: '24px', height: '1px', backgroundColor: 'var(--site-pri-esc)' }} />
                 Lançamentos
               </p>
               <div style={{ 
@@ -661,18 +671,18 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
       {solicitacoes.length > 0 && (
         <section style={{
           padding: '80px 24px',
-          borderTop: '1px solid rgba(29,78,216,0.08)',
-          backgroundColor: '#F4F6FA',
+          borderTop: '1px solid color-mix(in srgb, var(--site-pri) 8%, transparent)',
+          backgroundColor: 'var(--site-bg)',
         }}>
           <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
             <div style={{ textAlign: 'center', marginBottom: '48px' }}>
-              <p style={{ fontSize: '11px', color: '#1D4ED8', letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: '16px', fontWeight: 600 }}>
+              <p style={{ fontSize: '11px', color: 'var(--site-pri)', letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: '16px', fontWeight: 600 }}>
                 Oportunidades
               </p>
               <h2 style={{
                 fontFamily: 'var(--font-display)',
                 fontSize: 'clamp(28px, 4vw, 40px)', fontWeight: 400,
-                color: '#0F172A', margin: 0, lineHeight: 1.2,
+                color: 'var(--site-ink)', margin: 0, lineHeight: 1.2,
               }}>
                 Clientes buscando imóveis
               </h2>
@@ -687,7 +697,7 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
                   key={sol.id}
                   style={{
                     backgroundColor: '#FFFFFF',
-                    border: '1px solid rgba(29,78,216,0.1)',
+                    border: '1px solid color-mix(in srgb, var(--site-pri) 10%, transparent)',
                     borderRadius: '8px',
                     padding: '24px',
                   }}
@@ -703,14 +713,14 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
                     </span>
                     <span style={{
                       fontSize: '11px', padding: '4px 10px', borderRadius: '8px',
-                      backgroundColor: 'rgba(29,78,216,0.1)', color: '#1D4ED8',
+                      backgroundColor: 'color-mix(in srgb, var(--site-pri) 10%, transparent)', color: 'var(--site-pri)',
                       fontWeight: 500,
                     }}>
                       {sol.tipo_imovel}
                     </span>
                   </div>
 
-                  <p style={{ fontSize: '15px', fontWeight: 600, color: '#0F172A', margin: '0 0 8px' }}>
+                  <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--site-ink)', margin: '0 0 8px' }}>
                     {sol.tipo_imovel} em {sol.cidade}
                     {sol.bairro_desejado && ` · ${sol.bairro_desejado}`}
                   </p>
@@ -763,14 +773,14 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
       ══════════════════════════════════════════════════════════ */}
       <section ref={formRef} style={{ 
         padding: '100px 24px', 
-        backgroundColor: '#F4F6FA',
-        borderTop: '1px solid rgba(29,78,216,0.08)',
+        backgroundColor: 'var(--site-bg)',
+        borderTop: '1px solid color-mix(in srgb, var(--site-pri) 8%, transparent)',
       }}>
         <div style={{ maxWidth: '600px', margin: '0 auto' }}>
           {/* Section header */}
           <div style={{ textAlign: 'center', marginBottom: '48px' }}>
             <p style={{ 
-              fontSize: '11px', color: '#1D4ED8', letterSpacing: '0.2em', 
+              fontSize: '11px', color: 'var(--site-pri)', letterSpacing: '0.2em', 
               textTransform: 'uppercase', marginBottom: '16px', fontWeight: 600 
             }}>
               Contato
@@ -779,7 +789,7 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
               fontFamily: 'var(--font-display)', 
               fontSize: 'clamp(28px, 4vw, 40px)', 
               fontWeight: 400, 
-              color: '#0F172A', 
+              color: 'var(--site-ink)', 
               margin: 0,
               lineHeight: 1.2,
             }}>
@@ -791,7 +801,7 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
           <div style={{ 
             display: 'flex', 
             marginBottom: '32px', 
-            border: '1px solid rgba(29,78,216,0.12)', 
+            border: '1px solid color-mix(in srgb, var(--site-pri) 12%, transparent)', 
             borderRadius: '8px', 
             overflow: 'hidden',
             backgroundColor: 'rgba(0,0,0,0.3)',
@@ -810,10 +820,10 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
                   fontWeight: 500,
                   border: 'none',
                   cursor: 'pointer',
-                  backgroundColor: activeTab === tab.key ? 'rgba(29,78,216,0.1)' : 'transparent',
-                  color: activeTab === tab.key ? '#1D4ED8' : '#64748B',
+                  backgroundColor: activeTab === tab.key ? 'color-mix(in srgb, var(--site-pri) 10%, transparent)' : 'transparent',
+                  color: activeTab === tab.key ? 'var(--site-pri)' : '#64748B',
                   transition: 'all 0.2s',
-                  borderBottom: activeTab === tab.key ? '2px solid #1D4ED8' : '2px solid transparent',
+                  borderBottom: activeTab === tab.key ? '2px solid var(--site-pri)' : '2px solid transparent',
                 }}
               >
                 {tab.label}
@@ -961,11 +971,16 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
                 />
               </div>
 
+              <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, color: '#64748B', cursor: 'pointer', lineHeight: 1.5 }}>
+                <input type="checkbox" checked={formProprietario.optin} onChange={(e) => setFormProprietario(p => ({ ...p, optin: e.target.checked }))} style={{ marginTop: 3 }} />
+                Quero receber pelo WhatsApp avisos sobre imóveis ou clientes compatíveis. Posso cancelar quando quiser respondendo SAIR.
+              </label>
+
               <button 
                 type="submit" 
                 disabled={enviando} 
                 style={{ 
-                  backgroundColor: '#1D4ED8', color: '#FFFFFF', 
+                  backgroundColor: 'var(--site-pri)', color: '#FFFFFF', 
                   border: 'none', borderRadius: '8px', 
                   padding: '16px', fontSize: '14px', fontWeight: 600, 
                   cursor: enviando ? 'not-allowed' : 'pointer',
@@ -1130,11 +1145,16 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
                 </div>
               </div>
 
-              <button 
+              <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, color: '#64748B', cursor: 'pointer', lineHeight: 1.5 }}>
+                <input type="checkbox" checked={formComprador.optin} onChange={(e) => setFormComprador(p => ({ ...p, optin: e.target.checked }))} style={{ marginTop: 3 }} />
+                Quero receber pelo WhatsApp avisos sobre imóveis ou clientes compatíveis. Posso cancelar quando quiser respondendo SAIR.
+              </label>
+
+              <button
                 type="submit" 
                 disabled={enviando} 
                 style={{ 
-                  backgroundColor: '#1D4ED8', color: '#FFFFFF', 
+                  backgroundColor: 'var(--site-pri)', color: '#FFFFFF', 
                   border: 'none', borderRadius: '8px', 
                   padding: '16px', fontSize: '14px', fontWeight: 600, 
                   cursor: enviando ? 'not-allowed' : 'pointer',
@@ -1154,12 +1174,12 @@ export default function SiteCorretorPublico({ corretor, imoveis, cidades, bairro
       ══════════════════════════════════════════════════════════ */}
       <footer style={{ 
         padding: '40px 24px', 
-        borderTop: '1px solid rgba(29,78,216,0.08)',
+        borderTop: '1px solid color-mix(in srgb, var(--site-pri) 8%, transparent)',
         textAlign: 'center',
       }}>
         <p style={{ fontSize: '12px', color: '#64748B', margin: 0 }}>
           © {new Date().getFullYear()} {corretor.full_name} · Powered by{' '}
-          <span style={{ color: '#1D4ED8' }}>BID</span>
+          <span style={{ color: 'var(--site-pri)' }}>BID</span>
         </p>
       </footer>
 
@@ -1234,7 +1254,7 @@ function CardImovel({
       onMouseLeave={() => setHover(false)}
       style={{ 
         backgroundColor: '#FFFFFF', 
-        border: destaque ? '1px solid rgba(29,78,216,0.2)' : '1px solid rgba(29,78,216,0.08)', 
+        border: destaque ? '1px solid color-mix(in srgb, var(--site-pri) 20%, transparent)' : '1px solid color-mix(in srgb, var(--site-pri) 8%, transparent)', 
         borderRadius: '8px', 
         overflow: 'hidden',
         cursor: 'pointer',
@@ -1276,7 +1296,7 @@ function CardImovel({
           {imovel.lancamento && (
             <span style={{
               fontSize: '11px', padding: '4px 10px', borderRadius: '8px',
-              backgroundColor: 'rgba(29,78,216,0.9)', color: '#FFFFFF',
+              backgroundColor: 'color-mix(in srgb, var(--site-pri) 90%, transparent)', color: '#FFFFFF',
               fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase',
             }}>
               Lançamento
@@ -1284,7 +1304,7 @@ function CardImovel({
           )}
           <span style={{
             fontSize: '11px', padding: '4px 10px', borderRadius: '8px',
-            backgroundColor: 'rgba(255,255,255,0.94)', color: '#0F172A', boxShadow: '0 1px 2px rgba(15,23,42,.15)',
+            backgroundColor: 'rgba(255,255,255,0.94)', color: 'var(--site-ink)', boxShadow: '0 1px 2px color-mix(in srgb, var(--site-ink) 15%, transparent)',
             fontWeight: 500, letterSpacing: '0.03em',
           }}>
             {imovel.tipo_negocio}
@@ -1294,9 +1314,9 @@ function CardImovel({
         {/* Preço overlay */}
         <div style={{
           position: 'absolute', bottom: '12px', left: '12px',
-          backgroundColor: 'rgba(255,255,255,0.96)', padding: '8px 14px', borderRadius: '8px', boxShadow: '0 2px 8px rgba(15,23,42,.18)',
+          backgroundColor: 'rgba(255,255,255,0.96)', padding: '8px 14px', borderRadius: '8px', boxShadow: '0 2px 8px color-mix(in srgb, var(--site-ink) 18%, transparent)',
         }}>
-          <span style={{ fontSize: '16px', fontWeight: 700, color: '#1D4ED8' }}>
+          <span style={{ fontSize: '16px', fontWeight: 700, color: 'var(--site-pri)' }}>
             {formatCurrency(imovel.valor)}
           </span>
         </div>
@@ -1305,7 +1325,7 @@ function CardImovel({
       {/* Info */}
       <div style={{ padding: '20px' }}>
         <h3 style={{ 
-          fontSize: '15px', fontWeight: 600, color: '#0F172A', 
+          fontSize: '15px', fontWeight: 600, color: 'var(--site-ink)', 
           margin: '0 0 8px', lineHeight: 1.3,
           display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
         }}>
@@ -1320,22 +1340,22 @@ function CardImovel({
         <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
           {imovel.quartos > 0 && (
             <span style={{ fontSize: '12px', color: '#64748B', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <span style={{ color: '#1D4ED8' }}>◻</span> {imovel.quartos} qto{imovel.quartos > 1 ? 's' : ''}
+              <span style={{ color: 'var(--site-pri)' }}>◻</span> {imovel.quartos} qto{imovel.quartos > 1 ? 's' : ''}
             </span>
           )}
           {imovel.banheiros > 0 && (
             <span style={{ fontSize: '12px', color: '#64748B', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <span style={{ color: '#1D4ED8' }}>◻</span> {imovel.banheiros} ban
+              <span style={{ color: 'var(--site-pri)' }}>◻</span> {imovel.banheiros} ban
             </span>
           )}
           {imovel.vagas > 0 && (
             <span style={{ fontSize: '12px', color: '#64748B', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <span style={{ color: '#1D4ED8' }}>◻</span> {imovel.vagas} vaga{imovel.vagas > 1 ? 's' : ''}
+              <span style={{ color: 'var(--site-pri)' }}>◻</span> {imovel.vagas} vaga{imovel.vagas > 1 ? 's' : ''}
             </span>
           )}
           {imovel.area_total && (
             <span style={{ fontSize: '12px', color: '#64748B', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <span style={{ color: '#1D4ED8' }}>◻</span> {imovel.area_total}m²
+              <span style={{ color: 'var(--site-pri)' }}>◻</span> {imovel.area_total}m²
             </span>
           )}
         </div>
@@ -1361,6 +1381,7 @@ function ModalImovelDetalhe({
   const [showForm, setShowForm] = useState(false)
   const [formNome, setFormNome] = useState('')
   const [formWhats, setFormWhats] = useState('')
+  const [formOptin, setFormOptin] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [enviado, setEnviado] = useState(false)
   const [erro, setErro] = useState('')
@@ -1379,6 +1400,8 @@ function ModalImovelDetalhe({
           dados: {
             nome: formNome,
             whatsapp: formWhats.replace(/\D/g, ''),
+            whatsapp_optin: formOptin,
+            imovel_interesse_id: imovel.id,
             tipo_negocio: imovel.tipo_negocio === 'Venda' ? 'Comprar' : 'Alugar',
             tipo_imovel: imovel.tipo_imovel,
             cidade: imovel.cidade,
@@ -1415,7 +1438,7 @@ function ModalImovelDetalhe({
         onClick={(e) => e.stopPropagation()}
         style={{
           backgroundColor: '#FFFFFF',
-          border: '1px solid rgba(29,78,216,0.15)',
+          border: '1px solid color-mix(in srgb, var(--site-pri) 15%, transparent)',
           borderRadius: '8px',
           maxWidth: '900px',
           width: '100%',
@@ -1469,7 +1492,7 @@ function ModalImovelDetalhe({
                         onClick={() => setImgIndex(i)}
                         style={{
                           width: '8px', height: '8px', borderRadius: '50%',
-                          backgroundColor: i === imgIndex ? '#1D4ED8' : 'rgba(15,23,42,0.4)',
+                          backgroundColor: i === imgIndex ? 'var(--site-pri)' : 'color-mix(in srgb, var(--site-ink) 40%, transparent)',
                           border: 'none', cursor: 'pointer',
                         }}
                       />
@@ -1510,7 +1533,7 @@ function ModalImovelDetalhe({
             {imovel.lancamento && (
               <span style={{
                 fontSize: '11px', padding: '6px 12px', borderRadius: '8px',
-                backgroundColor: 'rgba(29,78,216,0.9)', color: '#FFFFFF',
+                backgroundColor: 'color-mix(in srgb, var(--site-pri) 90%, transparent)', color: '#FFFFFF',
                 fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase',
               }}>
                 Lançamento
@@ -1518,7 +1541,7 @@ function ModalImovelDetalhe({
             )}
             <span style={{
               fontSize: '11px', padding: '6px 12px', borderRadius: '8px',
-              backgroundColor: 'rgba(255,255,255,0.94)', color: '#0F172A', boxShadow: '0 1px 2px rgba(15,23,42,.15)',
+              backgroundColor: 'rgba(255,255,255,0.94)', color: 'var(--site-ink)', boxShadow: '0 1px 2px color-mix(in srgb, var(--site-ink) 15%, transparent)',
               fontWeight: 500,
             }}>
               {imovel.tipo_negocio}
@@ -1532,7 +1555,7 @@ function ModalImovelDetalhe({
             <div>
               <h2 style={{ 
                 fontFamily: 'var(--font-display)',
-                fontSize: '24px', fontWeight: 600, color: '#0F172A', 
+                fontSize: '24px', fontWeight: 600, color: 'var(--site-ink)', 
                 margin: '0 0 8px',
               }}>
                 {imovel.titulo}
@@ -1542,7 +1565,7 @@ function ModalImovelDetalhe({
               </p>
             </div>
             <div style={{ textAlign: 'right' }}>
-              <p style={{ fontSize: '28px', fontWeight: 700, color: '#1D4ED8', margin: 0 }}>
+              <p style={{ fontSize: '28px', fontWeight: 700, color: 'var(--site-pri)', margin: 0 }}>
                 {formatCurrency(imovel.valor)}
               </p>
               <p style={{ fontSize: '12px', color: '#64748B', margin: '4px 0 0' }}>
@@ -1557,31 +1580,31 @@ function ModalImovelDetalhe({
             gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', 
             gap: '16px',
             padding: '24px',
-            backgroundColor: 'rgba(29,78,216,0.04)',
+            backgroundColor: 'color-mix(in srgb, var(--site-pri) 4%, transparent)',
             borderRadius: '8px',
             marginBottom: '32px',
           }}>
             {imovel.quartos > 0 && (
               <div style={{ textAlign: 'center' }}>
-                <p style={{ fontSize: '24px', fontWeight: 600, color: '#0F172A', margin: '0 0 4px' }}>{imovel.quartos}</p>
+                <p style={{ fontSize: '24px', fontWeight: 600, color: 'var(--site-ink)', margin: '0 0 4px' }}>{imovel.quartos}</p>
                 <p style={{ fontSize: '12px', color: '#64748B', margin: 0 }}>Quartos</p>
               </div>
             )}
             {imovel.banheiros > 0 && (
               <div style={{ textAlign: 'center' }}>
-                <p style={{ fontSize: '24px', fontWeight: 600, color: '#0F172A', margin: '0 0 4px' }}>{imovel.banheiros}</p>
+                <p style={{ fontSize: '24px', fontWeight: 600, color: 'var(--site-ink)', margin: '0 0 4px' }}>{imovel.banheiros}</p>
                 <p style={{ fontSize: '12px', color: '#64748B', margin: 0 }}>Banheiros</p>
               </div>
             )}
             {imovel.vagas > 0 && (
               <div style={{ textAlign: 'center' }}>
-                <p style={{ fontSize: '24px', fontWeight: 600, color: '#0F172A', margin: '0 0 4px' }}>{imovel.vagas}</p>
+                <p style={{ fontSize: '24px', fontWeight: 600, color: 'var(--site-ink)', margin: '0 0 4px' }}>{imovel.vagas}</p>
                 <p style={{ fontSize: '12px', color: '#64748B', margin: 0 }}>Vagas</p>
               </div>
             )}
             {imovel.area_total && (
               <div style={{ textAlign: 'center' }}>
-                <p style={{ fontSize: '24px', fontWeight: 600, color: '#0F172A', margin: '0 0 4px' }}>{imovel.area_total}</p>
+                <p style={{ fontSize: '24px', fontWeight: 600, color: 'var(--site-ink)', margin: '0 0 4px' }}>{imovel.area_total}</p>
                 <p style={{ fontSize: '12px', color: '#64748B', margin: 0 }}>m²</p>
               </div>
             )}
@@ -1615,17 +1638,22 @@ function ModalImovelDetalhe({
                 <input
                   required placeholder="Seu nome"
                   value={formNome} onChange={e => setFormNome(e.target.value)}
-                  style={{ padding: '12px 14px', fontSize: '14px', backgroundColor: 'rgba(15,23,42,0.03)', border: '1px solid rgba(29,78,216,0.15)', borderRadius: '8px', color: '#0F172A', outline: 'none' }}
+                  style={{ padding: '12px 14px', fontSize: '14px', backgroundColor: 'color-mix(in srgb, var(--site-ink) 3%, transparent)', border: '1px solid color-mix(in srgb, var(--site-pri) 15%, transparent)', borderRadius: '8px', color: 'var(--site-ink)', outline: 'none' }}
                 />
                 <input
                   required placeholder="WhatsApp"
                   value={formWhats} onChange={e => setFormWhats(e.target.value)}
-                  style={{ padding: '12px 14px', fontSize: '14px', backgroundColor: 'rgba(15,23,42,0.03)', border: '1px solid rgba(29,78,216,0.15)', borderRadius: '8px', color: '#0F172A', outline: 'none' }}
+                  style={{ padding: '12px 14px', fontSize: '14px', backgroundColor: 'color-mix(in srgb, var(--site-ink) 3%, transparent)', border: '1px solid color-mix(in srgb, var(--site-pri) 15%, transparent)', borderRadius: '8px', color: 'var(--site-ink)', outline: 'none' }}
                 />
               </div>
+              <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, color: '#64748B', cursor: 'pointer', lineHeight: 1.5 }}>
+                <input type="checkbox" checked={formOptin} onChange={(e) => setFormOptin(e.target.checked)} style={{ marginTop: 3 }} />
+                Quero receber pelo WhatsApp avisos sobre imóveis ou clientes compatíveis. Posso cancelar quando quiser respondendo SAIR.
+              </label>
+
               <div style={{ display: 'flex', gap: '10px' }}>
                 <button type="submit" disabled={enviando} style={{
-                  flex: 1, padding: '14px', backgroundColor: '#1D4ED8', color: '#FFFFFF',
+                  flex: 1, padding: '14px', backgroundColor: 'var(--site-pri)', color: '#FFFFFF',
                   border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: 600,
                   cursor: enviando ? 'not-allowed' : 'pointer', opacity: enviando ? 0.7 : 1,
                 }}>
@@ -1654,7 +1682,7 @@ function ModalImovelDetalhe({
                 onClick={() => setShowForm(true)}
                 style={{
                   flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-                  backgroundColor: '#1D4ED8', color: '#FFFFFF',
+                  backgroundColor: 'var(--site-pri)', color: '#FFFFFF',
                   padding: '16px', borderRadius: '8px',
                   fontSize: '14px', fontWeight: 600, border: 'none', cursor: 'pointer',
                 }}

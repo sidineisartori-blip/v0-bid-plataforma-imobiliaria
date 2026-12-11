@@ -1,6 +1,7 @@
 # BID — Sites personalizáveis para imobiliárias, corretores e filiais
 
-> Status: **PLANEJAMENTO — aguardando aprovação.** Nada implementado, nenhuma migração, nenhum domínio configurado.
+> Status: **APROVADO em 11/12/2026 ("Aprovar tudo")**, incluindo D-W1 a D-W7 com as recomendações da §11.
+> W0 em andamento: S-1 (0039), S-2, S-5 e opt-in feitos; S-6, S-7 pendentes. Nenhum domínio configurado.
 > Data: 2026-12-11. Auditoria feita no código (`app/corretor/[slug]`, `components/site/*`, `app/api/public/lead`,
 > `app/sitemap.ts`, `middleware.ts`, `vercel.json`) e no banco de produção (só leitura).
 > Legenda: ✅ verificado · 🟡 confirmar · ❓ depende de terceiro/decisão.

@@ -71,6 +71,8 @@ const buscaSchema = baseSchema.extend({
   quer_mobiliado: z.boolean().optional(),
   quer_quintal: z.boolean().optional(),
   observacoes: z.string().optional(),
+  // Interesse em um imóvel da vitrine do site (S-5)
+  imovel_interesse_id: z.string().uuid().optional(),
 })
 
 const requestSchema = z.object({
@@ -256,6 +258,16 @@ export async function POST(request: NextRequest) {
 
       const d = validado.data
 
+      // Interesse num imóvel específico: só vale se o imóvel for público e do mesmo corretor
+      let imovelInteresse: { id: string; titulo: string | null } | null = null
+      if (d.imovel_interesse_id && corretorId) {
+        const { data: im } = await supabase.from('imoveis').select('id, titulo')
+          .eq('id', d.imovel_interesse_id).eq('corretor_id', corretorId).eq('publico_no_site', true).maybeSingle()
+        imovelInteresse = im ?? null
+      }
+      const obsInteresse = imovelInteresse ? `Interesse no imóvel: ${imovelInteresse.titulo || 'sem título'} (site)` : null
+      const observacoesFinal = [obsInteresse, d.observacoes].filter(Boolean).join(' — ') || null
+
       // Insere solicitacao de busca e retorna o id criado
       const { data: solCriada, error } = await supabase.from('solicitacoes').insert({
         corretor_id: corretorId,
@@ -278,7 +290,7 @@ export async function POST(request: NextRequest) {
         quer_piscina: d.quer_piscina ?? false,
         quer_mobiliado: d.quer_mobiliado ?? false,
         quer_quintal: d.quer_quintal ?? false,
-        observacoes: d.observacoes || null,
+        observacoes: observacoesFinal,
         source: origem,
         atribuido_em: atribuidoEm,
         whatsapp_optin: d.whatsapp_optin ?? false,
@@ -316,9 +328,10 @@ export async function POST(request: NextRequest) {
           corretor_id: corretorId,
           tipo: 'landing',
           titulo: origem === 'organico' ? 'Novo lead orgânico do BID!' : 'Novo lead recebido!',
-          mensagem: origem === 'organico' ? `${d.nome} fez um pedido na home do BID e foi distribuído para você.` : `${d.nome} entrou em contato pela sua página pública.`,
+          mensagem: origem === 'organico' ? `${d.nome} fez um pedido na home do BID e foi distribuído para você.` : imovelInteresse ? `${d.nome} tem interesse no imóvel "${imovelInteresse.titulo || 'sem título'}" do seu site.` : `${d.nome} entrou em contato pela sua página pública.`,
           rota: '/solicitacoes',
           solicitacao_id: solCriada.id,
+          ...(imovelInteresse ? { imovel_id: imovelInteresse.id } : {}),
           lida: false,
         })
 

@@ -328,7 +328,7 @@ organização e papel; nenhuma duplica `pessoas`, `imoveis`, `contratos` ou `org
 contrato de locação pode existir sem imóvel, `pessoas` sem endereço, município sem código IBGE, venda com um
 único cliente. Detalhe: [DIMOB-DATA-REQUIREMENTS.md §4](DIMOB-DATA-REQUIREMENTS.md).
 
-## 10. Sites — entidades planejadas (11/12/2026, aguardando aprovação)
+## 10. Sites — entidades planejadas (aprovado em 11/12/2026)
 
 | Tabela | Papel | Liga-se a |
 |---|---|---|

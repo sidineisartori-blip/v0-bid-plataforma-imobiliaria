@@ -22,14 +22,8 @@ export default async function SiteCorretorPage({
   if (!corretor || !corretor.site_ativo) notFound()
 
   const [{ data: imoveis }, { data: cidades }, { data: bairros }, { data: solicitacoes }] = await Promise.all([
-    supabase
-      .from('imoveis')
-      .select('id, titulo, bairro, cidade, valor, quartos, banheiros, vagas, area_total, tipo_imovel, tipo_negocio, image_urls, lancamento, aceita_animal')
-      .eq('corretor_id', corretor.id)
-      .in('status', ['ativo', 'disponivel'])
-      .eq('publico_no_site', true)
-      .order('lancamento', { ascending: false })
-      .order('created_at', { ascending: false }),
+    // Visitante não lê a tabela imoveis (RLS); a função devolve só as colunas da vitrine (0039)
+    supabase.rpc('vitrine_corretor', { p_slug: slug }),
     supabase.from('cities').select('id, name').eq('active', true).order('name'),
     supabase.from('neighborhoods').select('id, city_id, name').eq('active', true).order('name'),
     supabase
