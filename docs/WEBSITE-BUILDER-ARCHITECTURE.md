@@ -43,8 +43,15 @@ marketplace da cidade, região e Brasil. O site que o BID precisa substituir é 
 - **Antes da troca**: importar/completar código, bairro e fotos dos imóveis (confirmar se há exportação na
   Superlógica), despublicar os 2 de teste, comparar lado a lado as 47 páginas e testar com o domínio de
   homologação. A troca do DNS é ação do usuário, com autorização separada.
-- 🟡 Confirmar: a Sartori usa a Superlógica também para administrar aluguéis? Se sim, a troca do site não
-  desliga o sistema de gestão; a migração do ERP é decisão separada.
+- ✅ Confirmado (11/12): a Sartori **usa a Superlógica para administrar aluguéis**. Consequências:
+  - Durante o piloto a Superlógica continua sendo o sistema de administração (contratos, boletos, repasses);
+    trocar o site não desliga nada lá. Migrar a administração para o ERP do BID é decisão separada, depois do piloto.
+  - Hoje os imóveis são cadastrados na Superlógica (o site atual lê de lá). Para não cadastrar duas vezes, o BID
+    deve **importar** os imóveis da Superlógica (código, bairro, fotos), de preferência pelo arquivo XML que ela gera
+    para portais ou pela API dela — 🟡 confirmar qual está disponível no plano da Sartori. Importação só de leitura,
+    sem escrever na Superlógica.
+  - Na troca da administração (futura): importar contratos, inquilinos, proprietários e histórico, e conferir DIMOB
+    do ano da troca (a Superlógica gera a do período dela).
 
 ---
 
