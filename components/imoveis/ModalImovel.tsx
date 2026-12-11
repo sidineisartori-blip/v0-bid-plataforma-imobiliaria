@@ -1,5 +1,6 @@
 'use client'
 import CampoReais from '@/components/bid/CampoReais'
+import { comprimirFoto } from '@/shared/imagem/comprimir'
 import { regrasDoTipo, limparPorTipo } from '@/lib/tipos-imovel'
 
 import React, { useEffect, useState } from 'react'
@@ -294,7 +295,9 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
     if (fotos.length === 0) return fotosExistentes
     setFotosUploadando(true)
     const urls: string[] = [...fotosExistentes]
-    for (const file of fotos) {
+    for (const original of fotos) {
+      // N-28: reduz a foto no navegador antes de enviar (1600 px, JPEG)
+      const file = await comprimirFoto(original)
       const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg'
       const path = `${corretorId}/${imovelId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
       const { error: uploadErr } = await supabase.storage

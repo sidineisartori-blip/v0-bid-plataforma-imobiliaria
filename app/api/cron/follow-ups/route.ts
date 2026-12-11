@@ -44,11 +44,11 @@ export async function GET(req: NextRequest) {
     const corretor = fu.corretor as { nome?: string; email?: string; whatsapp?: string } | null
     const nomeCorretor = corretor?.nome ?? 'seu corretor'
 
-    // E-mail ao CORRETOR — sendEmail é void; assume sucesso se não lançar
+    // E-mail ao CORRETOR: so conta como enviado se o Resend aceitou (N-07)
     let emailOk = false
     if (corretor?.email) {
       try {
-        await sendEmail({
+        emailOk = await sendEmail({
           to: corretor.email,
           subject: `⏰ Follow-up: ligue para ${fu.cliente_nome ?? 'cliente'} hoje`,
           html: emailFollowUpAlerta({
@@ -61,7 +61,6 @@ export async function GET(req: NextRequest) {
             appUrl,
           }),
         })
-        emailOk = true
       } catch (e) {
         console.error('[cron] Falha e-mail follow-up:', e)
       }

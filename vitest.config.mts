@@ -6,7 +6,7 @@ import path from 'node:path'
 export default defineConfig({
   resolve: { alias: { '@': path.resolve(__dirname, '.') } },
   test: {
-    include: ['lib/**/*.test.ts', 'modules/**/*.test.ts'],
+    include: ['lib/**/*.test.ts', 'modules/**/*.test.ts', 'shared/**/*.test.ts'],
     environment: 'node',
     testTimeout: 60_000,
   },

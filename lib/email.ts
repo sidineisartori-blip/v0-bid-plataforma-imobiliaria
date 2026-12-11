@@ -9,9 +9,13 @@ interface EmailPayload {
   replyTo?: string
 }
 
-export async function sendEmail(payload: EmailPayload): Promise<void> {
+/**
+ * Envia pelo Resend. Devolve true so quando o Resend aceitou (N-07): quem precisa
+ * saber se o e-mail saiu (follow-up) confere o retorno; os demais podem ignorar.
+ */
+export async function sendEmail(payload: EmailPayload): Promise<boolean> {
   const key = process.env.RESEND_API_KEY
-  if (!key) return // silencioso em dev sem chave
+  if (!key) return false // silencioso em dev sem chave
 
   // Usa o domínio verificado se houver; senão cai no remetente de teste do Resend.
   const dominio = process.env.RESEND_DOMAIN?.trim()
@@ -35,11 +39,15 @@ export async function sendEmail(payload: EmailPayload): Promise<void> {
       signal: AbortSignal.timeout(8000),
     })
     if (!res.ok) {
-      const err = await res.text()
-      console.error('[email] Resend error:', res.status, err)
+      // N-29: so o status e o tipo do erro; o corpo pode repetir o destinatario
+      const tipo = await res.json().then((j: { name?: string }) => j?.name).catch(() => undefined)
+      console.error('[email] Resend recusou:', res.status, tipo || 'sem_tipo')
+      return false
     }
+    return true
   } catch (err) {
-    console.error('[email] Falha ao enviar email:', err)
+    console.error('[email] Falha ao enviar email:', err instanceof Error ? err.name : 'erro')
+    return false
   }
 }
 
