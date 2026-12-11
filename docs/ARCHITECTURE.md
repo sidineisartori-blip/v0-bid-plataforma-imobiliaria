@@ -351,6 +351,7 @@ A sequência foi ajustada em relação à proposta original. Os motivos:
 | **4. ERP financeiro** | Livro-razão (`lancamentos`); contas a pagar e receber; repasses automáticos; conciliação (OFX/API bancária); relatórios | 3 | Alta | Erro financeiro é crítico | Fechamento mensal conciliado sem planilha |
 | **5. Intelligence** | Gateway de IA (`modules/intelligence`); geração de anúncio; assistente do corretor; sugestão de próximos passos; análise de mercado e preço | 1 (eventos e permissões) | Média | Custo, privacidade, alucinação | Cada uso de IA auditado, com limite por plano e só dados autorizados |
 | **6. Ecossistema** | API pública v1; webhooks; portais (ZAP/VivaReal/OLX); módulos por plano; redes, representantes master | 3, 4 | Alta | Contratos de integração | Primeira rede com várias organizações integrada |
+| **7. Ecossistema ampliado** (planejada, aguardando aprovação) | Captura de dados declaratórios (partes do contrato, endereços, IBGE); cadastro fiscal; DIMOB (conferência e arquivo); NFS-e (SEFIN Nacional ou provedor); seguros (registro de apólices; Loft fiança via `grant_id`); catálogo de métricas e BI | 3, 4, 5 | Alta | Credenciamento fiscal, parceria Loft, leiaute DIMOB, contador | 1ª DIMOB conferida sem digitação; 1ª NFS-e em produção restrita | Ver [ECOSYSTEM-INTEGRATIONS-AND-BI.md](ECOSYSTEM-INTEGRATIONS-AND-BI.md) |
 
 **Status da Fase 1 (2026-12-02):** concluída nas etapas 1–8 ([relatório](FASE-1-RELATORIO.md)). Feito: cliente admin único + trava no ESLint, migrações versionadas 0001–0009 com reversão, tipos gerados, Vitest no CI, organizações e membros, `org_id` em 21 tabelas, 58 políticas por organização (em paralelo às antigas), pessoas + associação dos registros antigos + fila de revisão, identidades HMAC, outbox de eventos com piloto `match.criado`. **Ficou para depois:** remover as políticas antigas por `corretor_id` (só após a tela de membros e um período de observação), homologação separada, Sentry, `organizacaoAtual()`/troca de organização na interface (hoje cada corretor tem uma organização só).
 
@@ -376,3 +377,12 @@ A sequência foi ajustada em relação à proposta original. Os motivos:
 | Componentes gigantes | Alta | Médio | Quebrar só quando o módulo for tocado (regra dos escoteiros) |
 | Custo de IA sem controle | Média | Médio | Gateway único com cota por organização e plano + registro de uso |
 | Envio de WhatsApp indevido | Baixa | Alto | Só pelo canal oficial, com opt-in, opt-out e confirmação humana em mensagens de negociação |
+
+## 9. Ecossistema ampliado (planejamento de 11/12/2026)
+
+Seguros, NFS-e, DIMOB e BI entram como módulos do mesmo monólito — `modules/insurance`, `modules/fiscal`,
+`modules/dimob`, `modules/analytics`, `modules/business-intelligence` — com uma camada comum
+`modules/integrations/{nucleo,insurance,nfse}` (adaptador por fornecedor, credenciais cifradas no banco, log de
+chamadas, webhooks, retentativa pela fila de eventos da Fase 5). Nenhum cria cadastro próprio de pessoas, imóveis,
+contratos ou organizações. Chamadas externas **nunca** dentro da requisição do usuário. Detalhe, riscos, custos e
+roadmap E1–E10: [ECOSYSTEM-INTEGRATIONS-AND-BI.md](ECOSYSTEM-INTEGRATIONS-AND-BI.md). Status: aguardando aprovação.

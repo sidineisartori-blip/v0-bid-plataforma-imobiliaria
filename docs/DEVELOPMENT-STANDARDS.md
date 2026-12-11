@@ -225,3 +225,21 @@ Regra: **antes de alterar uma regra de negócio, escreva o teste que fixa o comp
 - [ ] Testado em 360px e em desktop.
 - [ ] `lint`, `tsc` e testes passando.
 - [ ] Documentação atualizada, se mudou arquitetura, entidade ou regra.
+
+## 12. Integrações externas, dados fiscais e BI (vale a partir do ecossistema ampliado)
+
+1. **Adaptador por fornecedor.** Regra de negócio (`modules/insurance`, `modules/fiscal`) conversa com uma
+   interface (`ProvedorSeguro`, `ProvedorFiscal`); o fornecedor mora em `modules/integrations/<area>/<fornecedor>`.
+   Nenhum tipo ou status do fornecedor vaza para as regras da BID.
+2. **Chamada externa só pela fila de eventos**, com `chave_idempotencia`; nunca dentro da requisição do usuário.
+3. **Segredos e certificados** cifrados no banco (Vault/esquema `privado`), lidos só no servidor, nunca devolvidos à
+   tela nem gravados em log. Log de integração guarda operação, status, duração e correlação — sem dados pessoais.
+4. **Webhook**: validar assinatura, gravar antes de processar, responder rápido, processar pela fila.
+5. **Campos fiscais e declaratórios só com fonte oficial** (leiaute/anexo + versão) citada no código ou na
+   migração. Valores tributários em JSON validado pela versão do leiaute; nada de alíquota fixa no código.
+6. **Receita própria x valores de terceiros**: a base de NFS-e e os indicadores financeiros saem das categorias do
+   razão marcadas como próprias; o aluguel bruto nunca é receita da imobiliária.
+7. **Métrica tem um dono**: todo número de painel vem do catálogo de `modules/analytics`; tela não recalcula.
+8. **Ambiente**: integração nova começa em homologação/produção restrita; produção só com autorização explícita.
+   Nada simulado é apresentado como funcional — registro manual é rotulado como manual.
+9. **Exportação** (CSV/Excel/PDF) é ação auditada.

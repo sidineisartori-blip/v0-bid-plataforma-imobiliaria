@@ -196,7 +196,7 @@ As tabelas listadas por módulo são as tabelas-alvo. Ⓔ marca eventos publicad
 |---|---|---|---|
 | intelligence | Gateway único de IA; textos do anúncio; mensagem e resumo do lead; "O que fazer hoje" (regra); preço e mercado (regra); previsão de caixa (regra) | ia_uso (+ funções da 0037 sobre imoveis, solicitacoes e lancamentos) | A IA recebe só o que o serviço chamador já leu **com o cliente do usuário** (RLS), sem telefone, e-mail, documento nem endereço; nunca a service role. `ia_uso`: membro lê a própria org, grava só `ia_registrar`. Mercado: agregados de todas as orgs, nunca linha individual, só com 5+. Previsão: dono, gestor e financeiro |
 | analytics | Indicadores, produtividade, funil, previsão | (consultas e visões) | por papel |
-| integracoes | WhatsApp Meta, Mercado Pago, Resend, BCB, portais, API v1, webhooks | whatsapp_mensagens, webhooks_saida | chaves por organização |
+| integracoes | WhatsApp Meta, Mercado Pago, Resend, BCB, portais, API v1, webhooks; **planejado:** núcleo comum de adaptadores (seguros, NFS-e) | whatsapp_mensagens, webhooks_saida; **planejado:** integracao_parceiros, integracao_conexoes, integracao_segredos (privado), integracao_chamadas, integracao_webhooks | chaves por organização, segredos só no servidor |
 
 ---
 
@@ -309,3 +309,21 @@ Princípio em [DEVELOPMENT-STANDARDS §0](DEVELOPMENT-STANDARDS.md#0-princípio-
 | ERP: recebimento / isenção / parâmetros da locação | `FORMAS_RECEBIMENTO`, `MOTIVOS_ISENCAO`, `TAXAS_ADMINISTRACAO`, `REPASSE_OPCOES` (`cobrancas.ts`) | `contrato_parcelas` (forma, isenção) / `contratos` (taxa, dias do repasse) |
 | ERP: despesa do proprietário / vencimento da conta | `CATEGORIAS_DESPESA` (`repasses.ts`) / `OPCOES_VENCIMENTO` (`contas.ts`) | `despesas_proprietario.categoria` / `lancamentos.vencimento` |
 | ERP: conferir com o banco | origem da sugestão e categoria já marcada pela descrição (`ofx.ts`) | `conciliacoes.situacao`/`origem` |
+
+## 9. Ecossistema ampliado — entidades planejadas (11/12/2026, aguardando aprovação)
+
+Fonte: [ECOSYSTEM-INTEGRATIONS-AND-BI.md](ECOSYSTEM-INTEGRATIONS-AND-BI.md). Todas com `org_id` e RLS por
+organização e papel; nenhuma duplica `pessoas`, `imoveis`, `contratos` ou `organizacoes`.
+
+| Domínio | Tabelas planejadas | Liga-se a |
+|---|---|---|
+| Núcleo (dados declaratórios) | `contrato_partes` (locador/locatário/comprador/vendedor/fiador), `pessoa_enderecos`, `imoveis.codigo_ibge`, `imoveis.zona`, `contratos.numero` | contratos, pessoas, imoveis |
+| Cadastro fiscal | `org_perfil_fiscal`, `fiscal_servicos_config` | organizacoes, unidades |
+| NFS-e | `fiscal_obrigacoes`, `fiscal_documentos`, `fiscal_eventos` | lancamentos, comissoes, comissoes_partes, pessoas (tomador), documentos |
+| DIMOB | `dimob_declaracoes`, `dimob_registros`, `dimob_pendencias` | contratos, contrato_parcelas, lancamentos, repasses, comissoes |
+| Seguros | `seguro_produtos`, `seguro_cotacoes`, `seguro_propostas`, `seguro_contratacoes`, `seguro_eventos`, `seguro_comissoes` | contratos, imoveis, pessoas, aceites, documentos, lancamentos |
+| BI | `metricas_catalogo`, `bi_relatorios_salvos`, `bi_agendamentos`, `bi_resumo_mensal` (só se o volume exigir) | todas, via funções `security invoker` |
+
+**Lacunas de dados hoje** (bloqueiam DIMOB): proprietário do contrato sem CPF/CNPJ (só nome/e-mail/telefone),
+contrato de locação pode existir sem imóvel, `pessoas` sem endereço, município sem código IBGE, venda com um
+único cliente. Detalhe: [DIMOB-DATA-REQUIREMENTS.md §4](DIMOB-DATA-REQUIREMENTS.md).
