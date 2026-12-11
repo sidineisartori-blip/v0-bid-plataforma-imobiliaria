@@ -1,7 +1,6 @@
--- PROPOSTA H6 (NÃO APLICADA). Lote prioritário de índices para chaves estrangeiras.
--- Aditiva: só cria índices. Aplicar somente com aprovação do usuário.
--- Banco hoje é pequeno (maior tabela ~200 linhas): ganho atual é baixo; evita varredura completa quando o volume crescer.
--- Reversão: supabase/reversao/h6_indices_fk.sql
+-- 0038 (H7): indices para chaves estrangeiras usadas pelas telas mais abertas.
+-- Aditiva: so cria indices. Aprovada pelo usuario em 11/12. Testada em transacao desfeita (13 criados, 0 restantes).
+-- Reversao: supabase/reversao/0038_indices_fk_reverter.sql
 create index if not exists idx_notificacoes_corretor_id on public.notificacoes (corretor_id);
 create index if not exists idx_notificacoes_solicitacao_id on public.notificacoes (solicitacao_id);
 create index if not exists idx_notificacoes_imovel_id on public.notificacoes (imovel_id);
