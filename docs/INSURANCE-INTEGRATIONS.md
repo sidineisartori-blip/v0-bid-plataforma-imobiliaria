@@ -1,6 +1,6 @@
 # BID — Seguros imobiliários e integrações com parceiros
 
-> Status: **PLANEJAMENTO — aguardando aprovação.** Parte de [ECOSYSTEM-INTEGRATIONS-AND-BI.md](ECOSYSTEM-INTEGRATIONS-AND-BI.md).
+> Status: **PLANEJAMENTO APROVADO em 2026-12-11** (implementação a partir da Fase 7, após o lançamento). Parte de [ECOSYSTEM-INTEGRATIONS-AND-BI.md](ECOSYSTEM-INTEGRATIONS-AND-BI.md).
 > Legenda: ✅ confirmado em fonte oficial · 🟡 confirmar · ❓ não encontrado. Pesquisa feita em 2026-12-11.
 
 ## 1. O que a pesquisa confirmou

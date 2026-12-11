@@ -1,6 +1,6 @@
 # BID — Ecossistema ampliado: Seguros, NFS-e, DIMOB e Business Intelligence
 
-> Status: **PLANEJAMENTO — aguardando aprovação.** Nada disto foi implementado. Nenhuma tabela, migração,
+> Status: **PLANEJAMENTO APROVADO pelo usuário em 2026-12-11** (X1: E1 logo depois do lançamento, como Fase 7). Nada disto foi implementado ainda; cada etapa E1–E10 terá plano próprio e aprovação antes de mexer no banco. Nenhuma tabela, migração,
 > integração ou credencial foi criada. Data: 2026-12-11.
 >
 > Documentos de cada módulo: [INSURANCE-INTEGRATIONS.md](INSURANCE-INTEGRATIONS.md) ·

@@ -1,6 +1,6 @@
 # BID — Business Intelligence (BI)
 
-> Status: **PLANEJAMENTO — aguardando aprovação.** Parte de [ECOSYSTEM-INTEGRATIONS-AND-BI.md](ECOSYSTEM-INTEGRATIONS-AND-BI.md).
+> Status: **PLANEJAMENTO APROVADO em 2026-12-11** (implementação a partir da Fase 7, após o lançamento). Parte de [ECOSYSTEM-INTEGRATIONS-AND-BI.md](ECOSYSTEM-INTEGRATIONS-AND-BI.md).
 > Sem ferramenta externa de BI: tudo dentro da BID, com os mesmos dados e permissões.
 
 ## 1. Ponto de partida

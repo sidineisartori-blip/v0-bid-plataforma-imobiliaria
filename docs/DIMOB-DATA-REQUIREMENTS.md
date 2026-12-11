@@ -1,6 +1,6 @@
 # BID — DIMOB: requisitos de dados e geração
 
-> Status: **PLANEJAMENTO — aguardando aprovação.** Parte de [ECOSYSTEM-INTEGRATIONS-AND-BI.md](ECOSYSTEM-INTEGRATIONS-AND-BI.md).
+> Status: **PLANEJAMENTO APROVADO em 2026-12-11** (implementação a partir da Fase 7, após o lançamento). Parte de [ECOSYSTEM-INTEGRATIONS-AND-BI.md](ECOSYSTEM-INTEGRATIONS-AND-BI.md).
 > Legenda: ✅ confirmado em fonte oficial · 🟡 confirmar · ❓ não encontrado. Pesquisa feita em 2026-12-11.
 > Este documento **não substitui** o leiaute oficial nem orientação contábil.
 

@@ -310,7 +310,7 @@ Princípio em [DEVELOPMENT-STANDARDS §0](DEVELOPMENT-STANDARDS.md#0-princípio-
 | ERP: despesa do proprietário / vencimento da conta | `CATEGORIAS_DESPESA` (`repasses.ts`) / `OPCOES_VENCIMENTO` (`contas.ts`) | `despesas_proprietario.categoria` / `lancamentos.vencimento` |
 | ERP: conferir com o banco | origem da sugestão e categoria já marcada pela descrição (`ofx.ts`) | `conciliacoes.situacao`/`origem` |
 
-## 9. Ecossistema ampliado — entidades planejadas (11/12/2026, aguardando aprovação)
+## 9. Ecossistema ampliado — entidades planejadas (11/12/2026, planejamento aprovado; implementação na Fase 7)
 
 Fonte: [ECOSYSTEM-INTEGRATIONS-AND-BI.md](ECOSYSTEM-INTEGRATIONS-AND-BI.md). Todas com `org_id` e RLS por
 organização e papel; nenhuma duplica `pessoas`, `imoveis`, `contratos` ou `organizacoes`.
