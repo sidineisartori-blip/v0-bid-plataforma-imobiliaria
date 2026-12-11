@@ -24,7 +24,7 @@ export function SeletorCarteira({ base, atual, pessoas }: { base: string; atual:
 }
 
 /** Carteira da equipe, so leitura, agrupada por responsavel (Fase 3, Etapa 2). */
-export function CarteiraEquipe({ titulo, linhas, vazio }: { titulo: string; linhas: LinhaCarteira[]; vazio: string }) {
+export function CarteiraEquipe({ titulo, linhas, vazio, nota = 'Para mudar o responsável, use Equipe → Passar carteira.' }: { titulo: string; linhas: LinhaCarteira[]; vazio: string; nota?: string }) {
   const grupos = new Map<string, LinhaCarteira[]>()
   for (const l of linhas) grupos.set(l.responsavel, [...(grupos.get(l.responsavel) || []), l])
   const ordem = [...grupos.entries()].sort((a, b) => b[1].length - a[1].length)
@@ -34,7 +34,7 @@ export function CarteiraEquipe({ titulo, linhas, vazio }: { titulo: string; linh
       <header>
         <h1 className="text-[26px] font-bold text-[var(--bid-text)]" style={{ fontFamily: 'var(--font-display)' }}>{titulo} da equipe</h1>
         <p className="text-[14px] text-[var(--bid-muted)]">
-          {linhas.length} no total. Para mudar o responsável, use Equipe → Passar carteira.
+          {linhas.length} no total. {nota}
         </p>
       </header>
       {!linhas.length && <p className="text-[14px] text-[var(--bid-muted)]">{vazio}</p>}

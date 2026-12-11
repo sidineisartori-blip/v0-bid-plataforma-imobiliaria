@@ -5,16 +5,48 @@ import type { ItemRevisao } from '@/components/crm/RevisaoContatos'
 import type { VisitaAgenda, PropostaVencendo } from '@/components/crm/AgendaVisitas'
 import { hojeSP } from '@/modules/crm/regras/propostas'
 import type { FollowUpAgenda } from '@/modules/crm/regras/agenda'
+import { normalizarEtapa } from '@/lib/kanban'
+import { CarteiraEquipe, SeletorCarteira } from '@/components/equipe/CarteiraEquipe'
+import { minhaEquipe } from '@/modules/core/equipe/servidor'
+import { podeVerCarteiraEquipe } from '@/modules/core/equipe/regras/equipe'
 
 export const dynamic = 'force-dynamic'
 
-export default async function CRMPage({ searchParams }: { searchParams: Promise<{ aba?: string }> }) {
-  const { aba } = await searchParams
+export default async function CRMPage({ searchParams }: { searchParams: Promise<{ aba?: string; ver?: string }> }) {
+  const { aba, ver } = await searchParams
   const supabase = await createServerSupabaseClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) redirect('/login')
+
+  // N-20 (decisao do usuario em 11/12): dono, gestor e assistente veem o funil da
+  // equipe, so leitura, como em Imoveis e Solicitacoes. O banco ja limita a org.
+  const equipe = await minhaEquipe(supabase, user.id)
+  const temEquipe = podeVerCarteiraEquipe(equipe.papel) && equipe.ativos.size > 1 && !!equipe.orgId
+  if (temEquipe && ver === 'equipe') {
+    const { data } = await supabase.from('negociacoes')
+      .select('id, coluna, titulo, detalhe, corretor_id, parceria_id, updated_at, parceria:parcerias(match:matches(tipo, imovel:imoveis(titulo, bairro, cidade)))')
+      .eq('org_id', equipe.orgId!).order('updated_at', { ascending: false })
+    type Linha = { id: string; coluna: string | null; titulo: string | null; detalhe: string | null; corretor_id: string; parceria_id: string | null; parceria: { match: { tipo: string | null; imovel: { titulo: string | null; bairro: string | null; cidade: string | null } | null } | null } | null }
+    return (
+      <>
+        <SeletorCarteira base="/crm" atual="equipe" pessoas={equipe.ativos.size} />
+        <CarteiraEquipe titulo="Negociações" vazio="A equipe ainda não tem negociações."
+          nota="Só leitura: cada corretor move os próprios cards."
+          linhas={((data || []) as unknown as Linha[]).map((n) => {
+            const im = n.parceria?.match?.imovel
+            return {
+              id: n.id,
+              titulo: im?.titulo || n.titulo || (n.parceria_id ? 'Negociação de match' : 'Negociação'),
+              detalhe: [im?.bairro, im?.cidade, n.parceria?.match?.tipo === 'externo' ? 'parceria' : null, !im ? n.detalhe : null].filter(Boolean).join(' · '),
+              situacao: normalizarEtapa(n.coluna),
+              responsavel: equipe.nomes.get(n.corretor_id) || 'Sem responsável',
+            }
+          })} />
+      </>
+    )
+  }
 
   const desde = new Date(Date.now() - 30 * 86400000).toISOString()
 
@@ -85,6 +117,8 @@ export default async function CRMPage({ searchParams }: { searchParams: Promise<
   ])
 
   return (
+    <>
+    {temEquipe && <SeletorCarteira base="/crm" atual="minha" pessoas={equipe.ativos.size} />}
     <CRMTabs
       negociacoes={negociacoes || []}
       leads={leads || []}
@@ -95,5 +129,6 @@ export default async function CRMPage({ searchParams }: { searchParams: Promise<
       followUps={(followUps || []) as FollowUpAgenda[]}
       abaInicial={aba}
     />
+    </>
   )
 }
