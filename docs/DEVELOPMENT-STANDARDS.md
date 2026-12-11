@@ -2,7 +2,7 @@
 
 > Regras obrigatórias para qualquer código novo e para todo código antigo que for alterado.
 > Princípio: **crescer em funcionalidades sem crescer em complexidade.**
-> Última revisão: 2026-12-10 (fim da Fase 5).
+> Última revisão: 2026-12-11 (homologação H9: §7 e §9). Antes: 2026-12-10 (fim da Fase 5).
 
 ---
 
@@ -136,6 +136,10 @@
 - Nunca devolva para o cliente a mensagem crua do Postgres nem a stack. Registre com `console.error('[modulo] contexto:', erro)`.
 - Efeito colateral que pode falhar (WhatsApp, e-mail, aviso) **não derruba** a operação principal. Caminho preferido: um **consumidor de evento** em `modules/eventos/consumidores/` (idempotente, com retentativa e monitor em Admin → Eventos). Enquanto o fluxo não migra, use `.catch` com log.
 - Ação sensível (financeiro, permissões, exclusão, acesso de admin a uma organização) grava `audit_log`.
+- Em rota pública, envio e processamento que o cliente não precisa esperar vão em `after(() => ...)` (H7): a resposta não espera e-mail, WhatsApp, matching nem a fila de eventos.
+- Log **sem dado pessoal**: nada de corpo de resposta de terceiros que repita e-mail ou telefone; registre status e tipo do erro (H7, N-29).
+- Quem precisa saber se o e-mail saiu confere o retorno de `sendEmail` (`true` só quando o Resend aceitou).
+- Datas de negócio ("hoje", vencimento, mês) sempre no dia de Brasília: `diaSP()` em `lib/vencimento.ts` ou `hojeSP()`; nunca `new Date().setHours(0)` no servidor (UTC).
 
 ---
 
@@ -192,12 +196,14 @@
 
 | Nível | O que | Ferramenta |
 |---|---|---|
-| Unidade | Regras puras: matching, score, distribuição, tipos de imóvel, comissão, reajuste, identidades, backoff de eventos | Vitest (`lib/**/*.test.ts`, `modules/**/*.test.ts`; roda no CI) |
+| Unidade | Regras puras: matching, score, distribuição, tipos de imóvel, comissão, reajuste, identidades, backoff de eventos | Vitest (`lib/**/*.test.ts`, `modules/**/*.test.ts`, `shared/**/*.test.ts`; roda no CI) |
 | Banco | Isolamento de RLS (simula `auth.uid()` de usuários diferentes; `isolamento_organizacoes.sql` cobre 24 tabelas, todos os donos × outras organizações nas tabelas das Fases 3 a 5, corretor/assistente sem acesso ao financeiro da própria organização e as funções de IA, mercado e previsão), gatilhos, funções de ação (equipe, carteira, papéis, documentos, aceites, comissões, painel) | Scripts SQL em `supabase/tests/` (terminam sempre em rollback) |
 | Integração | Rotas críticas: lead, autorização, aceite, mover funil | Vitest + Supabase de homologação |
 | Ponta a ponta | Fluxos principais: cadastro de imóvel, pedido pela home, CRM | Playwright, poucos e estáveis |
 
 Regra: **antes de alterar uma regra de negócio, escreva o teste que fixa o comportamento atual.**
+
+Teste de banco conta **relativo ao que ele mesmo cria** (ou compara com a contagem de antes), nunca o total da tabela: dado real criado depois quebrou 6 testes (N-12, corrigido na H8).
 
 ---
 

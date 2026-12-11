@@ -1,7 +1,7 @@
 # BID — Mapa de Domínio e Dados
 
 > Entidades, relacionamentos, responsabilidade de cada domínio, regras multi-tenant e permissões.
-> Última revisão: 2026-12-10 (fim da Fase 5; o inventário da §1 é o retrato de 02/12, as tabelas e colunas novas das Fases 2 a 5 estão na §3). Banco de referência: Supabase `glybcgawwsmztrkrnajx` (BID novo).
+> Última revisão: 2026-12-11 (homologação: regras da §7 confirmadas pelo usuário). Antes: 2026-12-10 (fim da Fase 5; o inventário da §1 é o retrato de 02/12, as tabelas e colunas novas das Fases 2 a 5 estão na §3). Banco de referência: Supabase `glybcgawwsmztrkrnajx` (BID novo).
 > Legenda: ✅ implementado · 🟡 parcial · 🔴 necessário · 🔵 futuro
 
 ---
@@ -288,6 +288,8 @@ Representante Master ── papel de plataforma com escopo de região (cidades) 
 - **Autorização do proprietário:** obrigatória para ativar o imóvel.
 - **Atribuição por slug:** o cookie `bid_ref` vale 90 dias.
 - **Sem planos por enquanto** (usuário, 03/12, migrações 0023–0024): mensalidade única de **R$ 487,00** (linha `bid` em `planos`; Pro/Premium/Imobiliária desativados; valor no código em `modules/core/planos/regras/assinatura.ts`), acesso livre a todos os módulos e **sem limite de uso**. Os limites da tabela `planos` estão em -1 e as travas da 0017–0019 ficam inertes (a regra antiga — imóvel recebe no máximo N leads, lead tenta parceria com no máximo M imóveis — volta só se o usuário decidir ter planos).
+- **Match da própria carteira não é parceria** (usuário, 11/12, N-15): mesmo corretor nos dois lados vai direto para a negociação dele, sem termo, sem divisão e sem "corretor receptor". A linha em `parcerias` continua (a negociação se liga ao match por ela, `is_partnership = false`); regra em `modules/crm/regras/parceria.ts`. Cálculo e linhas de comissão não mudam.
+- **Visão de equipe só leitura** (usuário, 11/12, N-20): dono, gestor e assistente veem imóveis, solicitações e negociações da equipe (`?ver=equipe`); cada corretor move só os próprios cards.
 - **Contraproposta de parceria:** no máximo 2 rodadas; depois só aceitar ou recusar. A divisão é o que os corretores combinam (sem cálculo).
 - **ERP financeiro (Fase 4, D1–D8):** taxa de administração padrão 10% (botões 6/8/10/12); multa 2% + juros 1% a.m. pró-rata, que vão para o proprietário; repasse 5 dias após o recebimento; comissão paga entra no razão (entrada do lado da imobiliária e saída de cada corretor); lançamento realizado nunca é apagado nem editado — corrige-se por estorno; mês fechado não aceita lançamento (fecha dono ou financeiro, reabre só o dono, com motivo); conferência com o banco casa por mesmo valor e até 3 dias; tudo gravado pelas funções do banco.
 - **Intelligence (Fase 5, D1–D8):** modelo `claude-opus-5-5`; 100 usos de IA por mês por imobiliária (contam `ok` e `recusado`); nada de telefone, e-mail, CPF/CNPJ ou endereço para a IA e nome do cliente trocado por "o cliente"; texto gerado não é guardado; preço e mercado só com 5+ parecidos e com o aviso "referência da base do BID, não é avaliação"; sem assistente de conversa livre; a IA nunca envia, assina, muda negócio nem move dinheiro sozinha.

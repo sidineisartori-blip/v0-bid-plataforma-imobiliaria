@@ -1,7 +1,7 @@
 # BID — Arquitetura
 
 > Documento vivo. Atualize sempre que um módulo, fluxo ou fronteira mudar.
-> Última revisão: 2026-12-10 (fim da Fase 5 — Intelligence; ver [FASE-5-RELATORIO.md](FASE-5-RELATORIO.md), [FASE-4-RELATORIO.md](FASE-4-RELATORIO.md), [FASE-3-RELATORIO.md](FASE-3-RELATORIO.md), [FASE-2-RELATORIO.md](FASE-2-RELATORIO.md) e [FASE-1-RELATORIO.md](FASE-1-RELATORIO.md)). Riscos, pendências e itens a validar: [FINAL-RELEASE-READINESS.md](FINAL-RELEASE-READINESS.md).
+> Última revisão: 2026-12-11 (homologação H9: §6.1). Antes: 2026-12-10 (fim da Fase 5 — Intelligence; ver [FASE-5-RELATORIO.md](FASE-5-RELATORIO.md), [FASE-4-RELATORIO.md](FASE-4-RELATORIO.md), [FASE-3-RELATORIO.md](FASE-3-RELATORIO.md), [FASE-2-RELATORIO.md](FASE-2-RELATORIO.md) e [FASE-1-RELATORIO.md](FASE-1-RELATORIO.md)). Riscos, pendências e itens a validar: [FINAL-RELEASE-READINESS.md](FINAL-RELEASE-READINESS.md).
 > Documentos irmãos: [DATA-DOMAIN-MAP.md](DATA-DOMAIN-MAP.md), [DEVELOPMENT-STANDARDS.md](DEVELOPMENT-STANDARDS.md) e o plano técnico da Fase 1 [FASE-1-PLANO.md](FASE-1-PLANO.md).
 > Direção aprovada pelo usuário em 2026-12-02. Fase 1 executada no mesmo dia (etapas 1–8, migrações 0001–0009).
 
@@ -334,6 +334,14 @@ A estratégia completa está em [DATA-DOMAIN-MAP §6](DATA-DOMAIN-MAP.md#6-event
 | Testes | Vitest (153 testes de regras puras) no CI; testes de banco em transação desfeita em `supabase/tests/`; isolamento entre organizações em `supabase/tests/isolamento_organizacoes.sql` | Rodar o SQL de isolamento no CI contra homologação | 🟡 |
 
 ---
+
+### 6.1 Operação depois da homologação (H6–H8, 11/12/2026)
+
+- **Região:** funções da Vercel em `cle1` (Cleveland), perto do banco em AWS us-east-2 (`vercel.json`). A troca de domínio não mexe nisso.
+- **Resposta rápida nas rotas públicas:** lead e autorização gravam o principal e respondem; e-mail, WhatsApp, matching e a fila de eventos rodam depois da resposta com `after()` (`next/server`). Lead em produção: 1,54 s (antes 15,3 s).
+- **Índices:** migração 0038 cria 13 índices nas chaves estrangeiras mais usadas (avisos, matches, parcerias, negociações, lançamentos, follow-ups).
+- **Testes de banco:** os 19 arquivos de `supabase/tests` rodam pelo próprio banco (download do commit pelo `pg_net` e execução em bloco desfeito) e contam só o que cada teste cria.
+- **Ainda faltam:** monitoramento de erros (RSK-03), backup automático (plano Pro, não autorizado) e tipos do banco regenerados (RSK-116). Ver [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md).
 
 ## 7. Roadmap
 

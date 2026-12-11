@@ -75,4 +75,6 @@ Os nomes das variáveis foram lidos no painel da Vercel. Os valores não foram a
 
 - Manter o projeto antigo no ar por 30 dias, sem domínio; depois desligar, só com autorização.
 - Acompanhar por 7 dias os jobs (`cron.job_run_details`), a fila de eventos e `whatsapp_mensagens`.
-- Rodar de novo `supabase/tests/isolamento_organizacoes.sql` com os dados reais.
+- Rodar de novo `supabase/tests/isolamento_organizacoes.sql` com os dados reais (ou os 19 testes, como na H8: R-47).
+- A região das funções (`cle1`, perto do banco) não muda com o domínio; conferir o `X-Vercel-Id` de uma resposta.
+- Testes de aceitação do proprietário do produto: [USER-ACCEPTANCE-TESTS.md](USER-ACCEPTANCE-TESTS.md). Limitações aceitas: [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md).
