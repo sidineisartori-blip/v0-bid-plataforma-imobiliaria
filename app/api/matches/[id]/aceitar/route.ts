@@ -141,11 +141,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const donos = [...new Set([proponente, receptor])]
   await admin.from('negociacoes').insert(donos.map((c) => ({ parceria_id: parceria.id, coluna: ETAPA_INICIAL, corretor_id: c })))
 
-  // Termo de parceria automatico (PRD 7.1), congelado com hash
-  try {
-    await salvarTermoParceria(admin, parceria.id)
-  } catch (e) {
-    console.error('[aceitar] termo:', e)
+  // Termo de parceria automatico (PRD 7.1), congelado com hash. Match da propria
+  // carteira nao e parceria (N-15): sem termo, a negociacao segue so com o corretor.
+  if (!interno) {
+    try {
+      await salvarTermoParceria(admin, parceria.id)
+    } catch (e) {
+      console.error('[aceitar] termo:', e)
+    }
   }
 
   if (outroId) {

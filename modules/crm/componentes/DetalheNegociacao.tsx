@@ -12,6 +12,7 @@ import EtapaNegociacao from './EtapaNegociacao'
 import DocumentosNegocio from './DocumentosNegocio'
 import PainelAceites from '@/components/aceites/PainelAceites'
 import ComissaoNegocio from '@/modules/comissoes/componentes/ComissaoNegocio'
+import { ehParceriaReal } from '@/modules/crm/regras/parceria'
 import { SecaoPainel } from './PainelDetalhe'
 import type { Negociacao } from './tipos'
 
@@ -37,6 +38,8 @@ export default function DetalheNegociacao({ card, corretorId, onClose, onMovido 
 
   const etapaAtual = normalizarEtapa(card.coluna)
   const parceria = card.parceria
+  // Match da propria carteira nao e parceria (N-15): sem divisao, sem termo
+  const emParceria = ehParceriaReal(parceria)
   const imovel = parceria?.match?.imovel
   const imovelFixo = imovel?.id ? { id: imovel.id, titulo: imovel.titulo } : null
 
@@ -97,14 +100,15 @@ export default function DetalheNegociacao({ card, corretorId, onClose, onMovido 
   }
 
   const dados: [string, React.ReactNode][] = [['Etapa atual', card.coluna]]
-  if (parceria?.comissao_split) dados.push(['Comissão', parceria.comissao_split])
+  if (emParceria && parceria?.comissao_split) dados.push(['Comissão', parceria.comissao_split])
   if (parceria?.match?.score) dados.push(['Score do match', `${parceria.match.score}%`])
-  if (parceria?.status) dados.push(['Parceria', parceria.status])
+  if (emParceria && parceria?.status) dados.push(['Parceria', parceria.status])
+  if (parceria?.id && !emParceria) dados.push(['Origem', 'Match da sua carteira'])
   if (imovel?.valor) dados.push(['Valor do imóvel', imovel.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })])
 
   return (
     <PainelDetalhe
-      sobretitulo={<span className="text-[var(--bid-primary)]">{parceria?.id ? 'Negociação em parceria' : 'Negociação'}</span>}
+      sobretitulo={<span className="text-[var(--bid-primary)]">{emParceria ? 'Negociação em parceria' : 'Negociação'}</span>}
       titulo={titulo}
       subtitulo={local}
       onClose={onClose}
@@ -123,7 +127,7 @@ export default function DetalheNegociacao({ card, corretorId, onClose, onMovido 
       }
     >
       <DadosPainel itens={dados} />
-      {parceria?.id && parceria.dados_liberados === false && (
+      {emParceria && parceria?.dados_liberados === false && (
         <p className="text-[13px] text-[var(--bid-muted)]">Os dados de contato do cliente ficam com o corretor dele até a parceria liberar.</p>
       )}
       {erro && <p role="alert" className="text-[13px] text-red-700">{erro}</p>}
@@ -133,7 +137,7 @@ export default function DetalheNegociacao({ card, corretorId, onClose, onMovido 
       {/* Comissao (0028): nasce no fechamento; o corretor escolhe valor e percentual em botoes */}
       <ComissaoNegocio negociacaoId={card.id} fechado={etapaAtual === ETAPA_FINAL} />
 
-      {parceria?.id && (
+      {emParceria && parceria?.id && (
         <SecaoPainel
           titulo="Termo de parceria"
           acao={
