@@ -16,6 +16,10 @@ const nextConfig = {
         hostname: '*.supabase.co',
         pathname: '/storage/v1/object/public/**',
       },
+      // Fotos do catálogo importado da Superlógica (piloto Sartori) — até serem copiadas para o Storage
+      { protocol: 'https', hostname: 'static.arboimoveis.com.br', pathname: '/**' },
+      // Fotos antigas do projeto v0 (Vercel Blob)
+      { protocol: 'https', hostname: 'mmm4avattsom3vcd.public.blob.vercel-storage.com', pathname: '/**' },
       // Hostname explícito via env (retrocompatibilidade)
       ...(process.env.NEXT_PUBLIC_SUPABASE_HOSTNAME
         ? [{ protocol: 'https', hostname: process.env.NEXT_PUBLIC_SUPABASE_HOSTNAME, pathname: '/storage/v1/object/public/**' }]
