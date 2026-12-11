@@ -107,8 +107,10 @@ begin
   if v_i = 0 then ok := ok + 1; else falhas := falhas + 1; log := log || ' [9c marca ficou]'; end if;
 
   -- 10. mes.fechado publicado ao fechar (H8: relativo aos eventos que ja existem)
+  execute 'reset role';
   select count(*) into v_i from public.eventos_outbox where tipo = 'mes.fechado' and org_id = org_n;
   b_eventos := v_i;
+  execute 'set local role authenticated';
   perform public.mes_fechar((date_trunc('month', hoje) - interval '1 month')::date);
   execute 'reset role';
   select count(*) into v_i from public.eventos_outbox where tipo = 'mes.fechado' and org_id = org_n;
