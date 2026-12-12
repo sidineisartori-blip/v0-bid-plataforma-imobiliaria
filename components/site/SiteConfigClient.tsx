@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { areasDoCorretor, type AreaAtuacao } from '@/lib/areas'
 import { useRouter } from 'next/navigation'
+import GerenciarBanners from './GerenciarBanners'
 
 interface CorretorConfig {
   id: string
@@ -85,7 +86,7 @@ export default function SiteConfigClient({
   const [perfilSalvo, setPerfilSalvo] = useState(false)
   const [copiado, setCopiado] = useState<string | null>(null)
   const [erro, setErro] = useState('')
-  const [abaAtiva, setAbaAtiva] = useState<'config' | 'share' | 'embed' | 'perfil'>('config')
+  const [abaAtiva, setAbaAtiva] = useState<'config' | 'banners' | 'share' | 'embed' | 'perfil'>('config')
 
   const [origin, setOrigin] = useState('')
   React.useEffect(() => {
@@ -263,6 +264,9 @@ export default function SiteConfigClient({
       }}>
         <button style={tabStyle(abaAtiva === 'config')} onClick={() => setAbaAtiva('config')}>
           Configurações
+        </button>
+        <button style={tabStyle(abaAtiva === 'banners')} onClick={() => setAbaAtiva('banners')}>
+          Banners e vídeos
         </button>
         <button style={tabStyle(abaAtiva === 'share')} onClick={() => setAbaAtiva('share')}>
           Compartilhar
@@ -589,6 +593,8 @@ export default function SiteConfigClient({
           </div>
         </div>
       )}
+
+      {abaAtiva === 'banners' && <GerenciarBanners corretorId={corretorInicial.id} slug={slug} />}
 
       {/* Tab: Perfil */}
       {abaAtiva === 'perfil' && (

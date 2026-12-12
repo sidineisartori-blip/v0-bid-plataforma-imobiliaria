@@ -276,3 +276,25 @@ export function montarOpcoes(lista: ImovelCard[]) {
   for (const c of cidades) bairrosPorCidade[c] = opcoes(lista, 'bairro', c)
   return { cidades, bairrosPorCidade, tipos: opcoes(lista, 'tipo_imovel') }
 }
+
+// ── Banners e vídeos da capa (0048) ───────────────────────────────────────
+export interface Banner {
+  id: string
+  tipo: 'imagem' | 'video'
+  midia_url: string
+  titulo: string | null
+  subtitulo: string | null
+  botao: 'ver_imoveis' | 'anunciar' | 'whatsapp' | 'link' | null
+  link: string | null
+}
+
+export const buscarBanners = cache(async (slug: string): Promise<Banner[]> => {
+  const { data } = await publico().rpc('site_banners_publicos', { p_slug: slug })
+  return (data as Banner[] | null) ?? []
+})
+
+/** Imóveis que passam na capa: com 3+ fotos, os mais recentes, no máximo 6. */
+export function destaquesCapa(lista: ImovelCard[], limite = 6): ImovelCard[] {
+  const comFotos = lista.filter((i) => (i.image_urls?.length ?? 0) >= 3)
+  return (comFotos.length >= 2 ? comFotos : lista.filter((i) => i.image_urls?.length)).slice(0, limite)
+}

@@ -2,7 +2,26 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowRight, ChevronRight, FileCheck2, KeyRound, MapPinned } from 'lucide-react'
-import { buscarCatalogo, buscarSite, ehLocacao, ehVenda, montarOpcoes, moeda, resumoBairros } from '@/lib/site/vitrine'
+import {
+  type Banner,
+  type ImovelCard,
+  area,
+  buscarBanners,
+  buscarCatalogo,
+  buscarSite,
+  caminhoImovel,
+  destaquesCapa,
+  ehLocacao,
+  ehVenda,
+  formatarNumero,
+  linkWhatsApp,
+  montarOpcoes,
+  moeda,
+  negocioPadrao,
+  precoPara,
+  resumoBairros,
+} from '@/lib/site/vitrine'
+import { CapaRotativa, type Slide } from '@/components/site-imobiliaria/CapaRotativa'
 import { BuscaInicio } from '@/components/site-imobiliaria/BuscaInicio'
 import { CardImovel } from '@/components/site-imobiliaria/CardImovel'
 
@@ -10,31 +29,27 @@ export const revalidate = 300
 
 export default async function InicioSite({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const [site, catalogo] = await Promise.all([buscarSite(slug), buscarCatalogo(slug)])
+  const [site, catalogo, banners] = await Promise.all([buscarSite(slug), buscarCatalogo(slug), buscarBanners(slug)])
   if (!site) notFound()
 
   const venda = catalogo.filter(ehVenda)
   const locacao = catalogo.filter(ehLocacao)
-  const capa = venda.find((i) => (i.image_urls?.length ?? 0) > 3 && (i.valor ?? 0) >= 600000) ?? catalogo.find((i) => i.image_urls?.length)
   const opcoes = montarOpcoes(catalogo)
   const cidadeSede = opcoes.cidades.find((c) => catalogo.filter((i) => i.cidade === c).length > catalogo.length / 2)
   const bairros = resumoBairros(catalogo, 8)
   const base = `/s/${slug}`
+  const whats = linkWhatsApp(site.telefone, `Olá! Vim pelo site da ${site.nome}.`)
+  const slides: Slide[] = [
+    ...banners.map((b) => slideBanner(b, base, whats)),
+    ...destaquesCapa(catalogo).map((i) => slideImovel(i, slug)),
+  ]
 
   return (
     <>
-      {/* Capa com busca */}
-      <section className="relative">
-        <div className="absolute inset-0 bg-[var(--im-ink)]">
-          {capa?.image_urls?.[0] && (
-            <Image src={capa.image_urls[0]} alt="" fill priority sizes="100vw" className="object-cover opacity-80" />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-black/10 to-transparent" />
-        </div>
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16 min-h-[560px] flex items-center">
-          <BuscaInicio slug={slug} opcoes={opcoes} cidadePadrao={cidadeSede} />
-        </div>
-      </section>
+      {/* Capa rotativa (banners + imóveis em destaque) com busca */}
+      <CapaRotativa slides={slides}>
+        <BuscaInicio slug={slug} opcoes={opcoes} cidadePadrao={cidadeSede} />
+      </CapaRotativa>
 
       {/* Atalhos por negócio */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 mt-12 grid gap-4 md:grid-cols-2">
@@ -158,4 +173,41 @@ function Vitrine({ titulo, subtitulo, verTodos, children }: { titulo: string; su
       <div className="mt-6 -mx-4 px-4 sm:mx-0 sm:px-0 flex gap-5 overflow-x-auto snap-x pb-2">{children}</div>
     </section>
   )
+}
+
+function slideImovel(i: ImovelCard, slug: string): Slide {
+  const n = negocioPadrao(i)
+  const preco = precoPara(i, n)
+  const a = area(i)
+  return {
+    tipo: 'imovel',
+    id: i.id,
+    foto: i.image_urls![0],
+    href: caminhoImovel(slug, i),
+    rotulo: `${i.tipo_imovel} ${n === 'comprar' ? 'à venda' : 'para alugar'}`,
+    local: [i.bairro, i.cidade].filter(Boolean).join(', '),
+    preco: `${moeda(preco)}${n === 'alugar' && preco ? '/mês' : ''}`,
+    quartos: i.quartos,
+    banheiros: i.banheiros,
+    vagas: i.vagas,
+    area: a ? `${formatarNumero(a)} m²` : null,
+  }
+}
+
+function slideBanner(b: Banner, base: string, whats: string | null): Slide {
+  const botoes = {
+    ver_imoveis: { rotulo: 'Ver imóveis', href: `${base}/imoveis?negocio=comprar`, externo: false },
+    anunciar: { rotulo: 'Anunciar meu imóvel', href: `${base}/anunciar`, externo: false },
+    whatsapp: whats ? { rotulo: 'Falar no WhatsApp', href: whats, externo: true } : null,
+    link: b.link ? { rotulo: 'Saiba mais', href: b.link, externo: true } : null,
+  }
+  return {
+    tipo: 'banner',
+    id: b.id,
+    midia: b.tipo,
+    url: b.midia_url,
+    titulo: b.titulo,
+    subtitulo: b.subtitulo,
+    botao: b.botao ? botoes[b.botao] : null,
+  }
 }
