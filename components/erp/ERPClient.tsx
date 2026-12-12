@@ -63,6 +63,11 @@ export interface Contrato {
   juros_mes_pct?: number | null
   repasse_dias?: number | null
   primeiro_vencimento?: string | null
+  // 0044: cadastro da locação (só cadastro; ver modules/financeiro/regras/contrato-cadastro.ts)
+  finalidade?: string | null
+  garantia_fim?: string | null
+  seguro_responsavel?: string | null
+  seguro_fim?: string | null
   created_at: string
   imovel?: {
     titulo: string; cidade: string; bairro: string | null

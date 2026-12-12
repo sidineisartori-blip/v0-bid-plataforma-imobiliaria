@@ -3,6 +3,7 @@
  * Itens fixos, cada um com responsável já definido: o corretor só marca. Puro e testado.
  */
 import { calcReajuste, diaSP, diasEntre } from '@/lib/vencimento'
+import { situacaoVigencia } from './contrato-cadastro'
 
 export type FaseChecklist = 'entrada' | 'saida'
 export type Responsavel = 'inquilino' | 'proprietario' | 'imobiliaria'
@@ -62,12 +63,15 @@ export interface ContratoPendencia {
   data_inicio: string | null
   data_fim: string | null
   indice_reajuste: string | null
+  garantia_fim?: string | null
+  seguro_fim?: string | null
+  seguro_responsavel?: string | null
 }
 
 export type AcaoPendencia = 'cobrancas' | 'reajuste' | 'editar' | 'checklist_entrada' | 'checklist_saida'
 
 export interface Pendencia {
-  chave: 'cobranca_atrasada' | 'reajuste' | 'fim_contrato' | 'sem_garantia' | 'checklist_entrada' | 'checklist_saida'
+  chave: 'cobranca_atrasada' | 'reajuste' | 'fim_contrato' | 'sem_garantia' | 'garantia_vencendo' | 'seguro_vencendo' | 'checklist_entrada' | 'checklist_saida'
   texto: string
   acao: AcaoPendencia
   rotuloAcao: string
@@ -125,6 +129,13 @@ export function pendenciasContrato(
 
   if (!c.garantia) {
     out.push({ chave: 'sem_garantia', texto: 'Sem garantia registrada', acao: 'editar', rotuloAcao: 'Registrar garantia', critica: false })
+  } else {
+    const g = situacaoVigencia(c.garantia_fim, agora)
+    if (g) out.push({ chave: 'garantia_vencendo', texto: `Garantia ${g.texto}`, acao: 'editar', rotuloAcao: 'Atualizar garantia', critica: g.dias <= 15 })
+  }
+  if (c.seguro_responsavel && c.seguro_responsavel !== 'sem_seguro') {
+    const sg = situacaoVigencia(c.seguro_fim, agora)
+    if (sg) out.push({ chave: 'seguro_vencendo', texto: `Seguro incêndio ${sg.texto}`, acao: 'editar', rotuloAcao: 'Atualizar seguro', critica: sg.dias <= 15 })
   }
 
   const faltaEntrada = CHECKLIST_ENTRADA.length - (extra.entradaFeitos ?? 0)

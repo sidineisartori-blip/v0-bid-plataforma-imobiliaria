@@ -8,6 +8,8 @@ import { createClient } from '@/lib/supabase/client'
 import type { Contrato } from './ERPClient'
 import { cliqueFora } from '@/components/ui/clique-fora'
 import { Escolhas } from '@/components/ui/Escolhas'
+import { BlocoConsumo, BlocoGarantiaSeguro, BlocoRepasse, EscolhaFinalidade } from './CadastroLocacao'
+import { DURACOES_MESES, cadastroDoContrato, duracaoDe, fimPorDuracao, payloadCadastro, validarCadastro } from '@/modules/financeiro/regras/contrato-cadastro'
 import {
   JUROS_PADRAO, MULTA_PADRAO, REPASSE_OPCOES, TAXAS_ADMINISTRACAO, primeiroVencimentoPadrao, rotuloRepasse,
 } from '@/modules/financeiro/regras/cobrancas'
@@ -88,6 +90,10 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
   const [repasseDias, setRepasseDias]         = useState(contrato?.repasse_dias != null ? Number(contrato.repasse_dias) : 5)
   const [primeiroVenc, setPrimeiroVenc]       = useState(contrato?.primeiro_vencimento || '')
   const [escolherPrimeiro, setEscolherPrimeiro] = useState(!!contrato?.primeiro_vencimento)
+  // 0044: cadastro do contrato de locação (garantia, fiador, seguro, repasse, contas)
+  const [cad, setCad]                         = useState(() => cadastroDoContrato(contrato as unknown as Record<string, unknown> | null))
+  const [duracao, setDuracao]                 = useState<number | null>(() => duracaoDe(contrato?.data_inicio, contrato?.data_fim))
+  const [fimManual, setFimManual]             = useState(() => !!contrato?.data_fim && duracaoDe(contrato?.data_inicio, contrato?.data_fim) == null)
   const [loading, setLoading]                 = useState(false)
   const [error, setError]                     = useState<string | null>(null)
 
@@ -110,6 +116,8 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
       if (!Number.isFinite(taxaN) || taxaN < 0 || taxaN > 50) { setError('Taxa de administração deve ficar entre 0% e 50%.'); return }
       if (!Number.isFinite(multaN) || multaN < 0 || multaN > 20) { setError('Multa deve ficar entre 0% e 20%.'); return }
       if (!Number.isFinite(jurosN) || jurosN < 0 || jurosN > 10) { setError('Juros devem ficar entre 0% e 10% ao mês.'); return }
+      const erroCad = validarCadastro(cad, garantia || null)
+      if (erroCad) { setError(erroCad); return }
     }
 
     setLoading(true)
@@ -141,6 +149,7 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
         juros_mes_pct: jurosN,
         repasse_dias: repasseDias,
         primeiro_vencimento: escolherPrimeiro && primeiroVenc ? primeiroVenc : null,
+        ...payloadCadastro(cad, garantia || null),
       } : {}),
       observacoes: observacoes || null,
       proprietario_nome: propNome || null,
@@ -288,17 +297,30 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
         {/* Datas */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
           <Field label="Início do Contrato">
-            <input type="date" value={dataInicio} onChange={(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setDataInicio(e.target.value)} style={INPUT} />
+            <input type="date" value={dataInicio} onChange={(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => { setDataInicio(e.target.value); if (tipo === 'locacao' && duracao && e.target.value) setDataFim(fimPorDuracao(e.target.value, duracao)) }} style={INPUT} />
           </Field>
           {tipo === 'locacao' && (
             <Field label="Fim do Contrato">
-              <input type="date" value={dataFim} onChange={(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setDataFim(e.target.value)} style={INPUT} />
+              <input type="date" value={dataFim} onChange={(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => { setDataFim(e.target.value); const d = duracaoDe(dataInicio, e.target.value); setDuracao(d); setFimManual(d == null) }} style={INPUT} />
             </Field>
           )}
           <Field label="Data de Assinatura">
             <input type="date" value={dataAssinatura} onChange={(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setDataAssinatura(e.target.value)} style={INPUT} />
           </Field>
         </div>
+        {tipo === 'locacao' && (
+          <Field label="Duração">
+            <Escolhas rotulo="Duração do contrato" opcoes={[...DURACOES_MESES.map((n) => `${n} meses`), 'Outra data']}
+              marcadas={[fimManual ? 'Outra data' : (duracao ? `${duracao} meses` : '')]}
+              onChange={(m) => {
+                if (m[0] === 'Outra data') { setFimManual(true); setDuracao(null); return }
+                const n = parseInt(m[0], 10)
+                setFimManual(false); setDuracao(n)
+                if (dataInicio) setDataFim(fimPorDuracao(dataInicio, n))
+              }} />
+            {!dataInicio && <p style={{ fontSize: 12, color: '#64748B', margin: '6px 0 0' }}>Preencha o início para o fim ser calculado.</p>}
+          </Field>
+        )}
 
         {/* Locação: campos específicos */}
         {tipo === 'locacao' && (
@@ -306,6 +328,7 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
             <p style={{ fontSize: 15, fontWeight: 700, color: '#0F172A', marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid #E2E8F0' }}>
               Dados da Locação
             </p>
+            <div style={{ marginBottom: 14 }}><EscolhaFinalidade valor={cad} onChange={setCad} /></div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 12 }}>
               <Field label="Aluguel (R$/mês)">
                 <CampoReais value={valorAluguel} onChange={setValorAluguel} style={INPUT} />
@@ -329,6 +352,7 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
                 </select>
               </Field>
             </div>
+            <div style={{ marginTop: 14 }}><BlocoGarantiaSeguro valor={cad} onChange={setCad} garantia={garantia} /></div>
             {/* Cobranca do aluguel (Fase 4, Etapa 2): opcoes prontas */}
             <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
               <p style={{ fontSize: 13, color: '#475569', margin: 0 }}>
@@ -386,7 +410,7 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
         {tipo === 'locacao' && (
           <div style={{ borderTop: '1px solid rgba(29,78,216,0.1)', paddingTop: 4 }}>
             <p style={{ fontSize: 15, fontWeight: 700, color: '#0F172A', marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid #E2E8F0' }}>
-              Proprietário <span style={{ fontSize: 11, color: 'var(--color-muted)', textTransform: 'none', letterSpacing: 0 }}>(para notificações de chamados)</span>
+              Proprietário <span style={{ fontSize: 11, color: 'var(--color-muted)', textTransform: 'none', letterSpacing: 0 }}>(avisos e repasse)</span>
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
               <Field label="Nome">
@@ -398,6 +422,10 @@ export default function ModalContrato({ contrato, imoveis, corretorId, onClose, 
               <Field label="E-mail">
                 <input type="email" value={propEmail} onChange={(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setPropEmail(e.target.value)} style={INPUT} placeholder="email@proprietario.com" />
               </Field>
+            </div>
+            <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <BlocoRepasse valor={cad} onChange={setCad} />
+              <BlocoConsumo valor={cad} onChange={setCad} />
             </div>
           </div>
         )}
