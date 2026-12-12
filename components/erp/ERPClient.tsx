@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
-import { ChevronLeft, ChevronRight, Clock, FileText, FolderOpen, ListChecks, Plus, Printer, TriangleAlert, Wallet, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock, FileText, FolderOpen, History, ListChecks, Plus, Printer, TriangleAlert, Wallet, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { formatCurrency } from '@/lib/format'
 import { mesAtual, mesAnterior } from '@/lib/vencimento'
@@ -11,6 +11,7 @@ import ModalContrato from './ModalContrato'
 import ModalAceiteContrato from './ModalAceiteContrato'
 import ModalChecklistContrato from './ModalChecklistContrato'
 import ModalDocumentosContrato from './ModalDocumentosContrato'
+import ModalHistoricoContrato from './ModalHistoricoContrato'
 import ModalReajuste from './ModalReajuste'
 import {
   CHECKLIST_ENTRADA, CHECKLIST_SAIDA, feitosNaFase, pendenciasContrato, type FaseChecklist, type Pendencia,
@@ -173,6 +174,7 @@ export default function ERPClient({
   const [aceiteDe, setAceiteDe] = useState<Contrato | null>(null)
   const [checklistDe, setChecklistDe] = useState<{ c: Contrato; fase: FaseChecklist } | null>(null)
   const [documentosDe, setDocumentosDe] = useState<Contrato | null>(null)
+  const [historicoDe, setHistoricoDe] = useState<Contrato | null>(null)
   const [reajusteDe, setReajusteDe] = useState<Contrato | null>(null)
 
   // Pendências de cada contrato (botão que resolve em cada uma)
@@ -506,6 +508,9 @@ export default function ERPClient({
                       <Button variant="outline" size="sm" onClick={() => setDocumentosDe(c)} aria-label={`Documentos do contrato de ${c.cliente_nome}`}>
                         <FolderOpen /> Documentos
                       </Button>
+                      <Button variant="outline" size="sm" onClick={() => setHistoricoDe(c)} aria-label={`Histórico do contrato de ${c.cliente_nome}`}>
+                        <History /> Histórico
+                      </Button>
                       <MenuImprimir id={c.id} locacao={c.tipo === 'locacao'} />
                     {podeAlterar && (<>
                       <Button variant="outline" size="sm" onClick={() => setAceiteDe(c)}>
@@ -593,6 +598,10 @@ export default function ERPClient({
       )}
       {aba === 'vistorias' && (
         <ERPVistorias contratos={contratos} />
+      )}
+
+      {historicoDe && (
+        <ModalHistoricoContrato contratoId={historicoDe.id} cliente={historicoDe.cliente_nome} onClose={() => setHistoricoDe(null)} />
       )}
 
       {documentosDe && (
