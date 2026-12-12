@@ -293,8 +293,14 @@ export const buscarBanners = cache(async (slug: string): Promise<Banner[]> => {
   return (data as Banner[] | null) ?? []
 })
 
-/** Imóveis que passam na capa: com 3+ fotos, os mais recentes, no máximo 6. */
+/**
+ * Imóveis que passam na capa (no máximo 6): primeiro os construídos (com quartos) e 3+ fotos,
+ * os mais recentes; completa com os demais que têm fotos.
+ */
 export function destaquesCapa(lista: ImovelCard[], limite = 6): ImovelCard[] {
   const comFotos = lista.filter((i) => (i.image_urls?.length ?? 0) >= 3)
-  return (comFotos.length >= 2 ? comFotos : lista.filter((i) => i.image_urls?.length)).slice(0, limite)
+  const base = comFotos.length >= 2 ? comFotos : lista.filter((i) => i.image_urls?.length)
+  const construidos = base.filter((i) => (i.quartos ?? 0) > 0)
+  const outros = base.filter((i) => !((i.quartos ?? 0) > 0))
+  return [...construidos, ...outros].slice(0, limite)
 }
