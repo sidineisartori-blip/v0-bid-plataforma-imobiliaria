@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   if (!site) return {}
   const descricao = `Imóveis à venda e para alugar${site.cidade ? ` em ${site.cidade} e região` : ''}. ${site.nome}${site.creci ? ` — CRECI ${site.creci}` : ''}.`
   return {
-    title: { default: `${site.nome} — Imóveis à venda e para alugar`, template: `%s | ${site.nome}` },
+    title: { absolute: `${site.nome} — Imóveis à venda e para alugar`, template: `%s | ${site.nome}` },
     description: descricao,
     openGraph: { siteName: site.nome, title: site.nome, description: descricao, type: 'website', locale: 'pt_BR' },
   }
