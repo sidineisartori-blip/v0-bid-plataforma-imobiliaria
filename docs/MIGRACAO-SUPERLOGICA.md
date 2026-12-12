@@ -16,7 +16,7 @@
 | 3 | Ensaio com relatórios exportáveis (contratos, pessoas, imóveis, cobranças em aberto, repasses) num ambiente de teste ([HML]) | antes da virada | não |
 | 4 | Perguntar ao suporte da Superlógica **o formato e o conteúdo exato** do backup — perguntas prontas na seção "Perguntas para o suporte" abaixo | antes da virada | não |
 | 5 | Escolher a data da virada: logo após o fechamento do mês (repasses pagos, poucas cobranças em trânsito) | definir | — |
-| 6 | **Virada:** baixar o backup, guardar as 3 cópias, importar, conferir totais (contratos ativos, cobranças em aberto, saldo a repassar por proprietário) | dia D | **sim, única vez** |
+| 6 | **Virada:** baixar o backup e os 50 PDFs anexados, guardar as 3 cópias, importar, conferir totais (contratos ativos, cobranças em aberto, saldo a repassar por proprietário) | dia D | **sim, única vez** |
 | 7 | Operar em paralelo 1 mês só para conferência (sem lançar nada novo na Superlógica) e depois encerrar | após dia D | não |
 
 ## Conferência na virada (o que precisa bater)
@@ -44,7 +44,7 @@ Feito só olhando, na sessão do dono, numa aba própria: um contrato, o imóvel
 ### Exportações que podem ser repetidas (para o ensaio, etapa 3)
 - Os relatórios têm **Exportar CSV** e **Exportar Excel**. O de contratos (0026012A) aceita colunas extras: início, término, último reajuste, tipo, garantia (meses, tipo, seguradora), status jurídico e dados do locatário e do proprietário principal.
 - Os relatórios úteis para o ensaio são Contratos (0026012A), Garantias dos contratos (0026033A), Imóveis (0026007A), Encargos dos imóveis (0026007D), Inadimplência com composição (0026035C), Demonstrativo dos repasses (0026014E) e Despesas de contratos (0026009A).
-- Os 50 PDFs podem ser baixados um a um pela lista de documentos, sem gastar o backup (~14 MB). **Só com autorização do dono**, porque é download de documento de cliente. O melhor momento é perto da virada, junto com o backup.
+- Os 50 PDFs podem ser baixados um a um pela lista de documentos, sem gastar o backup (~14 MB). **Decidido pelo dono em 12/12/2026: baixar perto da virada**, junto com o backup, e anexar cada um ao contrato no BID (tipo "Contrato assinado"). Guardar como o backup: 3 cópias, fora do Git.
 
 ### Perguntas para o suporte (etapa 4)
 1. O backup vem em qual formato (SQL, CSV, planilhas)? Traz todas as tabelas, inclusive histórico do contrato, checklists, fila de e-mails e repasses?
