@@ -178,3 +178,45 @@ Todas seguem o princípio de **escolhas padronizadas**.
 - Os contratos usam índice **IPCA**, repasse "1 dia útil após o pagamento" e forma de entrega "Correio e digital". Ao importar, mapear esses campos para as escolhas fixas do BID (o índice e a taxa de adm. já são presets no `ModalContrato`).
 - A Superlógica guarda checklists, histórico de cobrança e acordos que o BID ainda não tem. Se a importação acontecer antes das recomendações P1 e P3, esses dados ficam só na Superlógica.
 - A importação de imóveis com o código da Superlógica já existe (migração 0040, outra sessão).
+
+---
+
+## 6. Campos do contrato de locação: Superlógica × BID (levantamento de 11/12/2026)
+
+Como foi feito: aberto "Novo contrato" numa aba própria, lida a estrutura do formulário (que traz todas as etapas carregadas) e fechado **sem salvar**. Nenhum dado de cliente foi lido ou copiado. Etapas do assistente da Superlógica: *Qual imóvel? → Pagamento → Tributação → Endereço de cobrança → Repasse → Multisplit → Produtos opcionais → 1º aluguel proporcional → Reajuste → Mais → Resumo*. São **102 campos** no contrato e ~100 nos cadastros ligados (pessoa e imóvel).
+
+### 6.1 O que o BID já tem
+Imóvel · proprietário (nome, WhatsApp, e-mail) · locatário (nome, CPF/CNPJ, e-mail, WhatsApp) · início, fim e assinatura · valor do aluguel · dia de vencimento · primeiro vencimento · índice de reajuste · garantia (só o tipo) · taxa de administração (botões) · multa e juros (padrão ou personalizar) · prazo de repasse (botões) · observações · checklist de entrada e saída (0041) · reajuste com simulação (P1).
+
+### 6.2 O que falta — sem efeito no dinheiro (só cadastro)
+| Campo na Superlógica | Opções lá | Proposta para o BID (escolha pronta) |
+|---|---|---|
+| Tipo do contrato | Residencial, Não residencial, Comercial, Indústria, Temporada, Por encomenda, Mista | **Finalidade:** Residencial / Comercial / Temporada / Mista |
+| Duração (meses) | número livre | **12 / 24 / 30 / 36 meses / Outro**, calcula o fim sozinho |
+| Garantia (detalhe) | Caucionante, Caução, Cessão fiduciária, Conta Garantia, Fiador, Seguro-fiança, Título de capitalização, Não possui; vigência, valor, seguradora, identificador, parcelas | Tipo em botões + **vigência (fim)**, valor e seguradora quando houver; alimenta "garantia vencendo" |
+| Fiadores / caucionantes | lista, com o bem do fiador | **Fiador:** nome, CPF, WhatsApp (até 2) |
+| Seguro incêndio | Superlógica / terceiros / sem seguro; responsável (Imobiliária, Locatário, Proprietário); seguradora, apólice, início, fim, valor segurado, prêmio | Responsável em botões + seguradora, apólice e **fim da vigência**; alimenta "seguro vencendo" |
+| Locatários | vários, com o principal e o % no recibo | **Co-locatário** (até 2) e quem é o principal |
+| Isenção de multa rescisória | Sem isenção / Isento / Meses de isenção | **Sem isenção / Isento após 12 meses / Isento** |
+| Dados de repasse do proprietário (no cadastro da pessoa) | forma de pagamento, PIX (tipo + chave), banco, agência, conta, tipo, em nome de | **Chave PIX** (tipo em botões) ou banco/agência/conta; necessário para pagar o repasse |
+| Imóvel: códigos de consumo | água, energia (e tipo de ligação), gás, contribuinte do IPTU, taxa do lixo, matrícula, cartório | Água, energia, gás e IPTU (o IPTU já existe) |
+| Locatário: RG, nascimento, estado civil, profissão, renda | no cadastro da pessoa | Já vêm da **ficha cadastral**; falta ligar a ficha ao contrato |
+| Endereço de cobrança | do imóvel / do locatário / outro | Só se houver boleto; deixar para depois |
+
+### 6.3 O que falta — mexe no dinheiro (precisa de autorização antes)
+| Campo | Opções lá | Efeito |
+|---|---|---|
+| Dias de carência | número | Pula as primeiras cobranças |
+| Forma de cobrança | Mês vencido / Mês a vencer | Muda a competência de cada cobrança |
+| 1º aluguel proporcional | valor, cobrar junto do 2º | Primeira cobrança diferente |
+| Desconto por pontualidade | % | Desconto automático até o vencimento |
+| Taxa de locação (intermediação) | % sobre o 1º aluguel | Receita própria da imobiliária |
+| Taxa de adm.: valor fixo, valor mínimo, incidência | "só aluguel" ou "aluguel e demais serviços" | Muda a receita e o repasse |
+| Repasse garantido | Não / alguns meses / todo o contrato | Repassa sem o inquilino pagar (risco financeiro) |
+| Dia do repasse | dias úteis / corridos / dia fixo | O BID usa dias corridos |
+
+### 6.4 O que falta — fiscal (módulo 12, projeto à parte)
+Nota fiscal pelo sistema · retenção de IR (não retém / retém / imobiliária recolhe / inquilino recolhe) · deduzir a taxa no IRRF · DIMOB · informe de rendimentos · benefício IBS/CBS e destinação fiscal (reforma tributária).
+
+### 6.5 O que não trazer
+Multisplit, produtos opcionais e "Conta Garantia" (produtos financeiros da Superlógica) · convite Owli · síndico, zelador e advogado do condomínio · identificador de importação (só serve à migração).
