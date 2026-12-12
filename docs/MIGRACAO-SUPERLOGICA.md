@@ -11,8 +11,8 @@
 ## Etapas
 | # | Etapa | Quando | Gasta o backup? |
 |---|---|---|---|
-| 1 | Completar no BID os campos que faltam (seção 6 do `BENCHMARK-SUPERLOGICA.md`) | agora | não |
-| 2 | Levantar, tela a tela, o que existe na Superlógica e pode não vir no backup: documentos e PDFs anexados, fotos de vistoria, envelopes de assinatura, histórico de mensagens | agora | não |
+| 1 | Completar no BID os campos que faltam (seção 6 do `BENCHMARK-SUPERLOGICA.md`) — **feito** (R-55, 0044) | agora | não |
+| 2 | (BID já recebe: documentos do contrato, R-56; falta o levantamento nas telas da Superlógica, que exige sessão aberta lá) Levantar, tela a tela, o que existe na Superlógica e pode não vir no backup: documentos e PDFs anexados, fotos de vistoria, envelopes de assinatura, histórico de mensagens | agora | não |
 | 3 | Ensaio com relatórios exportáveis (contratos, pessoas, imóveis, cobranças em aberto, repasses) num ambiente de teste ([HML]) | antes da virada | não |
 | 4 | Perguntar ao suporte da Superlógica **o formato e o conteúdo exato** do backup (SQL, planilhas, anexos incluídos?) | antes da virada | não |
 | 5 | Escolher a data da virada: logo após o fechamento do mês (repasses pagos, poucas cobranças em trânsito) | definir | — |
