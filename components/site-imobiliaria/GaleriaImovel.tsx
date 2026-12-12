@@ -41,7 +41,7 @@ export function GaleriaImovel({ fotos, titulo, video }: { fotos: string[]; titul
   return (
     <>
       <div className="relative grid grid-cols-1 md:grid-cols-4 md:grid-rows-2 gap-2 h-[300px] sm:h-[420px] md:h-[460px] rounded-3xl overflow-hidden">
-        <button type="button" onClick={() => setAberta(0)} className="relative md:col-span-2 md:row-span-2 bg-[var(--im-bg-2)]" aria-label="Abrir fotos">
+        <button type="button" onClick={() => setAberta(0)} className={`relative md:row-span-2 bg-[var(--im-bg-2)] ${laterais.length ? "md:col-span-2" : "md:col-span-4"}`} aria-label="Abrir fotos">
           <Image src={fotos[0]} alt={titulo} fill priority sizes="(max-width: 768px) 100vw, 50vw" className="object-cover hover:brightness-95 transition" />
         </button>
         {laterais.map((f, k) => (
@@ -49,7 +49,7 @@ export function GaleriaImovel({ fotos, titulo, video }: { fotos: string[]; titul
             key={f}
             type="button"
             onClick={() => setAberta(k + 1)}
-            className="relative hidden md:block bg-[var(--im-bg-2)]"
+            className={`relative hidden md:block bg-[var(--im-bg-2)] ${encaixe(laterais.length, k)}`}
             aria-label={`Abrir foto ${k + 2}`}
           >
             <Image src={f} alt={`${titulo} — foto ${k + 2}`} fill sizes="25vw" className="object-cover hover:brightness-95 transition" />
@@ -126,4 +126,12 @@ export function GaleriaImovel({ fotos, titulo, video }: { fotos: string[]; titul
       )}
     </>
   )
+}
+
+/** Preenche a grade 2x2 ao lado da foto principal quando há menos de 4 fotos extras. */
+function encaixe(total: number, k: number): string {
+  if (total === 1) return 'md:col-span-2 md:row-span-2'
+  if (total === 2) return 'md:row-span-2'
+  if (total === 3 && k === 2) return 'md:col-span-2'
+  return ''
 }
