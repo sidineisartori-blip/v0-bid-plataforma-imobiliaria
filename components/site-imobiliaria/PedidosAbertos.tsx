@@ -55,6 +55,8 @@ export function PedidosAbertos({
   const [filtro, setFiltro] = useState<'todos' | 'Comprar' | 'Alugar'>('todos')
   const [escolhido, setEscolhido] = useState<PedidoAberto | null>(null)
   const [anunciarLivre, setAnunciarLivre] = useState(false)
+  const [verTodos, setVerTodos] = useState(false)
+  const NO_CELULAR = 4
 
   useEffect(() => {
     const supabase = createClient()
@@ -123,9 +125,9 @@ export function PedidosAbertos({
             ))}
           </div>
 
-          <ul className="mt-4 space-y-3 overflow-y-auto pr-1 max-h-[360px]">
-            {lista.map((p) => (
-              <li key={p.id}>
+          <ul className="mt-4 space-y-3 sm:overflow-y-auto sm:pr-1 sm:max-h-[360px]">
+            {lista.map((p, k) => (
+              <li key={p.id} className={!verTodos && k >= NO_CELULAR ? 'hidden sm:block' : undefined}>
                 <button
                   type="button"
                   onClick={() => setEscolhido(p)}
@@ -167,6 +169,15 @@ export function PedidosAbertos({
               </li>
             ))}
           </ul>
+          {!verTodos && lista.length > NO_CELULAR && (
+            <button
+              type="button"
+              onClick={() => setVerTodos(true)}
+              className="sm:hidden mt-3 h-10 rounded-full border border-[var(--im-borda)] text-sm font-semibold text-[var(--im-pri)]"
+            >
+              Ver mais {lista.length - NO_CELULAR} pedidos
+            </button>
+          )}
         </>
       )}
 

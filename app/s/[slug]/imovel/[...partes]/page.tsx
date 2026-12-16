@@ -111,7 +111,7 @@ export default async function PaginaImovel({ params }: P) {
   }
 
   return (
-    <article className="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
+    <article className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-4 lg:pb-0">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dadosEstruturados) }} />
 
       <nav aria-label="Caminho" className="flex flex-wrap items-center gap-1 text-sm text-[var(--im-muted)] mb-4">

@@ -109,7 +109,7 @@ export function GaleriaImovel({ fotos, titulo, video }: { fotos: string[]; titul
               </>
             )}
           </div>
-          <div className="flex gap-2 overflow-x-auto px-4 py-3">
+          <div className="flex gap-2 overflow-x-auto sem-barra px-4 py-3">
             {fotos.map((f, k) => (
               <button
                 key={f}

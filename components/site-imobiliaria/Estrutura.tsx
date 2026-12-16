@@ -82,7 +82,7 @@ function Cabecalho({ site }: { site: SiteInfo }) {
           <span />
         )}
       </div>
-      <nav className="md:hidden flex gap-1 px-4 pb-2 overflow-x-auto text-sm font-medium text-[var(--im-ink)]">
+      <nav className="md:hidden flex gap-1 px-4 pb-2 overflow-x-auto sem-barra text-sm font-medium text-[var(--im-ink)]">
         <Link href={`${base}/imoveis?negocio=comprar`} className="px-3 py-1.5 rounded-full bg-[var(--im-bg-2)] shrink-0">
           Comprar
         </Link>
@@ -147,7 +147,7 @@ function Rodape({ site }: { site: SiteInfo }) {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row gap-2 justify-between text-xs text-white/50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-24 sm:pb-5 flex flex-col sm:flex-row gap-2 justify-between text-xs text-white/50">
           <span>© {new Date().getFullYear()} {site.nome}. Todos os direitos reservados.</span>
           <span>
             <Link href="/privacidade" className="hover:text-white">Privacidade</Link> · Site feito com BID
@@ -167,7 +167,7 @@ function BotaoWhatsFlutuante({ site }: { site: SiteInfo }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Conversar no WhatsApp"
-      className="fixed bottom-5 right-5 z-40 grid place-items-center w-14 h-14 rounded-full bg-[#25D366] text-white shadow-lg hover:scale-105 transition-transform"
+      className="whats-flutuante fixed bottom-5 right-5 z-40 grid place-items-center w-14 h-14 rounded-full bg-[#25D366] text-white shadow-lg hover:scale-105 transition-transform"
     >
       <MessageCircle className="w-7 h-7" aria-hidden />
     </a>

@@ -234,3 +234,7 @@
   .bid-pagina { padding: 20px 16px !important; }
   .bid-pagina h1 { font-size: 24px !important; }
 }
+
+/* Site da imobiliária: faixas que rolam de lado sem barra visível (arrastar com o dedo) */
+.sem-barra { scrollbar-width: none; }
+.sem-barra::-webkit-scrollbar { display: none; }

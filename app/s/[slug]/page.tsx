@@ -190,7 +190,7 @@ function Vitrine({ titulo, subtitulo, verTodos, children }: { titulo: string; su
           Ver todos <ArrowRight className="w-4 h-4" aria-hidden />
         </Link>
       </div>
-      <div className="mt-6 -mx-4 px-4 sm:mx-0 sm:px-0 flex gap-5 overflow-x-auto snap-x pb-2">{children}</div>
+      <div className="mt-6 -mx-4 px-4 sm:mx-0 sm:px-0 flex gap-5 overflow-x-auto sem-barra snap-x pb-2">{children}</div>
     </section>
   )
 }
