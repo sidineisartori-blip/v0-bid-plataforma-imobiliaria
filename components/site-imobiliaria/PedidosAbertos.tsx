@@ -21,12 +21,12 @@ function valorCurto(v: number | null): string | null {
   return `até R$ ${v.toLocaleString('pt-BR')}`
 }
 
-function quando(iso: string): string {
+function quando(iso: string): string | null {
   const dias = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000)
   if (dias <= 0) return 'hoje'
   if (dias === 1) return 'ontem'
   if (dias < 30) return `há ${dias} dias`
-  return new Date(iso).toLocaleDateString('pt-BR')
+  return null
 }
 
 function resumoPedido(p: PedidoAberto): string {
@@ -158,7 +158,7 @@ export function PedidosAbertos({
                     )}
                   </div>
                   <div className="mt-3 flex items-center justify-between text-xs">
-                    <span className="text-[var(--im-muted)]">Pedido {quando(p.criado_em)}</span>
+                    <span className="text-[var(--im-muted)]">{quando(p.criado_em) ? `Pedido ${quando(p.criado_em)}` : 'Procura ativa'}</span>
                     <span className="inline-flex items-center gap-1 font-semibold text-[var(--im-pri)] group-hover:gap-2 transition-all">
                       Ofertar meu imóvel <ArrowRight className="w-3.5 h-3.5" aria-hidden />
                     </span>
