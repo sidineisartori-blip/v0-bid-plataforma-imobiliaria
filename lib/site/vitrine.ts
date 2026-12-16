@@ -304,3 +304,21 @@ export function destaquesCapa(lista: ImovelCard[], limite = 6): ImovelCard[] {
   const outros = base.filter((i) => !((i.quartos ?? 0) > 0))
   return [...construidos, ...outros].slice(0, limite)
 }
+
+// ── Pedidos em aberto (0049) — vitrine para proprietários ──────────────────
+export interface PedidoAberto {
+  id: string
+  nome: string
+  tipo_negocio: 'Comprar' | 'Alugar'
+  tipo_imovel: string
+  cidade: string
+  bairro: string | null
+  quartos: number | null
+  valor_max: number | null
+  criado_em: string
+}
+
+export const buscarPedidos = cache(async (slug: string): Promise<PedidoAberto[]> => {
+  const { data } = await publico().rpc('site_pedidos_abertos', { p_slug: slug })
+  return (data as PedidoAberto[] | null) ?? []
+})

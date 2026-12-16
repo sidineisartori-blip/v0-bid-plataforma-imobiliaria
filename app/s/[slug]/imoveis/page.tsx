@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { SearchX } from 'lucide-react'
-import { buscarCatalogo, filtrar, lerFiltros, montarOpcoes } from '@/lib/site/vitrine'
+import { buscarCatalogo, buscarSite, filtrar, lerFiltros, montarOpcoes } from '@/lib/site/vitrine'
+import { BuscaInteligente } from '@/components/site-imobiliaria/BuscaInteligente'
 import { BarraFiltros } from '@/components/site-imobiliaria/BarraFiltros'
 import { CardImovel } from '@/components/site-imobiliaria/CardImovel'
 
@@ -21,14 +22,15 @@ export async function generateMetadata({ searchParams }: P): Promise<Metadata> {
 
 export default async function BuscaImoveis({ params, searchParams }: P) {
   const [{ slug }, sp] = await Promise.all([params, searchParams])
-  const catalogo = await buscarCatalogo(slug)
+  const [site, catalogo] = await Promise.all([buscarSite(slug), buscarCatalogo(slug)])
+  const opcoes = montarOpcoes(catalogo)
   const filtros = lerFiltros(sp)
   const lista = filtrar(catalogo, filtros)
 
   return (
     <>
       <Suspense>
-        <BarraFiltros slug={slug} opcoes={montarOpcoes(catalogo)} />
+        <BarraFiltros slug={slug} opcoes={opcoes} />
       </Suspense>
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-8">
         <h1 className="text-2xl sm:text-[28px] font-bold text-[var(--im-ink)] tracking-tight">{tituloBusca(sp)}</h1>
@@ -53,6 +55,12 @@ export default async function BuscaImoveis({ params, searchParams }: P) {
             {lista.map((i) => (
               <CardImovel key={i.id} imovel={i} slug={slug} negocio={filtros.negocio} />
             ))}
+          </div>
+        )}
+
+        {site && (
+          <div className="mt-14">
+            <BuscaInteligente corretorId={site.id} opcoes={opcoes} cidadePadrao={filtros.cidade} variante="faixa" />
           </div>
         )}
       </section>

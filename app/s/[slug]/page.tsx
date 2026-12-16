@@ -8,6 +8,7 @@ import {
   area,
   buscarBanners,
   buscarCatalogo,
+  buscarPedidos,
   buscarSite,
   caminhoImovel,
   destaquesCapa,
@@ -22,6 +23,8 @@ import {
   resumoBairros,
 } from '@/lib/site/vitrine'
 import { CapaRotativa, type Slide } from '@/components/site-imobiliaria/CapaRotativa'
+import { BuscaInteligente } from '@/components/site-imobiliaria/BuscaInteligente'
+import { PedidosAbertos } from '@/components/site-imobiliaria/PedidosAbertos'
 import { BuscaInicio } from '@/components/site-imobiliaria/BuscaInicio'
 import { CardImovel } from '@/components/site-imobiliaria/CardImovel'
 
@@ -29,7 +32,12 @@ export const revalidate = 300
 
 export default async function InicioSite({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const [site, catalogo, banners] = await Promise.all([buscarSite(slug), buscarCatalogo(slug), buscarBanners(slug)])
+  const [site, catalogo, banners, pedidos] = await Promise.all([
+    buscarSite(slug),
+    buscarCatalogo(slug),
+    buscarBanners(slug),
+    buscarPedidos(slug),
+  ])
   if (!site) notFound()
 
   const venda = catalogo.filter(ehVenda)
@@ -50,6 +58,18 @@ export default async function InicioSite({ params }: { params: Promise<{ slug: s
       <CapaRotativa slides={slides}>
         <BuscaInicio slug={slug} opcoes={opcoes} cidadePadrao={cidadeSede} />
       </CapaRotativa>
+
+      {/* Busca inteligente (comprador) + pedidos em aberto (proprietário) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 mt-12 grid gap-5 lg:grid-cols-2">
+        <BuscaInteligente corretorId={site.id} opcoes={opcoes} cidadePadrao={cidadeSede} />
+        <PedidosAbertos
+          slug={slug}
+          corretorId={site.id}
+          iniciais={pedidos}
+          cidades={opcoes.cidades}
+          cidadePadrao={cidadeSede || opcoes.cidades[0] || ''}
+        />
+      </section>
 
       {/* Atalhos por negócio */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 mt-12 grid gap-4 md:grid-cols-2">

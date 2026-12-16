@@ -20,11 +20,30 @@ const FAIXAS_ALUGUEL = [
   { valor: 1, rotulo: 'Não sei, quero avaliação' },
 ]
 
-export function FormAnunciar({ corretorId, cidadePadrao, cidades }: { corretorId: string; cidadePadrao: string; cidades: string[] }) {
-  const [negocio, setNegocio] = useState<'Venda' | 'Locação'>('Venda')
-  const [tipo, setTipo] = useState('Casa')
+export interface PedidoOferta {
+  id: string
+  resumo: string
+  negocio: 'Venda' | 'Locação'
+  tipo: string
+  cidade: string
+}
+
+export function FormAnunciar({
+  corretorId,
+  cidadePadrao,
+  cidades,
+  pedido,
+}: {
+  corretorId: string
+  cidadePadrao: string
+  cidades: string[]
+  pedido?: PedidoOferta
+}) {
+  const [negocio, setNegocio] = useState<'Venda' | 'Locação'>(pedido?.negocio ?? 'Venda')
+  const [tipo, setTipo] = useState(pedido?.tipo || 'Casa')
+  const tipos = TIPOS.includes(tipo) ? TIPOS : [tipo, ...TIPOS]
   const [faixa, setFaixa] = useState<number | null>(null)
-  const [cidade, setCidade] = useState(cidadePadrao)
+  const [cidade, setCidade] = useState(pedido?.cidade || cidadePadrao)
   const [bairro, setBairro] = useState('')
   const [nome, setNome] = useState('')
   const [whats, setWhats] = useState('')
@@ -56,6 +75,7 @@ export function FormAnunciar({ corretorId, cidadePadrao, cidades }: { corretorId
             cidade,
             bairro: bairro || undefined,
             valor: faixa,
+            pedido_id: pedido?.id,
             observacoes: `Anúncio pelo site — faixa informada: ${rotulo}`,
           },
         }),
@@ -89,7 +109,12 @@ export function FormAnunciar({ corretorId, cidadePadrao, cidades }: { corretorId
     }`
 
   return (
-    <form onSubmit={enviar} className="rounded-3xl border border-[var(--im-borda)] bg-white p-6 sm:p-8 space-y-6">
+    <form onSubmit={enviar} className={`space-y-6 ${pedido ? '' : 'rounded-3xl border border-[var(--im-borda)] bg-white p-6 sm:p-8'}`}>
+      {pedido && (
+        <div className="rounded-2xl bg-[var(--im-pri-claro)] p-4 text-sm text-[var(--im-ink)]">
+          Você está oferecendo seu imóvel para <strong>{pedido.resumo}</strong>. Vamos avaliar e apresentar a essa pessoa.
+        </div>
+      )}
       <Grupo titulo="O que você quer fazer?">
         {(['Venda', 'Locação'] as const).map((n) => (
           <button key={n} type="button" className={botao(negocio === n)} onClick={() => { setNegocio(n); setFaixa(null) }}>
@@ -98,7 +123,7 @@ export function FormAnunciar({ corretorId, cidadePadrao, cidades }: { corretorId
         ))}
       </Grupo>
       <Grupo titulo="Tipo do imóvel">
-        {TIPOS.map((t) => (
+        {tipos.map((t) => (
           <button key={t} type="button" className={botao(tipo === t)} onClick={() => setTipo(t)}>{t}</button>
         ))}
       </Grupo>
@@ -109,7 +134,7 @@ export function FormAnunciar({ corretorId, cidadePadrao, cidades }: { corretorId
       </Grupo>
       <div className="grid sm:grid-cols-2 gap-3">
         <select value={cidade} onChange={(e) => setCidade(e.target.value)} className="h-11 px-4 rounded-xl border border-[var(--im-borda)] text-[15px] bg-white">
-          {[...new Set([cidadePadrao, ...cidades])].filter(Boolean).map((c) => (
+          {[...new Set([cidade, cidadePadrao, ...cidades])].filter(Boolean).map((c) => (
             <option key={c} value={c}>{c}</option>
           ))}
         </select>

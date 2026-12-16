@@ -52,6 +52,8 @@ const imovelSchema = baseSchema.extend({
   piscina: z.boolean().optional(),
   mobiliado: z.boolean().optional(),
   quintal: z.boolean().optional(),
+  // Oferta feita a partir de um pedido em aberto mostrado no site (0049)
+  pedido_id: z.string().uuid().optional(),
 })
 
 const buscaSchema = baseSchema.extend({
@@ -159,6 +161,20 @@ export async function POST(request: NextRequest) {
 
       const d = validado.data
 
+      // Oferta para um pedido em aberto: só vale se o pedido for ativo e do mesmo corretor
+      let obsPedido: string | null = null
+      if (d.pedido_id && corretorId) {
+        const { data: ped } = await supabase.from('solicitacoes').select('id, cliente_nome, tipo_imovel, quartos, valor_max')
+          .eq('id', d.pedido_id).eq('corretor_id', corretorId).eq('status', 'ativa').maybeSingle()
+        if (ped) {
+          const resumo = [ped.tipo_imovel, ped.quartos ? `${ped.quartos} quartos` : null, ped.valor_max ? `até R$ ${Number(ped.valor_max).toLocaleString('pt-BR')}` : null]
+            .filter(Boolean)
+            .join(', ')
+          obsPedido = `Oferecido pelo site para o pedido de ${(ped.cliente_nome || '').split(' ')[0]} (${resumo}) — pedido ${ped.id}`
+        }
+      }
+      const descricaoFinal = [obsPedido, d.observacoes].filter(Boolean).join(' — ') || null
+
       // Insere captacao de imovel
       const gestorToken = randomUUID()
       const { data: imovelCriado, error } = await supabase.from('imoveis').insert({
@@ -181,7 +197,7 @@ export async function POST(request: NextRequest) {
         piscina: d.piscina ?? false,
         mobiliado: d.mobiliado ?? false,
         tem_quintal: d.quintal ?? false,
-        descricao: d.observacoes || null,
+        descricao: descricaoFinal,
         publico_no_site: false,
         source: origem,
         atribuido_em: atribuidoEm,
