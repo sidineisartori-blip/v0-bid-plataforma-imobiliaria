@@ -322,3 +322,15 @@ export const buscarPedidos = cache(async (slug: string): Promise<PedidoAberto[]>
   const { data } = await publico().rpc('site_pedidos_abertos', { p_slug: slug })
   return (data as PedidoAberto[] | null) ?? []
 })
+
+// ── Marca da imobiliária (0050) ───────────────────────────────────────────
+export interface Marca {
+  logo_url: string | null
+  logo_escuro_url: string | null
+  icone_url: string | null
+}
+
+export const buscarMarca = cache(async (slug: string): Promise<Marca> => {
+  const { data } = await publico().rpc('site_marca', { p_slug: slug })
+  return (data as Marca[] | null)?.[0] ?? { logo_url: null, logo_escuro_url: null, icone_url: null }
+})

@@ -2,9 +2,10 @@
  * Cabeçalho, rodapé e moldura do site público da imobiliária (W2).
  * Paleta própria da imobiliária em variáveis CSS (--im-*), aplicada no wrapper.
  */
+import Image from 'next/image'
 import Link from 'next/link'
 import { MessageCircle, Phone, Instagram, Facebook } from 'lucide-react'
-import type { SiteInfo } from '@/lib/site/vitrine'
+import type { Marca as MarcaSite, SiteInfo } from '@/lib/site/vitrine'
 import { linkWhatsApp } from '@/lib/site/vitrine'
 
 export const PALETA_PADRAO = {
@@ -19,18 +20,25 @@ export const PALETA_PADRAO = {
   '--im-bg-2': '#F5F7FA',
 } as React.CSSProperties
 
-export function MolduraSite({ site, children }: { site: SiteInfo; children: React.ReactNode }) {
+export function MolduraSite({ site, marca, children }: { site: SiteInfo; marca: MarcaSite; children: React.ReactNode }) {
   return (
     <div style={PALETA_PADRAO} className="min-h-screen bg-[var(--im-bg)] text-[var(--im-txt)] flex flex-col">
-      <Cabecalho site={site} />
+      <Cabecalho site={site} marca={marca} />
       <main className="flex-1">{children}</main>
-      <Rodape site={site} />
+      <Rodape site={site} marca={marca} />
       <BotaoWhatsFlutuante site={site} />
     </div>
   )
 }
 
-function Marca({ site }: { site: SiteInfo }) {
+function Marca({ site, marca }: { site: SiteInfo; marca: MarcaSite }) {
+  if (marca.logo_url) {
+    return (
+      <Link href={`/s/${site.slug}`} className="flex items-center shrink-0" aria-label={`${site.nome} — início`}>
+        <Image src={marca.logo_url} alt={site.nome} width={356} height={160} priority className="h-11 sm:h-12 w-auto" />
+      </Link>
+    )
+  }
   const iniciais = site.nome
     .split(/\s+/)
     .slice(0, 2)
@@ -47,13 +55,13 @@ function Marca({ site }: { site: SiteInfo }) {
   )
 }
 
-function Cabecalho({ site }: { site: SiteInfo }) {
+function Cabecalho({ site, marca }: { site: SiteInfo; marca: MarcaSite }) {
   const base = `/s/${site.slug}`
   const whats = linkWhatsApp(site.telefone, `Olá! Vim pelo site da ${site.nome}.`)
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[var(--im-borda)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <Marca site={site} />
+        <Marca site={site} marca={marca} />
         <nav className="hidden md:flex items-center gap-1 text-[15px] font-medium text-[var(--im-ink)]">
           <Link href={`${base}/imoveis?negocio=comprar`} className="px-3 py-2 rounded-full hover:bg-[var(--im-bg-2)]">
             Comprar
@@ -97,7 +105,7 @@ function Cabecalho({ site }: { site: SiteInfo }) {
   )
 }
 
-function Rodape({ site }: { site: SiteInfo }) {
+function Rodape({ site, marca }: { site: SiteInfo; marca: MarcaSite }) {
   const base = `/s/${site.slug}`
   const tel = (site.telefone || '').replace(/\D/g, '')
   const instagram = site.instagram ? `https://instagram.com/${site.instagram.replace(/^@|https?:\/\/(www\.)?instagram\.com\//g, '')}` : null
@@ -105,7 +113,11 @@ function Rodape({ site }: { site: SiteInfo }) {
     <footer id="contato" className="bg-[var(--im-ink)] text-white/80 mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid gap-10 md:grid-cols-4">
         <div className="md:col-span-2">
-          <p className="text-white text-lg font-semibold">{site.nome}</p>
+          {marca.logo_escuro_url ? (
+            <Image src={marca.logo_escuro_url} alt={site.nome} width={355} height={160} className="h-16 w-auto" />
+          ) : (
+            <p className="text-white text-lg font-semibold">{site.nome}</p>
+          )}
           <p className="mt-2 text-sm leading-relaxed max-w-md">
             {site.bio || `Imóveis à venda e para alugar${site.cidade ? ` em ${site.cidade} e região` : ''}, com atendimento próximo do começo ao fim.`}
           </p>
