@@ -192,7 +192,7 @@ export default async function PaginaImovel({ params }: P) {
           </section>
         </div>
 
-        <aside className="lg:sticky lg:top-24 self-start">
+        <aside className="lg:sticky lg:top-28 self-start">
           <CaixaInteresse
             corretorId={site.id}
             imovelId={im.id}

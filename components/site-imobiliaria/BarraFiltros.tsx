@@ -34,7 +34,7 @@ export function BarraFiltros({ slug, opcoes }: { slug: string; opcoes: OpcoesBus
   const temFiltro = ['cidade', 'bairro', 'tipo', 'quartos', 'preco'].some((k) => sp.get(k))
 
   return (
-    <div className="sticky top-16 z-30 bg-white border-b border-[var(--im-borda)]">
+    <div className="md:sticky md:top-20 z-30 bg-white border-b border-[var(--im-borda)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex gap-2 overflow-x-auto sem-barra items-center">
         <div className="flex shrink-0 rounded-full bg-[var(--im-bg-2)] p-1">
           {(['comprar', 'alugar'] as const).map((n) => (

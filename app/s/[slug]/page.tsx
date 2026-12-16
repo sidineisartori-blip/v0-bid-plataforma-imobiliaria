@@ -158,7 +158,7 @@ export default async function InicioSite({ params }: { params: Promise<{ slug: s
       <section className="max-w-7xl mx-auto px-4 sm:px-6 mt-20">
         <div className="rounded-3xl bg-[var(--im-ink)] text-white grid md:grid-cols-2 overflow-hidden">
           <div className="p-8 sm:p-12">
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">Quer vender ou alugar seu imóvel?</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight text-white">Quer vender ou alugar seu imóvel?</h2>
             <p className="mt-4 text-white/75 text-lg leading-relaxed max-w-md">
               Anuncie com a {site.nome}. Avaliamos, fotografamos e apresentamos o imóvel para quem já está procurando.
             </p>

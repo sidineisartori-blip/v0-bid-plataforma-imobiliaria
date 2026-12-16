@@ -35,7 +35,7 @@ function Marca({ site, marca }: { site: SiteInfo; marca: MarcaSite }) {
   if (marca.logo_url) {
     return (
       <Link href={`/s/${site.slug}`} className="flex items-center shrink-0" aria-label={`${site.nome} — início`}>
-        <Image src={marca.logo_url} alt={site.nome} width={356} height={160} priority className="h-11 sm:h-12 w-auto" />
+        <Image src={marca.logo_url} alt={site.nome} width={356} height={160} priority className="h-12 md:h-16 w-auto" />
       </Link>
     )
   }
@@ -60,7 +60,7 @@ function Cabecalho({ site, marca }: { site: SiteInfo; marca: MarcaSite }) {
   const whats = linkWhatsApp(site.telefone, `Olá! Vim pelo site da ${site.nome}.`)
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[var(--im-borda)]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between gap-4">
         <Marca site={site} marca={marca} />
         <nav className="hidden md:flex items-center gap-1 text-[15px] font-medium text-[var(--im-ink)]">
           <Link href={`${base}/imoveis?negocio=comprar`} className="px-3 py-2 rounded-full hover:bg-[var(--im-bg-2)]">
@@ -114,7 +114,7 @@ function Rodape({ site, marca }: { site: SiteInfo; marca: MarcaSite }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid gap-10 md:grid-cols-4">
         <div className="md:col-span-2">
           {marca.logo_escuro_url ? (
-            <Image src={marca.logo_escuro_url} alt={site.nome} width={355} height={160} className="h-16 w-auto" />
+            <Image src={marca.logo_escuro_url} alt={site.nome} width={355} height={160} className="h-20 w-auto" />
           ) : (
             <p className="text-white text-lg font-semibold">{site.nome}</p>
           )}
