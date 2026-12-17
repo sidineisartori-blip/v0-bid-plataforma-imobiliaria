@@ -78,12 +78,12 @@ function Cabecalho({ site, marca }: { site: SiteInfo; marca: MarcaSite }) {
         </nav>
         <div className="flex items-center gap-2">
         <Link
-          href={`${base}/minha-busca`}
+          href={`${base}/entrar`}
           className="inline-flex items-center gap-2 h-10 px-3 sm:px-4 rounded-full border border-[var(--im-borda)] hover:bg-[var(--im-bg-2)] text-sm font-semibold text-[var(--im-ink)]"
-          aria-label="Minha busca — área do cliente"
+          aria-label="Entrar — área do cliente, do proprietário e do corretor"
         >
           <UserRound className="w-4 h-4" aria-hidden />
-          <span className="hidden sm:inline">Minha busca</span>
+          <span className="hidden sm:inline">Entrar</span>
         </Link>
         {whats ? (
           <a
@@ -138,6 +138,7 @@ function Rodape({ site, marca }: { site: SiteInfo; marca: MarcaSite }) {
             <li><Link className="hover:text-white" href={`${base}/imoveis?negocio=alugar`}>Imóveis para alugar</Link></li>
             <li><Link className="hover:text-white" href={`${base}/anunciar`}>Anunciar meu imóvel</Link></li>
             <li><Link className="hover:text-white" href={`${base}/minha-busca`}>Minha busca (área do cliente)</Link></li>
+            <li><Link className="hover:text-white" href={`${base}/meu-imovel`}>Relatório do meu imóvel</Link></li>
             <li><Link className="hover:text-white" href="/login">Área do corretor</Link></li>
           </ul>
         </div>

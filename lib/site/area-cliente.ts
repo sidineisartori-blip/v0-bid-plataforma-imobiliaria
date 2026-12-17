@@ -30,31 +30,33 @@ export function tokenValido(bruto: string): boolean {
   return /^[A-Za-z0-9_-]{24,64}$/.test(bruto)
 }
 
-export function linkArea(slug: string, bruto: string): string {
-  return `${SITE_URL}/s/${slug}/minha-busca/${bruto}`
+export type Perfil = 'cliente' | 'proprietario'
+
+export function linkArea(slug: string, bruto: string, perfil: Perfil = 'cliente'): string {
+  return `${SITE_URL}/s/${slug}/${perfil === 'proprietario' ? 'meu-imovel' : 'minha-busca'}/${bruto}`
 }
 
-export async function criarAcesso(admin: Admin, corretorId: string, chave: string, origem: 'site' | 'corretor'): Promise<string> {
+export async function criarAcesso(admin: Admin, corretorId: string, chave: string, origem: 'site' | 'corretor', perfil: Perfil = 'cliente'): Promise<string> {
   const bruto = randomBytes(24).toString('base64url')
-  const { error } = await admin.from('cliente_acessos').insert({ token_hash: hashToken(bruto), corretor_id: corretorId, fone_chave: chave, origem })
+  const { error } = await admin.from('cliente_acessos').insert({ token_hash: hashToken(bruto), corretor_id: corretorId, fone_chave: chave, origem, perfil })
   if (error) throw new Error(error.message)
   return bruto
 }
 
 /** Quantos links foram criados para este cliente na última hora (freio contra abuso). */
-export async function acessosRecentes(admin: Admin, corretorId: string, chave: string): Promise<number> {
+export async function acessosRecentes(admin: Admin, corretorId: string, chave: string, perfil: Perfil = 'cliente'): Promise<number> {
   const desde = new Date(Date.now() - 60 * 60 * 1000).toISOString()
   const { count } = await admin.from('cliente_acessos').select('id', { count: 'exact', head: true })
-    .eq('corretor_id', corretorId).eq('fone_chave', chave).gte('criado_em', desde)
+    .eq('corretor_id', corretorId).eq('fone_chave', chave).eq('perfil', perfil).gte('criado_em', desde)
   return count ?? 0
 }
 
 export interface Acesso { id: string; corretor_id: string; fone_chave: string }
 
-export async function validarAcesso(admin: Admin, bruto: string): Promise<Acesso | null> {
+export async function validarAcesso(admin: Admin, bruto: string, perfil: Perfil = 'cliente'): Promise<Acesso | null> {
   if (!tokenValido(bruto)) return null
   const { data } = await admin.from('cliente_acessos').select('id, corretor_id, fone_chave, expira_em')
-    .eq('token_hash', hashToken(bruto)).maybeSingle()
+    .eq('token_hash', hashToken(bruto)).eq('perfil', perfil).maybeSingle()
   if (!data || new Date(data.expira_em).getTime() < Date.now()) return null
   await admin.from('cliente_acessos').update({ ultimo_uso_em: new Date().toISOString() }).eq('id', data.id)
   return { id: data.id, corretor_id: data.corretor_id, fone_chave: data.fone_chave }

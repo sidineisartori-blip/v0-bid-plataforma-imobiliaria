@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { registrarMetrica } from "./metrica";
 import { CalendarCheck, CheckCircle2, MessageCircle } from "lucide-react";
 
 interface Props {
@@ -19,6 +20,7 @@ interface Props {
 const PERIODOS = ["Manhã", "Tarde", "Fim de semana", "Qualquer horário"];
 
 export function CaixaInteresse(p: Props) {
+  useEffect(() => registrarMetrica(p.imovelId, "visualizacao"), [p.imovelId]);
   const [aberto, setAberto] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
   const agendarPeloRodape = () => {
@@ -71,6 +73,7 @@ export function CaixaInteresse(p: Props) {
         throw new Error(j.error || "Não foi possível enviar agora.");
       }
       setEstado("ok");
+      registrarMetrica(p.imovelId, "contato");
     } catch (err) {
       setErro(
         err instanceof Error ? err.message : "Não foi possível enviar agora.",
@@ -104,6 +107,7 @@ export function CaixaInteresse(p: Props) {
         {p.whatsapp && (
           <a
             href={p.whatsapp}
+            onClick={() => registrarMetrica(p.imovelId, "contato")}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Conversar no WhatsApp"
@@ -227,6 +231,7 @@ export function CaixaInteresse(p: Props) {
         {p.whatsapp && (
           <a
             href={p.whatsapp}
+            onClick={() => registrarMetrica(p.imovelId, "contato")}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-3 w-full h-12 rounded-full bg-[var(--im-bg-2)] hover:bg-[var(--im-borda)] text-[var(--im-ink)] font-semibold inline-flex items-center justify-center gap-2"

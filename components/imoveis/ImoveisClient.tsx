@@ -1,6 +1,6 @@
 'use client'
 
-import { Sparkles, Pencil, Trash2 } from 'lucide-react'
+import { Sparkles, Pencil, Trash2, FileBarChart } from 'lucide-react'
 
 import React, { useState, useMemo, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -40,6 +40,22 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
   const router = useRouter()
   const supabase = createClient()
   const [toasts, addToast, removerToast] = useToastSimples()
+  const [relatorioId, setRelatorioId] = useState<string | null>(null)
+
+  // Relatório do proprietário (0052): gera o link pessoal e abre o WhatsApp com a mensagem pronta.
+  const enviarRelatorioDono = async (id: string) => {
+    setRelatorioId(id)
+    try {
+      const res = await fetch(`/api/imoveis/${id}/link-proprietario`, { method: 'POST' })
+      const j = await res.json().catch(() => ({}))
+      if (!res.ok) { addToast('erro', 'Relatório do proprietário', j.error || 'Tente novamente.'); return }
+      try { await navigator.clipboard.writeText(j.link) } catch { /* sem permissão de cópia: segue só com o WhatsApp */ }
+      window.open(j.whatsapp, '_blank', 'noopener')
+      addToast('sucesso', 'Link do relatório pronto', 'Abrimos o WhatsApp com a mensagem para o proprietário. O link também foi copiado.')
+    } finally {
+      setRelatorioId(null)
+    }
+  }
 
   const [modalAberto, setModalAberto] = useState(false)
   const [imovelEditando, setImovelEditando] = useState<Imovel | null>(null)
@@ -391,6 +407,15 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                         <Sparkles size={16} aria-hidden />
                       </button>
                       <button
+                        title="Enviar ao proprietário o link do relatório do imóvel (WhatsApp)"
+                        aria-label="Link do relatório do proprietário"
+                        style={btnIconStyle}
+                        disabled={relatorioId === imovel.id}
+                        onClick={() => enviarRelatorioDono(imovel.id)}
+                      >
+                        {relatorioId === imovel.id ? '...' : <FileBarChart size={16} aria-hidden />}
+                      </button>
+                      <button
                         title="Editar"
                         style={btnIconStyle}
                         onClick={() => abrirEdicao(imovel)}
@@ -557,6 +582,15 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                       onClick={() => setImovelCompat(imovel)}
                     >
                       <Sparkles size={16} aria-hidden />
+                    </button>
+                    <button
+                      title="Enviar ao proprietário o link do relatório do imóvel (WhatsApp)"
+                      aria-label="Link do relatório do proprietário"
+                      style={btnIconStyle}
+                      disabled={relatorioId === imovel.id}
+                      onClick={() => enviarRelatorioDono(imovel.id)}
+                    >
+                      {relatorioId === imovel.id ? '...' : <FileBarChart size={16} aria-hidden />}
                     </button>
                     <button
                       title="Editar"

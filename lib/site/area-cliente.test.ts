@@ -46,3 +46,11 @@ describe('área do cliente — textos', () => {
     expect(resumoPedido({ tipo_negocio: 'Alugar', tipo_imovel: null, cidade: null, quartos: null, valor_max: null })).toBe('Imóvel para alugar')
   })
 })
+
+describe('área do cliente — endereço do link por perfil', () => {
+  it('cliente vai para minha-busca e proprietário para meu-imovel', async () => {
+    const { linkArea } = await import('./area-cliente')
+    expect(linkArea('sartori', 'abc')).toMatch(/\/s\/sartori\/minha-busca\/abc$/)
+    expect(linkArea('sartori', 'abc', 'proprietario')).toMatch(/\/s\/sartori\/meu-imovel\/abc$/)
+  })
+})

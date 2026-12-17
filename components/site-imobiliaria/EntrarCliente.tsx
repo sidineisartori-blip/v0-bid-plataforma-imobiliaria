@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { CheckCircle2, MessageCircle } from 'lucide-react'
 
 /** O cliente digita o WhatsApp e recebe o link pessoal da área dele. */
-export function EntrarCliente({ slug, whatsCorretor }: { slug: string; whatsCorretor: string | null }) {
+export function EntrarCliente({ slug, whatsCorretor, perfil = 'cliente' }: { slug: string; whatsCorretor: string | null; perfil?: 'cliente' | 'proprietario' }) {
   const [fone, setFone] = useState('')
   const [estado, setEstado] = useState<'livre' | 'enviando' | 'ok'>('livre')
   const [erro, setErro] = useState('')
@@ -16,7 +16,7 @@ export function EntrarCliente({ slug, whatsCorretor }: { slug: string; whatsCorr
     setErro('')
     setEstado('enviando')
     try {
-      const res = await fetch('/api/site/acesso', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, telefone: d }) })
+      const res = await fetch('/api/site/acesso', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, telefone: d, perfil }) })
       const j = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(j.error || 'Não foi possível enviar agora.')
       setEstado('ok')
@@ -32,7 +32,7 @@ export function EntrarCliente({ slug, whatsCorretor }: { slug: string; whatsCorr
         <CheckCircle2 className="w-12 h-12 mx-auto text-emerald-600" aria-hidden />
         <p className="mt-4 text-xl font-bold text-[var(--im-ink)]">Confira seu WhatsApp</p>
         <p className="mt-2 text-[var(--im-txt)] max-w-sm mx-auto">
-          Se este número tiver um pedido de imóvel com a gente, o link de acesso chega em instantes. Ele é pessoal e vale por 30 dias.
+          {perfil === 'cliente' ? 'Se este número tiver um pedido de imóvel com a gente' : 'Se este número estiver no cadastro de um imóvel anunciado com a gente'}, o link de acesso chega em instantes. Ele é pessoal e vale por 30 dias.
         </p>
         {whatsCorretor && (
           <a href={whatsCorretor} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 h-11 px-5 rounded-full border border-[var(--im-borda)] text-[var(--im-ink)] font-medium hover:bg-[var(--im-bg-2)]">
@@ -59,7 +59,7 @@ export function EntrarCliente({ slug, whatsCorretor }: { slug: string; whatsCorr
       <button type="submit" disabled={estado === 'enviando'} className="w-full h-12 rounded-full bg-[var(--im-pri)] hover:bg-[var(--im-pri-esc)] disabled:opacity-60 text-white font-semibold">
         {estado === 'enviando' ? 'Enviando…' : 'Receber meu link no WhatsApp'}
       </button>
-      <p className="text-xs text-[var(--im-muted)]">Use o mesmo número que você informou no seu pedido. Não pedimos senha.</p>
+      <p className="text-xs text-[var(--im-muted)]">{perfil === 'cliente' ? 'Use o mesmo número que você informou no seu pedido.' : 'Use o número que você passou quando anunciou o imóvel.'} Não pedimos senha.</p>
     </form>
   )
 }
