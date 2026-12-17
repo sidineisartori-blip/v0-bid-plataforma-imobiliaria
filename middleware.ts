@@ -31,7 +31,9 @@ export async function middleware(request: NextRequest) {
       url.pathname = prefixo + (pathname === '/' ? '' : pathname)
       return NextResponse.rewrite(url)
     }
-    if (ehRotaDoPainel(pathname)) {
+    // Nunca redirecionar para o próprio domínio do site (evita laço se SITE_URL
+    // apontar para ele por engano)
+    if (ehRotaDoPainel(pathname) && slugDoHost(new URL(SITE_URL).host) !== slugDominio) {
       return NextResponse.redirect(`${SITE_URL}${pathname}${request.nextUrl.search}`, 307)
     }
   } else {
