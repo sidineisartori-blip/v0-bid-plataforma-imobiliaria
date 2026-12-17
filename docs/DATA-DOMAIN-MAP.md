@@ -174,7 +174,7 @@ As tabelas listadas por módulo são as tabelas-alvo. Ⓔ marca eventos publicad
 | demandas | Pedido do cliente, origem, opt-in | Solicitações, home pública | validação de origem | solicitacoes, pessoas | demanda.* (membro) | Ⓔ demanda.criada/atualizada · Ⓒ lead.atribuido |
 | matching | Score, oportunidades, radar, mapa de demanda | Matches, Notificações > Oportunidades, Demanda | `matching` (**não alterar sem aprovação**) | matches | ver match: os dois lados | Ⓒ imovel.*, demanda.* · Ⓔ match.criado |
 | distribuicao | Lead orgânico, cota 2x, score, strikes | Admin > Distribuição | `distribuicao`, `score`, `areas` | corretores (score), corretor_strikes | admin plataforma | Ⓒ demanda.criada(orgânica) · Ⓔ lead.atribuido |
-| site | Site do corretor, link curto, hub | Meu site, Publicação, `/corretor/[slug]` | `site-url`, atribuição por cookie | corretores (perfil público), hub_canais | dono do perfil | Ⓔ lead.criado(slug) |
+| site | Site do corretor, link curto, hub, arte do post | Meu site, Publicação (Hub), `/corretor/[slug]`, arte do post (Imóveis e Hub) | `site-url`, atribuição por cookie; arte: `modules/site/regras/arte.ts` (só bairro e cidade; nada do proprietário; marca = quem está logado) | corretores (perfil público; logo `site_logo_url`, foto `avatar_url`, `whatsapp`/`phone`, Creci), hub_canais, imoveis (leitura pela RLS) | dono do perfil; arte: quem vê o imóvel | Ⓔ lead.criado(slug) |
 
 ### CRM e gestão comercial
 | Módulo | Funcionalidades | Telas | Tabelas | Permissões | Eventos |

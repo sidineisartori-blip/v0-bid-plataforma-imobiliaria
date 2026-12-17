@@ -20,7 +20,8 @@ interface ModalImovelProps {
   corretorNome?: string
   corretorCreci?: string
   cidades: Cidade[]
-  onClose: (salvo?: boolean) => void
+  /** imovelId: o id salvo (usado para abrir a arte do post depois de um cadastro novo) */
+  onClose: (salvo?: boolean, imovelId?: string) => void
 }
 
 interface ViaCepResponse {
@@ -414,12 +415,12 @@ export default function ModalImovel({ imovel, corretorId, corretorNome = 'Corret
       setLoading(false)
       setTimeout(() => {
         setToast('')
-        onClose(true)
+        onClose(true, imovelSalvo.id)
       }, 3500)
       return
     }
 
-    onClose(true)
+    onClose(true, imovelSalvo.id)
   }
 
   const totalFotos = fotos.length + fotosExistentes.length

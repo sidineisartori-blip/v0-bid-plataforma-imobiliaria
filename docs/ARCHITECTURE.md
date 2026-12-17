@@ -165,7 +165,7 @@ Status e local atual entre parênteses. A tabela completa (funcionalidades, tela
 | **Marketplace** | imoveis | Cadastro do imóvel, fotos, autorização do proprietário, regras por tipo | 🟡 `components/imoveis`, `lib/autorizacao`, `lib/tipos-imovel` |
 | | demandas | Pedidos de compra e locação, origem do lead | 🟡 `components/solicitacoes`, `api/public/lead` |
 | | matching | Score imóvel × pedido, oportunidades, radar, mapa de demanda | ✅ `lib/matching`, `lib/match-auto`, `lib/oportunidades` |
-| | site | Site público do corretor, link curto, hub de publicação | 🟡 `components/site`, `app/corretor`, `components/hub` |
+| | site | Site público do corretor, link curto, hub de publicação, arte do post | 🟡 `components/site`, `app/corretor`, `components/hub`, `lib/site`; ✅ `modules/site` (arte do post automática, 17/12) |
 | | distribuicao | Distribuição de lead orgânico, cota 2x, score e strikes | ✅ `lib/distribuicao`, `lib/score`, `lib/areas` |
 | **CRM** | crm | Pipeline, interações, visitas, propostas, reativação | 🟡 `modules/crm/{regras,servicos,componentes}` (painel de detalhe comum, linha do tempo, Agenda — Fase 2) + telas antigas em `components/crm` |
 | | parcerias | Aceite mútuo, termo de parceria, chat, avaliação entre corretores | ✅ `api/matches/*`, `lib/termo`, `lib/negociacao`, `hooks/useChat` |
@@ -253,6 +253,7 @@ Para evitar ciclos: **as setas sólidas (importação) só descem**, e a comunic
 | `modules/intelligence/regras/` | corte de dados pessoais, custo, "O que fazer hoje" (`hoje.ts`), preço e mercado e previsão (`mercado.ts`) — todas puras e com teste | 5 |
 | `modules/intelligence/prompts/` | textos fixos e montagem do contexto: anúncio (sem endereço nem proprietário) e atendimento (nome trocado por `{nome}` só depois da resposta) | 5 |
 | `modules/intelligence/componentes/` | `TextosAnuncio`, `OQueFazerHoje`, `AssistenteLead`, `PrecoMercado` (botões dentro das telas existentes, D8) | 5 |
+| `modules/site/` | **Arte do post** (feed e story) montada sozinha do cadastro do imóvel e da marca de quem está logado: `regras/arte.ts` (título, faixa, números, destaques, valor, selo, layout das fotos) e `regras/legenda.ts` (legenda e nome do arquivo) — puras e com teste, `servicos/arte-servidor.ts` (leitura pela RLS, colunas explícitas, sem proprietário nem rua; rota `GET /api/imoveis/[id]/arte`), `componentes/desenhar-arte.ts` (canvas), `ArteImovel` e `PainelArte`. Usada em Imóveis (botão de imagem e logo depois do cadastro novo) e no Hub. Fotos externas entram no canvas pelo otimizador do Next (`urlParaCanvas`), senão o navegador bloqueia a exportação | identidade visual (17/12) |
 
 Componentes de tela da Fase 2 ainda em `components/crm/` e `components/matches/` (formato antigo); migram para `modules/crm/componentes/` quando forem tocados. Botões de escolha padronizada: `components/ui/Escolhas.tsx` (`Escolhas` e `DetalheOpcional`).
 

@@ -77,7 +77,8 @@
 ## 3. Componentes e UI
 
 - Use **`components/bid/ui.tsx`**: `Pagina`, `CabecalhoPagina`, `Card`, `CardCabecalho`, `Botao`, `BotaoLink`, `Badge`, `Indicador`, `Alerta`, `EstadoVazio`, `Skeleton`. Para campos de dinheiro, use `components/bid/CampoReais.tsx`.
-- **Cores só por token:** `var(--bid-primary)` e afins. Proibido hex solto em código novo.
+- **Cores só por token:** `var(--bid-primary)` e afins. Proibido hex solto em código novo. Única exceção: peça desenhada em canvas (arte do post), que não lê CSS — as cores ficam numa constante só (`PALETA_ARTE` em `modules/site/regras/arte.ts`).
+- **Imagem de outro endereço desenhada em canvas** passa por `urlParaCanvas()` (otimizador do Next, mesma origem); direto, o navegador bloqueia o "Baixar" (CORS).
 - **Limite de tamanho:** acima de **300 linhas**, divida. Componentes acima de 450 linhas (lista no ARCHITECTURE §2.2) são divididos quando forem alterados.
 - **Um componente, uma responsabilidade.** Formulário, lista e modal ficam em arquivos separados.
 - **Estados obrigatórios** em toda tela que busca dados:

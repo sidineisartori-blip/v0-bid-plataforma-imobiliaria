@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react'
 import TextosAnuncio from '@/modules/intelligence/componentes/TextosAnuncio'
+import ArteImovel from '@/modules/site/componentes/ArteImovel'
 
 interface Imovel {
   id: string
@@ -278,6 +279,26 @@ export default function HubClient({ imoveis, canaisIniciais }: Props) {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Arte do post: pronta a partir do cadastro do imóvel escolhido acima */}
+      <div
+        className="mt-5 rounded-sm border p-5"
+        style={{ backgroundColor: 'var(--color-dark-2)', borderColor: 'rgba(29,78,216,0.12)' }}
+      >
+        <h2 className="font-serif text-base font-semibold" style={{ color: 'var(--color-text)' }}>
+          Arte do post
+        </h2>
+        <p className="text-[12px] mt-1 mb-4 leading-relaxed" style={{ color: 'var(--color-muted)' }}>
+          Feed e story prontos com as fotos e os dados do imóvel, sua marca, WhatsApp e Creci. É só baixar e postar.
+        </p>
+        {imovel ? (
+          <ArteImovel key={imovel.id} imovelId={imovel.id} />
+        ) : (
+          <p className="text-[13px]" style={{ color: 'var(--color-muted)' }}>
+            Selecione um imóvel acima para ver a arte.
+          </p>
+        )}
       </div>
     </div>
   )

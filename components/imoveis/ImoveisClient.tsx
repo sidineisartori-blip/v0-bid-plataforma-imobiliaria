@@ -1,6 +1,6 @@
 'use client'
 
-import { Sparkles, Pencil, Trash2, FileBarChart } from 'lucide-react'
+import { Sparkles, Pencil, Trash2, FileBarChart, Image as IconeArte } from 'lucide-react'
 
 import React, { useState, useMemo, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -12,6 +12,7 @@ import { ToastContainer, useToastSimples } from '@/components/ui/ToastSimples'
 import ModalConfirm from '@/components/ui/ModalConfirm'
 import ModalImovel from './ModalImovel'
 import PainelCompatibilidades from './PainelCompatibilidades'
+import PainelArte from '@/modules/site/componentes/PainelArte'
 
 interface ImoveisClientProps {
   imoveis: Imovel[]
@@ -61,6 +62,8 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
   const [imovelEditando, setImovelEditando] = useState<Imovel | null>(null)
   const [deletandoId, setDeletandoId] = useState<string | null>(null)
   const [imovelCompat, setImovelCompat] = useState<Imovel | null>(null)
+  // Arte do post: botão do imóvel, e abre sozinha logo depois de cadastrar
+  const [arte, setArte] = useState<{ id: string; novo: boolean } | null>(null)
   const [confirmarExcluir, setConfirmarExcluir] = useState<string | null>(null)
   const [matchingId, setMatchingId] = useState<string | null>(null)
   const [autorizandoId, setAutorizandoId] = useState<string | null>(null)
@@ -407,6 +410,14 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                         <Sparkles size={16} aria-hidden />
                       </button>
                       <button
+                        title="Arte do post pronta (feed e story)"
+                        aria-label="Arte do post"
+                        style={btnIconStyle}
+                        onClick={() => setArte({ id: imovel.id, novo: false })}
+                      >
+                        <IconeArte size={16} aria-hidden />
+                      </button>
+                      <button
                         title="Enviar ao proprietário o link do relatório do imóvel (WhatsApp)"
                         aria-label="Link do relatório do proprietário"
                         style={btnIconStyle}
@@ -584,6 +595,14 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
                       <Sparkles size={16} aria-hidden />
                     </button>
                     <button
+                      title="Arte do post pronta (feed e story)"
+                      aria-label="Arte do post"
+                      style={btnIconStyle}
+                      onClick={() => setArte({ id: imovel.id, novo: false })}
+                    >
+                      <IconeArte size={16} aria-hidden />
+                    </button>
+                    <button
                       title="Enviar ao proprietário o link do relatório do imóvel (WhatsApp)"
                       aria-label="Link do relatório do proprietário"
                       style={btnIconStyle}
@@ -661,10 +680,21 @@ export default function ImoveisClient({ imoveis, cidades, corretorId, corretorNo
           corretorNome={corretorNome}
           corretorCreci={corretorCreci}
           cidades={cidades}
-          onClose={(salvo?: boolean) => {
+          onClose={(salvo?: boolean, idSalvo?: string) => {
             setModalAberto(false)
             if (salvo) addToast('sucesso', imovelEditando ? 'Imóvel atualizado com sucesso' : 'Imóvel cadastrado com sucesso')
+            // Cadastro novo: a arte do post já sai pronta com os dados que acabaram de ser salvos
+            if (salvo && !imovelEditando && idSalvo) setArte({ id: idSalvo, novo: true })
           }}
+        />
+      )}
+
+      {arte && (
+        <PainelArte
+          key={arte.id}
+          imovelId={arte.id}
+          titulo={arte.novo ? 'Imóvel cadastrado: a arte do post está pronta' : 'Arte do post'}
+          onClose={() => setArte(null)}
         />
       )}
 
