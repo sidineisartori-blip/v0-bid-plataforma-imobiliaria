@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowRight, Briefcase, Home, Search } from 'lucide-react'
 import { buscarSite } from '@/lib/site/vitrine'
+import { baseSite } from '@/lib/site/dominios'
 
 export const metadata: Metadata = { title: 'Entrar', robots: { index: false } }
 
@@ -11,8 +12,8 @@ export default async function Entrar({ params }: { params: Promise<{ slug: strin
   const site = await buscarSite(slug)
   if (!site) notFound()
   const opcoes = [
-    { I: Search, t: 'Procuro imóvel', d: 'Acompanhe sua busca, veja os imóveis selecionados para você e mude o que procura.', href: `/s/${slug}/minha-busca` },
-    { I: Home, t: 'Sou proprietário', d: 'Veja o relatório do seu imóvel anunciado: visualizações, contatos, visitas e propostas.', href: `/s/${slug}/meu-imovel` },
+    { I: Search, t: 'Procuro imóvel', d: 'Acompanhe sua busca, veja os imóveis selecionados para você e mude o que procura.', href: `${baseSite(slug)}/minha-busca` },
+    { I: Home, t: 'Sou proprietário', d: 'Veja o relatório do seu imóvel anunciado: visualizações, contatos, visitas e propostas.', href: `${baseSite(slug)}/meu-imovel` },
     { I: Briefcase, t: 'Sou corretor', d: 'Acesse o painel do BID para gerenciar imóveis, clientes e o seu site.', href: '/login' },
   ]
   return (

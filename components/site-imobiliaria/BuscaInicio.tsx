@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { MapPin, Home, BedDouble, Wallet, Search } from 'lucide-react'
 import type { Negocio } from '@/lib/site/vitrine'
+import { baseSite } from '@/lib/site/dominios'
 
 export interface OpcoesBusca {
   cidades: string[]
@@ -49,7 +50,7 @@ export function BuscaInicio({ slug, opcoes, cidadePadrao }: { slug: string; opco
     if (tipo) q.set('tipo', tipo)
     if (quartos) q.set('quartos', quartos)
     if (preco) q.set('preco', preco)
-    router.push(`/s/${slug}/imoveis?${q.toString()}`)
+    router.push(`${baseSite(slug)}/imoveis?${q.toString()}`)
   }
 
   return (

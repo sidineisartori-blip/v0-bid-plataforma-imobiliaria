@@ -6,6 +6,7 @@
 import { cache } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import { SITE_URL } from '@/lib/site-url'
+import { baseSite, urlDoSite } from '@/lib/site/dominios'
 
 export interface SiteInfo {
   id: string
@@ -164,7 +165,7 @@ export function formatarNumero(n: number): string {
 export function caminhoImovel(slugSite: string, i: ImovelCard): string {
   const negocio = ehVenda(i) ? ((i.valor_aluguel ?? 0) > 0 ? 'venda-e-locacao' : 'venda') : 'locacao'
   return [
-    `/s/${slugSite}/imovel`,
+    `${baseSite(slugSite)}/imovel`,
     slugificar(i.tipo_imovel),
     negocio,
     slugificar(i.cidade),
@@ -174,8 +175,9 @@ export function caminhoImovel(slugSite: string, i: ImovelCard): string {
   ].join('/')
 }
 
-export function urlAbsoluta(caminho: string): string {
-  return `${SITE_URL}${caminho}`
+/** Endereço absoluto de um caminho do site (domínio próprio, se ativo). */
+export function urlAbsoluta(caminho: string, slugSite?: string): string {
+  return slugSite ? urlDoSite(slugSite, caminho) : `${SITE_URL}${caminho}`
 }
 
 export function linkWhatsApp(telefone: string | null, texto: string): string | null {

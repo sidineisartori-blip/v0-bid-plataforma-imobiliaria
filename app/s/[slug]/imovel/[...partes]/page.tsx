@@ -20,6 +20,7 @@ import {
 import { GaleriaImovel } from '@/components/site-imobiliaria/GaleriaImovel'
 import { CaixaInteresse } from '@/components/site-imobiliaria/CaixaInteresse'
 import { CardImovel } from '@/components/site-imobiliaria/CardImovel'
+import { baseSite } from '@/lib/site/dominios'
 
 export const revalidate = 300
 
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   if (!site || !im) return {}
   const titulo = `${tituloImovel(im)} em ${localImovel(im)}`
   const descricao = `${titulo} por ${moeda(precoPara(im, negocioPadrao(im)))}. ${(im.descricao || '').slice(0, 140)}`
-  const url = urlAbsoluta(caminhoImovel(slug, im))
+  const url = urlAbsoluta(caminhoImovel(slug, im), slug)
   return {
     title: titulo,
     description: descricao,
@@ -53,7 +54,7 @@ export default async function PaginaImovel({ params }: P) {
 
   // Endereço canônico único (evita conteúdo duplicado no Google)
   const canonico = caminhoImovel(slug, im)
-  const atual = `/s/${slug}/imovel/${partes.join('/')}`
+  const atual = `${baseSite(slug)}/imovel/${partes.join('/')}`
   if (decodeURIComponent(atual) !== canonico) permanentRedirect(canonico)
 
   const negocio = negocioPadrao(im)
@@ -94,16 +95,16 @@ export default async function PaginaImovel({ params }: P) {
 
   const whats = linkWhatsApp(
     site.telefone,
-    `Olá! Tenho interesse no imóvel ${codigo ? `${codigo} — ` : ''}${tituloImovel(im)} em ${localImovel(im)}. ${urlAbsoluta(canonico)}`,
+    `Olá! Tenho interesse no imóvel ${codigo ? `${codigo} — ` : ''}${tituloImovel(im)} em ${localImovel(im)}. ${urlAbsoluta(canonico, slug)}`,
   )
-  const base = `/s/${slug}`
+  const base = baseSite(slug)
   const negocioQ = negocio === 'comprar' ? 'comprar' : 'alugar'
 
   const dadosEstruturados = {
     '@context': 'https://schema.org',
     '@type': 'RealEstateListing',
     name: tituloImovel(im),
-    url: urlAbsoluta(canonico),
+    url: urlAbsoluta(canonico, slug),
     image: fotos.slice(0, 5),
     datePosted: im.criado_em,
     offers: preco ? { '@type': 'Offer', price: preco, priceCurrency: 'BRL' } : undefined,
@@ -115,7 +116,7 @@ export default async function PaginaImovel({ params }: P) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dadosEstruturados) }} />
 
       <nav aria-label="Caminho" className="flex flex-wrap items-center gap-1 text-sm text-[var(--im-muted)] mb-4">
-        <Link href={base} className="hover:text-[var(--im-ink)]">Início</Link>
+        <Link href={base || "/"} className="hover:text-[var(--im-ink)]">Início</Link>
         <ChevronRight className="w-3.5 h-3.5" aria-hidden />
         <Link href={`${base}/imoveis?negocio=${negocioQ}&cidade=${encodeURIComponent(im.cidade)}`} className="hover:text-[var(--im-ink)]">
           {im.cidade}

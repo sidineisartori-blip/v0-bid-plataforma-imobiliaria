@@ -27,6 +27,7 @@ import { BuscaInteligente } from '@/components/site-imobiliaria/BuscaInteligente
 import { PedidosAbertos } from '@/components/site-imobiliaria/PedidosAbertos'
 import { BuscaInicio } from '@/components/site-imobiliaria/BuscaInicio'
 import { CardImovel } from '@/components/site-imobiliaria/CardImovel'
+import { baseSite } from '@/lib/site/dominios'
 
 export const revalidate = 300
 
@@ -45,7 +46,7 @@ export default async function InicioSite({ params }: { params: Promise<{ slug: s
   const opcoes = montarOpcoes(catalogo)
   const cidadeSede = opcoes.cidades.find((c) => catalogo.filter((i) => i.cidade === c).length > catalogo.length / 2)
   const bairros = resumoBairros(catalogo, 8)
-  const base = `/s/${slug}`
+  const base = baseSite(slug)
   const whats = linkWhatsApp(site.telefone, `Olá! Vim pelo site da ${site.nome}.`)
   const slides: Slide[] = [
     ...banners.map((b) => slideBanner(b, base, whats)),

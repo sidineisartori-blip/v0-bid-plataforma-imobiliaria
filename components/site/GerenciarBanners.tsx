@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { ArrowDown, ArrowUp, Eye, EyeOff, ImagePlus, Loader2, Trash2, Video } from 'lucide-react'
+import { baseSite, urlDoSite } from '@/lib/site/dominios'
 
 interface Banner {
   id: string
@@ -154,7 +155,7 @@ export default function GerenciarBanners({ corretorId, slug }: { corretorId: str
   return (
     <div className="flex flex-col gap-6">
       <div className="rounded-xl bg-blue-50 border border-blue-100 p-4 text-sm text-slate-700">
-        A capa do <a href={`/s/${slug}`} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 underline">site novo</a> passa
+        A capa do <a href={urlDoSite(slug, baseSite(slug) || '/')} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 underline">site novo</a> passa
         primeiro os banners abaixo e depois os imóveis em destaque (com 3 ou mais fotos), trocando a cada 6 segundos. Vídeos tocam sem som até o fim.
       </div>
 

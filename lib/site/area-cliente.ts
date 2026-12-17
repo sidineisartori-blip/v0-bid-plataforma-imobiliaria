@@ -8,7 +8,7 @@
  */
 import { createHash, randomBytes } from 'crypto'
 import type { clienteAdmin } from '@/shared/supabase/admin'
-import { SITE_URL } from '@/lib/site-url'
+import { baseSite, urlDoSite } from '@/lib/site/dominios'
 
 type Admin = ReturnType<typeof clienteAdmin>
 
@@ -33,7 +33,7 @@ export function tokenValido(bruto: string): boolean {
 export type Perfil = 'cliente' | 'proprietario'
 
 export function linkArea(slug: string, bruto: string, perfil: Perfil = 'cliente'): string {
-  return `${SITE_URL}/s/${slug}/${perfil === 'proprietario' ? 'meu-imovel' : 'minha-busca'}/${bruto}`
+  return urlDoSite(slug, `${baseSite(slug)}/${perfil === 'proprietario' ? 'meu-imovel' : 'minha-busca'}/${bruto}`)
 }
 
 export async function criarAcesso(admin: Admin, corretorId: string, chave: string, origem: 'site' | 'corretor', perfil: Perfil = 'cliente'): Promise<string> {

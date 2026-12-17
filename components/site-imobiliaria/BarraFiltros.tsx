@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation'
 import { X } from 'lucide-react'
 import type { OpcoesBusca } from './BuscaInicio'
+import { baseSite } from '@/lib/site/dominios'
 
 const PRECOS = {
   comprar: [200000, 350000, 500000, 800000, 1200000],
@@ -27,7 +28,7 @@ export function BarraFiltros({ slug, opcoes }: { slug: string; opcoes: OpcoesBus
     else q.delete(chave)
     if (chave === 'negocio') q.delete('preco')
     if (chave === 'cidade') q.delete('bairro')
-    router.replace(`/s/${slug}/imoveis?${q.toString()}`, { scroll: false })
+    router.replace(`${baseSite(slug)}/imoveis?${q.toString()}`, { scroll: false })
   }
 
   const bairros = cidade ? opcoes.bairrosPorCidade[cidade] || [] : [...new Set(Object.values(opcoes.bairrosPorCidade).flat())].sort((a, b) => a.localeCompare(b, 'pt-BR'))
@@ -72,7 +73,7 @@ export function BarraFiltros({ slug, opcoes }: { slug: string; opcoes: OpcoesBus
         {temFiltro && (
           <button
             type="button"
-            onClick={() => router.replace(`/s/${slug}/imoveis?negocio=${negocio}`, { scroll: false })}
+            onClick={() => router.replace(`${baseSite(slug)}/imoveis?negocio=${negocio}`, { scroll: false })}
             className="shrink-0 inline-flex items-center gap-1 h-9 px-3 rounded-full text-sm font-medium text-[var(--im-muted)] hover:text-[var(--im-ink)]"
           >
             <X className="w-4 h-4" aria-hidden /> Limpar

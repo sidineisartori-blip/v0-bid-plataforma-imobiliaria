@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { MessageCircle, Phone, Instagram, Facebook, UserRound } from 'lucide-react'
 import type { Marca as MarcaSite, SiteInfo } from '@/lib/site/vitrine'
 import { linkWhatsApp } from '@/lib/site/vitrine'
+import { baseSite } from '@/lib/site/dominios'
 
 export const PALETA_PADRAO = {
   '--im-pri': '#1F4E8C',
@@ -34,7 +35,7 @@ export function MolduraSite({ site, marca, children }: { site: SiteInfo; marca: 
 function Marca({ site, marca }: { site: SiteInfo; marca: MarcaSite }) {
   if (marca.logo_url) {
     return (
-      <Link href={`/s/${site.slug}`} className="flex items-center shrink-0" aria-label={`${site.nome} — início`}>
+      <Link href={baseSite(site.slug) || '/'} className="flex items-center shrink-0" aria-label={`${site.nome} — início`}>
         <Image src={marca.logo_url} alt={site.nome} width={336} height={160} priority className="h-12 md:h-16 w-auto" />
       </Link>
     )
@@ -46,7 +47,7 @@ function Marca({ site, marca }: { site: SiteInfo; marca: MarcaSite }) {
     .join('')
     .toUpperCase()
   return (
-    <Link href={`/s/${site.slug}`} className="flex items-center gap-2.5 shrink-0" aria-label={`${site.nome} — início`}>
+    <Link href={baseSite(site.slug) || '/'} className="flex items-center gap-2.5 shrink-0" aria-label={`${site.nome} — início`}>
       <span className="grid place-items-center w-9 h-9 rounded-lg bg-[var(--im-pri)] text-white text-sm font-bold tracking-tight">
         {iniciais}
       </span>
@@ -56,7 +57,7 @@ function Marca({ site, marca }: { site: SiteInfo; marca: MarcaSite }) {
 }
 
 function Cabecalho({ site, marca }: { site: SiteInfo; marca: MarcaSite }) {
-  const base = `/s/${site.slug}`
+  const base = baseSite(site.slug)
   const whats = linkWhatsApp(site.telefone, `Olá! Vim pelo site da ${site.nome}.`)
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[var(--im-borda)]">
@@ -72,7 +73,7 @@ function Cabecalho({ site, marca }: { site: SiteInfo; marca: MarcaSite }) {
           <Link href={`${base}/anunciar`} className="px-3 py-2 rounded-full hover:bg-[var(--im-bg-2)]">
             Anunciar imóvel
           </Link>
-          <Link href={`${base}#contato`} className="px-3 py-2 rounded-full hover:bg-[var(--im-bg-2)]">
+          <Link href={`${base || "/"}#contato`} className="px-3 py-2 rounded-full hover:bg-[var(--im-bg-2)]">
             Contato
           </Link>
         </nav>
@@ -114,7 +115,7 @@ function Cabecalho({ site, marca }: { site: SiteInfo; marca: MarcaSite }) {
 }
 
 function Rodape({ site, marca }: { site: SiteInfo; marca: MarcaSite }) {
-  const base = `/s/${site.slug}`
+  const base = baseSite(site.slug)
   const tel = (site.telefone || '').replace(/\D/g, '')
   const instagram = site.instagram ? `https://instagram.com/${site.instagram.replace(/^@|https?:\/\/(www\.)?instagram\.com\//g, '')}` : null
   return (

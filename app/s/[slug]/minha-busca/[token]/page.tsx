@@ -5,6 +5,7 @@ import { clienteAdmin } from '@/shared/supabase/admin'
 import { buscarCatalogo, buscarSite, linkWhatsApp, montarOpcoes, type ImovelCard } from '@/lib/site/vitrine'
 import { imoveisDosPedidos, pedidosDoCliente, primeiroNome, validarAcesso } from '@/lib/site/area-cliente'
 import { AreaCliente, type PedidoArea } from '@/components/site-imobiliaria/AreaCliente'
+import { baseSite } from '@/lib/site/dominios'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'Minha busca', robots: { index: false, follow: false }, referrer: 'no-referrer' }
@@ -23,7 +24,7 @@ export default async function AreaDoCliente({ params }: { params: Promise<{ slug
       <section className="max-w-xl mx-auto px-4 sm:px-6 pt-16 text-center">
         <h1 className="text-2xl sm:text-3xl font-bold text-[var(--im-ink)]">Este link expirou</h1>
         <p className="mt-3 text-[var(--im-txt)]">Por segurança, o link da área do cliente vale por 30 dias. Peça um novo, é rapidinho.</p>
-        <Link href={`/s/${slug}/minha-busca`} className="mt-6 inline-flex items-center h-12 px-7 rounded-full bg-[var(--im-pri)] hover:bg-[var(--im-pri-esc)] text-white font-semibold">Receber um novo link</Link>
+        <Link href={`${baseSite(slug)}/minha-busca`} className="mt-6 inline-flex items-center h-12 px-7 rounded-full bg-[var(--im-pri)] hover:bg-[var(--im-pri-esc)] text-white font-semibold">Receber um novo link</Link>
       </section>
     )
   }

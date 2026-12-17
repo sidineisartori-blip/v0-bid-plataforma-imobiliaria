@@ -1,5 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { SITE_URL } from '@/lib/site-url'
+import { dominioDoSlug, ehRotaDoPainel, ehRotaDoSite, slugDoHost } from '@/lib/site/dominios'
 
 // Prazo de atribuicao da slug (PRD 3.1: conforme a autorizacao de venda)
 const DIAS_ATRIBUICAO_SLUG = 90
@@ -8,6 +10,38 @@ export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
 
   const pathname = request.nextUrl.pathname
+
+  // Domínio próprio do site (forma A): o site responde na raiz do domínio;
+  // o painel continua no endereço do BID.
+  const slugDominio = slugDoHost(request.headers.get('host'))
+  if (slugDominio) {
+    const prefixo = `/s/${slugDominio}`
+    if (pathname === prefixo || pathname.startsWith(prefixo + '/')) {
+      const url = request.nextUrl.clone()
+      url.pathname = pathname.slice(prefixo.length) || '/'
+      return NextResponse.redirect(url, 308)
+    }
+    if (pathname === '/sitemap.xml') {
+      const url = request.nextUrl.clone()
+      url.pathname = `${prefixo}/sitemap.xml`
+      return NextResponse.rewrite(url)
+    }
+    if (ehRotaDoSite(pathname)) {
+      const url = request.nextUrl.clone()
+      url.pathname = prefixo + (pathname === '/' ? '' : pathname)
+      return NextResponse.rewrite(url)
+    }
+    if (ehRotaDoPainel(pathname)) {
+      return NextResponse.redirect(`${SITE_URL}${pathname}${request.nextUrl.search}`, 307)
+    }
+  } else {
+    // Site com domínio próprio ativo: o endereço antigo /s/<slug> leva para o domínio
+    const m = pathname.match(/^\/s\/([a-z0-9-]+)(\/.*)?$/i)
+    const dominio = m ? dominioDoSlug(m[1].toLowerCase()) : null
+    if (m && dominio) {
+      return NextResponse.redirect(`${dominio}${m[2] || ''}${request.nextUrl.search}`, 308)
+    }
+  }
 
   // PRD 3.1: visitar a pagina do corretor grava a slug dele; pedidos e imoveis
   // cadastrados na home do BID dentro do prazo sao atribuidos a esse corretor

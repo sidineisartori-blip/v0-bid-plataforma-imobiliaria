@@ -6,6 +6,7 @@ import { buscarCatalogo, buscarSite, filtrar, lerFiltros, montarOpcoes } from '@
 import { BuscaInteligente } from '@/components/site-imobiliaria/BuscaInteligente'
 import { BarraFiltros } from '@/components/site-imobiliaria/BarraFiltros'
 import { CardImovel } from '@/components/site-imobiliaria/CardImovel'
+import { baseSite } from '@/lib/site/dominios'
 
 type P = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }
 
@@ -44,7 +45,7 @@ export default async function BuscaImoveis({ params, searchParams }: P) {
             <p className="mt-4 text-lg font-semibold text-[var(--im-ink)]">Nenhum imóvel com esses filtros agora</p>
             <p className="mt-1 text-[var(--im-txt)]">Tire algum filtro ou conte o que você procura que avisamos quando aparecer.</p>
             <Link
-              href={`/s/${slug}/imoveis?negocio=${filtros.negocio}`}
+              href={`${baseSite(slug)}/imoveis?negocio=${filtros.negocio}`}
               className="mt-6 inline-flex h-11 px-6 items-center rounded-full bg-[var(--im-pri)] text-white font-semibold"
             >
               Ver todos os imóveis
