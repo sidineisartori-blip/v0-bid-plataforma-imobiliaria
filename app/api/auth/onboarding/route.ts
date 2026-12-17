@@ -46,6 +46,25 @@ export async function POST(request: Request) {
                           )
           }
 
+      // So completa um cadastro NOVO (row vazia criada pelo trigger). Se o
+      // corretor ja tem CRECI, nao toca em nada: o login chama esta rota a cada
+      // entrada e ela voltava o CRECI ao valor do cadastro, o status para
+      // "pendente" e o plano para "free" (achado em 17/12/2026: o CRECI validado
+      // do Sidinei voltou para 123456). Tambem impede que um user_id alheio,
+      // enviado sem sessao, reescreva o perfil de outro corretor.
+      const { data: atual, error: erroAtual } = await supabaseAdmin
+            .from('corretores')
+            .select('id, creci')
+            .eq('id', user_id)
+            .maybeSingle()
+      if (erroAtual) {
+              console.error('[onboarding] Erro ao ler corretor:', erroAtual)
+              return NextResponse.json({ error: 'Erro ao ler perfil.' }, { status: 500 })
+      }
+      if (atual?.creci) {
+              return NextResponse.json({ success: true, ja_cadastrado: true })
+      }
+
       // Upsert: trigger ja criou a row, aqui atualizamos os dados profissionais
       const { error: upsertError } = await supabaseAdmin
             .from('corretores')
