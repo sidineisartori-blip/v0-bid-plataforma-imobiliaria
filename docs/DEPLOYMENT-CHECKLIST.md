@@ -62,6 +62,8 @@ Os nomes das variáveis foram lidos no painel da Vercel. Os valores não foram a
 
 ## 3. Dia da virada (só com autorização própria)
 
+> Forma A (17/12/2026): **sartoricorretordeimoveis.com.br** = site de clientes da Sartori (feito antes da virada, sem afetar o site antigo); **bid.app.br** = painel do BID. Os passos abaixo tratam do bid.app.br.
+
 1. Backup completo do banco novo e do antigo (JSON em `BD/backups/`), guiado com o usuário.
 2. Última rodada da migração dos dados do site antigo (`migracao/`, `MIGRACAO-PLANO.md`), com o script de validação 07.
 3. Cópia das fotos restantes do Vercel Blob (script 05), se ainda houver.
