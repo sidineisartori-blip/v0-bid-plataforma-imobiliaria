@@ -220,11 +220,12 @@ export function textoDoSite(url: string | null | undefined): string | null {
 /**
  * O canvas só exporta a imagem se as fotos vierem do mesmo endereço (CORS). As fotos
  * externas passam pelo otimizador do Next (`/_next/image`), que aceita os hosts de
- * `next.config.mjs` e devolve a foto a partir do próprio BID.
+ * `next.config.mjs` e devolve a foto a partir do próprio BID. Qualidade 75: no Next 16 é a
+ * única aceita sem `images.qualities` (com 80 a Vercel responde 400).
  */
 export function urlParaCanvas(u: string, largura = 1920): string {
   if (!/^https?:\/\//i.test(u)) return u
-  return `/_next/image?url=${encodeURIComponent(u)}&w=${largura}&q=80`
+  return `/_next/image?url=${encodeURIComponent(u)}&w=${largura}&q=75`
 }
 
 /** Terra fica melhor com uma foto grande; construído mostra fachada e dois ambientes. */

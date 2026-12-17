@@ -139,8 +139,9 @@ describe('marca', () => {
 })
 
 describe('fotos', () => {
-  it('foto externa passa pelo otimizador do próprio BID', () => {
-    expect(urlParaCanvas('https://static.arboimoveis.com.br/x/1.jpg')).toBe('/_next/image?url=https%3A%2F%2Fstatic.arboimoveis.com.br%2Fx%2F1.jpg&w=1920&q=80')
+  it('foto externa passa pelo otimizador do próprio BID (qualidade 75, a única aceita no Next 16)', () => {
+    expect(urlParaCanvas('https://static.arboimoveis.com.br/x/1.jpg')).toBe('/_next/image?url=https%3A%2F%2Fstatic.arboimoveis.com.br%2Fx%2F1.jpg&w=1920&q=75')
+    expect(urlParaCanvas('https://x.supabase.co/a.jpg', 256)).toContain('&w=256&q=75')
     expect(urlParaCanvas('/marcas/sartori-corretor/logo-fundo-claro.webp')).toBe('/marcas/sartori-corretor/logo-fundo-claro.webp')
   })
   it('terra começa com 1 foto; construído com 3', () => {
