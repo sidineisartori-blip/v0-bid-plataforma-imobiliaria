@@ -35,7 +35,7 @@ function Marca({ site, marca }: { site: SiteInfo; marca: MarcaSite }) {
   if (marca.logo_url) {
     return (
       <Link href={`/s/${site.slug}`} className="flex items-center shrink-0" aria-label={`${site.nome} — início`}>
-        <Image src={marca.logo_url} alt={site.nome} width={356} height={160} priority className="h-12 md:h-16 w-auto" />
+        <Image src={marca.logo_url} alt={site.nome} width={336} height={160} priority className="h-12 md:h-16 w-auto" />
       </Link>
     )
   }
@@ -122,7 +122,7 @@ function Rodape({ site, marca }: { site: SiteInfo; marca: MarcaSite }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid gap-10 md:grid-cols-4">
         <div className="md:col-span-2">
           {marca.logo_escuro_url ? (
-            <Image src={marca.logo_escuro_url} alt={site.nome} width={355} height={160} className="h-20 w-auto" />
+            <Image src={marca.logo_escuro_url} alt={site.nome} width={337} height={160} className="h-20 w-auto" />
           ) : (
             <p className="text-white text-lg font-semibold">{site.nome}</p>
           )}
