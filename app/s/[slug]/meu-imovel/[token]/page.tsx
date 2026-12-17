@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { clienteAdmin } from '@/shared/supabase/admin'
-import { buscarCatalogo, buscarSite, caminhoImovel, linkWhatsApp, moeda, tituloImovel } from '@/lib/site/vitrine'
+import { buscarCatalogo, buscarSite, caminhoImovel, capitalizar, linkWhatsApp, moeda, tituloImovel } from '@/lib/site/vitrine'
 import { primeiroNome, validarAcesso } from '@/lib/site/area-cliente'
 import { imoveisDoDono, relatorios, type ImovelDono } from '@/lib/site/area-proprietario'
 import { AreaProprietario, type ImovelRelatorio } from '@/components/site-imobiliaria/AreaProprietario'
@@ -52,7 +52,7 @@ export default async function RelatorioDono({ params }: { params: Promise<{ slug
       id: i.id,
       titulo: card ? tituloImovel(card) : `${i.tipo_imovel || 'Imóvel'}${i.bairro ? ` no ${i.bairro}` : ''}`,
       codigo: i.codigo,
-      local: [i.bairro, i.cidade].filter(Boolean).join(', '),
+      local: [i.bairro, i.cidade].filter(Boolean).map((t) => capitalizar(String(t))).join(', '),
       preco: preco(i),
       foto: i.image_urls?.[0] || null,
       situacao: situacao(i),
