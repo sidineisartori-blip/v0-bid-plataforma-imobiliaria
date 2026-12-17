@@ -27,10 +27,12 @@ where m.acao = 'criado' and m.origem_tabela = 'property_requests'
 select cliente_phone, tipo_negocio, created_at::date, count(*)
 from public.solicitacoes group by 1, 2, 3 having count(*) > 1;
 
--- 7.4 Fotos que ainda nao estao no Storage do Supabase
-select count(*) as imoveis_com_foto_externa
+-- 7.4 Fotos que ainda nao estao no Storage do BID NOVO (glybcgawwsmztrkrnajx).
+--     Storage do Supabase antigo conta como externa: para quando o projeto antigo for desligado.
+select substring(u from '^https?://([^/]+)') as origem, count(*) as fotos_externas
 from public.imoveis, unnest(image_urls) u
-where u not like '%.supabase.co/storage/%';
+where u not like 'https://glybcgawwsmztrkrnajx.supabase.co/storage/%'
+group by 1 order by 2 desc;
 
 -- 7.5 Vinculo com corretor: toda solicitacao criada pela migracao tem corretor
 --     (origem ou Sidinei, por decisao do usuario); zero sem corretor

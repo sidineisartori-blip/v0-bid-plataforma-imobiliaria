@@ -65,8 +65,8 @@ Os nomes das variáveis foram lidos no painel da Vercel. Os valores não foram a
 > Forma A (17/12/2026): **sartoricorretordeimoveis.com.br** = site de clientes da Sartori (feito antes da virada, sem afetar o site antigo); **bid.app.br** = painel do BID. Os passos abaixo tratam do bid.app.br.
 
 1. Backup completo do banco novo e do antigo (JSON em `BD/backups/`), guiado com o usuário.
-2. Última rodada da migração dos dados do site antigo (`migracao/`, `MIGRACAO-PLANO.md`), com o script de validação 07.
-3. Cópia das fotos restantes do Vercel Blob (script 05), se ainda houver.
+2. Última rodada da migração dos dados do site antigo (`migracao/`, `MIGRACAO-PLANO.md`), com o script de validação 07. Ensaio feito em 17/12 com dados reais (N-39): recarregar a quarentena com os dados do dia (o que entrou no BID antigo depois de 17/12), conferir contagem e MD5 das 7 tabelas, rodar 03/04/06 e o 07.
+3. Cópia das fotos externas (script 05: Blob antigo, Storage do Supabase antigo e Superlógica/Arbo). Rodar primeiro com `--seco`.
 4. 👤 Vercel: criar `NEXT_PUBLIC_SITE_URL=https://www.bid.app.br` no projeto `v0-bid-plataforma-imobiliaria`.
 5. 👤 Vercel: mover `www.bid.app.br` e `bid.app.br` do projeto `v0-real-estate-app` para `v0-bid-plataforma-imobiliaria`.
 6. 👤 Supabase Auth: cadastrar `https://www.bid.app.br` em Site URL e Redirect URLs.

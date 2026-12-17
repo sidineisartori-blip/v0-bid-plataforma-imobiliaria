@@ -4,6 +4,8 @@
 // As fotos do BID antigo estao em dois lugares fora do banco novo:
 //   * Vercel Blob do projeto antigo (https://*.public.blob.vercel-storage.com/...)
 //   * texto base64 dentro do banco (data:image/jpeg;base64,...)
+//   * Storage do Supabase antigo (https://zdlbgciogphjsbmjudze.supabase.co/storage/...)
+//   * CDN da Superlogica/Arbo (https://static.arboimoveis.com.br/...) da importacao
 // Se o projeto antigo for desligado, as URLs do Blob param de funcionar.
 // Este script copia cada foto para o bucket 'imoveis' e troca a URL no
 // imovel. Idempotente: so processa URLs que ainda nao sao do Supabase.
@@ -22,6 +24,11 @@ if (!url || !chave) { console.error('Defina SUPABASE_URL e SUPABASE_SERVICE_ROLE
 const seco = process.argv.includes('--seco')
 const db = createClient(url, chave, { auth: { persistSession: false } })
 const BUCKET = 'imoveis'
+// So conta como migrada a foto que ja esta no Storage DESTE projeto. Fotos no
+// Storage do Supabase ANTIGO (zdlbgciogphjsbmjudze) tambem precisam ser copiadas:
+// param de funcionar quando o projeto antigo for desligado. (Achado no ensaio 2026-12-17.)
+const STORAGE_NOVO = new URL(url).origin + '/storage/'
+const jaNoNovo = (u) => typeof u === 'string' && u.startsWith(STORAGE_NOVO)
 
 function extensao(tipo) {
   return { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' }[tipo] || 'jpg'
@@ -44,10 +51,10 @@ if (error) throw error
 let copiadas = 0, falhas = 0
 for (const im of imoveis) {
   const urls = im.image_urls || []
-  if (!urls.some((u) => u && !u.includes('.supabase.co/storage/'))) continue
+  if (!urls.some((u) => u && !jaNoNovo(u))) continue
   const novas = []
   for (const [i, u] of urls.entries()) {
-    if (!u || u.includes('.supabase.co/storage/')) { novas.push(u); continue }
+    if (!u || jaNoNovo(u)) { novas.push(u); continue }
     try {
       const { corpo, tipo } = await baixar(u)
       const caminho = `legado/${im.id}/${i + 1}.${extensao(tipo)}`

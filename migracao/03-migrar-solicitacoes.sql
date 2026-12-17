@@ -11,13 +11,17 @@
 --    (source 'website'), ASSUMIDO PELO SIDINEI por decisao do usuario
 --    em 2026-12-02. O valor original fica em legado.corretor_id_antigo.
 --  * Campos sem coluna equivalente vao para solicitacoes.legado (jsonb).
---  * Gatilhos desligados SO nesta transacao, para nao disparar 91 avisos
---    de "lead novo" para registros antigos.
+--  * So o gatilho do evento "demanda.criada" fica desligado, e so nesta
+--    transacao: pedido antigo nao entra na fila de eventos como se fosse
+--    novo. Os gatilhos de organizacao (org_id) e de pessoa (CRM) RODAM:
+--    a regra solicitacoes_org_id_com_responsavel exige org_id. (Revisado
+--    em 2026-12-17 no ensaio: session_replication_role=replica desligava
+--    tambem esses gatilhos e as chaves estrangeiras.)
 -- Re-executavel. NAO FOI EXECUTADO.
 -- ════════════════════════════════════════════════════════════════════
 
 begin;
-set local session_replication_role = replica;   -- sem trigger_notificar_lead
+alter table public.solicitacoes disable trigger trg_solicitacoes_evento_criada;
 
 with origem as (
   select r.*,
@@ -75,6 +79,8 @@ select 'property_requests', r.id, 'solicitacoes', r.id, 'ja_existia', 'importada
 from legado.property_requests r
 where exists (select 1 from public.solicitacoes s where s.id = r.id)
 on conflict (origem_tabela, origem_id) do nothing;
+
+alter table public.solicitacoes enable trigger trg_solicitacoes_evento_criada;
 
 commit;
 

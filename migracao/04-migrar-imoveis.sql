@@ -6,13 +6,14 @@
 -- Regras: mesmo ID e datas da origem; so insere o que nao existe; o
 -- catalogo antigo (Sartori Imoveis) e assumido pelo Sidinei (decisao 2026-12-02);
 -- fotos ficam com a URL de origem e sao copiadas para o Storage no passo 05.
--- Gatilho de autorizacao desligado SO nesta transacao: o anuncio ja era
--- publico e aprovado no BID antigo (authorization_status = 'legado').
+-- Nenhum gatilho desligado: em imoveis nao ha evento no INSERT, o gatilho
+-- de autorizacao so age no UPDATE, e os de organizacao (org_id, exigido
+-- por imoveis_org_id_com_responsavel) e de pessoa precisam rodar.
+-- O anuncio ja era publico e aprovado no BID antigo (authorization_status = 'legado').
 -- Re-executavel. NAO FOI EXECUTADO.
 -- ════════════════════════════════════════════════════════════════════
 
 begin;
-set local session_replication_role = replica;
 
 -- 4.1 Anuncios
 with ins as (
