@@ -68,6 +68,7 @@ export default async function RootPage() {
               </Link>
             </div>
           </div>
+          {imoveis.length > 0 && (
           <dl className="grid grid-cols-3 gap-3">
             {[
               { n: imoveis.length, r: imoveis.length === 1 ? 'imóvel' : 'imóveis', I: Building2 },
@@ -82,6 +83,7 @@ export default async function RootPage() {
               </div>
             ))}
           </dl>
+          )}
         </div>
       </section>
 
