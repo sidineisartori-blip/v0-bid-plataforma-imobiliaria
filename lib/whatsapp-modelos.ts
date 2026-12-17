@@ -79,6 +79,13 @@ export const MODELOS = {
     corpo: 'Olá, {{1}}! A {{2}} informa que a parcela {{3}} do seu acordo venceu em {{4}}. Valor para pagamento hoje: {{5}}, já com a multa e os juros do contrato. Manter as parcelas em dia garante o acordo. Veja como pagar: {{6}}. Se já pagou, desconsidere. Para não receber mais avisos, responda SAIR.',
     exemplo: ['Maria', 'Sartori Imóveis', '2 de 3', '18/01/2027', 'R$ 347,03', 'https://bid.app.br/portal/inquilino/abc'],
   },
+  // Área do cliente no site (0051): link pessoal pedido pelo próprio cliente
+  acesso_cliente: {
+    nome: 'bid_acesso_cliente',
+    categoria: 'UTILITY',
+    corpo: 'Olá, {{1}}! Aqui está o seu link para acompanhar e alterar sua busca de imóvel com {{2}}: {{3}} O link é pessoal e vale por 30 dias. Se não foi você que pediu, ignore esta mensagem.',
+    exemplo: ['Maria', 'Sidinei Sartori', 'https://bid.app.br/s/sidinei-sartori/minha-busca/abc'],
+  },
 } as const satisfies Record<string, ModeloWhatsApp>
 
 export type ChaveModelo = keyof typeof MODELOS

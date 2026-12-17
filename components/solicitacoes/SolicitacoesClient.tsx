@@ -1,6 +1,6 @@
 'use client'
 
-import { Sparkles, Pencil, Trash2 } from 'lucide-react'
+import { Sparkles, Pencil, Trash2, Link2 } from 'lucide-react'
 
 import React, { useState, useMemo, useCallback, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -217,6 +217,22 @@ export default function SolicitacoesClient({ solicitacoes, cidades, corretorId }
   const router = useRouter()
   const supabase = createClient()
   const [toasts, addToast, removerToast] = useToastSimples()
+  const [linkId, setLinkId] = useState<string | null>(null)
+
+  // Área do cliente (0051): gera o link pessoal e abre o WhatsApp com a mensagem pronta.
+  const enviarLinkCliente = async (id: string) => {
+    setLinkId(id)
+    try {
+      const res = await fetch(`/api/solicitacoes/${id}/link-cliente`, { method: 'POST' })
+      const j = await res.json().catch(() => ({}))
+      if (!res.ok) { addToast('erro', 'Link da área do cliente', j.error || 'Tente novamente.'); return }
+      try { await navigator.clipboard.writeText(j.link) } catch { /* sem permissão de cópia: segue só com o WhatsApp */ }
+      window.open(j.whatsapp, '_blank', 'noopener')
+      addToast('sucesso', 'Link da área do cliente pronto', 'Abrimos o WhatsApp com a mensagem. O link também foi copiado.')
+    } finally {
+      setLinkId(null)
+    }
+  }
 
   const [modalAberto, setModalAberto]     = useState(false)
   const [editando, setEditando]           = useState<Solicitacao | null>(null)
@@ -466,6 +482,9 @@ export default function SolicitacoesClient({ solicitacoes, cidades, corretorId }
                     <div style={{ display: 'flex', gap: '4px', flexShrink: 0 }} onClick={(e) => e.stopPropagation()}>
                       <button title="Rodar Matching" style={btnIconStyle} disabled={matchingId === sol.id} onClick={() => handleRodarMatching(sol.id)}>
                         {matchingId === sol.id ? '...' : <Sparkles size={16} aria-hidden />}
+                      </button>
+                      <button title="Enviar ao cliente o link da área do cliente (WhatsApp)" aria-label="Link da área do cliente" style={btnIconStyle} disabled={linkId === sol.id} onClick={() => enviarLinkCliente(sol.id)}>
+                        {linkId === sol.id ? '...' : <Link2 size={16} aria-hidden />}
                       </button>
                       <button title="Editar" style={btnIconStyle} onClick={() => { setEditando(sol); setModalAberto(true) }}><Pencil size={16} aria-hidden /></button>
                       <button title="Excluir" style={{ ...btnIconStyle, color: deletandoId === sol.id ? '#DC2626' : '#64748B' }} disabled={deletandoId === sol.id} onClick={() => setConfirmarExcluir(sol.id)}>

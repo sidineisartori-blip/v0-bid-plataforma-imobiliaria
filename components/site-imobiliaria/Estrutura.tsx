@@ -4,7 +4,7 @@
  */
 import Image from 'next/image'
 import Link from 'next/link'
-import { MessageCircle, Phone, Instagram, Facebook } from 'lucide-react'
+import { MessageCircle, Phone, Instagram, Facebook, UserRound } from 'lucide-react'
 import type { Marca as MarcaSite, SiteInfo } from '@/lib/site/vitrine'
 import { linkWhatsApp } from '@/lib/site/vitrine'
 
@@ -76,6 +76,15 @@ function Cabecalho({ site, marca }: { site: SiteInfo; marca: MarcaSite }) {
             Contato
           </Link>
         </nav>
+        <div className="flex items-center gap-2">
+        <Link
+          href={`${base}/minha-busca`}
+          className="inline-flex items-center gap-2 h-10 px-3 sm:px-4 rounded-full border border-[var(--im-borda)] hover:bg-[var(--im-bg-2)] text-sm font-semibold text-[var(--im-ink)]"
+          aria-label="Minha busca — área do cliente"
+        >
+          <UserRound className="w-4 h-4" aria-hidden />
+          <span className="hidden sm:inline">Minha busca</span>
+        </Link>
         {whats ? (
           <a
             href={whats}
@@ -86,9 +95,8 @@ function Cabecalho({ site, marca }: { site: SiteInfo; marca: MarcaSite }) {
             <MessageCircle className="w-4 h-4" aria-hidden />
             <span className="hidden sm:inline">Fale conosco</span>
           </a>
-        ) : (
-          <span />
-        )}
+        ) : null}
+        </div>
       </div>
       <nav className="md:hidden flex gap-1 px-4 pb-2 overflow-x-auto sem-barra text-sm font-medium text-[var(--im-ink)]">
         <Link href={`${base}/imoveis?negocio=comprar`} className="px-3 py-1.5 rounded-full bg-[var(--im-bg-2)] shrink-0">
@@ -129,6 +137,8 @@ function Rodape({ site, marca }: { site: SiteInfo; marca: MarcaSite }) {
             <li><Link className="hover:text-white" href={`${base}/imoveis?negocio=comprar`}>Imóveis à venda</Link></li>
             <li><Link className="hover:text-white" href={`${base}/imoveis?negocio=alugar`}>Imóveis para alugar</Link></li>
             <li><Link className="hover:text-white" href={`${base}/anunciar`}>Anunciar meu imóvel</Link></li>
+            <li><Link className="hover:text-white" href={`${base}/minha-busca`}>Minha busca (área do cliente)</Link></li>
+            <li><Link className="hover:text-white" href="/login">Área do corretor</Link></li>
           </ul>
         </div>
         <div>

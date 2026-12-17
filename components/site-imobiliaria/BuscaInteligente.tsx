@@ -10,8 +10,8 @@ import { BellRing, CheckCircle2, Sparkles } from 'lucide-react'
 import { Modal } from './Modal'
 import type { OpcoesBusca } from './BuscaInicio'
 
-const TIPOS_PADRAO = ['Casa', 'Apartamento', 'Terreno', 'Chácara', 'Comercial']
-const VALORES = {
+export const TIPOS_PADRAO = ['Casa', 'Apartamento', 'Terreno', 'Chácara', 'Comercial']
+export const VALORES = {
   Comprar: [
     { v: 250000, r: 'Até R$ 250 mil' },
     { v: 400000, r: 'Até R$ 400 mil' },
@@ -237,7 +237,7 @@ function FormBuscaInteligente({ corretorId, opcoes, cidadePadrao }: { corretorId
   )
 }
 
-function Grupo({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+export function Grupo({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <div>
       <p className="text-sm font-semibold text-[var(--im-ink)] mb-2.5">{titulo}</p>
