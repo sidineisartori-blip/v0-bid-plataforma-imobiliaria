@@ -29,7 +29,8 @@ function inteiro(v: string) {
   return Number.isFinite(n) && n >= 0 ? n : undefined
 }
 
-export default function HomePublica() {
+/** embutido: só o formulário (dentro do site do BID, que já tem cabeçalho e título). */
+export default function HomePublica({ embutido = false }: { embutido?: boolean } = {}) {
   const router = useRouter()
   const [aba, setAba] = useState<Aba>('busca')
   const [enviando, setEnviando] = useState(false)
@@ -106,7 +107,8 @@ export default function HomePublica() {
   )
 
   return (
-    <main style={{ minHeight: '100vh', background: cor.fundo, color: cor.texto, padding: '0 16px 64px' }}>
+    <main style={embutido ? { color: cor.texto } : { minHeight: '100vh', background: cor.fundo, color: cor.texto, padding: '0 16px 64px' }}>
+      {!embutido && (<>
       <header style={{ maxWidth: 960, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 0' }}>
         <span style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 700, color: cor.ouro, letterSpacing: '0.12em' }}>BID</span>
         <Link href="/login" style={{ fontSize: 13, color: cor.mudo, textDecoration: 'none' }}>Sou corretor · Entrar</Link>
@@ -121,6 +123,7 @@ export default function HomePublica() {
           e seus dados só são compartilhados quando há interesse dos dois lados.
         </p>
       </section>
+      </>)}
 
       <section style={{ maxWidth: 640, margin: '0 auto', background: cor.card, border: `1px solid ${cor.borda}`, borderRadius: 8 }}>
         <div role="tablist" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', borderBottom: `1px solid ${cor.borda}` }}>

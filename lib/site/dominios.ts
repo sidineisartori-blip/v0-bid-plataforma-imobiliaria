@@ -64,9 +64,9 @@ export function ehRotaDoSite(pathname: string): boolean {
   return ROTAS_SITE.some((r) => pathname === r || pathname.startsWith(r + '/'))
 }
 
-/** Rotas do painel: no domínio próprio, mandam para o endereço do BID. */
+/** Rotas do painel e do site do BID: no domínio próprio, mandam para o endereço do BID. */
 const ROTAS_PAINEL = [
-  '/login', '/cadastro', '/recuperar-senha', '/auth', '/admin',
+  '/corretores', '/vitrine', '/login', '/cadastro', '/recuperar-senha', '/auth', '/admin',
   '/dashboard', '/solicitacoes', '/matches', '/crm', '/chat', '/plano', '/hub', '/site',
   '/avaliacoes', '/notificacoes', '/credenciamento', '/matching', '/erp', '/negociacoes',
   '/contratos', '/leads', '/perfil', '/relatorios', '/demanda', '/equipe',

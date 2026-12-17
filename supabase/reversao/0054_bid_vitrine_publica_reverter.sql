@@ -1,0 +1,3 @@
+-- Reversão da 0054 (só funções de leitura; nenhum dado é tocado). Pede confirmação do dono (DROP).
+-- drop function if exists public.bid_vitrine();
+-- drop function if exists public.bid_credenciados();

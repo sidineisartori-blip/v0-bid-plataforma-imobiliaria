@@ -6,7 +6,7 @@
 import { cache } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import { SITE_URL } from '@/lib/site-url'
-import { baseSite, urlDoSite } from '@/lib/site/dominios'
+import { baseSite, dominioDoSlug, urlDoSite } from '@/lib/site/dominios'
 
 export interface SiteInfo {
   id: string
@@ -71,6 +71,40 @@ export const buscarCatalogo = cache(async (slug: string): Promise<ImovelCard[]> 
   const { data } = await publico().rpc('site_catalogo', { p_slug: slug })
   return ((data as ImovelCard[] | null) ?? []).map(normalizar)
 })
+
+// ── Site do BID (bid.app.br): todos os corretores credenciados (0054) ──────
+export interface Credenciado {
+  slug: string
+  nome: string
+  corretor: string
+  creci: string | null
+  creci_estado: string | null
+  cidade: string | null
+  avatar_url: string | null
+  logo_url: string | null
+  imoveis: number
+}
+
+export interface ImovelBID extends ImovelCard {
+  corretor_slug: string
+  corretor_nome: string
+}
+
+export const buscarCredenciados = cache(async (): Promise<Credenciado[]> => {
+  const { data } = await publico().rpc('bid_credenciados')
+  return (data as Credenciado[] | null) ?? []
+})
+
+export const buscarVitrineBID = cache(async (): Promise<ImovelBID[]> => {
+  const { data } = await publico().rpc('bid_vitrine')
+  return ((data as ImovelBID[] | null) ?? []).map((i) => ({ ...normalizar(i), corretor_slug: i.corretor_slug, corretor_nome: i.corretor_nome }))
+})
+
+/** Link para o site de um corretor visto de FORA dele (no BID): absoluto se o site tem domínio próprio. */
+export function linkNoSiteDoCorretor(slugSite: string, caminho: string): string {
+  const dominio = dominioDoSlug(slugSite)
+  return dominio ? `${dominio}${caminho}` : caminho
+}
 
 export const buscarImovel = cache(async (slug: string, ref: string): Promise<ImovelDetalhe | null> => {
   const { data } = await publico().rpc('site_imovel', { p_slug: slug, p_ref: ref })

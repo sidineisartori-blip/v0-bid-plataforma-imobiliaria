@@ -16,12 +16,26 @@ import {
   precoPara,
 } from '@/lib/site/vitrine'
 
-export function CardImovel({ imovel, slug, negocio }: { imovel: ImovelCard; slug: string; negocio?: Negocio }) {
+export function CardImovel({
+  imovel,
+  slug,
+  negocio,
+  href: hrefFixo,
+  corretor,
+}: {
+  imovel: ImovelCard
+  slug: string
+  negocio?: Negocio
+  /** endereço completo (vitrine do BID aponta para o site do corretor) */
+  href?: string
+  /** nome do corretor, mostrado na vitrine do BID */
+  corretor?: string
+}) {
   const fotos = imovel.image_urls || []
   const [i, setI] = useState(0)
   const n = negocio ?? negocioPadrao(imovel)
   const preco = precoPara(imovel, n)
-  const href = caminhoImovel(slug, imovel)
+  const href = hrefFixo ?? caminhoImovel(slug, imovel)
   const a = area(imovel)
 
   const mudar = (e: React.MouseEvent, passo: number) => {
@@ -97,6 +111,7 @@ export function CardImovel({ imovel, slug, negocio }: { imovel: ImovelCard; slug
         ) : null}
         {resumo.length > 0 && <p className="mt-2 text-sm font-medium text-[var(--im-ink)]">{resumo.join(' · ')}</p>}
         <p className="text-sm text-[var(--im-txt)] line-clamp-1">{localImovel(imovel)}</p>
+        {corretor && <p className="mt-1 text-xs font-medium text-[var(--im-pri)] line-clamp-1">{corretor}</p>}
       </div>
     </Link>
   )

@@ -1,0 +1,7 @@
+-- Reversão da 0053. Só rodar se a migração do BID antigo for abandonada
+-- e DEPOIS de conferir que legado.mapa não tem acao='criado' (senão rode antes migracao/08-reversao.sql).
+-- Remove a quarentena e as colunas jsonb vazias. Pede confirmação do dono (DROP).
+-- select count(*) from legado.mapa where acao = 'criado';  -- precisa ser 0
+-- alter table public.solicitacoes drop column if exists legado;
+-- alter table public.imoveis drop column if exists legado;
+-- drop schema if exists legado cascade;
