@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { baseSite, ehRotaDoPainel, ehRotaDoSite, normalizarHost, slugDoHost } from './dominios'
+import { baseSite, dominioDoSlug, ehRotaDoPainel, ehRotaDoSite, normalizarHost, slugDoHost, urlDoSite } from './dominios'
 
 describe('domínio próprio do site', () => {
   it('reconhece o domínio com e sem www, porta e maiúsculas', () => {
@@ -19,8 +19,11 @@ describe('domínio próprio do site', () => {
     for (const p of ['/login', '/dashboard', '/site', '/admin/painel', '/solicitacoes/1']) expect(ehRotaDoPainel(p)).toBe(true)
     for (const p of ['/sitemap.xml', '/portal/inquilino/x', '/aceite/x']) expect(ehRotaDoPainel(p)).toBe(false)
   })
-  it('mantém /s/<slug> enquanto o domínio não está ativo', () => {
-    expect(baseSite('sidinei-sartori')).toBe('/s/sidinei-sartori')
+  it('com o domínio ativo, o site da Sartori usa o domínio e os outros seguem em /s/<slug>', () => {
+    expect(dominioDoSlug('sidinei-sartori')).toBe('https://www.sartoricorretordeimoveis.com.br')
+    expect(baseSite('sidinei-sartori')).toBe('')
+    expect(urlDoSite('sidinei-sartori', '/imoveis')).toBe('https://www.sartoricorretordeimoveis.com.br/imoveis')
     expect(baseSite('outro')).toBe('/s/outro')
+    expect(dominioDoSlug('outro')).toBeNull()
   })
 })

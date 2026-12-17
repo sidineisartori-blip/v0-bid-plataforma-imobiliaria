@@ -27,7 +27,8 @@ const DOMINIOS: Record<string, DominioSite> = {
   'sartoricorretordeimoveis.com.br': {
     slug: 'sidinei-sartori',
     url: 'https://www.sartoricorretordeimoveis.com.br',
-    ativo: false,
+    // ligado em 17/12/2026 depois de DNS (registro.br) e HTTPS (Vercel) conferidos
+    ativo: true,
   },
 }
 
