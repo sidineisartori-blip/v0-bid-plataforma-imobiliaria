@@ -58,7 +58,7 @@ Os nomes das variáveis foram lidos no painel da Vercel. Os valores não foram a
 | 9 | Decidir sobre a confirmação automática de e-mail no cadastro | — | RSK-05 | Agente remove o gatilho com migração e reversão, se autorizado |
 | 10 | Autorizar a cópia das fotos do Vercel Blob para o Supabase | — | N-02 | Agente: 0 URLs no Blob |
 | 11 | Confirmar a limpeza dos dados de teste e dos perfis públicos de teste | Na tela, com o agente | RSK-78…136, SEG-02/03 | Contagem `[TESTE` = 0; sitemap sem perfis de teste |
-| 12 | Validar o CRECI do Sidinei | Admin → Corretores | SEG-04 | Perfil sem "Pendente" |
+| 12 | Validar o CRECI do Sidinei | Admin → Corretores | SEG-04 | Perfil sem "Pendente" — **feito em 17/12** (25226-F/PR, autorizado pelo dono) |
 
 ## 3. Dia da virada (só com autorização própria)
 
